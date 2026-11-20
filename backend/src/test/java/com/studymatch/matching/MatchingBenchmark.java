@@ -78,6 +78,7 @@ class MatchingBenchmark {
     algorithms.put("annealing", new SimulatedAnnealingMatching());
     algorithms.put("ants", new AntColonyMatching());
     algorithms.put("ants, hybrid", new AntColonyMatching(hybrid));
+    algorithms.put("tabu search", new TabuSearchMatching());
     int students = 80;
     int seconds = 10;
     int repeats = 3;

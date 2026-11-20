@@ -135,6 +135,19 @@ class MatchingTuning {
     print("ants, new moves", results);
   }
 
+  // tabu search on its own; a sample of 20 swaps per step made the ants' tabu wander uphill, so bigger samples too
+  @Test
+  void tuneTabu() {
+    List<Result> results = new ArrayList<>();
+    for (int sample : new int[] { 20, 200, 1_000 }) {
+      for (int tenure : new int[] { 5, 10 }) {
+        TabuSearchMatching.Settings settings = new TabuSearchMatching.Settings(tenure, sample, 0.25, 200);
+        results.add(new Result(settings.toString(), averageCost(() -> new TabuSearchMatching(settings))));
+      }
+    }
+    print("tabu search", results);
+  }
+
   @Test
   void tuneAnnealing() {
     List<Result> results = new ArrayList<>();
