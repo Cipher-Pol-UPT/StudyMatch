@@ -48,6 +48,18 @@ class MatchingBenchmark {
     compare(algorithms, true, Path.of("target", "matching-benchmark-parallel.csv"));
   }
 
+  // is the pheromone doing anything? the same ants with pheromone weight 0 build guided by the cost only
+  @Test
+  void comparePheromone() throws IOException {
+    AntColonyMatching.Settings tuned = AntColonyMatching.DEFAULTS;
+    AntColonyMatching.Settings blind = new AntColonyMatching.Settings(tuned.ants(), 0, tuned.heuristicPower(),
+        tuned.evaporation(), tuned.minPheromone(), tuned.localSearchSteps());
+    Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
+    algorithms.put("ants", new AntColonyMatching());
+    algorithms.put("no pheromone", new AntColonyMatching(blind));
+    compare(algorithms, false, Path.of("target", "matching-benchmark-pheromone.csv"));
+  }
+
   private static void compare(Map<String, MatchingAlgorithm> algorithms, boolean wallClock, Path output)
       throws IOException {
     List<Run> runs = new ArrayList<>();
