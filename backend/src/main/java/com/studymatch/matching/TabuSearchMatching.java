@@ -10,7 +10,8 @@ public final class TabuSearchMatching implements MatchingAlgorithm {
   public record Settings(int tenure, int sample, double targetedShare, int patience) {
   }
 
-  public static final Settings DEFAULTS = new Settings(10, 20, 0.25, 500);
+  // from MatchingTuning: a sample of 20 wanders uphill, 1000 swaps per step makes the forced moves good ones
+  public static final Settings DEFAULTS = new Settings(5, 1_000, 0.25, 200);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;

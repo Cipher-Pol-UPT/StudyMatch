@@ -20,35 +20,36 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   // localSearchTemperature: above 0 the local search sometimes keeps a worse swap, like annealing;
   // tabuTenure: above 0 the local search is a tabu search, a swapped student can't move again for this many steps;
   // rotationShare: local search steps that rotate three students between three groups instead of swapping two;
-  // localEvaporation: Ant Colony System, pheromone fades towards the floor on the pairs an ant just used
+  // localEvaporation: Ant Colony System, pheromone fades towards the floor on the pairs an ant just used;
+  // tabuSample: swaps the tabu search looks at per step before making the best of them
   public record Settings(int ants, double pheromonePower, double heuristicPower, double evaporation,
       double minPheromone, int localSearchSteps, double moveShare, double targetedShare, int globalBestEvery,
       int stagnationRounds, double fairnessWeight, double localSearchTemperature, int tabuTenure,
-      double rotationShare, double localEvaporation) {
+      double rotationShare, double localEvaporation, int tabuSample) {
 
     // the same settings with one value changed
     public Settings withAnts(int value) {
       return new Settings(value, pheromonePower, heuristicPower, evaporation, minPheromone, localSearchSteps,
           moveShare, targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature,
-          tabuTenure, rotationShare, localEvaporation);
+          tabuTenure, rotationShare, localEvaporation, tabuSample);
     }
 
     public Settings withPheromonePower(double value) {
       return new Settings(ants, value, heuristicPower, evaporation, minPheromone, localSearchSteps, moveShare,
           targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature, tabuTenure,
-          rotationShare, localEvaporation);
+          rotationShare, localEvaporation, tabuSample);
     }
 
     public Settings withLocalSearchSteps(int value) {
       return new Settings(ants, pheromonePower, heuristicPower, evaporation, minPheromone, value, moveShare,
           targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature, tabuTenure,
-          rotationShare, localEvaporation);
+          rotationShare, localEvaporation, tabuSample);
     }
 
     public Settings withMoveShare(double value) {
       return new Settings(ants, pheromonePower, heuristicPower, evaporation, minPheromone, localSearchSteps, value,
           targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature, tabuTenure,
-          rotationShare, localEvaporation);
+          rotationShare, localEvaporation, tabuSample);
     }
 
     // the knobs added after the first tuning: targeting, pheromone schedule, fairness while building, temperature
@@ -56,14 +57,20 @@ public final class AntColonyMatching implements MatchingAlgorithm {
         double temperature) {
       return new Settings(ants, pheromonePower, heuristicPower, evaporation, minPheromone, localSearchSteps,
           moveShare, targeted, globalBest, stagnation, fairness, temperature, tabuTenure, rotationShare,
-          localEvaporation);
+          localEvaporation, tabuSample);
     }
 
-    // the last three: tabu search, three way rotations, Ant Colony System local pheromone update
+    // the last ones: tabu search (tenure and sample), three way rotations, Ant Colony System local pheromone update
     public Settings withNewMoves(int tenure, double rotations, double localFade) {
       return new Settings(ants, pheromonePower, heuristicPower, evaporation, minPheromone, localSearchSteps,
           moveShare, targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature,
-          tenure, rotations, localFade);
+          tenure, rotations, localFade, tabuSample);
+    }
+
+    public Settings withTabuSample(int value) {
+      return new Settings(ants, pheromonePower, heuristicPower, evaporation, minPheromone, localSearchSteps,
+          moveShare, targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature,
+          tabuTenure, rotationShare, localEvaporation, value);
     }
 
   }
@@ -72,14 +79,12 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   // moves made it worse in the robustness check (the planned sizes are already the best ones), so swaps only;
   // third round: fairness while building helps, best without a local search temperature kept here
   public static final Settings DEFAULTS = new Settings(10, 1, 1, 0.2, 0.01, 20_000, 0, 0.25, 10, 20, 1, 0, 0, 0,
-      0);
+      0, 20);
 
   // MAX-MIN ceiling, so one early lucky grouping can't take over
   static final double MAX_PHEROMONE = 1;
   // rounds in a row where every ant hit a dead end before giving up
   static final int MAX_EMPTY_ROUNDS = 20;
-  // swaps the tabu search looks at before making the best of them
-  static final int TABU_SAMPLE = 20;
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;
@@ -358,10 +363,10 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   // tabu search: each step makes the best of a sample of swaps even if it's worse, then the two students can't move
   // for tabuTenure steps, so it can't just undo it; a tabu swap is still allowed if it beats the best so far
   private Polished tabuPolish(MatchingProblem problem, Grouping grouping, Random random, BooleanSupplier mayStep) {
-    // every step tries TABU_SAMPLE swaps, so this many steps uses about localSearchSteps calculations
-    int steps = Math.max(1, settings.localSearchSteps() / TABU_SAMPLE);
+    // every step tries tabuSample swaps, so this many steps uses about localSearchSteps calculations
+    int steps = Math.max(1, settings.localSearchSteps() / settings.tabuSample());
     TabuSearch.Outcome outcome = TabuSearch.search(problem, grouping, steps, Integer.MAX_VALUE,
-        settings.tabuTenure(), TABU_SAMPLE, settings.targetedShare(), random, mayStep);
+        settings.tabuTenure(), settings.tabuSample(), settings.targetedShare(), random, mayStep);
     return new Polished(outcome.best(), outcome.evaluations());
   }
 
