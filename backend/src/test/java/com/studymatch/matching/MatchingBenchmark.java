@@ -78,6 +78,10 @@ class MatchingBenchmark {
     algorithms.put("annealing", new SimulatedAnnealingMatching());
     algorithms.put("ants", new AntColonyMatching());
     algorithms.put("ants, hybrid", new AntColonyMatching(hybrid));
+    // tabu as the ants' local search, with the sample size that made tabu work on its own
+    AntColonyMatching.Settings withTabu = tuned.withNewMoves(5, 0, 0).withTabuSample(1_000)
+        .withLocalSearchSteps(100_000);
+    algorithms.put("ants + tabu", new AntColonyMatching(withTabu));
     algorithms.put("tabu search", new TabuSearchMatching());
     int students = 80;
     int seconds = 10;
