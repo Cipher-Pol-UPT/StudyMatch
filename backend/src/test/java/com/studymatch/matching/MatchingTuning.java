@@ -38,7 +38,7 @@ class MatchingTuning {
       candidates.add(new AntColonyMatching.Settings(ants[random.nextInt(ants.length)],
           pheromonePowers[random.nextInt(pheromonePowers.length)],
           heuristicPowers[random.nextInt(heuristicPowers.length)], evaporations[random.nextInt(evaporations.length)],
-          0.01, localSearchSteps[random.nextInt(localSearchSteps.length)], 0));
+          0.01, localSearchSteps[random.nextInt(localSearchSteps.length)], 0, 0.5, 5, 20, 0, 0));
     }
 
     List<Result> results = new ArrayList<>();
@@ -52,18 +52,41 @@ class MatchingTuning {
   @Test
   void tuneAntLocalSearch() {
     List<AntColonyMatching.Settings> top = List.of(
-        new AntColonyMatching.Settings(5, 2, 1, 0.2, 0.01, 0, 0),
-        new AntColonyMatching.Settings(10, 1, 2, 0.05, 0.01, 0, 0),
-        new AntColonyMatching.Settings(10, 1, 1, 0.2, 0.01, 0, 0));
+        new AntColonyMatching.Settings(5, 2, 1, 0.2, 0.01, 0, 0, 0.5, 5, 20, 0, 0),
+        new AntColonyMatching.Settings(10, 1, 2, 0.05, 0.01, 0, 0, 0.5, 5, 20, 0, 0),
+        new AntColonyMatching.Settings(10, 1, 1, 0.2, 0.01, 0, 0, 0.5, 5, 20, 0, 0));
     List<Result> results = new ArrayList<>();
     for (AntColonyMatching.Settings base : top) {
       for (int steps : new int[] { 5_000, 10_000, 20_000, 50_000 }) {
-        AntColonyMatching.Settings settings = new AntColonyMatching.Settings(base.ants(), base.pheromonePower(),
-            base.heuristicPower(), base.evaporation(), base.minPheromone(), steps, base.moveShare());
+        AntColonyMatching.Settings settings = base.withLocalSearchSteps(steps);
         results.add(new Result(settings.toString(), averageCost(() -> new AntColonyMatching(settings))));
       }
     }
     print("ants, local search length", results);
+  }
+
+  // third round: the knobs that were picked by hand, plus fairness while building and a local search temperature
+  @Test
+  void tuneAntExtras() {
+    Set<AntColonyMatching.Settings> candidates = new LinkedHashSet<>();
+    candidates.add(AntColonyMatching.DEFAULTS);
+    Random random = new Random(2027);
+    double[] targeted = { 0.25, 0.5, 0.75 };
+    int[] globalBest = { 2, 5, 10 };
+    int[] stagnation = { 10, 20, 50 };
+    double[] fairness = { 0, 0.5, 1, 2 };
+    double[] temperatures = { 0, 0.05, 0.2 };
+    while (candidates.size() < 15) {
+      candidates.add(AntColonyMatching.DEFAULTS.withExtras(targeted[random.nextInt(targeted.length)],
+          globalBest[random.nextInt(globalBest.length)], stagnation[random.nextInt(stagnation.length)],
+          fairness[random.nextInt(fairness.length)], temperatures[random.nextInt(temperatures.length)]));
+    }
+
+    List<Result> results = new ArrayList<>();
+    for (AntColonyMatching.Settings settings : candidates) {
+      results.add(new Result(settings.toString(), averageCost(() -> new AntColonyMatching(settings))));
+    }
+    print("ants, extras", results);
   }
 
   @Test

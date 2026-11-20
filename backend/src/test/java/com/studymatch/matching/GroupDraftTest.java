@@ -45,6 +45,50 @@ class GroupDraftTest {
   }
 
   @ParameterizedTest(name = "seed {0}")
+  @CsvSource({ "1", "2", "3" })
+  @DisplayName("The fairness change of adding a student matches the group's averages worked out from scratch")
+  void fairnessMatchesAverages(long seed) {
+    // Arrange
+    MatchingProblem problem = MatchingTestData.randomProblem(40, 0, seed, 3, 4, 5);
+    GroupDraft draft = new GroupDraft(problem);
+    List<Integer> students = new ArrayList<>();
+
+    for (int student = 0; student < 6; student++) {
+      List<Integer> joined = new ArrayList<>(students);
+      joined.add(student);
+
+      // Act
+      double change = draft.fairnessWith(student);
+
+      // Assert
+      double expected = (share(problem, joined) - share(problem, students)) / problem.getGroupCount();
+      assertEquals(expected, change, DELTA);
+      draft.add(student);
+      students.add(student);
+    }
+  }
+
+  // the group's part of the fairness terms: weighted (its average - the pool's)^2, 0 for nobody
+  private static double share(MatchingProblem problem, List<Integer> students) {
+    if (students.isEmpty()) {
+      return 0;
+    }
+    double share = 0;
+    for (int trait = 0; trait < MatchingProblem.TRAITS; trait++) {
+      int current = trait;
+      double average = students.stream().mapToDouble(s -> problem.member(s).traits()[current]).average()
+          .orElseThrow();
+      share += MatchingCost.FAIRNESS_WEIGHTS[trait] * Math.pow(average - problem.traitAverage(trait), 2);
+    }
+    double[] levels = students.stream().map(problem::member).filter(Member::hasLevel).mapToDouble(Member::level)
+        .toArray();
+    if (levels.length > 0) {
+      share += MatchingCost.LEVEL_WEIGHT * Math.pow(MatchingCost.mean(levels) - problem.levelAverage(), 2);
+    }
+    return share;
+  }
+
+  @ParameterizedTest(name = "seed {0}")
   @CsvSource({ "1", "2" })
   @DisplayName("An empty group costs the same as the group cost of nobody")
   void emptyGroup(long seed) {

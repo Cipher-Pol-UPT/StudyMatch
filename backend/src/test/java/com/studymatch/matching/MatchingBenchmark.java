@@ -42,9 +42,7 @@ class MatchingBenchmark {
     algorithms.put("annealing x" + CORES, new ParallelRestarts(SimulatedAnnealingMatching::new, CORES));
     // one ant per core, so both use every core
     AntColonyMatching.Settings tuned = AntColonyMatching.DEFAULTS;
-    AntColonyMatching.Settings onePerCore = new AntColonyMatching.Settings(CORES, tuned.pheromonePower(),
-        tuned.heuristicPower(), tuned.evaporation(), tuned.minPheromone(), tuned.localSearchSteps(),
-        tuned.moveShare());
+    AntColonyMatching.Settings onePerCore = tuned.withAnts(CORES);
     algorithms.put("parallel ants", new AntColonyMatching(onePerCore, true));
     compare(algorithms, true, Path.of("target", "matching-benchmark-parallel.csv"));
   }
@@ -53,8 +51,7 @@ class MatchingBenchmark {
   @Test
   void comparePheromone() throws IOException {
     AntColonyMatching.Settings tuned = AntColonyMatching.DEFAULTS;
-    AntColonyMatching.Settings blind = new AntColonyMatching.Settings(tuned.ants(), 0, tuned.heuristicPower(),
-        tuned.evaporation(), tuned.minPheromone(), tuned.localSearchSteps(), tuned.moveShare());
+    AntColonyMatching.Settings blind = tuned.withPheromonePower(0);
     Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
     algorithms.put("ants", new AntColonyMatching());
     algorithms.put("no pheromone", new AntColonyMatching(blind));
@@ -65,8 +62,7 @@ class MatchingBenchmark {
   @Test
   void compareRobustness() throws IOException {
     AntColonyMatching.Settings tuned = AntColonyMatching.DEFAULTS;
-    AntColonyMatching.Settings withMoves = new AntColonyMatching.Settings(tuned.ants(), tuned.pheromonePower(),
-        tuned.heuristicPower(), tuned.evaporation(), tuned.minPheromone(), tuned.localSearchSteps(), 0.5);
+    AntColonyMatching.Settings withMoves = tuned.withMoveShare(0.5);
     Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
     algorithms.put("annealing", new SimulatedAnnealingMatching());
     algorithms.put("ants", new AntColonyMatching());
