@@ -16,8 +16,9 @@ import org.junit.jupiter.api.Test;
 // not a test: compares the algorithms on the same generated classes. Run it with ./mvnw test -Dtest=MatchingBenchmark
 class MatchingBenchmark {
 
-  private static final int[] POOL_SIZES = { 20, 40, 80 };
-  private static final double[] SEPARATION_SHARES = { 0, 0.05 };
+  // about 5 minutes: at 20 students everything ties, so only the sizes where the algorithms differ
+  private static final int[] POOL_SIZES = { 40, 80 };
+  private static final double[] SEPARATION_SHARES = { 0.05 };
   private static final int SEEDS = 5;
   private static final int[] SECONDS = { 1, 5, 10 };
   private static final Path OUTPUT = Path.of("target", "matching-benchmark.csv");
@@ -31,9 +32,6 @@ class MatchingBenchmark {
     Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
     algorithms.put("annealing", new SimulatedAnnealingMatching());
     algorithms.put("ants", new AntColonyMatching());
-    algorithms.put("ftta", new FttaMatching());
-    algorithms.put("genetic", new GeneticMatching());
-    algorithms.put("memetic", new GeneticMatching(30));
 
     List<Run> runs = new ArrayList<>();
     for (int students : POOL_SIZES) {
