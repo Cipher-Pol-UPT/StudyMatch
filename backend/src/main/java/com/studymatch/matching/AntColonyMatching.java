@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.util.function.BooleanSupplier;
 import java.util.stream.IntStream;
 
 // ants build groupings and leave pheromone on pairs that worked well together, later ants follow it
@@ -64,44 +65,17 @@ public final class AntColonyMatching implements MatchingAlgorithm {
     int roundsWithoutBetter = 0;
 
     while (!budget.isExhausted()) {
-      // one seed per ant drawn first, so running them in parallel gives the same groups
-      long[] seeds = random.longs(settings.ants()).toArray();
-      IntStream ants = IntStream.range(0, settings.ants());
-      List<Grouping> built = (parallel ? ants.parallel() : ants)
-          .mapToObj(ant -> build(problem, pheromone, new Random(seeds[ant])))
-          .map(groupOf -> groupOf == null ? null : new Grouping(groupOf, problem.getGroupCount()))
-          .toList();
-      IntStream scoring = IntStream.range(0, built.size());
-      double[] costs = (parallel ? scoring.parallel() : scoring)
-          .mapToDouble(ant -> built.get(ant) == null ? Double.POSITIVE_INFINITY
-              : new TrackedCost(problem, built.get(ant)).total())
-          .toArray();
-
-      Grouping roundBest = null;
-      double roundBestCost = Double.POSITIVE_INFINITY;
-      for (int ant = 0; ant < built.size(); ant++) {
-        if (built.get(ant) == null) {
-          continue;
-        }
-        if (!budget.spend()) {
-          break;
-        }
-        if (costs[ant] < roundBestCost) {
-          roundBest = built.get(ant);
-          roundBestCost = costs[ant];
-        }
-      }
-
-      if (roundBest == null) {
+      TrackedCost champion = parallel ? parallelRound(problem, pheromone, budget, random)
+          : sequentialRound(problem, pheromone, budget, random);
+      if (champion == null) {
         if (++emptyRounds >= MAX_EMPTY_ROUNDS) {
           throw new IllegalStateException("the separations leave no valid grouping");
         }
         continue;
       }
       emptyRounds = 0;
-      TrackedCost polished = improve(problem, roundBest, budget, random);
-      roundBest = polished.grouping();
-      roundBestCost = polished.total();
+      Grouping roundBest = champion.grouping();
+      double roundBestCost = champion.total();
       if (roundBestCost < bestCost) {
         best = roundBest;
         bestCost = roundBestCost;
@@ -121,6 +95,67 @@ public final class AntColonyMatching implements MatchingAlgorithm {
     }
     // the budget ran out before any ant finished
     return best != null ? best : greedy.solve(problem, budget, random);
+  }
+
+  // a polished grouping and how many cost calculations the polish took
+  private record Polished(TrackedCost tracked, int evaluations) {
+  }
+
+  // ants build one by one and only the round's best is polished, everything charged as it happens
+  private TrackedCost sequentialRound(MatchingProblem problem, double[][] pheromone, MatchingBudget budget,
+      Random random) {
+    Grouping roundBest = null;
+    double roundBestCost = Double.POSITIVE_INFINITY;
+    for (int ant = 0; ant < settings.ants() && !budget.isExhausted(); ant++) {
+      int[] groupOf = build(problem, pheromone, random);
+      if (groupOf == null || !budget.spend()) {
+        continue;
+      }
+      Grouping grouping = new Grouping(groupOf, problem.getGroupCount());
+      double cost = new TrackedCost(problem, grouping).total();
+      if (cost < roundBestCost) {
+        roundBest = grouping;
+        roundBestCost = cost;
+      }
+    }
+    return roundBest == null ? null : polish(problem, roundBest, random, budget::spend).tracked();
+  }
+
+  // every ant builds and polishes on its own core; the work is charged afterwards, in ant order
+  private TrackedCost parallelRound(MatchingProblem problem, double[][] pheromone, MatchingBudget budget,
+      Random random) {
+    // one seed per ant drawn first, so the groups don't depend on which thread is faster
+    long[] seeds = random.longs(settings.ants()).toArray();
+    List<Polished> ants = IntStream.range(0, settings.ants()).parallel()
+        .mapToObj(ant -> {
+          Random antRandom = new Random(seeds[ant]);
+          int[] groupOf = build(problem, pheromone, antRandom);
+          return groupOf == null ? null
+              : polish(problem, new Grouping(groupOf, problem.getGroupCount()), antRandom, () -> true);
+        })
+        .toList();
+
+    Polished best = null;
+    for (Polished ant : ants) {
+      if (ant == null) {
+        continue;
+      }
+      // the ant's own cost plus every swap it tried
+      charge(budget, 1 + ant.evaluations());
+      if (best == null || ant.tracked().total() < best.tracked().total()) {
+        best = ant;
+      }
+    }
+    return best == null ? null : best.tracked();
+  }
+
+  // work done on other cores, counted once it's finished
+  private static void charge(MatchingBudget budget, int evaluations) {
+    for (int i = 0; i < evaluations; i++) {
+      if (!budget.spend()) {
+        return;
+      }
+    }
   }
 
   // one ant: each student goes to a group picked at random, likelier where the pheromone is high and the cost low
@@ -197,9 +232,10 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   }
 
   // local search: random swaps between groups, keeping the ones that lower the cost
-  private TrackedCost improve(MatchingProblem problem, Grouping grouping, MatchingBudget budget, Random random) {
+  private Polished polish(MatchingProblem problem, Grouping grouping, Random random, BooleanSupplier mayStep) {
     TrackedCost tracked = new TrackedCost(problem, grouping);
     double cost = tracked.total();
+    int evaluations = 0;
     for (int step = 0; step < settings.localSearchSteps(); step++) {
       int student = random.nextDouble() < TARGETED_SHARE ? fromCostlyGroup(tracked, random)
           : random.nextInt(problem.size());
@@ -209,9 +245,10 @@ public final class AntColonyMatching implements MatchingAlgorithm {
       if (from == to || !tracked.canJoin(student, to, other) || !tracked.canJoin(other, from, student)) {
         continue;
       }
-      if (!budget.spend()) {
+      if (!mayStep.getAsBoolean()) {
         break;
       }
+      evaluations++;
       double swapped = tracked.swap(student, other);
       if (swapped < cost) {
         cost = swapped;
@@ -219,7 +256,7 @@ public final class AntColonyMatching implements MatchingAlgorithm {
         tracked.swap(student, other);
       }
     }
-    return tracked;
+    return new Polished(tracked, evaluations);
   }
 
   // a member of a group picked with odds by its penalty, so the groups paying the most get worked on first
