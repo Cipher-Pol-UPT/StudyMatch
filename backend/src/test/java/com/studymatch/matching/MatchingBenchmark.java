@@ -1,0 +1,119 @@
+package com.studymatch.matching;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Random;
+
+import org.junit.jupiter.api.Test;
+
+// not a test: compares the algorithms on the same generated classes. Run it with ./mvnw test -Dtest=MatchingBenchmark
+class MatchingBenchmark {
+
+  private static final int[] POOL_SIZES = { 20, 40, 80 };
+  private static final double[] SEPARATION_SHARES = { 0, 0.05 };
+  private static final int SEEDS = 5;
+  private static final int[] SECONDS = { 1, 5 };
+  private static final Path OUTPUT = Path.of("target", "matching-benchmark.csv");
+
+  private record Run(String algorithm, int students, double separations, long seed, int seconds, double cost,
+      boolean valid, long evaluations, long millis) {
+  }
+
+  @Test
+  void compareAlgorithms() throws IOException {
+    Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
+    algorithms.put("annealing", new SimulatedAnnealingMatching());
+    algorithms.put("ants", new AntColonyMatching());
+    algorithms.put("ftta", new FttaMatching());
+    algorithms.put("genetic", new GeneticMatching());
+    algorithms.put("memetic", new GeneticMatching(30));
+
+    List<Run> runs = new ArrayList<>();
+    for (int students : POOL_SIZES) {
+      for (double separations : SEPARATION_SHARES) {
+        for (long seed = 1; seed <= SEEDS; seed++) {
+          MatchingProblem problem = MatchingTestData.randomProblem(students, separations, seed, 3, 4, 5);
+          // greedy doesn't use the budget, once is enough
+          runs.add(run("greedy", new GreedyMatching(), problem, separations, seed, 0));
+          for (int seconds : SECONDS) {
+            for (Map.Entry<String, MatchingAlgorithm> algorithm : algorithms.entrySet()) {
+              runs.add(run(algorithm.getKey(), algorithm.getValue(), problem, separations, seed, seconds));
+            }
+          }
+        }
+      }
+    }
+    write(runs);
+    printSummary(runs, algorithms.keySet());
+  }
+
+  private static Run run(String name, MatchingAlgorithm algorithm, MatchingProblem problem, double separations,
+      long seed, int seconds) {
+    MatchingBudget budget = MatchingBudget.time(Duration.ofSeconds(seconds));
+    long start = System.nanoTime();
+    Grouping grouping = algorithm.solve(problem, budget, new Random(seed));
+    long millis = (System.nanoTime() - start) / 1_000_000;
+    return new Run(name, problem.size(), separations, seed, seconds, MatchingCost.cost(problem, grouping),
+        MatchingCost.isValid(problem, grouping), budget.getUsed(), millis);
+  }
+
+  private static void write(List<Run> runs) throws IOException {
+    List<String> lines = new ArrayList<>();
+    lines.add("algorithm,students,separations,seed,seconds,cost,valid,evaluations,millis");
+    for (Run run : runs) {
+      lines.add(String.format(Locale.ROOT, "%s,%d,%.2f,%d,%d,%.4f,%b,%d,%d", run.algorithm(), run.students(),
+          run.separations(), run.seed(), run.seconds(), run.cost(), run.valid(), run.evaluations(), run.millis()));
+    }
+    Files.write(OUTPUT, lines);
+  }
+
+  // per class type and budget: average cost (greedy as the floor) and how often each one had the lowest cost
+  private static void printSummary(List<Run> runs, Iterable<String> names) {
+    for (int students : POOL_SIZES) {
+      for (double separations : SEPARATION_SHARES) {
+        double greedy = average(runs, "greedy", students, separations, 0);
+        System.out.printf(Locale.ROOT, "%n%d students, %.0f%% separated (greedy %.3f)%n", students,
+            separations * 100, greedy);
+        for (int seconds : SECONDS) {
+          StringBuilder line = new StringBuilder(String.format(Locale.ROOT, "  %2d s:", seconds));
+          for (String name : names) {
+            line.append(String.format(Locale.ROOT, "  %s %.3f (best %d/%d)", name,
+                average(runs, name, students, separations, seconds),
+                wins(runs, name, students, separations, seconds), SEEDS));
+          }
+          System.out.println(line);
+        }
+      }
+    }
+  }
+
+  private static List<Run> matching(List<Run> runs, String name, int students, double separations, int seconds) {
+    return runs.stream().filter(run -> run.algorithm().equals(name) && run.students() == students
+        && run.separations() == separations && run.seconds() == seconds).toList();
+  }
+
+  private static double average(List<Run> runs, String name, int students, double separations, int seconds) {
+    return matching(runs, name, students, separations, seconds).stream().mapToDouble(Run::cost).average()
+        .orElse(Double.NaN);
+  }
+
+  private static long wins(List<Run> runs, String name, int students, double separations, int seconds) {
+    long wins = 0;
+    for (long seed = 1; seed <= SEEDS; seed++) {
+      long current = seed;
+      List<Run> sameClass = runs.stream().filter(run -> run.students() == students
+          && run.separations() == separations && run.seed() == current && run.seconds() == seconds).toList();
+      double lowest = sameClass.stream().mapToDouble(Run::cost).min().orElse(Double.NaN);
+      wins += sameClass.stream().anyMatch(run -> run.algorithm().equals(name) && run.cost() == lowest) ? 1 : 0;
+    }
+    return wins;
+  }
+
+}
