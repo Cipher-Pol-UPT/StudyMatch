@@ -174,7 +174,7 @@ public final class AntColonyMatching implements MatchingAlgorithm {
       for (int group = 0; group < groups; group++) {
         weights[group] = 0;
         GroupDraft draft = drafts.get(group);
-        if (draft.size() >= capacity[group] || separatedFromAnyone(problem, student, draft.students())) {
+        if (draft.size() >= capacity[group] || draft.conflictsWith(student)) {
           continue;
         }
         double increase = draft.costWith(student) - draft.cost();
@@ -203,15 +203,6 @@ public final class AntColonyMatching implements MatchingAlgorithm {
       sum += pheromone[member];
     }
     return sum / members.size();
-  }
-
-  private static boolean separatedFromAnyone(MatchingProblem problem, int student, List<Integer> members) {
-    for (int member : members) {
-      if (problem.separated(student, member)) {
-        return true;
-      }
-    }
-    return false;
   }
 
   // roulette wheel: each group's chance is its share of the total weight

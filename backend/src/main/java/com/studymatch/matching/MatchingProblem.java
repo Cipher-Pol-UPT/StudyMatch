@@ -41,6 +41,8 @@ public final class MatchingProblem {
   private final List<int[]> separations;
   // separated[a][b] is true when the teacher wants a and b apart
   private final boolean[][] separated;
+  // the same as bits, one per student: the bitset version of the check
+  private final long[][] separationBits;
   private final int minSize;
   private final int optimalSize;
   private final int maxSize;
@@ -55,9 +57,12 @@ public final class MatchingProblem {
     this.members = List.copyOf(members);
     this.separations = List.copyOf(separations);
     this.separated = new boolean[members.size()][members.size()];
+    this.separationBits = new long[members.size()][Bits.words(members.size())];
     for (int[] pair : separations) {
       separated[pair[0]][pair[1]] = true;
       separated[pair[1]][pair[0]] = true;
+      Bits.set(separationBits[pair[0]], pair[1]);
+      Bits.set(separationBits[pair[1]], pair[0]);
     }
     this.minSize = minSize;
     this.optimalSize = optimalSize;
@@ -113,6 +118,11 @@ public final class MatchingProblem {
 
   public boolean separated(int first, int second) {
     return separated[first][second];
+  }
+
+  // everyone the student is separated from, as bits; don't change it
+  long[] separationBits(int student) {
+    return separationBits[student];
   }
 
   public int separationCount(int student) {

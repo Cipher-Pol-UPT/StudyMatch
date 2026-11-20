@@ -14,6 +14,8 @@ public final class TrackedCost {
   private final MatchingProblem problem;
   private final int[] groupOf;
   private final List<List<Integer>> members = new ArrayList<>();
+  // the same members as bits, for the separation check
+  private final long[][] memberBits;
   private final double[] penalties;
   private final double[][] traitMeans;
   private final double[][] traitSpreads;
@@ -29,12 +31,14 @@ public final class TrackedCost {
     this.traitMeans = new double[TRAITS][groups];
     this.traitSpreads = new double[TRAITS][groups];
     this.levelMeans = new double[groups];
+    this.memberBits = new long[groups][Bits.words(problem.size())];
     for (int group = 0; group < groups; group++) {
       members.add(new ArrayList<>());
     }
     for (int student = 0; student < problem.size(); student++) {
       groupOf[student] = grouping.groupOf(student);
       members.get(groupOf[student]).add(student);
+      Bits.set(memberBits[groupOf[student]], student);
     }
     for (int group = 0; group < groups; group++) {
       refresh(group);
@@ -67,14 +71,9 @@ public final class TrackedCost {
     return penalties.length;
   }
 
-  // the same check as MatchingCost.canJoin, on the members kept here
+  // the same check as MatchingCost.canJoin, as bits: one AND per 64 students instead of a loop over the members
   public boolean canJoin(int student, int group, int leaving) {
-    for (int member : members.get(group)) {
-      if (member != leaving && problem.separated(student, member)) {
-        return false;
-      }
-    }
-    return true;
+    return !Bits.overlap(memberBits[group], problem.separationBits(student), leaving);
   }
 
   // returns the new total; swapping the same two again undoes it
@@ -88,6 +87,10 @@ public final class TrackedCost {
     members.get(secondGroup).remove(Integer.valueOf(second));
     members.get(firstGroup).add(second);
     members.get(secondGroup).add(first);
+    Bits.clear(memberBits[firstGroup], first);
+    Bits.clear(memberBits[secondGroup], second);
+    Bits.set(memberBits[firstGroup], second);
+    Bits.set(memberBits[secondGroup], first);
     groupOf[first] = secondGroup;
     groupOf[second] = firstGroup;
     return update(firstGroup, secondGroup);
@@ -101,6 +104,8 @@ public final class TrackedCost {
     }
     members.get(from).remove(Integer.valueOf(student));
     members.get(group).add(student);
+    Bits.clear(memberBits[from], student);
+    Bits.set(memberBits[group], student);
     groupOf[student] = group;
     return update(from, group);
   }

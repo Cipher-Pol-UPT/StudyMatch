@@ -26,6 +26,7 @@ final class GroupDraft {
 
   private final MatchingProblem problem;
   private final List<Integer> students = new ArrayList<>();
+  private final long[] studentBits;
   private int lowAgreeableness;
   private int lowEmotionalStability;
   private int lowConscientiousness;
@@ -40,6 +41,12 @@ final class GroupDraft {
 
   GroupDraft(MatchingProblem problem) {
     this.problem = problem;
+    this.studentBits = new long[Bits.words(problem.size())];
+  }
+
+  // someone in the group is separated from the student
+  boolean conflictsWith(int student) {
+    return Bits.overlap(studentBits, problem.separationBits(student), -1);
   }
 
   List<Integer> students() {
@@ -53,6 +60,7 @@ final class GroupDraft {
   void add(int student) {
     Member member = problem.member(student);
     students.add(student);
+    Bits.set(studentBits, student);
     lowAgreeableness += member.has(LOW_AGREEABLENESS) ? 1 : 0;
     lowEmotionalStability += member.has(LOW_EMOTIONAL_STABILITY) ? 1 : 0;
     lowConscientiousness += member.has(LOW_CONSCIENTIOUSNESS) ? 1 : 0;
