@@ -3,6 +3,8 @@ package com.studymatch.matching;
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadMXBean;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 // how long an algorithm may search: a number of cost calculations (repeatable, for tests) or a time limit
 public final class MatchingBudget {
@@ -52,6 +54,30 @@ public final class MatchingBudget {
 
   public long getUsed() {
     return used;
+  }
+
+  public boolean isCpuTime() {
+    return cpuTime;
+  }
+
+  // one budget per parallel run: each gets the time that's left, or an equal share of the count that's left
+  public List<MatchingBudget> split(int parts) {
+    if (cpuTime) {
+      throw new IllegalStateException("parallel runs are measured on the clock, not on processor time");
+    }
+    long nanosLeft = limitNanos == Long.MAX_VALUE ? Long.MAX_VALUE
+        : Math.max(0, limitNanos - (now() - startNanos));
+    long evaluationsLeft = maxEvaluations == Long.MAX_VALUE ? Long.MAX_VALUE : (maxEvaluations - used) / parts;
+    List<MatchingBudget> budgets = new ArrayList<>();
+    for (int part = 0; part < parts; part++) {
+      budgets.add(new MatchingBudget(evaluationsLeft, nanosLeft, false));
+    }
+    return budgets;
+  }
+
+  // after the parallel runs finish, their calculations count as this budget's
+  public void addUsed(MatchingBudget part) {
+    used += part.used;
   }
 
   // 0 at the start, 1 at the end, by count or by time, whichever is further along
