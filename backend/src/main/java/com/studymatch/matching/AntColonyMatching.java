@@ -303,7 +303,7 @@ public final class AntColonyMatching implements MatchingAlgorithm {
     int evaluations = 0;
     for (int step = 0; step < settings.localSearchSteps(); step++) {
       temperature *= cooling;
-      int student = random.nextDouble() < settings.targetedShare() ? fromCostlyGroup(tracked, random)
+      int student = random.nextDouble() < settings.targetedShare() ? tracked.memberOfCostlyGroup(random)
           : random.nextInt(problem.size());
       int other = random.nextInt(problem.size());
       int from = tracked.groupOf(student);
@@ -358,80 +358,17 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   // tabu search: each step makes the best of a sample of swaps even if it's worse, then the two students can't move
   // for tabuTenure steps, so it can't just undo it; a tabu swap is still allowed if it beats the best so far
   private Polished tabuPolish(MatchingProblem problem, Grouping grouping, Random random, BooleanSupplier mayStep) {
-    TrackedCost tracked = new TrackedCost(problem, grouping);
-    Grouping best = grouping;
-    double bestCost = tracked.total();
-    int[] tabuUntil = new int[problem.size()];
-    int evaluations = 0;
-    boolean outOfBudget = false;
-
-    for (int step = 0; !outOfBudget && evaluations < settings.localSearchSteps() && step < settings.localSearchSteps();
-        step++) {
-      int chosen = -1;
-      int chosenOther = -1;
-      double chosenCost = Double.POSITIVE_INFINITY;
-      for (int sample = 0; sample < TABU_SAMPLE; sample++) {
-        int student = random.nextDouble() < settings.targetedShare() ? fromCostlyGroup(tracked, random)
-            : random.nextInt(problem.size());
-        int other = random.nextInt(problem.size());
-        int from = tracked.groupOf(student);
-        int to = tracked.groupOf(other);
-        if (from == to || !tracked.canJoin(student, to, other) || !tracked.canJoin(other, from, student)) {
-          continue;
-        }
-        if (!mayStep.getAsBoolean()) {
-          outOfBudget = true;
-          break;
-        }
-        evaluations++;
-        double cost = tracked.swap(student, other);
-        tracked.swap(student, other);
-        boolean tabu = tabuUntil[student] > step || tabuUntil[other] > step;
-        if ((!tabu || cost < bestCost) && cost < chosenCost) {
-          chosen = student;
-          chosenOther = other;
-          chosenCost = cost;
-        }
-      }
-      if (chosen < 0) {
-        continue;
-      }
-      double cost = tracked.swap(chosen, chosenOther);
-      tabuUntil[chosen] = step + settings.tabuTenure();
-      tabuUntil[chosenOther] = step + settings.tabuTenure();
-      if (cost < bestCost) {
-        best = tracked.grouping();
-        bestCost = cost;
-      }
-    }
-    if (bestCost < tracked.total()) {
-      tracked = new TrackedCost(problem, best);
-    }
-    return new Polished(tracked, evaluations);
+    // every step tries TABU_SAMPLE swaps, so this many steps uses about localSearchSteps calculations
+    int steps = Math.max(1, settings.localSearchSteps() / TABU_SAMPLE);
+    TabuSearch.Outcome outcome = TabuSearch.search(problem, grouping, steps, Integer.MAX_VALUE,
+        settings.tabuTenure(), TABU_SAMPLE, settings.targetedShare(), random, mayStep);
+    return new Polished(outcome.best(), outcome.evaluations());
   }
 
   // both groups stay within min-max and nobody in the new group is separated from the student
   private static boolean canMove(MatchingProblem problem, TrackedCost tracked, int student, int from, int to) {
     return tracked.size(from) - 1 >= problem.getMinSize() && tracked.size(to) + 1 <= problem.getMaxSize()
         && tracked.canJoin(student, to, -1);
-  }
-
-  // a member of a group picked with odds by its penalty, so the groups paying the most get worked on first
-  private static int fromCostlyGroup(TrackedCost tracked, Random random) {
-    double total = 0;
-    for (int group = 0; group < tracked.groupCount(); group++) {
-      total += tracked.penalty(group);
-    }
-    int chosen = random.nextInt(tracked.groupCount());
-    if (total > 0) {
-      double spin = random.nextDouble() * total;
-      for (int group = 0; group < tracked.groupCount() && spin >= 0; group++) {
-        spin -= tracked.penalty(group);
-        chosen = group;
-      }
-    }
-    List<Integer> members = tracked.members(chosen);
-    return members.get(random.nextInt(members.size()));
   }
 
   // everything evaporates a bit, then the round's best ant marks the pairs it put together

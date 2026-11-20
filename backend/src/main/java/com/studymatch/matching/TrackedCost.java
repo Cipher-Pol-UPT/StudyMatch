@@ -5,6 +5,7 @@ import static com.studymatch.matching.MatchingProblem.TRAITS;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 
 import com.studymatch.matching.MatchingProblem.Member;
 
@@ -69,6 +70,24 @@ public final class TrackedCost {
 
   public int groupCount() {
     return penalties.length;
+  }
+
+  // a member of a group picked with odds by its penalty, so the groups paying the most get worked on first
+  public int memberOfCostlyGroup(Random random) {
+    double sum = 0;
+    for (double penalty : penalties) {
+      sum += penalty;
+    }
+    int chosen = random.nextInt(groupCount());
+    if (sum > 0) {
+      double spin = random.nextDouble() * sum;
+      for (int group = 0; group < groupCount() && spin >= 0; group++) {
+        spin -= penalties[group];
+        chosen = group;
+      }
+    }
+    List<Integer> groupMembers = members.get(chosen);
+    return groupMembers.get(random.nextInt(groupMembers.size()));
   }
 
   // the same check as MatchingCost.canJoin, as bits: one AND per 64 students instead of a loop over the members
