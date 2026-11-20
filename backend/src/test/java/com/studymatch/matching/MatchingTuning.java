@@ -89,6 +89,23 @@ class MatchingTuning {
     print("ants, extras", results);
   }
 
+  // fourth round: the hybrid's best temperature and fairness were the largest tried, so go further
+  @Test
+  void tuneAntHybrid() {
+    AntColonyMatching.Settings base = AntColonyMatching.DEFAULTS.withExtras(0.5, 10, 50, 2, 0.2);
+    List<Result> results = new ArrayList<>();
+    for (double temperature : new double[] { 0.2, 0.5, 1.0 }) {
+      for (double fairness : new double[] { 2, 4 }) {
+        for (int steps : new int[] { 20_000, 40_000 }) {
+          AntColonyMatching.Settings settings = base.withExtras(base.targetedShare(), base.globalBestEvery(),
+              base.stagnationRounds(), fairness, temperature).withLocalSearchSteps(steps);
+          results.add(new Result(settings.toString(), averageCost(() -> new AntColonyMatching(settings))));
+        }
+      }
+    }
+    print("ants, hybrid", results);
+  }
+
   @Test
   void tuneAnnealing() {
     List<Result> results = new ArrayList<>();
