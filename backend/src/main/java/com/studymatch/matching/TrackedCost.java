@@ -54,6 +54,19 @@ public final class TrackedCost {
     return members.get(group).size();
   }
 
+  public List<Integer> members(int group) {
+    return List.copyOf(members.get(group));
+  }
+
+  // the group's own penalties, without the fairness terms that compare it to the others
+  public double penalty(int group) {
+    return penalties[group];
+  }
+
+  public int groupCount() {
+    return penalties.length;
+  }
+
   // the same check as MatchingCost.canJoin, on the members kept here
   public boolean canJoin(int student, int group, int leaving) {
     for (int member : members.get(group)) {
