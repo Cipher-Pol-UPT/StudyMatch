@@ -62,11 +62,12 @@ class MatchingBenchmark {
   @Test
   void compareRobustness() throws IOException {
     AntColonyMatching.Settings tuned = AntColonyMatching.DEFAULTS;
-    AntColonyMatching.Settings withMoves = tuned.withMoveShare(0.5);
+    // the best of the third tuning round, with a local search that keeps some worse swaps like annealing
+    AntColonyMatching.Settings hybrid = tuned.withExtras(0.5, 10, 50, 2, 0.2);
     Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
     algorithms.put("annealing", new SimulatedAnnealingMatching());
     algorithms.put("ants", new AntColonyMatching());
-    algorithms.put("ants with moves", new AntColonyMatching(withMoves));
+    algorithms.put("ants, hybrid", new AntColonyMatching(hybrid));
     int students = 80;
     int seconds = 10;
     int repeats = 3;
