@@ -53,8 +53,9 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   }
 
   // from MatchingTuning: local search length mattered most, best around 10-20k swaps;
-  // moves made it worse in the robustness check (the planned sizes are already the best ones), so swaps only
-  public static final Settings DEFAULTS = new Settings(10, 1, 1, 0.2, 0.01, 20_000, 0, 0.5, 5, 20, 0, 0);
+  // moves made it worse in the robustness check (the planned sizes are already the best ones), so swaps only;
+  // third round: fairness while building helps, best without a local search temperature kept here
+  public static final Settings DEFAULTS = new Settings(10, 1, 1, 0.2, 0.01, 20_000, 0, 0.25, 10, 20, 1, 0);
 
   // MAX-MIN ceiling, so one early lucky grouping can't take over
   static final double MAX_PHEROMONE = 1;
