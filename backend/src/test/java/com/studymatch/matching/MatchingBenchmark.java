@@ -19,7 +19,7 @@ class MatchingBenchmark {
   private static final int[] POOL_SIZES = { 20, 40, 80 };
   private static final double[] SEPARATION_SHARES = { 0, 0.05 };
   private static final int SEEDS = 5;
-  private static final int[] SECONDS = { 1, 5 };
+  private static final int[] SECONDS = { 1, 5, 10 };
   private static final Path OUTPUT = Path.of("target", "matching-benchmark.csv");
 
   private record Run(String algorithm, int students, double separations, long seed, int seconds, double cost,
