@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Random;
 
@@ -60,6 +61,35 @@ class AntColonyMatchingTest {
     // Act + Assert
     assertThrows(IllegalStateException.class,
         () -> colony.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(1)));
+  }
+
+  @Test
+  @DisplayName("Ants building in parallel give the same groups as one by one")
+  void parallelSameAsSequential() {
+    // Arrange
+    MatchingProblem problem = MatchingTestData.randomProblem(40, 0.05, 5, 3, 4, 5);
+    AntColonyMatching parallel = new AntColonyMatching(AntColonyMatching.DEFAULTS, true);
+
+    // Act
+    Grouping sequential = colony.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(9));
+    Grouping together = parallel.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(9));
+
+    // Assert
+    for (int student = 0; student < problem.size(); student++) {
+      assertEquals(sequential.groupOf(student), together.groupOf(student));
+    }
+  }
+
+  @Test
+  @DisplayName("Parallel ants refuse a processor time budget, the other cores would work for free")
+  void parallelRefusesProcessorTime() {
+    // Arrange
+    MatchingProblem problem = MatchingTestData.randomProblem(20, 0, 1, 3, 4, 5);
+    AntColonyMatching parallel = new AntColonyMatching(AntColonyMatching.DEFAULTS, true);
+
+    // Act + Assert
+    assertThrows(IllegalStateException.class,
+        () -> parallel.solve(problem, MatchingBudget.cpuTime(Duration.ofSeconds(1)), new Random(1)));
   }
 
 }

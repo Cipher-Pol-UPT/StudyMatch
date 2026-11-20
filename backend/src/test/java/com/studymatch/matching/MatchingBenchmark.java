@@ -21,7 +21,7 @@ class MatchingBenchmark {
   private static final double[] SEPARATION_SHARES = { 0.05 };
   private static final int SEEDS = 5;
   private static final int[] SECONDS = { 1, 5, 10 };
-  private static final Path OUTPUT = Path.of("target", "matching-benchmark.csv");
+  private static final int CORES = Runtime.getRuntime().availableProcessors();
 
   private record Run(String algorithm, int students, double separations, long seed, int seconds, double cost,
       boolean valid, long evaluations, long millis) {
@@ -32,30 +32,45 @@ class MatchingBenchmark {
     Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
     algorithms.put("annealing", new SimulatedAnnealingMatching());
     algorithms.put("ants", new AntColonyMatching());
+    compare(algorithms, false, Path.of("target", "matching-benchmark.csv"));
+  }
 
+  // on the clock, so it needs a quiet machine; run it with -Dtest=MatchingBenchmark#compareParallel
+  @Test
+  void compareParallel() throws IOException {
+    Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
+    algorithms.put("annealing x" + CORES, new ParallelRestarts(SimulatedAnnealingMatching::new, CORES));
+    algorithms.put("parallel ants", new AntColonyMatching(AntColonyMatching.DEFAULTS, true));
+    compare(algorithms, true, Path.of("target", "matching-benchmark-parallel.csv"));
+  }
+
+  private static void compare(Map<String, MatchingAlgorithm> algorithms, boolean wallClock, Path output)
+      throws IOException {
     List<Run> runs = new ArrayList<>();
     for (int students : POOL_SIZES) {
       for (double separations : SEPARATION_SHARES) {
         for (long seed = 1; seed <= SEEDS; seed++) {
           MatchingProblem problem = MatchingTestData.randomProblem(students, separations, seed, 3, 4, 5);
           // greedy doesn't use the budget, once is enough
-          runs.add(run("greedy", new GreedyMatching(), problem, separations, seed, 0));
+          runs.add(run("greedy", new GreedyMatching(), problem, separations, seed, 0, wallClock));
           for (int seconds : SECONDS) {
             for (Map.Entry<String, MatchingAlgorithm> algorithm : algorithms.entrySet()) {
-              runs.add(run(algorithm.getKey(), algorithm.getValue(), problem, separations, seed, seconds));
+              runs.add(run(algorithm.getKey(), algorithm.getValue(), problem, separations, seed, seconds, wallClock));
             }
           }
         }
       }
     }
-    write(runs);
+    write(runs, output);
     printSummary(runs, algorithms.keySet());
   }
 
   private static Run run(String name, MatchingAlgorithm algorithm, MatchingProblem problem, double separations,
-      long seed, int seconds) {
-    // processor time, so whatever else runs on the machine doesn't change the results
-    MatchingBudget budget = MatchingBudget.cpuTime(Duration.ofSeconds(seconds));
+      long seed, int seconds, boolean wallClock) {
+    // processor time, so whatever else runs on the machine doesn't change the results;
+    // parallel runs need the clock, since processor time only counts one thread
+    Duration limit = Duration.ofSeconds(seconds);
+    MatchingBudget budget = wallClock ? MatchingBudget.time(limit) : MatchingBudget.cpuTime(limit);
     long start = System.nanoTime();
     Grouping grouping = algorithm.solve(problem, budget, new Random(seed));
     long millis = (System.nanoTime() - start) / 1_000_000;
@@ -63,14 +78,14 @@ class MatchingBenchmark {
         MatchingCost.isValid(problem, grouping), budget.getUsed(), millis);
   }
 
-  private static void write(List<Run> runs) throws IOException {
+  private static void write(List<Run> runs, Path output) throws IOException {
     List<String> lines = new ArrayList<>();
     lines.add("algorithm,students,separations,seed,seconds,cost,valid,evaluations,millis");
     for (Run run : runs) {
       lines.add(String.format(Locale.ROOT, "%s,%d,%.2f,%d,%d,%.4f,%b,%d,%d", run.algorithm(), run.students(),
           run.separations(), run.seed(), run.seconds(), run.cost(), run.valid(), run.evaluations(), run.millis()));
     }
-    Files.write(OUTPUT, lines);
+    Files.write(output, lines);
   }
 
   // per class type and budget: average cost (greedy as the floor) and how often each one had the lowest cost

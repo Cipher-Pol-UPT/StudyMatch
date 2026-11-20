@@ -2,6 +2,7 @@ package com.studymatch.matching;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
@@ -61,6 +62,33 @@ class MatchingBudgetTest {
 
     // Act + Assert
     assertFalse(budget.spend());
+  }
+
+  @Test
+  @DisplayName("A count budget splits into equal shares of what's left")
+  void countBudgetSplits() {
+    // Arrange - 10 left after 2 are used
+    MatchingBudget budget = MatchingBudget.evaluations(12);
+    budget.spend();
+    budget.spend();
+
+    // Act
+    MatchingBudget share = budget.split(5).getFirst();
+
+    // Assert - 2 each
+    assertTrue(share.spend());
+    assertTrue(share.spend());
+    assertFalse(share.spend());
+  }
+
+  @Test
+  @DisplayName("A processor time budget can't be split for parallel runs")
+  void cpuTimeBudgetDoesNotSplit() {
+    // Arrange
+    MatchingBudget budget = MatchingBudget.cpuTime(Duration.ofSeconds(1));
+
+    // Act + Assert
+    assertThrows(IllegalStateException.class, () -> budget.split(2));
   }
 
   @Test
