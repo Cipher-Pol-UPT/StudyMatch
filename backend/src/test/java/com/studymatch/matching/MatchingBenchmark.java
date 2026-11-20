@@ -56,7 +56,8 @@ class MatchingBenchmark {
 
   private static Run run(String name, MatchingAlgorithm algorithm, MatchingProblem problem, double separations,
       long seed, int seconds) {
-    MatchingBudget budget = MatchingBudget.time(Duration.ofSeconds(seconds));
+    // processor time, so whatever else runs on the machine doesn't change the results
+    MatchingBudget budget = MatchingBudget.cpuTime(Duration.ofSeconds(seconds));
     long start = System.nanoTime();
     Grouping grouping = algorithm.solve(problem, budget, new Random(seed));
     long millis = (System.nanoTime() - start) / 1_000_000;

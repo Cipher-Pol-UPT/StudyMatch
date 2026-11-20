@@ -53,4 +53,25 @@ class MatchingBudgetTest {
     assertEquals(1, budget.progress(), 1e-9);
   }
 
+  @Test
+  @DisplayName("A processor time budget of zero is used up straight away")
+  void zeroCpuTimeBudget() {
+    // Arrange
+    MatchingBudget budget = MatchingBudget.cpuTime(Duration.ZERO);
+
+    // Act + Assert
+    assertFalse(budget.spend());
+  }
+
+  @Test
+  @DisplayName("A processor time budget lets work start while there's time left")
+  void cpuTimeBudgetAllowsWork() {
+    // Arrange
+    MatchingBudget budget = MatchingBudget.cpuTime(Duration.ofSeconds(10));
+
+    // Act + Assert
+    assertTrue(budget.spend());
+    assertEquals(1, budget.getUsed());
+  }
+
 }
