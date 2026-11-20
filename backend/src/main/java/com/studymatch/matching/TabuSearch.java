@@ -11,66 +11,95 @@ final class TabuSearch {
   record Outcome(TrackedCost best, int evaluations, boolean outOfBudget) {
   }
 
-  private TabuSearch() {
+  // a swap looked at during a step, and the cost it would give
+  private record Candidate(Step.Swap swap, double cost) {
+  }
+
+  private final MatchingProblem problem;
+  private final TrackedCost tracked;
+  private final int tenure;
+  private final int sample;
+  private final double targetedShare;
+  private final Random random;
+  private final BooleanSupplier mayStep;
+  // the step until which each student can't move
+  private final int[] tabuUntil;
+  private Grouping best;
+  private double bestCost;
+  private int evaluations;
+  private boolean outOfBudget;
+
+  private TabuSearch(MatchingProblem problem, Grouping start, int tenure, int sample, double targetedShare,
+      Random random, BooleanSupplier mayStep) {
+    this.problem = problem;
+    this.tracked = new TrackedCost(problem, start);
+    this.tenure = tenure;
+    this.sample = sample;
+    this.targetedShare = targetedShare;
+    this.random = random;
+    this.mayStep = mayStep;
+    this.tabuUntil = new int[problem.size()];
+    this.best = start;
+    this.bestCost = tracked.total();
   }
 
   // stops after maxSteps steps, or after patience steps in a row without a new best
   static Outcome search(MatchingProblem problem, Grouping start, int maxSteps, int patience, int tenure, int sample,
       double targetedShare, Random random, BooleanSupplier mayStep) {
-    TrackedCost tracked = new TrackedCost(problem, start);
-    Grouping best = start;
-    double bestCost = tracked.total();
-    int[] tabuUntil = new int[problem.size()];
-    int evaluations = 0;
-    int stepsWithoutBetter = 0;
-    boolean outOfBudget = false;
+    return new TabuSearch(problem, start, tenure, sample, targetedShare, random, mayStep).run(maxSteps, patience);
+  }
 
+  private Outcome run(int maxSteps, int patience) {
+    int stepsWithoutBetter = 0;
     for (int step = 0; step < maxSteps && stepsWithoutBetter < patience && !outOfBudget; step++) {
-      int chosen = -1;
-      int chosenOther = -1;
-      double chosenCost = Double.POSITIVE_INFINITY;
-      for (int tried = 0; tried < sample; tried++) {
-        int student = random.nextDouble() < targetedShare ? tracked.memberOfCostlyGroup(random)
-            : random.nextInt(problem.size());
-        int other = random.nextInt(problem.size());
-        int from = tracked.groupOf(student);
-        int to = tracked.groupOf(other);
-        if (from == to || !tracked.canJoin(student, to, other) || !tracked.canJoin(other, from, student)) {
-          continue;
-        }
-        if (!mayStep.getAsBoolean()) {
-          outOfBudget = true;
-          break;
-        }
-        evaluations++;
-        double cost = tracked.swap(student, other);
-        tracked.swap(student, other);
-        boolean tabu = tabuUntil[student] > step || tabuUntil[other] > step;
-        if ((!tabu || cost < bestCost) && cost < chosenCost) {
-          chosen = student;
-          chosenOther = other;
-          chosenCost = cost;
-        }
-      }
-      if (chosen < 0) {
-        stepsWithoutBetter++;
+      Candidate chosen = bestOfSample(step);
+      boolean better = chosen != null && take(chosen, step);
+      stepsWithoutBetter = better ? 0 : stepsWithoutBetter + 1;
+    }
+    // the search ends wherever its last step went, the best point on the way can be earlier
+    TrackedCost result = bestCost < tracked.total() ? new TrackedCost(problem, best) : tracked;
+    return new Outcome(result, evaluations, outOfBudget);
+  }
+
+  // the best allowed swap of a sample, tried and taken back; a tabu one only if it beats the best so far
+  private Candidate bestOfSample(int step) {
+    Candidate chosen = null;
+    for (int tried = 0; tried < sample; tried++) {
+      Step.Swap swap = new Step.Swap(pickStudent(), random.nextInt(problem.size()));
+      if (!swap.allowed(problem, tracked)) {
         continue;
       }
-      double cost = tracked.swap(chosen, chosenOther);
-      tabuUntil[chosen] = step + tenure;
-      tabuUntil[chosenOther] = step + tenure;
-      if (cost < bestCost) {
-        best = tracked.grouping();
-        bestCost = cost;
-        stepsWithoutBetter = 0;
-      } else {
-        stepsWithoutBetter++;
+      if (!mayStep.getAsBoolean()) {
+        outOfBudget = true;
+        break;
+      }
+      evaluations++;
+      double cost = swap.apply(tracked);
+      swap.undo(tracked);
+      boolean tabu = tabuUntil[swap.first()] > step || tabuUntil[swap.second()] > step;
+      if ((!tabu || cost < bestCost) && (chosen == null || cost < chosen.cost())) {
+        chosen = new Candidate(swap, cost);
       }
     }
-    if (bestCost < tracked.total()) {
-      tracked = new TrackedCost(problem, best);
+    return chosen;
+  }
+
+  // makes the swap, even a worse one, and blocks both students; true when it's a new best
+  private boolean take(Candidate chosen, int step) {
+    double cost = chosen.swap().apply(tracked);
+    tabuUntil[chosen.swap().first()] = step + tenure;
+    tabuUntil[chosen.swap().second()] = step + tenure;
+    if (cost < bestCost) {
+      best = tracked.grouping();
+      bestCost = cost;
+      return true;
     }
-    return new Outcome(tracked, evaluations, outOfBudget);
+    return false;
+  }
+
+  // often a member of a group paying a penalty, otherwise anyone
+  private int pickStudent() {
+    return random.nextDouble() < targetedShare ? tracked.memberOfCostlyGroup(random) : random.nextInt(problem.size());
   }
 
 }

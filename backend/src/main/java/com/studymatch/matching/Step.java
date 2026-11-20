@@ -1,0 +1,86 @@
+package com.studymatch.matching;
+
+// one change to a grouping that a search can try and take back: a swap, a move or a rotation
+sealed interface Step permits Step.Swap, Step.Move, Step.Rotation {
+
+  // within the sizes and nobody ends up with someone they're separated from
+  boolean allowed(MatchingProblem problem, TrackedCost tracked);
+
+  // makes the change and returns the new cost
+  double apply(TrackedCost tracked);
+
+  void undo(TrackedCost tracked);
+
+  // two students in different groups trade places; sizes don't change
+  record Swap(int first, int second) implements Step {
+
+    @Override
+    public boolean allowed(MatchingProblem problem, TrackedCost tracked) {
+      int firstGroup = tracked.groupOf(first);
+      int secondGroup = tracked.groupOf(second);
+      return firstGroup != secondGroup && tracked.canJoin(first, secondGroup, second)
+          && tracked.canJoin(second, firstGroup, first);
+    }
+
+    @Override
+    public double apply(TrackedCost tracked) {
+      return tracked.swap(first, second);
+    }
+
+    @Override
+    public void undo(TrackedCost tracked) {
+      tracked.swap(first, second);
+    }
+
+  }
+
+  // one student goes to another group, if both groups stay within min-max
+  record Move(int student, int from, int to) implements Step {
+
+    @Override
+    public boolean allowed(MatchingProblem problem, TrackedCost tracked) {
+      return from != to && tracked.size(from) - 1 >= problem.getMinSize()
+          && tracked.size(to) + 1 <= problem.getMaxSize() && tracked.canJoin(student, to, -1);
+    }
+
+    @Override
+    public double apply(TrackedCost tracked) {
+      return tracked.move(student, to);
+    }
+
+    @Override
+    public void undo(TrackedCost tracked) {
+      tracked.move(student, from);
+    }
+
+  }
+
+  // three students in three groups: first into second's group, second into third's, third into first's
+  record Rotation(int first, int second, int third) implements Step {
+
+    @Override
+    public boolean allowed(MatchingProblem problem, TrackedCost tracked) {
+      int firstGroup = tracked.groupOf(first);
+      int secondGroup = tracked.groupOf(second);
+      int thirdGroup = tracked.groupOf(third);
+      return firstGroup != secondGroup && thirdGroup != firstGroup && thirdGroup != secondGroup
+          && tracked.canJoin(first, secondGroup, second) && tracked.canJoin(second, thirdGroup, third)
+          && tracked.canJoin(third, firstGroup, first);
+    }
+
+    // two swaps in a row end in the rotation
+    @Override
+    public double apply(TrackedCost tracked) {
+      tracked.swap(first, second);
+      return tracked.swap(second, third);
+    }
+
+    @Override
+    public void undo(TrackedCost tracked) {
+      tracked.swap(second, third);
+      tracked.swap(first, second);
+    }
+
+  }
+
+}

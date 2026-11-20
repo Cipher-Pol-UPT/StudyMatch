@@ -38,38 +38,19 @@ public final class SimulatedAnnealingMatching implements MatchingAlgorithm {
     int failedTries = 0;
 
     while (!budget.isExhausted()) {
-      int student = random.nextInt(problem.size());
-      int from = current.groupOf(student);
-      int other = -1;
-      int to;
-
-      if (random.nextBoolean()) {
-        // swap with someone in another group
-        other = random.nextInt(problem.size());
-        to = current.groupOf(other);
-        if (to == from || !current.canJoin(student, to, other) || !current.canJoin(other, from, student)) {
-          if (++failedTries > MAX_FAILED_TRIES) {
-            break;
-          }
-          continue;
+      Step step = randomStep(problem, current, random);
+      if (!step.allowed(problem, current)) {
+        if (++failedTries > MAX_FAILED_TRIES) {
+          break;
         }
-      } else {
-        // move to another group, if both sizes stay in the range
-        to = random.nextInt(problem.getGroupCount());
-        if (to == from || current.size(from) - 1 < problem.getMinSize()
-            || current.size(to) + 1 > problem.getMaxSize() || !current.canJoin(student, to, -1)) {
-          if (++failedTries > MAX_FAILED_TRIES) {
-            break;
-          }
-          continue;
-        }
+        continue;
       }
       failedTries = 0;
       if (!budget.spend()) {
         break;
       }
 
-      double cost = other >= 0 ? current.swap(student, other) : current.move(student, to);
+      double cost = step.apply(current);
       double increase = cost - currentCost;
       if (increase <= 0 || random.nextDouble() < Math.exp(-increase / temperature(budget))) {
         currentCost = cost;
@@ -77,13 +58,20 @@ public final class SimulatedAnnealingMatching implements MatchingAlgorithm {
           best = current.grouping();
           bestCost = cost;
         }
-      } else if (other >= 0) {
-        current.swap(student, other);
       } else {
-        current.move(student, from);
+        step.undo(current);
       }
     }
     return best;
+  }
+
+  // half swaps with someone random, half moves to a random group
+  private static Step randomStep(MatchingProblem problem, TrackedCost current, Random random) {
+    int student = random.nextInt(problem.size());
+    if (random.nextBoolean()) {
+      return new Step.Swap(student, random.nextInt(problem.size()));
+    }
+    return new Step.Move(student, current.groupOf(student), random.nextInt(problem.getGroupCount()));
   }
 
   // cools geometrically from the start to the end temperature as the budget runs out
