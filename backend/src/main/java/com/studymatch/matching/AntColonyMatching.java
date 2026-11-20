@@ -21,6 +21,12 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   static final double MAX_PHEROMONE = 1;
   // rounds in a row where every ant hit a dead end before giving up
   static final int MAX_EMPTY_ROUNDS = 20;
+  // every this many rounds the best grouping so far leaves the pheromone instead of the round's best
+  static final int GLOBAL_BEST_EVERY = 5;
+  // rounds without a new best before the pheromone is reset and the colony explores again
+  static final int STAGNATION_ROUNDS = 20;
+  // share of local search swaps that start from a group paying a penalty, the rest are fully random
+  static final double TARGETED_SHARE = 0.5;
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;
@@ -42,6 +48,8 @@ public final class AntColonyMatching implements MatchingAlgorithm {
     Grouping best = null;
     double bestCost = Double.POSITIVE_INFINITY;
     int emptyRounds = 0;
+    int rounds = 0;
+    int roundsWithoutBetter = 0;
 
     while (!budget.isExhausted()) {
       Grouping roundBest = null;
@@ -72,8 +80,19 @@ public final class AntColonyMatching implements MatchingAlgorithm {
       if (roundBestCost < bestCost) {
         best = roundBest;
         bestCost = roundBestCost;
+        roundsWithoutBetter = 0;
+      } else {
+        roundsWithoutBetter++;
       }
-      updatePheromone(pheromone, roundBest, roundBestCost);
+
+      boolean fromBest = ++rounds % GLOBAL_BEST_EVERY == 0;
+      updatePheromone(pheromone, fromBest ? best : roundBest, fromBest ? bestCost : roundBestCost);
+      if (roundsWithoutBetter >= STAGNATION_ROUNDS) {
+        for (double[] row : pheromone) {
+          Arrays.fill(row, MAX_PHEROMONE);
+        }
+        roundsWithoutBetter = 0;
+      }
     }
     // the budget ran out before any ant finished
     return best != null ? best : greedy.solve(problem, budget, random);
@@ -157,7 +176,8 @@ public final class AntColonyMatching implements MatchingAlgorithm {
     TrackedCost tracked = new TrackedCost(problem, grouping);
     double cost = tracked.total();
     for (int step = 0; step < settings.localSearchSteps(); step++) {
-      int student = random.nextInt(problem.size());
+      int student = random.nextDouble() < TARGETED_SHARE ? fromCostlyGroup(tracked, random)
+          : random.nextInt(problem.size());
       int other = random.nextInt(problem.size());
       int from = tracked.groupOf(student);
       int to = tracked.groupOf(other);
@@ -175,6 +195,24 @@ public final class AntColonyMatching implements MatchingAlgorithm {
       }
     }
     return tracked;
+  }
+
+  // a member of a group picked with odds by its penalty, so the groups paying the most get worked on first
+  private static int fromCostlyGroup(TrackedCost tracked, Random random) {
+    double total = 0;
+    for (int group = 0; group < tracked.groupCount(); group++) {
+      total += tracked.penalty(group);
+    }
+    int chosen = random.nextInt(tracked.groupCount());
+    if (total > 0) {
+      double spin = random.nextDouble() * total;
+      for (int group = 0; group < tracked.groupCount() && spin >= 0; group++) {
+        spin -= tracked.penalty(group);
+        chosen = group;
+      }
+    }
+    List<Integer> members = tracked.members(chosen);
+    return members.get(random.nextInt(members.size()));
   }
 
   // everything evaporates a bit, then the round's best ant marks the pairs it put together
