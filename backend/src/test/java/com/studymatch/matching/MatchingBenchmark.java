@@ -61,9 +61,19 @@ class MatchingBenchmark {
   // annealing sometimes gets stuck on a class, so every class runs a few times: the average and the worst run count
   @Test
   void compareRobustness() throws IOException {
+    robustness(0.05, Path.of("target", "matching-benchmark-robustness.csv"));
+  }
+
+  // the same with tight constraints: 15% of the pairs separated, like a teacher who keeps many students apart
+  @Test
+  void compareHard() throws IOException {
+    robustness(0.15, Path.of("target", "matching-benchmark-hard.csv"));
+  }
+
+  private static void robustness(double separations, Path output) throws IOException {
     AntColonyMatching.Settings tuned = AntColonyMatching.DEFAULTS;
-    // the best of the third tuning round, with a local search that keeps some worse swaps like annealing
-    AntColonyMatching.Settings hybrid = tuned.withExtras(0.5, 10, 50, 2, 0.2);
+    // the best of the fourth tuning round, with a local search that keeps some worse swaps like annealing
+    AntColonyMatching.Settings hybrid = tuned.withExtras(0.5, 10, 50, 4, 0.2).withLocalSearchSteps(40_000);
     Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
     algorithms.put("annealing", new SimulatedAnnealingMatching());
     algorithms.put("ants", new AntColonyMatching());
@@ -75,7 +85,7 @@ class MatchingBenchmark {
     List<String> lines = new ArrayList<>(List.of("algorithm,class,run,cost"));
     Map<String, List<Double>> costs = new LinkedHashMap<>();
     for (long seed = 1; seed <= SEEDS; seed++) {
-      MatchingProblem problem = MatchingTestData.randomProblem(students, 0.05, seed, 3, 4, 5);
+      MatchingProblem problem = MatchingTestData.randomProblem(students, separations, seed, 3, 4, 5);
       for (int repeat = 1; repeat <= repeats; repeat++) {
         for (Map.Entry<String, MatchingAlgorithm> algorithm : algorithms.entrySet()) {
           MatchingBudget budget = MatchingBudget.cpuTime(Duration.ofSeconds(seconds));
@@ -86,9 +96,10 @@ class MatchingBenchmark {
         }
       }
     }
-    Files.write(Path.of("target", "matching-benchmark-robustness.csv"), lines);
+    Files.write(output, lines);
 
-    System.out.printf(Locale.ROOT, "%n%d students, %d s, %d runs per class%n", students, seconds, repeats);
+    System.out.printf(Locale.ROOT, "%n%d students, %.0f%% separated, %d s, %d runs per class%n", students,
+        separations * 100, seconds, repeats);
     for (Map.Entry<String, List<Double>> entry : costs.entrySet()) {
       List<Double> values = entry.getValue();
       StringBuilder perClass = new StringBuilder();
