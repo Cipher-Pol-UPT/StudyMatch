@@ -5,8 +5,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
-import com.studymatch.matching.MatchingProblem.Member;
-
 // ants build groupings and leave pheromone on pairs that worked well together, later ants follow it
 public final class AntColonyMatching implements MatchingAlgorithm {
 
@@ -75,27 +73,24 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   private static int[] build(MatchingProblem problem, double[][] pheromone, Random random) {
     int groups = problem.getGroupCount();
     int[] capacity = problem.groupSizes();
-    List<List<Integer>> members = new ArrayList<>();
+    List<GroupDraft> drafts = new ArrayList<>();
     for (int group = 0; group < groups; group++) {
-      members.add(new ArrayList<>());
+      drafts.add(new GroupDraft(problem));
     }
     int[] groupOf = new int[problem.size()];
+    double[] weights = new double[groups];
 
     for (int student : problem.placingOrder(random)) {
-      double[] weights = new double[groups];
       double total = 0;
       for (int group = 0; group < groups; group++) {
-        List<Integer> current = members.get(group);
-        if (current.size() >= capacity[group]
-            || current.stream().anyMatch(member -> problem.separated(student, member))) {
+        weights[group] = 0;
+        GroupDraft draft = drafts.get(group);
+        if (draft.size() >= capacity[group] || separatedFromAnyone(problem, student, draft.students())) {
           continue;
         }
-        List<Integer> joined = new ArrayList<>(current);
-        joined.add(student);
-        double increase = groupCost(problem, joined) - groupCost(problem, current);
-        double attraction = current.isEmpty() ? 1
-            : current.stream().mapToDouble(member -> pheromone[student][member]).average().orElseThrow();
-        weights[group] = Math.pow(attraction, PHEROMONE_POWER) * Math.pow(Math.exp(-increase), HEURISTIC_POWER);
+        double increase = draft.costWith(student) - draft.cost();
+        weights[group] = Math.pow(attraction(pheromone[student], draft.students()), PHEROMONE_POWER)
+            * Math.pow(Math.exp(-increase), HEURISTIC_POWER);
         total += weights[group];
       }
       if (total == 0) {
@@ -103,10 +98,31 @@ public final class AntColonyMatching implements MatchingAlgorithm {
       }
 
       int chosen = pick(weights, total, random);
-      members.get(chosen).add(student);
+      drafts.get(chosen).add(student);
       groupOf[student] = chosen;
     }
     return groupOf;
+  }
+
+  // the mean pheromone between the student and the group's members, 1 for an empty group
+  private static double attraction(double[] pheromone, List<Integer> members) {
+    if (members.isEmpty()) {
+      return 1;
+    }
+    double sum = 0;
+    for (int member : members) {
+      sum += pheromone[member];
+    }
+    return sum / members.size();
+  }
+
+  private static boolean separatedFromAnyone(MatchingProblem problem, int student, List<Integer> members) {
+    for (int member : members) {
+      if (problem.separated(student, member)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   // roulette wheel: each group's chance is its share of the total weight
@@ -164,11 +180,6 @@ public final class AntColonyMatching implements MatchingAlgorithm {
         pheromone[first][second] = Math.clamp(value, MIN_PHEROMONE, MAX_PHEROMONE);
       }
     }
-  }
-
-  private static double groupCost(MatchingProblem problem, List<Integer> students) {
-    List<Member> members = students.stream().map(problem::member).toList();
-    return MatchingCost.groupCost(problem, members);
   }
 
 }
