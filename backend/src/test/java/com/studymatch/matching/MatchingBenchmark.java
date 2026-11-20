@@ -40,7 +40,11 @@ class MatchingBenchmark {
   void compareParallel() throws IOException {
     Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
     algorithms.put("annealing x" + CORES, new ParallelRestarts(SimulatedAnnealingMatching::new, CORES));
-    algorithms.put("parallel ants", new AntColonyMatching(AntColonyMatching.DEFAULTS, true));
+    // one ant per core, so both use every core
+    AntColonyMatching.Settings tuned = AntColonyMatching.DEFAULTS;
+    AntColonyMatching.Settings onePerCore = new AntColonyMatching.Settings(CORES, tuned.pheromonePower(),
+        tuned.heuristicPower(), tuned.evaporation(), tuned.minPheromone(), tuned.localSearchSteps());
+    algorithms.put("parallel ants", new AntColonyMatching(onePerCore, true));
     compare(algorithms, true, Path.of("target", "matching-benchmark-parallel.csv"));
   }
 

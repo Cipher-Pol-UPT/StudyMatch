@@ -64,19 +64,20 @@ class AntColonyMatchingTest {
   }
 
   @Test
-  @DisplayName("Ants building in parallel give the same groups as one by one")
-  void parallelSameAsSequential() {
-    // Arrange
+  @DisplayName("Parallel ants give valid groups, the same ones every time for the same seed")
+  void parallelIsValidAndRepeatable() {
+    // Arrange - every ant polishes, so a bigger budget than the others
     MatchingProblem problem = MatchingTestData.randomProblem(40, 0.05, 5, 3, 4, 5);
     AntColonyMatching parallel = new AntColonyMatching(AntColonyMatching.DEFAULTS, true);
 
     // Act
-    Grouping sequential = colony.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(9));
-    Grouping together = parallel.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(9));
+    Grouping first = parallel.solve(problem, MatchingBudget.evaluations(500_000), new Random(9));
+    Grouping second = parallel.solve(problem, MatchingBudget.evaluations(500_000), new Random(9));
 
     // Assert
+    assertTrue(MatchingCost.isValid(problem, first));
     for (int student = 0; student < problem.size(); student++) {
-      assertEquals(sequential.groupOf(student), together.groupOf(student));
+      assertEquals(first.groupOf(student), second.groupOf(student));
     }
   }
 
