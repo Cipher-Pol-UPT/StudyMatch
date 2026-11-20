@@ -35,6 +35,8 @@ public final class MatchingProblem {
 
   private final List<Member> members;
   private final List<int[]> separations;
+  // separated[a][b] is true when the teacher wants a and b apart
+  private final boolean[][] separated;
   private final int minSize;
   private final int optimalSize;
   private final int maxSize;
@@ -48,6 +50,11 @@ public final class MatchingProblem {
     }
     this.members = List.copyOf(members);
     this.separations = List.copyOf(separations);
+    this.separated = new boolean[members.size()][members.size()];
+    for (int[] pair : separations) {
+      separated[pair[0]][pair[1]] = true;
+      separated[pair[1]][pair[0]] = true;
+    }
     this.minSize = minSize;
     this.optimalSize = optimalSize;
     this.maxSize = maxSize;
@@ -98,6 +105,18 @@ public final class MatchingProblem {
 
   public List<int[]> getSeparations() {
     return separations;
+  }
+
+  public boolean separated(int first, int second) {
+    return separated[first][second];
+  }
+
+  public int separationCount(int student) {
+    int count = 0;
+    for (boolean apart : separated[student]) {
+      count += apart ? 1 : 0;
+    }
+    return count;
   }
 
   public int getMinSize() {
