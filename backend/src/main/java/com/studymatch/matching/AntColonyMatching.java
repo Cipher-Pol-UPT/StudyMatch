@@ -1,0 +1,143 @@
+package com.studymatch.matching;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
+
+import com.studymatch.matching.MatchingProblem.Member;
+
+// ants build groupings and leave pheromone on pairs that worked well together, later ants follow it
+public final class AntColonyMatching implements MatchingAlgorithm {
+
+  static final int ANTS = 10;
+  // how much the pheromone and the cost increase weigh when an ant picks a group
+  static final double PHEROMONE_POWER = 1;
+  static final double HEURISTIC_POWER = 2;
+  static final double EVAPORATION = 0.1;
+  // MAX-MIN: pheromone stays in this range, so one early lucky grouping can't take over
+  static final double MIN_PHEROMONE = 0.01;
+  static final double MAX_PHEROMONE = 1;
+  // rounds in a row where every ant hit a dead end before giving up
+  static final int MAX_EMPTY_ROUNDS = 20;
+
+  private final GreedyMatching greedy = new GreedyMatching();
+
+  @Override
+  public Grouping solve(MatchingProblem problem, MatchingBudget budget, Random random) {
+    double[][] pheromone = new double[problem.size()][problem.size()];
+    for (double[] row : pheromone) {
+      Arrays.fill(row, MAX_PHEROMONE);
+    }
+    Grouping best = null;
+    double bestCost = Double.POSITIVE_INFINITY;
+    int emptyRounds = 0;
+
+    while (!budget.isExhausted()) {
+      Grouping roundBest = null;
+      double roundBestCost = Double.POSITIVE_INFINITY;
+      for (int ant = 0; ant < ANTS && !budget.isExhausted(); ant++) {
+        int[] groupOf = build(problem, pheromone, random);
+        if (groupOf == null || !budget.spend()) {
+          continue;
+        }
+        Grouping grouping = new Grouping(groupOf, problem.getGroupCount());
+        double cost = MatchingCost.cost(problem, grouping);
+        if (cost < roundBestCost) {
+          roundBest = grouping;
+          roundBestCost = cost;
+        }
+      }
+
+      if (roundBest == null) {
+        if (++emptyRounds >= MAX_EMPTY_ROUNDS) {
+          throw new IllegalStateException("the separations leave no valid grouping");
+        }
+        continue;
+      }
+      emptyRounds = 0;
+      if (roundBestCost < bestCost) {
+        best = roundBest;
+        bestCost = roundBestCost;
+      }
+      updatePheromone(pheromone, roundBest, roundBestCost);
+    }
+    // the budget ran out before any ant finished
+    return best != null ? best : greedy.solve(problem, budget, random);
+  }
+
+  // one ant: each student goes to a group picked at random, likelier where the pheromone is high and the cost low
+  private static int[] build(MatchingProblem problem, double[][] pheromone, Random random) {
+    int groups = problem.getGroupCount();
+    int[] capacity = problem.groupSizes();
+    List<List<Integer>> members = new ArrayList<>();
+    for (int group = 0; group < groups; group++) {
+      members.add(new ArrayList<>());
+    }
+    int[] groupOf = new int[problem.size()];
+
+    for (int student : problem.placingOrder(random)) {
+      double[] weights = new double[groups];
+      double total = 0;
+      for (int group = 0; group < groups; group++) {
+        List<Integer> current = members.get(group);
+        if (current.size() >= capacity[group]
+            || current.stream().anyMatch(member -> problem.separated(student, member))) {
+          continue;
+        }
+        List<Integer> joined = new ArrayList<>(current);
+        joined.add(student);
+        double increase = groupCost(problem, joined) - groupCost(problem, current);
+        double attraction = current.isEmpty() ? 1
+            : current.stream().mapToDouble(member -> pheromone[student][member]).average().orElseThrow();
+        weights[group] = Math.pow(attraction, PHEROMONE_POWER) * Math.pow(Math.exp(-increase), HEURISTIC_POWER);
+        total += weights[group];
+      }
+      if (total == 0) {
+        return null;
+      }
+
+      int chosen = pick(weights, total, random);
+      members.get(chosen).add(student);
+      groupOf[student] = chosen;
+    }
+    return groupOf;
+  }
+
+  // roulette wheel: each group's chance is its share of the total weight
+  private static int pick(double[] weights, double total, Random random) {
+    double spin = random.nextDouble() * total;
+    int last = -1;
+    for (int group = 0; group < weights.length; group++) {
+      if (weights[group] == 0) {
+        continue;
+      }
+      last = group;
+      spin -= weights[group];
+      if (spin < 0) {
+        return group;
+      }
+    }
+    return last;
+  }
+
+  // everything evaporates a bit, then the round's best ant marks the pairs it put together
+  private static void updatePheromone(double[][] pheromone, Grouping best, double cost) {
+    double deposit = 1 / (1 + cost);
+    for (int first = 0; first < pheromone.length; first++) {
+      for (int second = 0; second < pheromone.length; second++) {
+        double value = pheromone[first][second] * (1 - EVAPORATION);
+        if (first != second && best.groupOf(first) == best.groupOf(second)) {
+          value += deposit;
+        }
+        pheromone[first][second] = Math.clamp(value, MIN_PHEROMONE, MAX_PHEROMONE);
+      }
+    }
+  }
+
+  private static double groupCost(MatchingProblem problem, List<Integer> students) {
+    List<Member> members = students.stream().map(problem::member).toList();
+    return MatchingCost.groupCost(problem, members);
+  }
+
+}
