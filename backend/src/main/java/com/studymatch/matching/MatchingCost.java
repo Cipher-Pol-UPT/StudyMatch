@@ -138,11 +138,11 @@ public final class MatchingCost {
     return (int) members.stream().filter(member -> member.has(flag)).count();
   }
 
-  private static double[] traitValues(List<Member> members, int trait) {
+  static double[] traitValues(List<Member> members, int trait) {
     return members.stream().mapToDouble(member -> member.traits()[trait]).toArray();
   }
 
-  private static double[] levels(List<Member> members) {
+  static double[] levels(List<Member> members) {
     return members.stream().filter(Member::hasLevel).mapToDouble(Member::level).toArray();
   }
 
@@ -150,7 +150,7 @@ public final class MatchingCost {
     return value * value;
   }
 
-  private static double mean(double[] values) {
+  static double mean(double[] values) {
     double sum = 0;
     for (double value : values) {
       sum += value;
@@ -158,7 +158,7 @@ public final class MatchingCost {
     return values.length == 0 ? 0 : sum / values.length;
   }
 
-  private static double variance(double[] values) {
+  static double variance(double[] values) {
     double mean = mean(values);
     double sum = 0;
     for (double value : values) {
@@ -167,7 +167,7 @@ public final class MatchingCost {
     return values.length == 0 ? 0 : sum / values.length;
   }
 
-  private static double standardDeviation(double[] values) {
+  static double standardDeviation(double[] values) {
     return Math.sqrt(variance(values));
   }
 
