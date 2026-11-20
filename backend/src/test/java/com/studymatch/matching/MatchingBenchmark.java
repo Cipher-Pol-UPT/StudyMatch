@@ -71,16 +71,16 @@ class MatchingBenchmark {
   }
 
   private static void robustness(double separations, Path output) throws IOException {
-    AntColonyMatching.Settings tuned = AntColonyMatching.DEFAULTS;
-    // the best of the fourth tuning round, with a local search that keeps some worse swaps like annealing
-    AntColonyMatching.Settings hybrid = tuned.withExtras(0.5, 10, 50, 4, 0.2).withLocalSearchSteps(40_000);
+    // pure ACO: the best of the third tuning round without a local search temperature
+    AntColonyMatching.Settings pure = new AntColonyMatching.Settings(10, 1, 1, 0.2, 0.01, 10, 20, 1, 0,
+        new LocalSearch.Settings(20_000, 0, 0.25, 0, 0, 0, 20));
+    // tabu as the ants' local search, with the sample size that made tabu work on its own
+    AntColonyMatching.Settings withTabu = pure.withLocalSearch(pure.localSearch().withTabu(5, 1_000)
+        .withSteps(100_000));
     Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
     algorithms.put("annealing", new SimulatedAnnealingMatching());
-    algorithms.put("ants", new AntColonyMatching());
-    algorithms.put("ants, hybrid", new AntColonyMatching(hybrid));
-    // tabu as the ants' local search, with the sample size that made tabu work on its own
-    AntColonyMatching.Settings withTabu = tuned.withNewMoves(5, 0, 0).withTabuSample(1_000)
-        .withLocalSearchSteps(100_000);
+    algorithms.put("ants", new AntColonyMatching(pure));
+    algorithms.put("ants, hybrid", new AntColonyMatching());
     algorithms.put("ants + tabu", new AntColonyMatching(withTabu));
     algorithms.put("tabu search", new TabuSearchMatching());
     int students = 80;

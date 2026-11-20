@@ -99,8 +99,9 @@ class AntColonyMatchingTest {
   void localSearchVariantsAreValid(int tenure, double rotations, double localFade) {
     // Arrange - 10% separated, so the separation checks of each variant get used
     MatchingProblem problem = MatchingTestData.randomProblem(40, 0.1, 6, 3, 4, 5);
-    AntColonyMatching variant = new AntColonyMatching(
-        AntColonyMatching.DEFAULTS.withNewMoves(tenure, rotations, localFade).withLocalSearchSteps(2_000));
+    AntColonyMatching.Settings defaults = AntColonyMatching.DEFAULTS;
+    AntColonyMatching variant = new AntColonyMatching(defaults.withLocalEvaporation(localFade).withLocalSearch(
+        defaults.localSearch().withTabu(tenure, 20).withRotationShare(rotations).withSteps(2_000)));
 
     // Act
     Grouping grouping = variant.solve(problem, MatchingBudget.evaluations(20_000), new Random(6));

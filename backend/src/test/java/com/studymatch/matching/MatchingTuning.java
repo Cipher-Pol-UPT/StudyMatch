@@ -25,11 +25,29 @@ class MatchingTuning {
   private record Result(String settings, double cost) {
   }
 
+  // the settings each round started from, so every round can be run again as it was
+  private static final AntColonyMatching.Settings AFTER_ROUND_TWO = colony(10, 1, 1, 0.2, 5, 20, 0,
+      localSearch(20_000, 0.5, 0));
+  private static final AntColonyMatching.Settings PURE_AFTER_ROUND_THREE = colony(10, 1, 1, 0.2, 10, 20, 1,
+      localSearch(20_000, 0.25, 0));
+
+  private static AntColonyMatching.Settings colony(int ants, double pheromonePower, double heuristicPower,
+      double evaporation, int globalBestEvery, int stagnationRounds, double fairnessWeight,
+      LocalSearch.Settings localSearch) {
+    return new AntColonyMatching.Settings(ants, pheromonePower, heuristicPower, evaporation, 0.01, globalBestEvery,
+        stagnationRounds, fairnessWeight, 0, localSearch);
+  }
+
+  // swaps only, no rotations, no tabu
+  private static LocalSearch.Settings localSearch(int steps, double targetedShare, double temperature) {
+    return new LocalSearch.Settings(steps, 0, targetedShare, temperature, 0, 0, 20);
+  }
+
   @Test
   void tuneAnts() {
-    // the defaults, then random picks from the grid
+    // the first defaults, then random picks from the grid
     Set<AntColonyMatching.Settings> candidates = new LinkedHashSet<>();
-    candidates.add(AntColonyMatching.DEFAULTS);
+    candidates.add(colony(10, 1, 2, 0.1, 5, 20, 0, localSearch(200, 0.5, 0)));
     Random random = new Random(2026);
     int[] ants = { 5, 10, 20 };
     double[] pheromonePowers = { 1, 2 };
@@ -37,10 +55,9 @@ class MatchingTuning {
     double[] evaporations = { 0.05, 0.1, 0.2 };
     int[] localSearchSteps = { 200, 1_000, 5_000 };
     while (candidates.size() < ANT_SAMPLES) {
-      candidates.add(new AntColonyMatching.Settings(ants[random.nextInt(ants.length)],
-          pheromonePowers[random.nextInt(pheromonePowers.length)],
+      candidates.add(colony(ants[random.nextInt(ants.length)], pheromonePowers[random.nextInt(pheromonePowers.length)],
           heuristicPowers[random.nextInt(heuristicPowers.length)], evaporations[random.nextInt(evaporations.length)],
-          0.01, localSearchSteps[random.nextInt(localSearchSteps.length)], 0, 0.5, 5, 20, 0, 0, 0, 0, 0, 20));
+          5, 20, 0, localSearch(localSearchSteps[random.nextInt(localSearchSteps.length)], 0.5, 0)));
     }
 
     List<Result> results = new ArrayList<>();
@@ -53,14 +70,12 @@ class MatchingTuning {
   // second round: the first one's best used the longest local search tried, so try longer on its top three
   @Test
   void tuneAntLocalSearch() {
-    List<AntColonyMatching.Settings> top = List.of(
-        new AntColonyMatching.Settings(5, 2, 1, 0.2, 0.01, 0, 0, 0.5, 5, 20, 0, 0, 0, 0, 0, 20),
-        new AntColonyMatching.Settings(10, 1, 2, 0.05, 0.01, 0, 0, 0.5, 5, 20, 0, 0, 0, 0, 0, 20),
-        new AntColonyMatching.Settings(10, 1, 1, 0.2, 0.01, 0, 0, 0.5, 5, 20, 0, 0, 0, 0, 0, 20));
+    List<AntColonyMatching.Settings> top = List.of(colony(5, 2, 1, 0.2, 5, 20, 0, localSearch(0, 0.5, 0)),
+        colony(10, 1, 2, 0.05, 5, 20, 0, localSearch(0, 0.5, 0)), colony(10, 1, 1, 0.2, 5, 20, 0, localSearch(0, 0.5, 0)));
     List<Result> results = new ArrayList<>();
     for (AntColonyMatching.Settings base : top) {
       for (int steps : new int[] { 5_000, 10_000, 20_000, 50_000 }) {
-        AntColonyMatching.Settings settings = base.withLocalSearchSteps(steps);
+        AntColonyMatching.Settings settings = base.withLocalSearch(base.localSearch().withSteps(steps));
         results.add(new Result(settings.toString(), averageCost(() -> new AntColonyMatching(settings))));
       }
     }
@@ -71,7 +86,7 @@ class MatchingTuning {
   @Test
   void tuneAntExtras() {
     Set<AntColonyMatching.Settings> candidates = new LinkedHashSet<>();
-    candidates.add(AntColonyMatching.DEFAULTS);
+    candidates.add(AFTER_ROUND_TWO);
     Random random = new Random(2027);
     double[] targeted = { 0.25, 0.5, 0.75 };
     int[] globalBest = { 2, 5, 10 };
@@ -79,9 +94,12 @@ class MatchingTuning {
     double[] fairness = { 0, 0.5, 1, 2 };
     double[] temperatures = { 0, 0.05, 0.2 };
     while (candidates.size() < 15) {
-      candidates.add(AntColonyMatching.DEFAULTS.withExtras(targeted[random.nextInt(targeted.length)],
-          globalBest[random.nextInt(globalBest.length)], stagnation[random.nextInt(stagnation.length)],
-          fairness[random.nextInt(fairness.length)], temperatures[random.nextInt(temperatures.length)]));
+      LocalSearch.Settings search = AFTER_ROUND_TWO.localSearch()
+          .withTargetedShare(targeted[random.nextInt(targeted.length)]);
+      candidates.add(AFTER_ROUND_TWO
+          .withSchedule(globalBest[random.nextInt(globalBest.length)], stagnation[random.nextInt(stagnation.length)])
+          .withFairnessWeight(fairness[random.nextInt(fairness.length)])
+          .withLocalSearch(search.withTemperature(temperatures[random.nextInt(temperatures.length)])));
     }
 
     List<Result> results = new ArrayList<>();
@@ -94,13 +112,13 @@ class MatchingTuning {
   // fourth round: the hybrid's best temperature and fairness were the largest tried, so go further
   @Test
   void tuneAntHybrid() {
-    AntColonyMatching.Settings base = AntColonyMatching.DEFAULTS.withExtras(0.5, 10, 50, 2, 0.2);
+    AntColonyMatching.Settings base = colony(10, 1, 1, 0.2, 10, 50, 2, localSearch(20_000, 0.5, 0.2));
     List<Result> results = new ArrayList<>();
     for (double temperature : new double[] { 0.2, 0.5, 1.0 }) {
       for (double fairness : new double[] { 2, 4 }) {
         for (int steps : new int[] { 20_000, 40_000 }) {
-          AntColonyMatching.Settings settings = base.withExtras(base.targetedShare(), base.globalBestEvery(),
-              base.stagnationRounds(), fairness, temperature).withLocalSearchSteps(steps);
+          AntColonyMatching.Settings settings = base.withFairnessWeight(fairness)
+              .withLocalSearch(base.localSearch().withTemperature(temperature).withSteps(steps));
           results.add(new Result(settings.toString(), averageCost(() -> new AntColonyMatching(settings))));
         }
       }
@@ -111,22 +129,25 @@ class MatchingTuning {
   // fifth round: tabu search, three way rotations and Ant Colony System fading, alone and together
   @Test
   void tuneAntNewMoves() {
-    AntColonyMatching.Settings pure = AntColonyMatching.DEFAULTS;
+    AntColonyMatching.Settings pure = PURE_AFTER_ROUND_THREE;
+    LocalSearch.Settings search = pure.localSearch();
     Map<String, AntColonyMatching.Settings> candidates = new LinkedHashMap<>();
-    candidates.put("pure ACO (defaults)", pure);
-    candidates.put("hybrid (round 4)", pure.withExtras(0.5, 10, 50, 4, 0.2).withLocalSearchSteps(40_000));
+    candidates.put("pure ACO (after round 3)", pure);
+    candidates.put("hybrid (round 4)", AntColonyMatching.DEFAULTS);
     for (int tenure : new int[] { 5, 10, 20 }) {
-      candidates.put("tabu " + tenure, pure.withNewMoves(tenure, 0, 0));
+      candidates.put("tabu " + tenure, pure.withLocalSearch(search.withTabu(tenure, 20)));
     }
     for (double rotations : new double[] { 0.25, 0.5 }) {
-      candidates.put("rotations " + rotations, pure.withNewMoves(0, rotations, 0));
+      candidates.put("rotations " + rotations, pure.withLocalSearch(search.withRotationShare(rotations)));
     }
     for (double fade : new double[] { 0.05, 0.1 }) {
-      candidates.put("local fading " + fade, pure.withNewMoves(0, 0, fade));
+      candidates.put("local fading " + fade, pure.withLocalEvaporation(fade));
     }
-    candidates.put("tabu 10 + rotations 0.25", pure.withNewMoves(10, 0.25, 0));
-    candidates.put("tabu 10 + fading 0.1", pure.withNewMoves(10, 0, 0.1));
-    candidates.put("tabu 10 + rotations 0.25 + fading 0.1", pure.withNewMoves(10, 0.25, 0.1));
+    candidates.put("tabu 10 + rotations 0.25",
+        pure.withLocalSearch(search.withTabu(10, 20).withRotationShare(0.25)));
+    candidates.put("tabu 10 + fading 0.1", pure.withLocalSearch(search.withTabu(10, 20)).withLocalEvaporation(0.1));
+    candidates.put("tabu 10 + rotations 0.25 + fading 0.1",
+        pure.withLocalSearch(search.withTabu(10, 20).withRotationShare(0.25)).withLocalEvaporation(0.1));
 
     List<Result> results = new ArrayList<>();
     for (Map.Entry<String, AntColonyMatching.Settings> candidate : candidates.entrySet()) {
