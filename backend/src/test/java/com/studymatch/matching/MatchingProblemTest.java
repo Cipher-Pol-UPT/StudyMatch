@@ -1,7 +1,9 @@
 package com.studymatch.matching;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -69,6 +71,23 @@ class MatchingProblemTest {
     String sorted = Arrays.stream(sizes).boxed().sorted(Collections.reverseOrder()).map(String::valueOf)
         .collect(Collectors.joining(" "));
     assertEquals(expected, sorted);
+  }
+
+  @Test
+  @DisplayName("A separation works both ways and is counted for both students")
+  void separationsBothWays() {
+    // Arrange
+    Member member = new Member(new double[MatchingProblem.TRAITS], Double.NaN, 1, 0);
+    List<int[]> separations = List.of(new int[] { 0, 1 }, new int[] { 0, 2 });
+
+    // Act
+    MatchingProblem problem = new MatchingProblem(Collections.nCopies(4, member), separations, 2, 2, 2);
+
+    // Assert
+    assertTrue(problem.separated(1, 0));
+    assertFalse(problem.separated(1, 2));
+    assertEquals(2, problem.separationCount(0));
+    assertEquals(0, problem.separationCount(3));
   }
 
   @Test
