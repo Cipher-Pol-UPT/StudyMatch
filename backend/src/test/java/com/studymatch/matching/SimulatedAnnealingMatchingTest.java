@@ -24,7 +24,7 @@ class SimulatedAnnealingMatchingTest {
     MatchingProblem problem = MatchingTestData.randomProblem(students, 0.05, seed, 3, 4, 5);
 
     // Act
-    Grouping grouping = annealing.solve(problem, BUDGET, new Random(seed));
+    Grouping grouping = annealing.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(seed));
 
     // Assert
     assertTrue(MatchingCost.isValid(problem, grouping));
@@ -37,8 +37,8 @@ class SimulatedAnnealingMatchingTest {
     MatchingProblem problem = MatchingTestData.randomProblem(30, 0.05, 7, 3, 4, 5);
 
     // Act
-    Grouping first = annealing.solve(problem, BUDGET, new Random(42));
-    Grouping second = annealing.solve(problem, BUDGET, new Random(42));
+    Grouping first = annealing.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(42));
+    Grouping second = annealing.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(42));
 
     // Assert
     for (int student = 0; student < problem.size(); student++) {
@@ -52,10 +52,10 @@ class SimulatedAnnealingMatchingTest {
   void neverWorseThanGreedy(long seed) {
     // Arrange
     MatchingProblem problem = MatchingTestData.randomProblem(30, 0.05, seed, 3, 4, 5);
-    Grouping start = new GreedyMatching().solve(problem, BUDGET, new Random(seed));
+    Grouping start = new GreedyMatching().solve(problem, MatchingBudget.evaluations(BUDGET), new Random(seed));
 
     // Act - the same seed, so annealing starts from that same greedy grouping
-    Grouping result = annealing.solve(problem, BUDGET, new Random(seed));
+    Grouping result = annealing.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(seed));
 
     // Assert
     assertTrue(MatchingCost.cost(problem, result) <= MatchingCost.cost(problem, start));

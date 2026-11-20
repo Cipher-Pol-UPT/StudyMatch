@@ -26,7 +26,7 @@ class GreedyMatchingTest {
     MatchingProblem problem = MatchingTestData.randomProblem(students, 0.05, seed, 3, 4, 5);
 
     // Act
-    Grouping grouping = greedy.solve(problem, BUDGET, new Random(seed));
+    Grouping grouping = greedy.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(seed));
 
     // Assert
     assertEquals(problem.getGroupCount(), grouping.groupCount());
@@ -40,8 +40,8 @@ class GreedyMatchingTest {
     MatchingProblem problem = MatchingTestData.randomProblem(30, 0.05, 7, 3, 4, 5);
 
     // Act
-    Grouping first = greedy.solve(problem, BUDGET, new Random(42));
-    Grouping second = greedy.solve(problem, BUDGET, new Random(42));
+    Grouping first = greedy.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(42));
+    Grouping second = greedy.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(42));
 
     // Assert
     for (int student = 0; student < problem.size(); student++) {
@@ -59,7 +59,7 @@ class GreedyMatchingTest {
         List.of(new int[] { 0, 1 }, new int[] { 0, 2 }, new int[] { 0, 3 }), 2, 2, 2);
 
     // Act + Assert
-    assertThrows(IllegalStateException.class, () -> greedy.solve(problem, BUDGET, new Random(1)));
+    assertThrows(IllegalStateException.class, () -> greedy.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(1)));
   }
 
 }
