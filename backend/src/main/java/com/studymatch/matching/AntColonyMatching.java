@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.util.stream.IntStream;
 
 // ants build groupings and leave pheromone on pairs that worked well together, later ants follow it
 public final class AntColonyMatching implements MatchingAlgorithm {
@@ -30,17 +31,28 @@ public final class AntColonyMatching implements MatchingAlgorithm {
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;
+  // the ants of a round build at the same time on different cores
+  private final boolean parallel;
 
   public AntColonyMatching() {
-    this(DEFAULTS);
+    this(DEFAULTS, false);
   }
 
   public AntColonyMatching(Settings settings) {
+    this(settings, false);
+  }
+
+  public AntColonyMatching(Settings settings, boolean parallel) {
     this.settings = settings;
+    this.parallel = parallel;
   }
 
   @Override
   public Grouping solve(MatchingProblem problem, MatchingBudget budget, Random random) {
+    // processor time only counts this thread, the other cores would work for free
+    if (parallel && budget.isCpuTime()) {
+      throw new IllegalStateException("parallel ants are measured on the clock, not on processor time");
+    }
     double[][] pheromone = new double[problem.size()][problem.size()];
     for (double[] row : pheromone) {
       Arrays.fill(row, MAX_PHEROMONE);
@@ -52,18 +64,31 @@ public final class AntColonyMatching implements MatchingAlgorithm {
     int roundsWithoutBetter = 0;
 
     while (!budget.isExhausted()) {
+      // one seed per ant drawn first, so running them in parallel gives the same groups
+      long[] seeds = random.longs(settings.ants()).toArray();
+      IntStream ants = IntStream.range(0, settings.ants());
+      List<Grouping> built = (parallel ? ants.parallel() : ants)
+          .mapToObj(ant -> build(problem, pheromone, new Random(seeds[ant])))
+          .map(groupOf -> groupOf == null ? null : new Grouping(groupOf, problem.getGroupCount()))
+          .toList();
+      IntStream scoring = IntStream.range(0, built.size());
+      double[] costs = (parallel ? scoring.parallel() : scoring)
+          .mapToDouble(ant -> built.get(ant) == null ? Double.POSITIVE_INFINITY
+              : new TrackedCost(problem, built.get(ant)).total())
+          .toArray();
+
       Grouping roundBest = null;
       double roundBestCost = Double.POSITIVE_INFINITY;
-      for (int ant = 0; ant < settings.ants() && !budget.isExhausted(); ant++) {
-        int[] groupOf = build(problem, pheromone, random);
-        if (groupOf == null || !budget.spend()) {
+      for (int ant = 0; ant < built.size(); ant++) {
+        if (built.get(ant) == null) {
           continue;
         }
-        Grouping grouping = new Grouping(groupOf, problem.getGroupCount());
-        double cost = new TrackedCost(problem, grouping).total();
-        if (cost < roundBestCost) {
-          roundBest = grouping;
-          roundBestCost = cost;
+        if (!budget.spend()) {
+          break;
+        }
+        if (costs[ant] < roundBestCost) {
+          roundBest = built.get(ant);
+          roundBestCost = costs[ant];
         }
       }
 
