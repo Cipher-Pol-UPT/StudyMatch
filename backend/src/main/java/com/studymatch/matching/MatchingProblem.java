@@ -134,6 +134,23 @@ public final class MatchingProblem {
     return order;
   }
 
+  // fills the groups in this order up to their planned sizes, so the sizes are always valid
+  public int[] fill(int[] order) {
+    int[] sizes = groupSizes();
+    int[] groupOf = new int[order.length];
+    int group = 0;
+    int filled = 0;
+    for (int student : order) {
+      if (filled == sizes[group]) {
+        group++;
+        filled = 0;
+      }
+      groupOf[student] = group;
+      filled++;
+    }
+    return groupOf;
+  }
+
   public int getMinSize() {
     return minSize;
   }

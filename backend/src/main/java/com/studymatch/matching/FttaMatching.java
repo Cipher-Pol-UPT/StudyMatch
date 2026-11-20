@@ -1,13 +1,11 @@
 package com.studymatch.matching;
 
-import static com.studymatch.matching.MatchingCost.canJoin;
-
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
+import java.util.stream.IntStream;
 
 // FTTA's three training phases on random keys: each player is a number per student, sorting them gives the groups
 public final class FttaMatching implements MatchingAlgorithm {
@@ -45,7 +43,7 @@ public final class FttaMatching implements MatchingAlgorithm {
     }
 
     Grouping best = new Grouping(squad.decode(squad.player(squad.star())), problem.getGroupCount());
-    repair(problem, best, random);
+    SeparationRepair.repair(problem, best, random);
     return MatchingCost.isValid(problem, best) ? best : greedy.solve(problem, budget, random);
   }
 
@@ -102,47 +100,17 @@ public final class FttaMatching implements MatchingAlgorithm {
     return moved;
   }
 
-  // swaps one of each separated pair out of the group, if somewhere takes them without breaking another
-  private static void repair(MatchingProblem problem, Grouping grouping, Random random) {
-    for (int round = 0; round < problem.getSeparations().size(); round++) {
-      int[] broken = problem.getSeparations().stream()
-          .filter(pair -> grouping.groupOf(pair[0]) == grouping.groupOf(pair[1]))
-          .findFirst().orElse(null);
-      if (broken == null) {
-        return;
-      }
-      int student = broken[0];
-      int from = grouping.groupOf(student);
-      int start = random.nextInt(problem.size());
-      boolean fixed = false;
-      for (int i = 0; i < problem.size() && !fixed; i++) {
-        int other = (start + i) % problem.size();
-        int to = grouping.groupOf(other);
-        if (to != from && canJoin(problem, grouping, student, to, other)
-            && canJoin(problem, grouping, other, from, student)) {
-          grouping.swap(student, other);
-          fixed = true;
-        }
-      }
-      if (!fixed) {
-        return;
-      }
-    }
-  }
-
   // the players and their scores; a new position is only kept if it scores better
   private static final class Squad {
 
     private final MatchingProblem problem;
     private final MatchingBudget budget;
-    private final int[] sizes;
     private final List<double[]> players = new ArrayList<>();
     private final List<Double> scores = new ArrayList<>();
 
     Squad(MatchingProblem problem, MatchingBudget budget) {
       this.problem = problem;
       this.budget = budget;
-      this.sizes = problem.groupSizes();
     }
 
     // false once the budget is gone
@@ -190,33 +158,16 @@ public final class FttaMatching implements MatchingAlgorithm {
       return star;
     }
 
-    // sort the students by their number, then fill the groups in that order up to their planned sizes
+    // sort the students by their number, then fill the groups in that order
     int[] decode(double[] keys) {
-      Integer[] order = new Integer[keys.length];
-      for (int student = 0; student < keys.length; student++) {
-        order[student] = student;
-      }
-      Arrays.sort(order, Comparator.comparingDouble(student -> keys[student]));
-
-      int[] groupOf = new int[keys.length];
-      int group = 0;
-      int filled = 0;
-      for (int student : order) {
-        if (filled == sizes[group]) {
-          group++;
-          filled = 0;
-        }
-        groupOf[student] = group;
-        filled++;
-      }
-      return groupOf;
+      int[] order = IntStream.range(0, keys.length).boxed()
+          .sorted(Comparator.comparingDouble(student -> keys[student])).mapToInt(Integer::intValue).toArray();
+      return problem.fill(order);
     }
 
     private double evaluate(double[] keys) {
       Grouping grouping = new Grouping(decode(keys), problem.getGroupCount());
-      long broken = problem.getSeparations().stream()
-          .filter(pair -> grouping.groupOf(pair[0]) == grouping.groupOf(pair[1])).count();
-      return MatchingCost.cost(problem, grouping) + SEPARATION_PENALTY * broken;
+      return MatchingCost.cost(problem, grouping) + SEPARATION_PENALTY * SeparationRepair.broken(problem, grouping);
     }
 
   }
