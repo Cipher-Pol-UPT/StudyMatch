@@ -1,7 +1,11 @@
 package com.studymatch.matching;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 
 // one pool of students for group matching, as plain arrays: a student is just their index
 public final class MatchingProblem {
@@ -117,6 +121,17 @@ public final class MatchingProblem {
       count += apart ? 1 : 0;
     }
     return count;
+  }
+
+  // most separations first, they're the hardest to place late; random among equals
+  public List<Integer> placingOrder(Random random) {
+    List<Integer> order = new ArrayList<>();
+    for (int student = 0; student < size(); student++) {
+      order.add(student);
+    }
+    Collections.shuffle(order, random);
+    order.sort(Comparator.comparingInt((Integer student) -> separationCount(student)).reversed());
+    return order;
   }
 
   public int getMinSize() {

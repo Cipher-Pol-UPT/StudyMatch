@@ -1,8 +1,6 @@
 package com.studymatch.matching;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
@@ -36,7 +34,7 @@ public final class GreedyMatching implements MatchingAlgorithm {
     }
     int[] groupOf = new int[problem.size()];
 
-    for (int student : placingOrder(problem, random)) {
+    for (int student : problem.placingOrder(random)) {
       int best = -1;
       double bestIncrease = Double.POSITIVE_INFINITY;
       int start = random.nextInt(groups);
@@ -62,17 +60,6 @@ public final class GreedyMatching implements MatchingAlgorithm {
       groupOf[student] = best;
     }
     return groupOf;
-  }
-
-  // most separations first, they're the hardest to place late; random among equals
-  private static List<Integer> placingOrder(MatchingProblem problem, Random random) {
-    List<Integer> order = new ArrayList<>();
-    for (int student = 0; student < problem.size(); student++) {
-      order.add(student);
-    }
-    Collections.shuffle(order, random);
-    order.sort(Comparator.comparingInt((Integer student) -> problem.separationCount(student)).reversed());
-    return order;
   }
 
   private static double groupCost(MatchingProblem problem, List<Integer> students) {
