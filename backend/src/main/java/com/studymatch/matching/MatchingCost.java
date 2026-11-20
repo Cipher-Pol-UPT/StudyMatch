@@ -61,23 +61,16 @@ public final class MatchingCost {
       if (members.isEmpty()) {
         continue;
       }
-      total += personalityPenalty(members);
-      total += LANGUAGE_WEIGHT * (sharesLanguage(members) ? 0 : 1);
-      total += SIZE_WEIGHT * (members.size() == problem.getOptimalSize() ? 0 : 1);
+      total += groupCost(problem, members);
 
       for (int trait = 0; trait < TRAITS; trait++) {
         double[] values = traitValues(members, trait);
         traitMeans[trait][group] = mean(values);
         traitSpreads[trait][group] = standardDeviation(values);
       }
-
-      // GR6: students without grades are left out, so on a cold start this is all zero
-      double[] levels = members.stream().filter(Member::hasLevel).mapToDouble(Member::level).toArray();
+      double[] levels = levels(members);
       if (levels.length > 0) {
         levelMeans.add(mean(levels));
-      }
-      if (levels.length > 1) {
-        total += LEVEL_WEIGHT * Math.max(0, LEVEL_MIN_SPREAD - standardDeviation(levels));
       }
     }
 
@@ -86,6 +79,20 @@ public final class MatchingCost {
       total += FAIRNESS_WEIGHTS[trait] * (variance(traitMeans[trait]) + variance(traitSpreads[trait]));
     }
     total += LEVEL_WEIGHT * variance(levelMeans.stream().mapToDouble(Double::doubleValue).toArray());
+    return total;
+  }
+
+  // what one group costs on its own, without comparing it to the others; works on a half-built group too
+  public static double groupCost(MatchingProblem problem, List<Member> members) {
+    double total = personalityPenalty(members);
+    total += LANGUAGE_WEIGHT * (sharesLanguage(members) ? 0 : 1);
+    total += SIZE_WEIGHT * (members.size() == problem.getOptimalSize() ? 0 : 1);
+
+    // GR6: students without grades are left out, so on a cold start this is zero
+    double[] levels = levels(members);
+    if (levels.length > 1) {
+      total += LEVEL_WEIGHT * Math.max(0, LEVEL_MIN_SPREAD - standardDeviation(levels));
+    }
     return total;
   }
 
@@ -123,6 +130,10 @@ public final class MatchingCost {
 
   private static double[] traitValues(List<Member> members, int trait) {
     return members.stream().mapToDouble(member -> member.traits()[trait]).toArray();
+  }
+
+  private static double[] levels(List<Member> members) {
+    return members.stream().filter(Member::hasLevel).mapToDouble(Member::level).toArray();
   }
 
   private static double square(double value) {

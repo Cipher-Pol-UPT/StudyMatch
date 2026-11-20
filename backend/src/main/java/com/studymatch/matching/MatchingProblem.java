@@ -1,5 +1,6 @@
 package com.studymatch.matching;
 
+import java.util.Arrays;
 import java.util.List;
 
 // one pool of students for group matching, as plain arrays: a student is just their index
@@ -71,6 +72,20 @@ public final class MatchingProblem {
       }
     }
     return best;
+  }
+
+  // the size of each group: the optimal one, with the leftover pushed into as few groups as possible
+  public int[] groupSizes() {
+    int[] sizes = new int[groupCount];
+    Arrays.fill(sizes, optimalSize);
+    int extra = size() - groupCount * optimalSize;
+    int step = extra > 0 ? maxSize - optimalSize : optimalSize - minSize;
+    for (int group = 0; extra != 0; group++) {
+      int change = Math.min(step, Math.abs(extra)) * Integer.signum(extra);
+      sizes[group] += change;
+      extra -= change;
+    }
+    return sizes;
   }
 
   public int size() {
