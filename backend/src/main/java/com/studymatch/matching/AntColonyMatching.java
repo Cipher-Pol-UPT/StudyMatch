@@ -12,25 +12,54 @@ public final class AntColonyMatching implements MatchingAlgorithm {
 
   // powers: how much the pheromone and the cost increase weigh when an ant picks a group;
   // minPheromone: MAX-MIN floor, so a pair is never ruled out for good; localSearchSteps: swaps the round's best tries;
-  // moveShare: local search steps that move one student instead of swapping two (0 is swaps only)
+  // moveShare: local search steps that move one student instead of swapping two (0 is swaps only);
+  // targetedShare: local search steps that start from a group paying a penalty;
+  // globalBestEvery: every this many rounds the best so far leaves the pheromone instead of the round's best;
+  // stagnationRounds: rounds without a new best before the pheromone is reset;
+  // fairnessWeight: how much an ant looks at the group averages while building (0 is not at all);
+  // localSearchTemperature: above 0 the local search sometimes keeps a worse swap, like annealing
   public record Settings(int ants, double pheromonePower, double heuristicPower, double evaporation,
-      double minPheromone, int localSearchSteps, double moveShare) {
+      double minPheromone, int localSearchSteps, double moveShare, double targetedShare, int globalBestEvery,
+      int stagnationRounds, double fairnessWeight, double localSearchTemperature) {
+
+    // the same settings with one value changed
+    public Settings withAnts(int value) {
+      return new Settings(value, pheromonePower, heuristicPower, evaporation, minPheromone, localSearchSteps,
+          moveShare, targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature);
+    }
+
+    public Settings withPheromonePower(double value) {
+      return new Settings(ants, value, heuristicPower, evaporation, minPheromone, localSearchSteps, moveShare,
+          targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature);
+    }
+
+    public Settings withLocalSearchSteps(int value) {
+      return new Settings(ants, pheromonePower, heuristicPower, evaporation, minPheromone, value, moveShare,
+          targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature);
+    }
+
+    public Settings withMoveShare(double value) {
+      return new Settings(ants, pheromonePower, heuristicPower, evaporation, minPheromone, localSearchSteps, value,
+          targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature);
+    }
+
+    // the knobs added after the first tuning: targeting, pheromone schedule, fairness while building, temperature
+    public Settings withExtras(double targeted, int globalBest, int stagnation, double fairness,
+        double temperature) {
+      return new Settings(ants, pheromonePower, heuristicPower, evaporation, minPheromone, localSearchSteps,
+          moveShare, targeted, globalBest, stagnation, fairness, temperature);
+    }
+
   }
 
   // from MatchingTuning: local search length mattered most, best around 10-20k swaps;
   // moves made it worse in the robustness check (the planned sizes are already the best ones), so swaps only
-  public static final Settings DEFAULTS = new Settings(10, 1, 1, 0.2, 0.01, 20_000, 0);
+  public static final Settings DEFAULTS = new Settings(10, 1, 1, 0.2, 0.01, 20_000, 0, 0.5, 5, 20, 0, 0);
 
   // MAX-MIN ceiling, so one early lucky grouping can't take over
   static final double MAX_PHEROMONE = 1;
   // rounds in a row where every ant hit a dead end before giving up
   static final int MAX_EMPTY_ROUNDS = 20;
-  // every this many rounds the best grouping so far leaves the pheromone instead of the round's best
-  static final int GLOBAL_BEST_EVERY = 5;
-  // rounds without a new best before the pheromone is reset and the colony explores again
-  static final int STAGNATION_ROUNDS = 20;
-  // share of local search swaps that start from a group paying a penalty, the rest are fully random
-  static final double TARGETED_SHARE = 0.5;
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;
@@ -86,9 +115,9 @@ public final class AntColonyMatching implements MatchingAlgorithm {
         roundsWithoutBetter++;
       }
 
-      boolean fromBest = ++rounds % GLOBAL_BEST_EVERY == 0;
+      boolean fromBest = ++rounds % settings.globalBestEvery() == 0;
       updatePheromone(pheromone, fromBest ? best : roundBest, fromBest ? bestCost : roundBestCost);
-      if (roundsWithoutBetter >= STAGNATION_ROUNDS) {
+      if (roundsWithoutBetter >= settings.stagnationRounds()) {
         for (double[] row : pheromone) {
           Arrays.fill(row, MAX_PHEROMONE);
         }
@@ -180,6 +209,9 @@ public final class AntColonyMatching implements MatchingAlgorithm {
           continue;
         }
         double increase = draft.costWith(student) - draft.cost();
+        if (settings.fairnessWeight() > 0) {
+          increase += settings.fairnessWeight() * draft.fairnessWith(student);
+        }
         weights[group] = Math.pow(attraction(pheromone[student], draft.students()), settings.pheromonePower())
             * Math.pow(Math.exp(-increase), settings.heuristicPower());
         total += weights[group];
@@ -225,13 +257,20 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   }
 
   // local search: random swaps and moves between groups, keeping the ones that lower the cost;
-  // moves let the sizes change within min-max, which swaps alone never do
+  // moves let the sizes change within min-max, which swaps alone never do;
+  // with a temperature it sometimes keeps a worse one too, cooling to a thousandth by the last step
   private Polished polish(MatchingProblem problem, Grouping grouping, Random random, BooleanSupplier mayStep) {
     TrackedCost tracked = new TrackedCost(problem, grouping);
     double cost = tracked.total();
+    // the grouping given isn't changed, TrackedCost works on its own copy
+    Grouping best = grouping;
+    double bestCost = cost;
+    double temperature = settings.localSearchTemperature();
+    double cooling = Math.pow(0.001, 1.0 / Math.max(1, settings.localSearchSteps()));
     int evaluations = 0;
     for (int step = 0; step < settings.localSearchSteps(); step++) {
-      int student = random.nextDouble() < TARGETED_SHARE ? fromCostlyGroup(tracked, random)
+      temperature *= cooling;
+      int student = random.nextDouble() < settings.targetedShare() ? fromCostlyGroup(tracked, random)
           : random.nextInt(problem.size());
       int other = random.nextInt(problem.size());
       int from = tracked.groupOf(student);
@@ -246,13 +285,22 @@ public final class AntColonyMatching implements MatchingAlgorithm {
       }
       evaluations++;
       double changed = move ? tracked.move(student, to) : tracked.swap(student, other);
-      if (changed < cost) {
+      if (changed < cost
+          || temperature > 0 && random.nextDouble() < Math.exp(-(changed - cost) / temperature)) {
         cost = changed;
+        if (temperature > 0 && cost < bestCost) {
+          best = tracked.grouping();
+          bestCost = cost;
+        }
       } else if (move) {
         tracked.move(student, from);
       } else {
         tracked.swap(student, other);
       }
+    }
+    // after keeping worse swaps the end can be worse than a point on the way, so go back to the best one
+    if (bestCost < tracked.total()) {
+      tracked = new TrackedCost(problem, best);
     }
     return new Polished(tracked, evaluations);
   }
