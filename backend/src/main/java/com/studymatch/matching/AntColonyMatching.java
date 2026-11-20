@@ -11,13 +11,15 @@ import java.util.stream.IntStream;
 public final class AntColonyMatching implements MatchingAlgorithm {
 
   // powers: how much the pheromone and the cost increase weigh when an ant picks a group;
-  // minPheromone: MAX-MIN floor, so a pair is never ruled out for good; localSearchSteps: swaps the round's best tries
+  // minPheromone: MAX-MIN floor, so a pair is never ruled out for good; localSearchSteps: swaps the round's best tries;
+  // moveShare: local search steps that move one student instead of swapping two (0 is swaps only)
   public record Settings(int ants, double pheromonePower, double heuristicPower, double evaporation,
-      double minPheromone, int localSearchSteps) {
+      double minPheromone, int localSearchSteps, double moveShare) {
   }
 
-  // from MatchingTuning: local search length mattered most, best around 10-20k swaps
-  public static final Settings DEFAULTS = new Settings(10, 1, 1, 0.2, 0.01, 20_000);
+  // from MatchingTuning: local search length mattered most, best around 10-20k swaps;
+  // moves made it worse in the robustness check (the planned sizes are already the best ones), so swaps only
+  public static final Settings DEFAULTS = new Settings(10, 1, 1, 0.2, 0.01, 20_000, 0);
 
   // MAX-MIN ceiling, so one early lucky grouping can't take over
   static final double MAX_PHEROMONE = 1;
@@ -222,7 +224,8 @@ public final class AntColonyMatching implements MatchingAlgorithm {
     return last;
   }
 
-  // local search: random swaps between groups, keeping the ones that lower the cost
+  // local search: random swaps and moves between groups, keeping the ones that lower the cost;
+  // moves let the sizes change within min-max, which swaps alone never do
   private Polished polish(MatchingProblem problem, Grouping grouping, Random random, BooleanSupplier mayStep) {
     TrackedCost tracked = new TrackedCost(problem, grouping);
     double cost = tracked.total();
@@ -233,21 +236,31 @@ public final class AntColonyMatching implements MatchingAlgorithm {
       int other = random.nextInt(problem.size());
       int from = tracked.groupOf(student);
       int to = tracked.groupOf(other);
-      if (from == to || !tracked.canJoin(student, to, other) || !tracked.canJoin(other, from, student)) {
+      boolean move = random.nextDouble() < settings.moveShare();
+      if (from == to || (move ? !canMove(problem, tracked, student, from, to)
+          : !tracked.canJoin(student, to, other) || !tracked.canJoin(other, from, student))) {
         continue;
       }
       if (!mayStep.getAsBoolean()) {
         break;
       }
       evaluations++;
-      double swapped = tracked.swap(student, other);
-      if (swapped < cost) {
-        cost = swapped;
+      double changed = move ? tracked.move(student, to) : tracked.swap(student, other);
+      if (changed < cost) {
+        cost = changed;
+      } else if (move) {
+        tracked.move(student, from);
       } else {
         tracked.swap(student, other);
       }
     }
     return new Polished(tracked, evaluations);
+  }
+
+  // both groups stay within min-max and nobody in the new group is separated from the student
+  private static boolean canMove(MatchingProblem problem, TrackedCost tracked, int student, int from, int to) {
+    return tracked.size(from) - 1 >= problem.getMinSize() && tracked.size(to) + 1 <= problem.getMaxSize()
+        && tracked.canJoin(student, to, -1);
   }
 
   // a member of a group picked with odds by its penalty, so the groups paying the most get worked on first
