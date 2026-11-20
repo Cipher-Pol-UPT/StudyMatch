@@ -8,20 +8,29 @@ import java.util.Random;
 // ants build groupings and leave pheromone on pairs that worked well together, later ants follow it
 public final class AntColonyMatching implements MatchingAlgorithm {
 
-  static final int ANTS = 10;
-  // how much the pheromone and the cost increase weigh when an ant picks a group
-  static final double PHEROMONE_POWER = 1;
-  static final double HEURISTIC_POWER = 2;
-  static final double EVAPORATION = 0.1;
-  // MAX-MIN: pheromone stays in this range, so one early lucky grouping can't take over
-  static final double MIN_PHEROMONE = 0.01;
+  // powers: how much the pheromone and the cost increase weigh when an ant picks a group;
+  // minPheromone: MAX-MIN floor, so a pair is never ruled out for good; localSearchSteps: swaps the round's best tries
+  public record Settings(int ants, double pheromonePower, double heuristicPower, double evaporation,
+      double minPheromone, int localSearchSteps) {
+  }
+
+  public static final Settings DEFAULTS = new Settings(10, 1, 2, 0.1, 0.01, 200);
+
+  // MAX-MIN ceiling, so one early lucky grouping can't take over
   static final double MAX_PHEROMONE = 1;
   // rounds in a row where every ant hit a dead end before giving up
   static final int MAX_EMPTY_ROUNDS = 20;
-  // swaps the round's best ant tries before it leaves pheromone
-  static final int LOCAL_SEARCH_STEPS = 200;
 
   private final GreedyMatching greedy = new GreedyMatching();
+  private final Settings settings;
+
+  public AntColonyMatching() {
+    this(DEFAULTS);
+  }
+
+  public AntColonyMatching(Settings settings) {
+    this.settings = settings;
+  }
 
   @Override
   public Grouping solve(MatchingProblem problem, MatchingBudget budget, Random random) {
@@ -36,13 +45,13 @@ public final class AntColonyMatching implements MatchingAlgorithm {
     while (!budget.isExhausted()) {
       Grouping roundBest = null;
       double roundBestCost = Double.POSITIVE_INFINITY;
-      for (int ant = 0; ant < ANTS && !budget.isExhausted(); ant++) {
+      for (int ant = 0; ant < settings.ants() && !budget.isExhausted(); ant++) {
         int[] groupOf = build(problem, pheromone, random);
         if (groupOf == null || !budget.spend()) {
           continue;
         }
         Grouping grouping = new Grouping(groupOf, problem.getGroupCount());
-        double cost = MatchingCost.cost(problem, grouping);
+        double cost = new TrackedCost(problem, grouping).total();
         if (cost < roundBestCost) {
           roundBest = grouping;
           roundBestCost = cost;
@@ -70,7 +79,7 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   }
 
   // one ant: each student goes to a group picked at random, likelier where the pheromone is high and the cost low
-  private static int[] build(MatchingProblem problem, double[][] pheromone, Random random) {
+  private int[] build(MatchingProblem problem, double[][] pheromone, Random random) {
     int groups = problem.getGroupCount();
     int[] capacity = problem.groupSizes();
     List<GroupDraft> drafts = new ArrayList<>();
@@ -89,8 +98,8 @@ public final class AntColonyMatching implements MatchingAlgorithm {
           continue;
         }
         double increase = draft.costWith(student) - draft.cost();
-        weights[group] = Math.pow(attraction(pheromone[student], draft.students()), PHEROMONE_POWER)
-            * Math.pow(Math.exp(-increase), HEURISTIC_POWER);
+        weights[group] = Math.pow(attraction(pheromone[student], draft.students()), settings.pheromonePower())
+            * Math.pow(Math.exp(-increase), settings.heuristicPower());
         total += weights[group];
       }
       if (total == 0) {
@@ -143,11 +152,10 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   }
 
   // local search: random swaps between groups, keeping the ones that lower the cost
-  private static TrackedCost improve(MatchingProblem problem, Grouping grouping, MatchingBudget budget,
-      Random random) {
+  private TrackedCost improve(MatchingProblem problem, Grouping grouping, MatchingBudget budget, Random random) {
     TrackedCost tracked = new TrackedCost(problem, grouping);
     double cost = tracked.total();
-    for (int step = 0; step < LOCAL_SEARCH_STEPS; step++) {
+    for (int step = 0; step < settings.localSearchSteps(); step++) {
       int student = random.nextInt(problem.size());
       int other = random.nextInt(problem.size());
       int from = tracked.groupOf(student);
@@ -169,15 +177,15 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   }
 
   // everything evaporates a bit, then the round's best ant marks the pairs it put together
-  private static void updatePheromone(double[][] pheromone, Grouping best, double cost) {
+  private void updatePheromone(double[][] pheromone, Grouping best, double cost) {
     double deposit = 1 / (1 + cost);
     for (int first = 0; first < pheromone.length; first++) {
       for (int second = 0; second < pheromone.length; second++) {
-        double value = pheromone[first][second] * (1 - EVAPORATION);
+        double value = pheromone[first][second] * (1 - settings.evaporation());
         if (first != second && best.groupOf(first) == best.groupOf(second)) {
           value += deposit;
         }
-        pheromone[first][second] = Math.clamp(value, MIN_PHEROMONE, MAX_PHEROMONE);
+        pheromone[first][second] = Math.clamp(value, settings.minPheromone(), MAX_PHEROMONE);
       }
     }
   }

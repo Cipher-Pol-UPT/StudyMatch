@@ -6,12 +6,24 @@ import java.util.Random;
 public final class SimulatedAnnealingMatching implements MatchingAlgorithm {
 
   // hot at the start (accepts almost anything), cold at the end (only improvements)
-  static final double START_TEMPERATURE = 1.0;
-  static final double END_TEMPERATURE = 0.001;
+  public record Settings(double startTemperature, double endTemperature) {
+  }
+
+  public static final Settings DEFAULTS = new Settings(1.0, 0.001);
+
   // moves that break a rule aren't evaluated, this stops the loop if nearly all of them do
   static final int MAX_FAILED_TRIES = 10_000;
 
   private final GreedyMatching greedy = new GreedyMatching();
+  private final Settings settings;
+
+  public SimulatedAnnealingMatching() {
+    this(DEFAULTS);
+  }
+
+  public SimulatedAnnealingMatching(Settings settings) {
+    this.settings = settings;
+  }
 
   @Override
   public Grouping solve(MatchingProblem problem, MatchingBudget budget, Random random) {
@@ -75,8 +87,9 @@ public final class SimulatedAnnealingMatching implements MatchingAlgorithm {
   }
 
   // cools geometrically from the start to the end temperature as the budget runs out
-  private static double temperature(MatchingBudget budget) {
-    return START_TEMPERATURE * Math.pow(END_TEMPERATURE / START_TEMPERATURE, budget.progress());
+  private double temperature(MatchingBudget budget) {
+    double start = settings.startTemperature();
+    return start * Math.pow(settings.endTemperature() / start, budget.progress());
   }
 
 }
