@@ -9,27 +9,22 @@ public final class SimulatedAnnealingMatching implements MatchingAlgorithm {
   static final double START_TEMPERATURE = 1.0;
   static final double END_TEMPERATURE = 0.001;
   // moves that break a rule aren't evaluated, this stops the loop if nearly all of them do
-  static final int MAX_TRIES_PER_EVALUATION = 100;
+  static final int MAX_FAILED_TRIES = 10_000;
 
   private final GreedyMatching greedy = new GreedyMatching();
 
   @Override
-  public Grouping solve(MatchingProblem problem, long maxEvaluations, Random random) {
-    Grouping current = greedy.solve(problem, maxEvaluations, random);
+  public Grouping solve(MatchingProblem problem, MatchingBudget budget, Random random) {
+    Grouping current = greedy.solve(problem, budget, random);
     if (problem.getGroupCount() < 2) {
       return current;
     }
     double currentCost = MatchingCost.cost(problem, current);
     Grouping best = current.copy();
     double bestCost = currentCost;
+    int failedTries = 0;
 
-    double temperature = START_TEMPERATURE;
-    double cooling = Math.pow(END_TEMPERATURE / START_TEMPERATURE, 1.0 / maxEvaluations);
-    long evaluations = 0;
-    long tries = 0;
-
-    while (evaluations < maxEvaluations && tries < maxEvaluations * MAX_TRIES_PER_EVALUATION) {
-      tries++;
+    while (!budget.isExhausted()) {
       int student = random.nextInt(problem.size());
       int from = current.groupOf(student);
       Runnable undo;
@@ -40,6 +35,9 @@ public final class SimulatedAnnealingMatching implements MatchingAlgorithm {
         int to = current.groupOf(other);
         if (to == from || !canJoin(problem, current, student, to, other)
             || !canJoin(problem, current, other, from, student)) {
+          if (++failedTries > MAX_FAILED_TRIES) {
+            break;
+          }
           continue;
         }
         current.swap(student, other);
@@ -49,16 +47,23 @@ public final class SimulatedAnnealingMatching implements MatchingAlgorithm {
         int to = random.nextInt(problem.getGroupCount());
         if (to == from || current.size(from) - 1 < problem.getMinSize()
             || current.size(to) + 1 > problem.getMaxSize() || !canJoin(problem, current, student, to, -1)) {
+          if (++failedTries > MAX_FAILED_TRIES) {
+            break;
+          }
           continue;
         }
         current.move(student, to);
         undo = () -> current.move(student, from);
       }
+      failedTries = 0;
 
+      if (!budget.spend()) {
+        undo.run();
+        break;
+      }
       double cost = MatchingCost.cost(problem, current);
-      evaluations++;
       double increase = cost - currentCost;
-      if (increase <= 0 || random.nextDouble() < Math.exp(-increase / temperature)) {
+      if (increase <= 0 || random.nextDouble() < Math.exp(-increase / temperature(budget))) {
         currentCost = cost;
         if (cost < bestCost) {
           best = current.copy();
@@ -67,9 +72,13 @@ public final class SimulatedAnnealingMatching implements MatchingAlgorithm {
       } else {
         undo.run();
       }
-      temperature *= cooling;
     }
     return best;
+  }
+
+  // cools geometrically from the start to the end temperature as the budget runs out
+  private static double temperature(MatchingBudget budget) {
+    return START_TEMPERATURE * Math.pow(END_TEMPERATURE / START_TEMPERATURE, budget.progress());
   }
 
   // nobody in the group is separated from the student; leaving is the one who's swapping out

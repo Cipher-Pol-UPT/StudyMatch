@@ -16,7 +16,7 @@ public final class GreedyMatching implements MatchingAlgorithm {
 
   // one pass needs far fewer evaluations than any budget, so the budget isn't used
   @Override
-  public Grouping solve(MatchingProblem problem, long maxEvaluations, Random random) {
+  public Grouping solve(MatchingProblem problem, MatchingBudget budget, Random random) {
     for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
       int[] groupOf = place(problem, random);
       if (groupOf != null) {
