@@ -1,7 +1,5 @@
 package com.studymatch.matching;
 
-import static com.studymatch.matching.MatchingCost.canJoin;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -60,7 +58,9 @@ public final class AntColonyMatching implements MatchingAlgorithm {
         continue;
       }
       emptyRounds = 0;
-      roundBestCost = improve(problem, roundBest, roundBestCost, budget, random);
+      TrackedCost polished = improve(problem, roundBest, budget, random);
+      roundBest = polished.grouping();
+      roundBestCost = polished.total();
       if (roundBestCost < bestCost) {
         best = roundBest;
         bestCost = roundBestCost;
@@ -126,30 +126,30 @@ public final class AntColonyMatching implements MatchingAlgorithm {
     return last;
   }
 
-  // local search: random swaps between groups, keeping the ones that lower the cost; returns the new cost
-  private static double improve(MatchingProblem problem, Grouping grouping, double cost, MatchingBudget budget,
+  // local search: random swaps between groups, keeping the ones that lower the cost
+  private static TrackedCost improve(MatchingProblem problem, Grouping grouping, MatchingBudget budget,
       Random random) {
+    TrackedCost tracked = new TrackedCost(problem, grouping);
+    double cost = tracked.total();
     for (int step = 0; step < LOCAL_SEARCH_STEPS; step++) {
       int student = random.nextInt(problem.size());
       int other = random.nextInt(problem.size());
-      int from = grouping.groupOf(student);
-      int to = grouping.groupOf(other);
-      if (from == to || !canJoin(problem, grouping, student, to, other)
-          || !canJoin(problem, grouping, other, from, student)) {
+      int from = tracked.groupOf(student);
+      int to = tracked.groupOf(other);
+      if (from == to || !tracked.canJoin(student, to, other) || !tracked.canJoin(other, from, student)) {
         continue;
       }
       if (!budget.spend()) {
         break;
       }
-      grouping.swap(student, other);
-      double swapped = MatchingCost.cost(problem, grouping);
+      double swapped = tracked.swap(student, other);
       if (swapped < cost) {
         cost = swapped;
       } else {
-        grouping.swap(student, other);
+        tracked.swap(student, other);
       }
     }
-    return cost;
+    return tracked;
   }
 
   // everything evaporates a bit, then the round's best ant marks the pairs it put together

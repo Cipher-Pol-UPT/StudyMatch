@@ -1,7 +1,5 @@
 package com.studymatch.matching;
 
-import static com.studymatch.matching.MatchingCost.canJoin;
-
 import java.util.Random;
 
 // start from greedy, try random swaps and moves, and sometimes keep a worse one so it doesn't get stuck
@@ -17,62 +15,60 @@ public final class SimulatedAnnealingMatching implements MatchingAlgorithm {
 
   @Override
   public Grouping solve(MatchingProblem problem, MatchingBudget budget, Random random) {
-    Grouping current = greedy.solve(problem, budget, random);
+    Grouping start = greedy.solve(problem, budget, random);
     if (problem.getGroupCount() < 2) {
-      return current;
+      return start;
     }
-    double currentCost = MatchingCost.cost(problem, current);
-    Grouping best = current.copy();
+    TrackedCost current = new TrackedCost(problem, start);
+    double currentCost = current.total();
+    Grouping best = start;
     double bestCost = currentCost;
     int failedTries = 0;
 
     while (!budget.isExhausted()) {
       int student = random.nextInt(problem.size());
       int from = current.groupOf(student);
-      Runnable undo;
+      int other = -1;
+      int to;
 
       if (random.nextBoolean()) {
         // swap with someone in another group
-        int other = random.nextInt(problem.size());
-        int to = current.groupOf(other);
-        if (to == from || !canJoin(problem, current, student, to, other)
-            || !canJoin(problem, current, other, from, student)) {
+        other = random.nextInt(problem.size());
+        to = current.groupOf(other);
+        if (to == from || !current.canJoin(student, to, other) || !current.canJoin(other, from, student)) {
           if (++failedTries > MAX_FAILED_TRIES) {
             break;
           }
           continue;
         }
-        current.swap(student, other);
-        undo = () -> current.swap(student, other);
       } else {
         // move to another group, if both sizes stay in the range
-        int to = random.nextInt(problem.getGroupCount());
+        to = random.nextInt(problem.getGroupCount());
         if (to == from || current.size(from) - 1 < problem.getMinSize()
-            || current.size(to) + 1 > problem.getMaxSize() || !canJoin(problem, current, student, to, -1)) {
+            || current.size(to) + 1 > problem.getMaxSize() || !current.canJoin(student, to, -1)) {
           if (++failedTries > MAX_FAILED_TRIES) {
             break;
           }
           continue;
         }
-        current.move(student, to);
-        undo = () -> current.move(student, from);
       }
       failedTries = 0;
-
       if (!budget.spend()) {
-        undo.run();
         break;
       }
-      double cost = MatchingCost.cost(problem, current);
+
+      double cost = other >= 0 ? current.swap(student, other) : current.move(student, to);
       double increase = cost - currentCost;
       if (increase <= 0 || random.nextDouble() < Math.exp(-increase / temperature(budget))) {
         currentCost = cost;
         if (cost < bestCost) {
-          best = current.copy();
+          best = current.grouping();
           bestCost = cost;
         }
+      } else if (other >= 0) {
+        current.swap(student, other);
       } else {
-        undo.run();
+        current.move(student, from);
       }
     }
     return best;
