@@ -1,5 +1,7 @@
 package com.studymatch.matching;
 
+import static com.studymatch.matching.MatchingCost.canJoin;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -20,6 +22,8 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   static final double MAX_PHEROMONE = 1;
   // rounds in a row where every ant hit a dead end before giving up
   static final int MAX_EMPTY_ROUNDS = 20;
+  // swaps the round's best ant tries before it leaves pheromone
+  static final int LOCAL_SEARCH_STEPS = 200;
 
   private final GreedyMatching greedy = new GreedyMatching();
 
@@ -56,6 +60,7 @@ public final class AntColonyMatching implements MatchingAlgorithm {
         continue;
       }
       emptyRounds = 0;
+      roundBestCost = improve(problem, roundBest, roundBestCost, budget, random);
       if (roundBestCost < bestCost) {
         best = roundBest;
         bestCost = roundBestCost;
@@ -119,6 +124,32 @@ public final class AntColonyMatching implements MatchingAlgorithm {
       }
     }
     return last;
+  }
+
+  // local search: random swaps between groups, keeping the ones that lower the cost; returns the new cost
+  private static double improve(MatchingProblem problem, Grouping grouping, double cost, MatchingBudget budget,
+      Random random) {
+    for (int step = 0; step < LOCAL_SEARCH_STEPS; step++) {
+      int student = random.nextInt(problem.size());
+      int other = random.nextInt(problem.size());
+      int from = grouping.groupOf(student);
+      int to = grouping.groupOf(other);
+      if (from == to || !canJoin(problem, grouping, student, to, other)
+          || !canJoin(problem, grouping, other, from, student)) {
+        continue;
+      }
+      if (!budget.spend()) {
+        break;
+      }
+      grouping.swap(student, other);
+      double swapped = MatchingCost.cost(problem, grouping);
+      if (swapped < cost) {
+        cost = swapped;
+      } else {
+        grouping.swap(student, other);
+      }
+    }
+    return cost;
   }
 
   // everything evaporates a bit, then the round's best ant marks the pairs it put together
