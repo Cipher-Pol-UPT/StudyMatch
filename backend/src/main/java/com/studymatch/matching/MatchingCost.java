@@ -49,6 +49,16 @@ public final class MatchingCost {
     return true;
   }
 
+  // nobody in the group is separated from the student; leaving is someone swapping out of it (-1 for nobody)
+  public static boolean canJoin(MatchingProblem problem, Grouping grouping, int student, int group, int leaving) {
+    for (int member : grouping.members(group)) {
+      if (member != leaving && problem.separated(student, member)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   public static double cost(MatchingProblem problem, Grouping grouping) {
     int groups = grouping.groupCount();
     double[][] traitMeans = new double[TRAITS][groups];

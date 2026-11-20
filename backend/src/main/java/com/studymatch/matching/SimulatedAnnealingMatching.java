@@ -1,5 +1,7 @@
 package com.studymatch.matching;
 
+import static com.studymatch.matching.MatchingCost.canJoin;
+
 import java.util.Random;
 
 // start from greedy, try random swaps and moves, and sometimes keep a worse one so it doesn't get stuck
@@ -79,16 +81,6 @@ public final class SimulatedAnnealingMatching implements MatchingAlgorithm {
   // cools geometrically from the start to the end temperature as the budget runs out
   private static double temperature(MatchingBudget budget) {
     return START_TEMPERATURE * Math.pow(END_TEMPERATURE / START_TEMPERATURE, budget.progress());
-  }
-
-  // nobody in the group is separated from the student; leaving is the one who's swapping out
-  private static boolean canJoin(MatchingProblem problem, Grouping grouping, int student, int group, int leaving) {
-    for (int member : grouping.members(group)) {
-      if (member != leaving && problem.separated(student, member)) {
-        return false;
-      }
-    }
-    return true;
   }
 
 }
