@@ -27,6 +27,7 @@ final class GroupDraft {
   private final MatchingProblem problem;
   private final List<Integer> students = new ArrayList<>();
   private final long[] studentBits;
+  private final double[] traitSums = new double[MatchingProblem.TRAITS];
   private int lowAgreeableness;
   private int lowEmotionalStability;
   private int lowConscientiousness;
@@ -61,6 +62,9 @@ final class GroupDraft {
     Member member = problem.member(student);
     students.add(student);
     Bits.set(studentBits, student);
+    for (int trait = 0; trait < MatchingProblem.TRAITS; trait++) {
+      traitSums[trait] += member.traits()[trait];
+    }
     lowAgreeableness += member.has(LOW_AGREEABLENESS) ? 1 : 0;
     lowEmotionalStability += member.has(LOW_EMOTIONAL_STABILITY) ? 1 : 0;
     lowConscientiousness += member.has(LOW_CONSCIENTIOUSNESS) ? 1 : 0;
@@ -97,6 +101,25 @@ final class GroupDraft {
         levels + (leveled ? 1 : 0),
         levelSum + (leveled ? member.level() : 0),
         levelSquares + (leveled ? member.level() * member.level() : 0));
+  }
+
+  // how much the fairness terms would grow if the student joined: each group's share of the variance of the
+  // group averages is (its average - the pool's average)^2 / groups, weighted like in MatchingCost
+  double fairnessWith(int student) {
+    Member member = problem.member(student);
+    double change = 0;
+    for (int trait = 0; trait < MatchingProblem.TRAITS; trait++) {
+      double before = size() == 0 ? 0 : square(traitSums[trait] / size() - problem.traitAverage(trait));
+      double after = square((traitSums[trait] + member.traits()[trait]) / (size() + 1)
+          - problem.traitAverage(trait));
+      change += MatchingCost.FAIRNESS_WEIGHTS[trait] * (after - before);
+    }
+    if (member.hasLevel()) {
+      double before = levels == 0 ? 0 : square(levelSum / levels - problem.levelAverage());
+      double after = square((levelSum + member.level()) / (levels + 1) - problem.levelAverage());
+      change += LEVEL_WEIGHT * (after - before);
+    }
+    return change / problem.getGroupCount();
   }
 
   // the same rules as MatchingCost.groupCost, from the counts

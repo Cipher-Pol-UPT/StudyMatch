@@ -43,6 +43,9 @@ public final class MatchingProblem {
   private final boolean[][] separated;
   // the same as bits, one per student: the bitset version of the check
   private final long[][] separationBits;
+  // the pool's averages, what every group should look like for the fairness terms
+  private final double[] traitAverages = new double[TRAITS];
+  private final double levelAverage;
   private final int minSize;
   private final int optimalSize;
   private final int maxSize;
@@ -64,6 +67,13 @@ public final class MatchingProblem {
       Bits.set(separationBits[pair[0]], pair[1]);
       Bits.set(separationBits[pair[1]], pair[0]);
     }
+    for (Member member : members) {
+      for (int trait = 0; trait < TRAITS; trait++) {
+        traitAverages[trait] += member.traits()[trait] / members.size();
+      }
+    }
+    this.levelAverage = members.stream().filter(Member::hasLevel).mapToDouble(Member::level).average()
+        .orElse(Double.NaN);
     this.minSize = minSize;
     this.optimalSize = optimalSize;
     this.maxSize = maxSize;
@@ -123,6 +133,15 @@ public final class MatchingProblem {
   // everyone the student is separated from, as bits; don't change it
   long[] separationBits(int student) {
     return separationBits[student];
+  }
+
+  double traitAverage(int trait) {
+    return traitAverages[trait];
+  }
+
+  // NaN when nobody has grades yet
+  double levelAverage() {
+    return levelAverage;
   }
 
   public int separationCount(int student) {
