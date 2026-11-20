@@ -17,37 +17,53 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   // globalBestEvery: every this many rounds the best so far leaves the pheromone instead of the round's best;
   // stagnationRounds: rounds without a new best before the pheromone is reset;
   // fairnessWeight: how much an ant looks at the group averages while building (0 is not at all);
-  // localSearchTemperature: above 0 the local search sometimes keeps a worse swap, like annealing
+  // localSearchTemperature: above 0 the local search sometimes keeps a worse swap, like annealing;
+  // tabuTenure: above 0 the local search is a tabu search, a swapped student can't move again for this many steps;
+  // rotationShare: local search steps that rotate three students between three groups instead of swapping two;
+  // localEvaporation: Ant Colony System, pheromone fades towards the floor on the pairs an ant just used
   public record Settings(int ants, double pheromonePower, double heuristicPower, double evaporation,
       double minPheromone, int localSearchSteps, double moveShare, double targetedShare, int globalBestEvery,
-      int stagnationRounds, double fairnessWeight, double localSearchTemperature) {
+      int stagnationRounds, double fairnessWeight, double localSearchTemperature, int tabuTenure,
+      double rotationShare, double localEvaporation) {
 
     // the same settings with one value changed
     public Settings withAnts(int value) {
       return new Settings(value, pheromonePower, heuristicPower, evaporation, minPheromone, localSearchSteps,
-          moveShare, targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature);
+          moveShare, targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature,
+          tabuTenure, rotationShare, localEvaporation);
     }
 
     public Settings withPheromonePower(double value) {
       return new Settings(ants, value, heuristicPower, evaporation, minPheromone, localSearchSteps, moveShare,
-          targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature);
+          targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature, tabuTenure,
+          rotationShare, localEvaporation);
     }
 
     public Settings withLocalSearchSteps(int value) {
       return new Settings(ants, pheromonePower, heuristicPower, evaporation, minPheromone, value, moveShare,
-          targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature);
+          targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature, tabuTenure,
+          rotationShare, localEvaporation);
     }
 
     public Settings withMoveShare(double value) {
       return new Settings(ants, pheromonePower, heuristicPower, evaporation, minPheromone, localSearchSteps, value,
-          targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature);
+          targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature, tabuTenure,
+          rotationShare, localEvaporation);
     }
 
     // the knobs added after the first tuning: targeting, pheromone schedule, fairness while building, temperature
     public Settings withExtras(double targeted, int globalBest, int stagnation, double fairness,
         double temperature) {
       return new Settings(ants, pheromonePower, heuristicPower, evaporation, minPheromone, localSearchSteps,
-          moveShare, targeted, globalBest, stagnation, fairness, temperature);
+          moveShare, targeted, globalBest, stagnation, fairness, temperature, tabuTenure, rotationShare,
+          localEvaporation);
+    }
+
+    // the last three: tabu search, three way rotations, Ant Colony System local pheromone update
+    public Settings withNewMoves(int tenure, double rotations, double localFade) {
+      return new Settings(ants, pheromonePower, heuristicPower, evaporation, minPheromone, localSearchSteps,
+          moveShare, targetedShare, globalBestEvery, stagnationRounds, fairnessWeight, localSearchTemperature,
+          tenure, rotations, localFade);
     }
 
   }
@@ -55,12 +71,15 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   // from MatchingTuning: local search length mattered most, best around 10-20k swaps;
   // moves made it worse in the robustness check (the planned sizes are already the best ones), so swaps only;
   // third round: fairness while building helps, best without a local search temperature kept here
-  public static final Settings DEFAULTS = new Settings(10, 1, 1, 0.2, 0.01, 20_000, 0, 0.25, 10, 20, 1, 0);
+  public static final Settings DEFAULTS = new Settings(10, 1, 1, 0.2, 0.01, 20_000, 0, 0.25, 10, 20, 1, 0, 0, 0,
+      0);
 
   // MAX-MIN ceiling, so one early lucky grouping can't take over
   static final double MAX_PHEROMONE = 1;
   // rounds in a row where every ant hit a dead end before giving up
   static final int MAX_EMPTY_ROUNDS = 20;
+  // swaps the tabu search looks at before making the best of them
+  static final int TABU_SAMPLE = 20;
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;
@@ -222,6 +241,16 @@ public final class AntColonyMatching implements MatchingAlgorithm {
       }
 
       int chosen = pick(weights, total, random);
+      // Ant Colony System: the pairs this ant just used fade a bit, so the next ants try other ones;
+      // only one by one, parallel ants would all write the same pheromone at once
+      if (settings.localEvaporation() > 0 && !parallel) {
+        for (int member : drafts.get(chosen).students()) {
+          double faded = (1 - settings.localEvaporation()) * pheromone[student][member]
+              + settings.localEvaporation() * settings.minPheromone();
+          pheromone[student][member] = faded;
+          pheromone[member][student] = faded;
+        }
+      }
       drafts.get(chosen).add(student);
       groupOf[student] = chosen;
     }
@@ -261,6 +290,9 @@ public final class AntColonyMatching implements MatchingAlgorithm {
   // moves let the sizes change within min-max, which swaps alone never do;
   // with a temperature it sometimes keeps a worse one too, cooling to a thousandth by the last step
   private Polished polish(MatchingProblem problem, Grouping grouping, Random random, BooleanSupplier mayStep) {
+    if (settings.tabuTenure() > 0) {
+      return tabuPolish(problem, grouping, random, mayStep);
+    }
     TrackedCost tracked = new TrackedCost(problem, grouping);
     double cost = tracked.total();
     // the grouping given isn't changed, TrackedCost works on its own copy
@@ -277,7 +309,15 @@ public final class AntColonyMatching implements MatchingAlgorithm {
       int from = tracked.groupOf(student);
       int to = tracked.groupOf(other);
       boolean move = random.nextDouble() < settings.moveShare();
-      if (from == to || (move ? !canMove(problem, tracked, student, from, to)
+      // a rotation: student into other's group, other into third's, third into student's
+      int third = !move && random.nextDouble() < settings.rotationShare() ? random.nextInt(problem.size()) : -1;
+      if (third >= 0) {
+        int thirdGroup = tracked.groupOf(third);
+        if (from == to || thirdGroup == from || thirdGroup == to || !tracked.canJoin(student, to, other)
+            || !tracked.canJoin(other, thirdGroup, third) || !tracked.canJoin(third, from, student)) {
+          continue;
+        }
+      } else if (from == to || (move ? !canMove(problem, tracked, student, from, to)
           : !tracked.canJoin(student, to, other) || !tracked.canJoin(other, from, student))) {
         continue;
       }
@@ -285,7 +325,13 @@ public final class AntColonyMatching implements MatchingAlgorithm {
         break;
       }
       evaluations++;
-      double changed = move ? tracked.move(student, to) : tracked.swap(student, other);
+      double changed;
+      if (third >= 0) {
+        tracked.swap(student, other);
+        changed = tracked.swap(other, third);
+      } else {
+        changed = move ? tracked.move(student, to) : tracked.swap(student, other);
+      }
       if (changed < cost
           || temperature > 0 && random.nextDouble() < Math.exp(-(changed - cost) / temperature)) {
         cost = changed;
@@ -293,6 +339,9 @@ public final class AntColonyMatching implements MatchingAlgorithm {
           best = tracked.grouping();
           bestCost = cost;
         }
+      } else if (third >= 0) {
+        tracked.swap(other, third);
+        tracked.swap(student, other);
       } else if (move) {
         tracked.move(student, from);
       } else {
@@ -300,6 +349,61 @@ public final class AntColonyMatching implements MatchingAlgorithm {
       }
     }
     // after keeping worse swaps the end can be worse than a point on the way, so go back to the best one
+    if (bestCost < tracked.total()) {
+      tracked = new TrackedCost(problem, best);
+    }
+    return new Polished(tracked, evaluations);
+  }
+
+  // tabu search: each step makes the best of a sample of swaps even if it's worse, then the two students can't move
+  // for tabuTenure steps, so it can't just undo it; a tabu swap is still allowed if it beats the best so far
+  private Polished tabuPolish(MatchingProblem problem, Grouping grouping, Random random, BooleanSupplier mayStep) {
+    TrackedCost tracked = new TrackedCost(problem, grouping);
+    Grouping best = grouping;
+    double bestCost = tracked.total();
+    int[] tabuUntil = new int[problem.size()];
+    int evaluations = 0;
+    boolean outOfBudget = false;
+
+    for (int step = 0; !outOfBudget && evaluations < settings.localSearchSteps() && step < settings.localSearchSteps();
+        step++) {
+      int chosen = -1;
+      int chosenOther = -1;
+      double chosenCost = Double.POSITIVE_INFINITY;
+      for (int sample = 0; sample < TABU_SAMPLE; sample++) {
+        int student = random.nextDouble() < settings.targetedShare() ? fromCostlyGroup(tracked, random)
+            : random.nextInt(problem.size());
+        int other = random.nextInt(problem.size());
+        int from = tracked.groupOf(student);
+        int to = tracked.groupOf(other);
+        if (from == to || !tracked.canJoin(student, to, other) || !tracked.canJoin(other, from, student)) {
+          continue;
+        }
+        if (!mayStep.getAsBoolean()) {
+          outOfBudget = true;
+          break;
+        }
+        evaluations++;
+        double cost = tracked.swap(student, other);
+        tracked.swap(student, other);
+        boolean tabu = tabuUntil[student] > step || tabuUntil[other] > step;
+        if ((!tabu || cost < bestCost) && cost < chosenCost) {
+          chosen = student;
+          chosenOther = other;
+          chosenCost = cost;
+        }
+      }
+      if (chosen < 0) {
+        continue;
+      }
+      double cost = tracked.swap(chosen, chosenOther);
+      tabuUntil[chosen] = step + settings.tabuTenure();
+      tabuUntil[chosenOther] = step + settings.tabuTenure();
+      if (cost < bestCost) {
+        best = tracked.grouping();
+        bestCost = cost;
+      }
+    }
     if (bestCost < tracked.total()) {
       tracked = new TrackedCost(problem, best);
     }
