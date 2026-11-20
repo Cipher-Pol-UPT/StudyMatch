@@ -2,8 +2,10 @@ package com.studymatch.matching;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
@@ -38,7 +40,7 @@ class MatchingTuning {
       candidates.add(new AntColonyMatching.Settings(ants[random.nextInt(ants.length)],
           pheromonePowers[random.nextInt(pheromonePowers.length)],
           heuristicPowers[random.nextInt(heuristicPowers.length)], evaporations[random.nextInt(evaporations.length)],
-          0.01, localSearchSteps[random.nextInt(localSearchSteps.length)], 0, 0.5, 5, 20, 0, 0));
+          0.01, localSearchSteps[random.nextInt(localSearchSteps.length)], 0, 0.5, 5, 20, 0, 0, 0, 0, 0));
     }
 
     List<Result> results = new ArrayList<>();
@@ -52,9 +54,9 @@ class MatchingTuning {
   @Test
   void tuneAntLocalSearch() {
     List<AntColonyMatching.Settings> top = List.of(
-        new AntColonyMatching.Settings(5, 2, 1, 0.2, 0.01, 0, 0, 0.5, 5, 20, 0, 0),
-        new AntColonyMatching.Settings(10, 1, 2, 0.05, 0.01, 0, 0, 0.5, 5, 20, 0, 0),
-        new AntColonyMatching.Settings(10, 1, 1, 0.2, 0.01, 0, 0, 0.5, 5, 20, 0, 0));
+        new AntColonyMatching.Settings(5, 2, 1, 0.2, 0.01, 0, 0, 0.5, 5, 20, 0, 0, 0, 0, 0),
+        new AntColonyMatching.Settings(10, 1, 2, 0.05, 0.01, 0, 0, 0.5, 5, 20, 0, 0, 0, 0, 0),
+        new AntColonyMatching.Settings(10, 1, 1, 0.2, 0.01, 0, 0, 0.5, 5, 20, 0, 0, 0, 0, 0));
     List<Result> results = new ArrayList<>();
     for (AntColonyMatching.Settings base : top) {
       for (int steps : new int[] { 5_000, 10_000, 20_000, 50_000 }) {
@@ -104,6 +106,33 @@ class MatchingTuning {
       }
     }
     print("ants, hybrid", results);
+  }
+
+  // fifth round: tabu search, three way rotations and Ant Colony System fading, alone and together
+  @Test
+  void tuneAntNewMoves() {
+    AntColonyMatching.Settings pure = AntColonyMatching.DEFAULTS;
+    Map<String, AntColonyMatching.Settings> candidates = new LinkedHashMap<>();
+    candidates.put("pure ACO (defaults)", pure);
+    candidates.put("hybrid (round 4)", pure.withExtras(0.5, 10, 50, 4, 0.2).withLocalSearchSteps(40_000));
+    for (int tenure : new int[] { 5, 10, 20 }) {
+      candidates.put("tabu " + tenure, pure.withNewMoves(tenure, 0, 0));
+    }
+    for (double rotations : new double[] { 0.25, 0.5 }) {
+      candidates.put("rotations " + rotations, pure.withNewMoves(0, rotations, 0));
+    }
+    for (double fade : new double[] { 0.05, 0.1 }) {
+      candidates.put("local fading " + fade, pure.withNewMoves(0, 0, fade));
+    }
+    candidates.put("tabu 10 + rotations 0.25", pure.withNewMoves(10, 0.25, 0));
+    candidates.put("tabu 10 + fading 0.1", pure.withNewMoves(10, 0, 0.1));
+    candidates.put("tabu 10 + rotations 0.25 + fading 0.1", pure.withNewMoves(10, 0.25, 0.1));
+
+    List<Result> results = new ArrayList<>();
+    for (Map.Entry<String, AntColonyMatching.Settings> candidate : candidates.entrySet()) {
+      results.add(new Result(candidate.getKey(), averageCost(() -> new AntColonyMatching(candidate.getValue()))));
+    }
+    print("ants, new moves", results);
   }
 
   @Test
