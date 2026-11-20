@@ -48,6 +48,24 @@ class MatchingTuning {
     print("ants", results);
   }
 
+  // second round: the first one's best used the longest local search tried, so try longer on its top three
+  @Test
+  void tuneAntLocalSearch() {
+    List<AntColonyMatching.Settings> top = List.of(
+        new AntColonyMatching.Settings(5, 2, 1, 0.2, 0.01, 0),
+        new AntColonyMatching.Settings(10, 1, 2, 0.05, 0.01, 0),
+        new AntColonyMatching.Settings(10, 1, 1, 0.2, 0.01, 0));
+    List<Result> results = new ArrayList<>();
+    for (AntColonyMatching.Settings base : top) {
+      for (int steps : new int[] { 5_000, 10_000, 20_000, 50_000 }) {
+        AntColonyMatching.Settings settings = new AntColonyMatching.Settings(base.ants(), base.pheromonePower(),
+            base.heuristicPower(), base.evaporation(), base.minPheromone(), steps);
+        results.add(new Result(settings.toString(), averageCost(() -> new AntColonyMatching(settings))));
+      }
+    }
+    print("ants, local search length", results);
+  }
+
   @Test
   void tuneAnnealing() {
     List<Result> results = new ArrayList<>();
