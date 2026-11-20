@@ -38,7 +38,7 @@ class MatchingTuning {
       candidates.add(new AntColonyMatching.Settings(ants[random.nextInt(ants.length)],
           pheromonePowers[random.nextInt(pheromonePowers.length)],
           heuristicPowers[random.nextInt(heuristicPowers.length)], evaporations[random.nextInt(evaporations.length)],
-          0.01, localSearchSteps[random.nextInt(localSearchSteps.length)]));
+          0.01, localSearchSteps[random.nextInt(localSearchSteps.length)], 0));
     }
 
     List<Result> results = new ArrayList<>();
@@ -52,14 +52,14 @@ class MatchingTuning {
   @Test
   void tuneAntLocalSearch() {
     List<AntColonyMatching.Settings> top = List.of(
-        new AntColonyMatching.Settings(5, 2, 1, 0.2, 0.01, 0),
-        new AntColonyMatching.Settings(10, 1, 2, 0.05, 0.01, 0),
-        new AntColonyMatching.Settings(10, 1, 1, 0.2, 0.01, 0));
+        new AntColonyMatching.Settings(5, 2, 1, 0.2, 0.01, 0, 0),
+        new AntColonyMatching.Settings(10, 1, 2, 0.05, 0.01, 0, 0),
+        new AntColonyMatching.Settings(10, 1, 1, 0.2, 0.01, 0, 0));
     List<Result> results = new ArrayList<>();
     for (AntColonyMatching.Settings base : top) {
       for (int steps : new int[] { 5_000, 10_000, 20_000, 50_000 }) {
         AntColonyMatching.Settings settings = new AntColonyMatching.Settings(base.ants(), base.pheromonePower(),
-            base.heuristicPower(), base.evaporation(), base.minPheromone(), steps);
+            base.heuristicPower(), base.evaporation(), base.minPheromone(), steps, base.moveShare());
         results.add(new Result(settings.toString(), averageCost(() -> new AntColonyMatching(settings))));
       }
     }

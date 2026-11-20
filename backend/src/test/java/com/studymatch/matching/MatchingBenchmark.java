@@ -43,7 +43,8 @@ class MatchingBenchmark {
     // one ant per core, so both use every core
     AntColonyMatching.Settings tuned = AntColonyMatching.DEFAULTS;
     AntColonyMatching.Settings onePerCore = new AntColonyMatching.Settings(CORES, tuned.pheromonePower(),
-        tuned.heuristicPower(), tuned.evaporation(), tuned.minPheromone(), tuned.localSearchSteps());
+        tuned.heuristicPower(), tuned.evaporation(), tuned.minPheromone(), tuned.localSearchSteps(),
+        tuned.moveShare());
     algorithms.put("parallel ants", new AntColonyMatching(onePerCore, true));
     compare(algorithms, true, Path.of("target", "matching-benchmark-parallel.csv"));
   }
@@ -53,11 +54,56 @@ class MatchingBenchmark {
   void comparePheromone() throws IOException {
     AntColonyMatching.Settings tuned = AntColonyMatching.DEFAULTS;
     AntColonyMatching.Settings blind = new AntColonyMatching.Settings(tuned.ants(), 0, tuned.heuristicPower(),
-        tuned.evaporation(), tuned.minPheromone(), tuned.localSearchSteps());
+        tuned.evaporation(), tuned.minPheromone(), tuned.localSearchSteps(), tuned.moveShare());
     Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
     algorithms.put("ants", new AntColonyMatching());
     algorithms.put("no pheromone", new AntColonyMatching(blind));
     compare(algorithms, false, Path.of("target", "matching-benchmark-pheromone.csv"));
+  }
+
+  // annealing sometimes gets stuck on a class, so every class runs a few times: the average and the worst run count
+  @Test
+  void compareRobustness() throws IOException {
+    AntColonyMatching.Settings tuned = AntColonyMatching.DEFAULTS;
+    AntColonyMatching.Settings withMoves = new AntColonyMatching.Settings(tuned.ants(), tuned.pheromonePower(),
+        tuned.heuristicPower(), tuned.evaporation(), tuned.minPheromone(), tuned.localSearchSteps(), 0.5);
+    Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
+    algorithms.put("annealing", new SimulatedAnnealingMatching());
+    algorithms.put("ants", new AntColonyMatching());
+    algorithms.put("ants with moves", new AntColonyMatching(withMoves));
+    int students = 80;
+    int seconds = 10;
+    int repeats = 3;
+
+    List<String> lines = new ArrayList<>(List.of("algorithm,class,run,cost"));
+    Map<String, List<Double>> costs = new LinkedHashMap<>();
+    for (long seed = 1; seed <= SEEDS; seed++) {
+      MatchingProblem problem = MatchingTestData.randomProblem(students, 0.05, seed, 3, 4, 5);
+      for (int repeat = 1; repeat <= repeats; repeat++) {
+        for (Map.Entry<String, MatchingAlgorithm> algorithm : algorithms.entrySet()) {
+          MatchingBudget budget = MatchingBudget.cpuTime(Duration.ofSeconds(seconds));
+          Grouping grouping = algorithm.getValue().solve(problem, budget, new Random(seed * 100 + repeat));
+          double cost = MatchingCost.cost(problem, grouping);
+          costs.computeIfAbsent(algorithm.getKey(), name -> new ArrayList<>()).add(cost);
+          lines.add(String.format(Locale.ROOT, "%s,%d,%d,%.4f", algorithm.getKey(), seed, repeat, cost));
+        }
+      }
+    }
+    Files.write(Path.of("target", "matching-benchmark-robustness.csv"), lines);
+
+    System.out.printf(Locale.ROOT, "%n%d students, %d s, %d runs per class%n", students, seconds, repeats);
+    for (Map.Entry<String, List<Double>> entry : costs.entrySet()) {
+      List<Double> values = entry.getValue();
+      StringBuilder perClass = new StringBuilder();
+      for (int index = 0; index < values.size(); index += repeats) {
+        perClass.append(String.format(Locale.ROOT, " %.3f",
+            values.subList(index, index + repeats).stream().mapToDouble(Double::doubleValue).average().orElseThrow()));
+      }
+      System.out.printf(Locale.ROOT, "  %-17s average %.3f  worst %.3f  best %.3f  per class:%s%n", entry.getKey(),
+          values.stream().mapToDouble(Double::doubleValue).average().orElseThrow(),
+          values.stream().mapToDouble(Double::doubleValue).max().orElseThrow(),
+          values.stream().mapToDouble(Double::doubleValue).min().orElseThrow(), perClass);
+    }
   }
 
   private static void compare(Map<String, MatchingAlgorithm> algorithms, boolean wallClock, Path output)
