@@ -1,0 +1,83 @@
+package com.studymatch.matching;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+import java.util.Set;
+import java.util.function.Supplier;
+
+import org.junit.jupiter.api.Test;
+
+// not a test: tries settings for the ants and for annealing. Run it with ./mvnw test -Dtest=MatchingTuning
+class MatchingTuning {
+
+  private static final int[] POOL_SIZES = { 40, 80 };
+  // other classes than the benchmark's (seeds 1-5), so the tuning doesn't fit the classes we score on
+  private static final long[] SEEDS = { 101, 102, 103 };
+  private static final Duration BUDGET = Duration.ofSeconds(5);
+  private static final int ANT_SAMPLES = 24;
+
+  private record Result(String settings, double cost) {
+  }
+
+  @Test
+  void tuneAnts() {
+    // the defaults, then random picks from the grid
+    Set<AntColonyMatching.Settings> candidates = new LinkedHashSet<>();
+    candidates.add(AntColonyMatching.DEFAULTS);
+    Random random = new Random(2026);
+    int[] ants = { 5, 10, 20 };
+    double[] pheromonePowers = { 1, 2 };
+    double[] heuristicPowers = { 1, 2, 4 };
+    double[] evaporations = { 0.05, 0.1, 0.2 };
+    int[] localSearchSteps = { 200, 1_000, 5_000 };
+    while (candidates.size() < ANT_SAMPLES) {
+      candidates.add(new AntColonyMatching.Settings(ants[random.nextInt(ants.length)],
+          pheromonePowers[random.nextInt(pheromonePowers.length)],
+          heuristicPowers[random.nextInt(heuristicPowers.length)], evaporations[random.nextInt(evaporations.length)],
+          0.01, localSearchSteps[random.nextInt(localSearchSteps.length)]));
+    }
+
+    List<Result> results = new ArrayList<>();
+    for (AntColonyMatching.Settings settings : candidates) {
+      results.add(new Result(settings.toString(), averageCost(() -> new AntColonyMatching(settings))));
+    }
+    print("ants", results);
+  }
+
+  @Test
+  void tuneAnnealing() {
+    List<Result> results = new ArrayList<>();
+    for (double start : new double[] { 0.3, 1, 3 }) {
+      for (double end : new double[] { 0.01, 0.001, 0.0001 }) {
+        SimulatedAnnealingMatching.Settings settings = new SimulatedAnnealingMatching.Settings(start, end);
+        results.add(new Result(settings.toString(), averageCost(() -> new SimulatedAnnealingMatching(settings))));
+      }
+    }
+    print("annealing", results);
+  }
+
+  private static double averageCost(Supplier<MatchingAlgorithm> algorithm) {
+    double sum = 0;
+    int runs = 0;
+    for (int students : POOL_SIZES) {
+      for (long seed : SEEDS) {
+        MatchingProblem problem = MatchingTestData.randomProblem(students, 0.05, seed, 3, 4, 5);
+        Grouping grouping = algorithm.get().solve(problem, MatchingBudget.cpuTime(BUDGET), new Random(seed));
+        sum += MatchingCost.cost(problem, grouping);
+        runs++;
+      }
+    }
+    return sum / runs;
+  }
+
+  private static void print(String name, List<Result> results) {
+    System.out.printf(Locale.ROOT, "%n%s, best first:%n", name);
+    results.stream().sorted((first, second) -> Double.compare(first.cost(), second.cost()))
+        .forEach(result -> System.out.printf(Locale.ROOT, "  %.3f  %s%n", result.cost(), result.settings()));
+  }
+
+}
