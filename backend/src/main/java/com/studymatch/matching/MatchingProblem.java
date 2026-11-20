@@ -1,0 +1,104 @@
+package com.studymatch.matching;
+
+import java.util.List;
+
+// one pool of students for group matching, as plain arrays: a student is just their index
+public final class MatchingProblem {
+
+  public static final int TRAITS = 5;
+  public static final int OPENNESS = 0;
+  public static final int CONSCIENTIOUSNESS = 1;
+  public static final int EXTRAVERSION = 2;
+  public static final int AGREEABLENESS = 3;
+  public static final int EMOTIONAL_STABILITY = 4;
+
+  // flags, ranked against the whole edition
+  public static final int LOW_AGREEABLENESS = 1;
+  public static final int LOW_EMOTIONAL_STABILITY = 1 << 1;
+  public static final int LOW_CONSCIENTIOUSNESS = 1 << 2;
+  public static final int HIGH_CONSCIENTIOUSNESS = 1 << 3;
+  public static final int HIGH_EXTRAVERSION = 1 << 4;
+
+  // traits and level are z-scores within the edition; level is NaN when there are no grades yet (GR6)
+  public record Member(double[] traits, double level, int languages, int flags) {
+
+    public boolean has(int flag) {
+      return (flags & flag) != 0;
+    }
+
+    public boolean hasLevel() {
+      return !Double.isNaN(level);
+    }
+
+  }
+
+  private final List<Member> members;
+  private final List<int[]> separations;
+  private final int minSize;
+  private final int optimalSize;
+  private final int maxSize;
+  private final int groupCount;
+
+  public MatchingProblem(List<Member> members, List<int[]> separations, int minSize, int optimalSize,
+      int maxSize) {
+    int groups = groupCount(members.size(), minSize, optimalSize, maxSize);
+    if (groups < 1) {
+      throw new IllegalArgumentException("no valid split for " + members.size() + " students");
+    }
+    this.members = List.copyOf(members);
+    this.separations = List.copyOf(separations);
+    this.minSize = minSize;
+    this.optimalSize = optimalSize;
+    this.maxSize = maxSize;
+    this.groupCount = groups;
+  }
+
+  // most groups at the optimal size, then the fewest that aren't; -1 when no split fits the sizes
+  public static int groupCount(int students, int minSize, int optimalSize, int maxSize) {
+    int best = -1;
+    int bestOptimal = -1;
+    for (int groups = 1; groups * minSize <= students; groups++) {
+      if (groups * maxSize < students) {
+        continue;
+      }
+      int extra = students - groups * optimalSize;
+      int step = extra > 0 ? maxSize - optimalSize : optimalSize - minSize;
+      int offSize = extra == 0 ? 0 : Math.ceilDiv(Math.abs(extra), step);
+      int optimal = groups - offSize;
+      if (optimal > bestOptimal) {
+        best = groups;
+        bestOptimal = optimal;
+      }
+    }
+    return best;
+  }
+
+  public int size() {
+    return members.size();
+  }
+
+  public Member member(int student) {
+    return members.get(student);
+  }
+
+  public List<int[]> getSeparations() {
+    return separations;
+  }
+
+  public int getMinSize() {
+    return minSize;
+  }
+
+  public int getOptimalSize() {
+    return optimalSize;
+  }
+
+  public int getMaxSize() {
+    return maxSize;
+  }
+
+  public int getGroupCount() {
+    return groupCount;
+  }
+
+}
