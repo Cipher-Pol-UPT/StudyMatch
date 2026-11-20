@@ -3,8 +3,10 @@ package com.studymatch.matching;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,6 +48,27 @@ class MatchingProblemTest {
 
     // Assert
     assertEquals(-1, groups);
+  }
+
+  @ParameterizedTest(name = "{0} students at {1}/{2}/{3} split as {4}")
+  @CsvSource({
+      "12, 3, 4, 5, '4 4 4'",
+      "10, 3, 4, 5, '4 3 3'", // the leftover in as few groups as possible
+      "9, 3, 4, 5, '5 4'",
+      "11, 2, 4, 6, '4 4 3'"
+  })
+  @DisplayName("The planned sizes add up to the pool, most of them at the optimal size")
+  void groupSizes(int students, int min, int optimal, int max, String expected) {
+    // Arrange
+    MatchingProblem problem = MatchingTestData.randomProblem(students, 0, 1, min, optimal, max);
+
+    // Act
+    int[] sizes = problem.groupSizes();
+
+    // Assert - largest first, the order of the groups doesn't matter
+    String sorted = Arrays.stream(sizes).boxed().sorted(Collections.reverseOrder()).map(String::valueOf)
+        .collect(Collectors.joining(" "));
+    assertEquals(expected, sorted);
   }
 
   @Test
