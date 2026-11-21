@@ -25,7 +25,20 @@ class MetaheuristicsTest {
         Arguments.of("clonal selection", (Supplier<MatchingAlgorithm>) ClonalSelectionMatching::new),
         Arguments.of("chemical reaction", (Supplier<MatchingAlgorithm>) ChemicalReactionMatching::new),
         Arguments.of("particle swarm", (Supplier<MatchingAlgorithm>) ParticleSwarmMatching::new),
-        Arguments.of("black hole", (Supplier<MatchingAlgorithm>) BlackHoleMatching::new));
+        Arguments.of("black hole", (Supplier<MatchingAlgorithm>) BlackHoleMatching::new),
+        Arguments.of("bees algorithm", (Supplier<MatchingAlgorithm>) BeesAlgorithmMatching::new),
+        Arguments.of("shuffled frog leaping", (Supplier<MatchingAlgorithm>) ShuffledFrogLeapingMatching::new),
+        Arguments.of("invasive weed", (Supplier<MatchingAlgorithm>) InvasiveWeedMatching::new),
+        Arguments.of("grey wolf", (Supplier<MatchingAlgorithm>) GreyWolfMatching::new),
+        Arguments.of("great deluge", (Supplier<MatchingAlgorithm>) GreatDelugeMatching::new),
+        Arguments.of("firefly", (Supplier<MatchingAlgorithm>) FireflyMatching::new),
+        Arguments.of("whale", (Supplier<MatchingAlgorithm>) WhaleMatching::new),
+        Arguments.of("bacterial foraging", (Supplier<MatchingAlgorithm>) BacterialForagingMatching::new),
+        Arguments.of("imperialist competitive", (Supplier<MatchingAlgorithm>) ImperialistCompetitiveMatching::new),
+        Arguments.of("chicken swarm", (Supplier<MatchingAlgorithm>) ChickenSwarmMatching::new),
+        Arguments.of("spider monkey", (Supplier<MatchingAlgorithm>) SpiderMonkeyMatching::new),
+        Arguments.of("iterated local search", (Supplier<MatchingAlgorithm>) IteratedLocalSearchMatching::new),
+        Arguments.of("variable neighbourhood", (Supplier<MatchingAlgorithm>) VariableNeighbourhoodMatching::new));
   }
 
   @ParameterizedTest(name = "{0}")

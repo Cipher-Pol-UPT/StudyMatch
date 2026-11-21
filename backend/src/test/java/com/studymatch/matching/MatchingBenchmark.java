@@ -83,13 +83,57 @@ class MatchingBenchmark {
     algorithms.put("ants, hybrid", new AntColonyMatching());
     algorithms.put("ants + tabu", new AntColonyMatching(withTabu));
     algorithms.put("tabu search", new TabuSearchMatching());
+    arena(algorithms, separations, SEEDS, output);
+  }
+
+  // the algorithms from the table of metaheuristics against annealing and the ants
+  @Test
+  void compareTable() throws IOException {
+    arena(tableAlgorithms(), 0.05, SEEDS, Path.of("target", "matching-benchmark-table.csv"));
+  }
+
+  @Test
+  void compareTableHard() throws IOException {
+    arena(tableAlgorithms(), 0.15, SEEDS, Path.of("target", "matching-benchmark-table-hard.csv"));
+  }
+
+  private static Map<String, MatchingAlgorithm> tableAlgorithms() {
+    Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
+    algorithms.put("annealing", new SimulatedAnnealingMatching());
+    algorithms.put("ants, hybrid", new AntColonyMatching());
+    algorithms.put("late acceptance", new LateAcceptanceMatching());
+    algorithms.put("bee colony", new BeeColonyMatching());
+    algorithms.put("cuckoo search", new CuckooSearchMatching());
+    algorithms.put("clonal selection", new ClonalSelectionMatching());
+    algorithms.put("chemical reaction", new ChemicalReactionMatching());
+    algorithms.put("particle swarm", new ParticleSwarmMatching());
+    algorithms.put("black hole", new BlackHoleMatching());
+    algorithms.put("bees algorithm", new BeesAlgorithmMatching());
+    algorithms.put("shuffled frogs", new ShuffledFrogLeapingMatching());
+    algorithms.put("invasive weed", new InvasiveWeedMatching());
+    algorithms.put("grey wolf", new GreyWolfMatching());
+    algorithms.put("great deluge", new GreatDelugeMatching());
+    algorithms.put("firefly", new FireflyMatching());
+    algorithms.put("whale", new WhaleMatching());
+    algorithms.put("bacterial foraging", new BacterialForagingMatching());
+    algorithms.put("imperialist", new ImperialistCompetitiveMatching());
+    algorithms.put("chicken swarm", new ChickenSwarmMatching());
+    algorithms.put("spider monkey", new SpiderMonkeyMatching());
+    algorithms.put("iterated local", new IteratedLocalSearchMatching());
+    algorithms.put("variable neighbour", new VariableNeighbourhoodMatching());
+    return algorithms;
+  }
+
+  // 80 students, every class several times, 10 s each; the first algorithm is the one the others are compared to
+  private static void arena(Map<String, MatchingAlgorithm> algorithms, double separations, int classes, Path output)
+      throws IOException {
     int students = 80;
     int seconds = 10;
     int repeats = 3;
 
     List<String> lines = new ArrayList<>(List.of("algorithm,class,run,cost"));
     Map<String, List<Double>> costs = new LinkedHashMap<>();
-    for (long seed = 1; seed <= SEEDS; seed++) {
+    for (long seed = 1; seed <= classes; seed++) {
       MatchingProblem problem = MatchingTestData.randomProblem(students, separations, seed, 3, 4, 5);
       for (int repeat = 1; repeat <= repeats; repeat++) {
         for (Map.Entry<String, MatchingAlgorithm> algorithm : algorithms.entrySet()) {
@@ -103,20 +147,33 @@ class MatchingBenchmark {
     }
     Files.write(output, lines);
 
-    System.out.printf(Locale.ROOT, "%n%d students, %.0f%% separated, %d s, %d runs per class%n", students,
-        separations * 100, seconds, repeats);
+    System.out.printf(Locale.ROOT, "%n%d students, %.0f%% separated, %d s, %d classes x %d runs%n", students,
+        separations * 100, seconds, classes, repeats);
+    double[] reference = classAverages(costs.values().iterator().next(), repeats);
     for (Map.Entry<String, List<Double>> entry : costs.entrySet()) {
       List<Double> values = entry.getValue();
-      StringBuilder perClass = new StringBuilder();
-      for (int index = 0; index < values.size(); index += repeats) {
-        perClass.append(String.format(Locale.ROOT, " %.3f",
-            values.subList(index, index + repeats).stream().mapToDouble(Double::doubleValue).average().orElseThrow()));
+      double[] perClass = classAverages(values, repeats);
+      int better = 0;
+      double difference = 0;
+      for (int index = 0; index < perClass.length; index++) {
+        better += perClass[index] < reference[index] ? 1 : 0;
+        difference += (perClass[index] - reference[index]) / reference[index] / perClass.length;
       }
-      System.out.printf(Locale.ROOT, "  %-17s average %.3f  worst %.3f  best %.3f  per class:%s%n", entry.getKey(),
-          values.stream().mapToDouble(Double::doubleValue).average().orElseThrow(),
+      System.out.printf(Locale.ROOT, "  %-18s average %.3f  worst %.3f  best %.3f  vs first: better on %d/%d classes,"
+          + " %+.1f%%%n", entry.getKey(), values.stream().mapToDouble(Double::doubleValue).average().orElseThrow(),
           values.stream().mapToDouble(Double::doubleValue).max().orElseThrow(),
-          values.stream().mapToDouble(Double::doubleValue).min().orElseThrow(), perClass);
+          values.stream().mapToDouble(Double::doubleValue).min().orElseThrow(), better, perClass.length,
+          difference * 100);
     }
+  }
+
+  private static double[] classAverages(List<Double> values, int repeats) {
+    double[] averages = new double[values.size() / repeats];
+    for (int index = 0; index < averages.length; index++) {
+      averages[index] = values.subList(index * repeats, (index + 1) * repeats).stream()
+          .mapToDouble(Double::doubleValue).average().orElseThrow();
+    }
+    return averages;
   }
 
   private static void compare(Map<String, MatchingAlgorithm> algorithms, boolean wallClock, Path output)

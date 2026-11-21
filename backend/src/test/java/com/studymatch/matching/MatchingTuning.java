@@ -169,6 +169,194 @@ class MatchingTuning {
     print("tabu search", results);
   }
 
+  // the algorithms from the table of metaheuristics, each tuned about as much as annealing (4-6 settings)
+  @Test
+  void tuneTable() {
+    Map<String, Supplier<MatchingAlgorithm>> candidates = new LinkedHashMap<>();
+    for (int history : new int[] { 100, 500, 1_000, 2_000, 5_000, 20_000 }) {
+      candidates.put("late acceptance " + history,
+          () -> new LateAcceptanceMatching(new LateAcceptanceMatching.Settings(history)));
+    }
+    for (int sources : new int[] { 10, 20, 40 }) {
+      for (int limit : new int[] { 100, 1_000 }) {
+        candidates.put("bee colony " + sources + " sources, limit " + limit,
+            () -> new BeeColonyMatching(new BeeColonyMatching.Settings(sources, limit, 0.5)));
+      }
+    }
+    for (int nests : new int[] { 10, 25 }) {
+      for (double abandon : new double[] { 0.1, 0.25, 0.5 }) {
+        candidates.put("cuckoo " + nests + " nests, abandon " + abandon,
+            () -> new CuckooSearchMatching(new CuckooSearchMatching.Settings(nests, abandon, 1)));
+      }
+    }
+    for (double cloneFactor : new double[] { 0.25, 0.5, 1 }) {
+      for (double decay : new double[] { 1, 3 }) {
+        candidates.put("clonal clones " + cloneFactor + ", decay " + decay,
+            () -> new ClonalSelectionMatching(new ClonalSelectionMatching.Settings(20, 10, cloneFactor, decay, 2)));
+      }
+    }
+    for (double kinetic : new double[] { 0.5, 2 }) {
+      for (int decomposeAfter : new int[] { 50, 500 }) {
+        candidates.put("chemical kinetic " + kinetic + ", decompose after " + decomposeAfter,
+            () -> new ChemicalReactionMatching(
+                new ChemicalReactionMatching.Settings(10, kinetic, 0.2, 0.2, decomposeAfter, 0.05)));
+      }
+    }
+    for (double keLoss : new double[] { 0.1, 0.5 }) {
+      candidates.put("chemical ke loss " + keLoss,
+          () -> new ChemicalReactionMatching(new ChemicalReactionMatching.Settings(10, 1, keLoss, 0.2, 100, 0.05)));
+    }
+    for (int particles : new int[] { 10, 30 }) {
+      for (double maxVelocity : new double[] { 0.05, 0.2, 0.5 }) {
+        candidates.put("particle swarm " + particles + ", max velocity " + maxVelocity,
+            () -> new ParticleSwarmMatching(
+                new ParticleSwarmMatching.Settings(particles, 0.7298, 1.49618, 1.49618, maxVelocity)));
+      }
+    }
+    for (int stars : new int[] { 10, 20, 40, 80 }) {
+      candidates.put("black hole " + stars + " stars",
+          () -> new BlackHoleMatching(new BlackHoleMatching.Settings(stars)));
+    }
+
+    List<Result> results = new ArrayList<>();
+    for (Map.Entry<String, Supplier<MatchingAlgorithm>> candidate : candidates.entrySet()) {
+      results.add(new Result(candidate.getKey(), averageCost(candidate.getValue())));
+    }
+    print("table of metaheuristics", results);
+  }
+
+  // the first wave's best values that were at the edge of what was tried, one step further
+  @Test
+  void tuneTableEdges() {
+    Map<String, Supplier<MatchingAlgorithm>> candidates = new LinkedHashMap<>();
+    for (int limit : new int[] { 1_000, 3_000, 10_000 }) {
+      for (double partner : new double[] { 0.25, 0.5, 0.75 }) {
+        candidates.put("bee colony limit " + limit + ", partner " + partner,
+            () -> new BeeColonyMatching(new BeeColonyMatching.Settings(40, limit, partner)));
+      }
+    }
+    for (int history : new int[] { 5_000, 10_000 }) {
+      candidates.put("late acceptance " + history,
+          () -> new LateAcceptanceMatching(new LateAcceptanceMatching.Settings(history)));
+    }
+    for (double cloneFactor : new double[] { 1, 2 }) {
+      for (double decay : new double[] { 3, 6 }) {
+        candidates.put("clonal clones " + cloneFactor + ", decay " + decay,
+            () -> new ClonalSelectionMatching(new ClonalSelectionMatching.Settings(20, 10, cloneFactor, decay, 2)));
+      }
+    }
+    for (int decomposeAfter : new int[] { 500, 2_000, 10_000 }) {
+      candidates.put("chemical decompose after " + decomposeAfter,
+          () -> new ChemicalReactionMatching(new ChemicalReactionMatching.Settings(10, 2, 0.2, 0.2, decomposeAfter,
+              0.05)));
+    }
+
+    List<Result> results = new ArrayList<>();
+    for (Map.Entry<String, Supplier<MatchingAlgorithm>> candidate : candidates.entrySet()) {
+      results.add(new Result(candidate.getKey(), averageCost(candidate.getValue())));
+    }
+    print("table of metaheuristics, edges", results);
+  }
+
+  // the second wave from the table, tuned the same way
+  @Test
+  void tuneTableSecondWave() {
+    Map<String, Supplier<MatchingAlgorithm>> candidates = new LinkedHashMap<>();
+    for (int patch : new int[] { 3, 6, 12 }) {
+      for (int sites : new int[] { 10, 20 }) {
+        candidates.put("bees algorithm " + sites + " sites, patch " + patch,
+            () -> new BeesAlgorithmMatching(new BeesAlgorithmMatching.Settings(sites, 6, 2, 8, 3, patch, 10)));
+      }
+    }
+    for (int frogs : new int[] { 20, 50 }) {
+      for (int maxLeap : new int[] { 2, 6 }) {
+        candidates.put("frogs " + frogs + ", max leap " + maxLeap,
+            () -> new ShuffledFrogLeapingMatching(new ShuffledFrogLeapingMatching.Settings(frogs, 5, 10, maxLeap)));
+      }
+    }
+    for (double spread : new double[] { 4, 8, 16 }) {
+      for (int maxSeeds : new int[] { 3, 8 }) {
+        candidates.put("invasive weed spread " + spread + ", max seeds " + maxSeeds,
+            () -> new InvasiveWeedMatching(new InvasiveWeedMatching.Settings(10, 20, 1, maxSeeds, spread)));
+      }
+    }
+    for (int wolves : new int[] { 10, 20, 40, 80 }) {
+      candidates.put("grey wolf " + wolves + " wolves",
+          () -> new GreyWolfMatching(new GreyWolfMatching.Settings(wolves)));
+    }
+    for (double start : new double[] { 1, 1.2 }) {
+      for (double end : new double[] { 0, 0.5, 0.8 }) {
+        candidates.put("great deluge " + start + " to " + end,
+            () -> new GreatDelugeMatching(new GreatDelugeMatching.Settings(start, end)));
+      }
+    }
+
+    List<Result> results = new ArrayList<>();
+    for (Map.Entry<String, Supplier<MatchingAlgorithm>> candidate : candidates.entrySet()) {
+      results.add(new Result(candidate.getKey(), averageCost(candidate.getValue())));
+    }
+    print("table of metaheuristics, second wave", results);
+  }
+
+  // the third wave, tuned the same way
+  @Test
+  void tuneTableThirdWave() {
+    Map<String, Supplier<MatchingAlgorithm>> candidates = new LinkedHashMap<>();
+    for (double absorption : new double[] { 0.1, 1, 10 }) {
+      for (double wander : new double[] { 0.02, 0.1 }) {
+        candidates.put("firefly absorption " + absorption + ", wander " + wander,
+            () -> new FireflyMatching(new FireflyMatching.Settings(15, 1, absorption, wander)));
+      }
+    }
+    for (int whales : new int[] { 10, 20, 40, 80 }) {
+      candidates.put("whale " + whales, () -> new WhaleMatching(new WhaleMatching.Settings(whales)));
+    }
+    for (int chemotaxis : new int[] { 20, 100 }) {
+      for (double dispersal : new double[] { 0.1, 0.4 }) {
+        candidates.put("bacteria chemotaxis " + chemotaxis + ", dispersal " + dispersal,
+            () -> new BacterialForagingMatching(new BacterialForagingMatching.Settings(10, chemotaxis, 4, 4,
+                dispersal)));
+      }
+    }
+    for (int empires : new int[] { 3, 6 }) {
+      for (double revolution : new double[] { 0.1, 0.3, 0.6 }) {
+        candidates.put("imperialist " + empires + " empires, revolution " + revolution,
+            () -> new ImperialistCompetitiveMatching(new ImperialistCompetitiveMatching.Settings(30, empires, 2,
+                revolution)));
+      }
+    }
+    for (int chickens : new int[] { 20, 40 }) {
+      for (int regroup : new int[] { 5, 20 }) {
+        candidates.put("chickens " + chickens + ", regroup " + regroup,
+            () -> new ChickenSwarmMatching(new ChickenSwarmMatching.Settings(chickens, 0.2, 0.6, regroup)));
+      }
+    }
+    for (int localLimit : new int[] { 10, 50 }) {
+      for (int globalLimit : new int[] { 20, 100 }) {
+        candidates.put("spider monkeys local " + localLimit + ", global " + globalLimit,
+            () -> new SpiderMonkeyMatching(new SpiderMonkeyMatching.Settings(30, 4, localLimit, globalLimit, 0.3)));
+      }
+    }
+    for (int kick : new int[] { 2, 5, 10 }) {
+      for (int polish : new int[] { 1_000, 5_000 }) {
+        candidates.put("iterated local search kick " + kick + ", polish " + polish,
+            () -> new IteratedLocalSearchMatching(new IteratedLocalSearchMatching.Settings(kick, polish)));
+      }
+    }
+    for (int maxShake : new int[] { 4, 8, 16 }) {
+      for (int polish : new int[] { 1_000, 5_000 }) {
+        candidates.put("variable neighbourhood shake " + maxShake + ", polish " + polish,
+            () -> new VariableNeighbourhoodMatching(new VariableNeighbourhoodMatching.Settings(maxShake, polish)));
+      }
+    }
+
+    List<Result> results = new ArrayList<>();
+    for (Map.Entry<String, Supplier<MatchingAlgorithm>> candidate : candidates.entrySet()) {
+      results.add(new Result(candidate.getKey(), averageCost(candidate.getValue())));
+    }
+    print("table of metaheuristics, third wave", results);
+  }
+
   @Test
   void tuneAnnealing() {
     List<Result> results = new ArrayList<>();
