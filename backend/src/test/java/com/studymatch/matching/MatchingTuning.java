@@ -293,6 +293,29 @@ class MatchingTuning {
     print("nature-inspired at 80 students", results);
   }
 
+  // the bee colony's best partner share was the largest tried; one step further, and late acceptance around 5000
+  @Test
+  void tuneEdgesAt80() {
+    Map<String, Supplier<MatchingAlgorithm>> candidates = new LinkedHashMap<>();
+    candidates.put("annealing (reference)", SimulatedAnnealingMatching::new);
+    for (int sources : new int[] { 5, 10 }) {
+      for (double partner : new double[] { 0.9, 0.95, 1 }) {
+        candidates.put("bee colony " + sources + " sources, partner " + partner,
+            () -> new BeeColonyMatching(new BeeColonyMatching.Settings(sources, 3_000, partner, 0)));
+      }
+    }
+    for (int history : new int[] { 2_000, 5_000, 8_000 }) {
+      candidates.put("late acceptance " + history,
+          () -> new LateAcceptanceMatching(new LateAcceptanceMatching.Settings(history)));
+    }
+
+    List<Result> results = new ArrayList<>();
+    for (Map.Entry<String, Supplier<MatchingAlgorithm>> candidate : candidates.entrySet()) {
+      results.add(new Result(candidate.getKey(), averageCost(candidate.getValue(), new int[] { 80 })));
+    }
+    print("edges at 80 students", results);
+  }
+
   // the second wave from the table, tuned the same way
   @Test
   void tuneTableSecondWave() {
