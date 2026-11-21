@@ -141,17 +141,27 @@ class MatchingBenchmark {
     arena(algorithms, 60, 0.05, 201, 10, Path.of("target", "matching-final-crossover-60-5.csv"));
   }
 
-  // the upgraded bee colony against the version from the night, annealing and the hybrid ants; a shorter check:
+  // the bee colony and the hybrid bee colony against annealing and the hybrid ants; a shorter check:
   // 5 unseen classes x 2 runs per size
   @Test
   void compareBeeColony() throws IOException {
+    beeColonyCheck(0.05);
+  }
+
+  @Test
+  void compareBeeColonyHard() throws IOException {
+    beeColonyCheck(0.15);
+  }
+
+  private static void beeColonyCheck(double separations) throws IOException {
     Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
     algorithms.put("annealing", new SimulatedAnnealingMatching());
     algorithms.put("ants, hybrid", new AntColonyMatching());
-    algorithms.put("bee colony, night", new BeeColonyMatching(new BeeColonyMatching.Settings(10, 3_000, 0.9, 0)));
-    algorithms.put("bee colony, upgraded", new BeeColonyMatching());
+    algorithms.put("bee colony", new BeeColonyMatching());
+    algorithms.put("bee colony, hybrid", new BeeColonyMatching(BeeColonyMatching.DEFAULTS.withTemperature(0.2)));
     for (int students : new int[] { 40, 80, 120 }) {
-      arena(algorithms, students, 0.05, 201, 5, 2, Path.of("target", "matching-bee-" + students + ".csv"));
+      arena(algorithms, students, separations, 201, 5, 2, Path.of("target",
+          "matching-bee-" + students + "-" + Math.round(separations * 100) + ".csv"));
     }
   }
 
