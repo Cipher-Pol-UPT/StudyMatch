@@ -80,18 +80,23 @@ public final class SpiderMonkeyMatching implements MatchingAlgorithm {
     return best(troop, 0, troop.size()).grouping();
   }
 
-  // learns a pairing from the leader and one from another monkey; kept if it's better
+  // learns a pairing from the leader and one from another monkey, in place; undone if it isn't better
   private static void follow(MatchingProblem problem, List<TrackedCost> troop, int monkey, TrackedCost leader,
       TrackedCost other, MatchingBudget budget, Random random) {
-    TrackedCost moved = new TrackedCost(problem, troop.get(monkey).grouping());
+    TrackedCost current = troop.get(monkey);
+    double before = current.total();
+    List<Step> taken = new ArrayList<>(2);
     for (TrackedCost teacher : List.of(leader, other)) {
-      Step step = Step.learnPair(problem, moved, teacher, random);
-      if (step != null && step.allowed(problem, moved) && budget.spend()) {
-        step.apply(moved);
+      Step step = Step.learnPair(problem, current, teacher, random);
+      if (step != null && step.allowed(problem, current) && budget.spend()) {
+        step.apply(current);
+        taken.add(step);
       }
     }
-    if (moved.total() < troop.get(monkey).total()) {
-      troop.set(monkey, moved);
+    if (current.total() >= before) {
+      for (int index = taken.size() - 1; index >= 0; index--) {
+        taken.get(index).undo(current);
+      }
     }
   }
 

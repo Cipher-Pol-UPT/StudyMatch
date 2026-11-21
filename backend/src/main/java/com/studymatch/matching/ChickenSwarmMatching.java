@@ -50,35 +50,34 @@ public final class ChickenSwarmMatching implements MatchingAlgorithm {
         }
       }
       for (int chicken = 0; chicken < flock.size() && !budget.isExhausted(); chicken++) {
-        TrackedCost moved = new TrackedCost(problem, flock.get(chicken).grouping());
+        TrackedCost current = flock.get(chicken);
+        double before = current.total();
+        List<Step> taken = new ArrayList<>(2);
         if (chicken < roosters) {
-          spend(budget, Step.applyRandom(problem, moved, random));
+          take(problem, current, Step.random(problem, current, random), taken, budget);
         } else {
-          learn(problem, moved, flock.get(leader[chicken]), budget, random);
+          take(problem, current, Step.learnPair(problem, current, flock.get(leader[chicken]), random), taken, budget);
           if (chicken < roosters + hens) {
-            learn(problem, moved, flock.get(random.nextInt(chicken)), budget, random);
+            take(problem, current, Step.learnPair(problem, current, flock.get(random.nextInt(chicken)), random),
+                taken, budget);
           }
         }
-        if (moved.total() < flock.get(chicken).total()) {
-          flock.set(chicken, moved);
+        // in place, so a move that didn't help is taken back
+        if (current.total() >= before) {
+          for (int index = taken.size() - 1; index >= 0; index--) {
+            taken.get(index).undo(current);
+          }
         }
       }
     }
     return flock.stream().min(Comparator.comparingDouble(TrackedCost::total)).orElseThrow().grouping();
   }
 
-  private static void learn(MatchingProblem problem, TrackedCost chicken, TrackedCost teacher, MatchingBudget budget,
-      Random random) {
-    Step step = Step.learnPair(problem, chicken, teacher, random);
+  private static void take(MatchingProblem problem, TrackedCost chicken, Step step, List<Step> taken,
+      MatchingBudget budget) {
     if (step != null && step.allowed(problem, chicken) && budget.spend()) {
       step.apply(chicken);
-    }
-  }
-
-  // a rooster's own step counts as a calculation if one was made
-  private static void spend(MatchingBudget budget, double cost) {
-    if (!Double.isNaN(cost)) {
-      budget.spend();
+      taken.add(step);
     }
   }
 

@@ -9,12 +9,13 @@ import java.util.Random;
 public final class BeeColonyMatching implements MatchingAlgorithm {
 
   // sources: food sources (and employed bees); limit: tries without improving before a scout replaces a source;
-  // partnerShare: changes that copy a pairing from another source instead of a random step
-  public record Settings(int sources, int limit, double partnerShare) {
+  // partnerShare: changes that copy a pairing from another source instead of a random step;
+  // moveShare: random steps that move a student instead of swapping two
+  public record Settings(int sources, int limit, double partnerShare, double moveShare) {
   }
 
   // from MatchingTuning: a long limit mattered most (100 was far worse), learning from partners helped
-  public static final Settings DEFAULTS = new Settings(40, 3_000, 0.75);
+  public static final Settings DEFAULTS = new Settings(40, 3_000, 0.75, 0.5);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;
@@ -72,7 +73,7 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
     TrackedCost source = sources.get(index);
     Step step = random.nextDouble() < settings.partnerShare()
         ? Step.learnPair(problem, source, sources.get(random.nextInt(sources.size())), random)
-        : Step.random(problem, source, random);
+        : randomStep(problem, source, random);
     if (step == null || !step.allowed(problem, source) || !budget.spend()) {
       return false;
     }
@@ -82,6 +83,14 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
     }
     step.undo(source);
     return false;
+  }
+
+  private Step randomStep(MatchingProblem problem, TrackedCost source, Random random) {
+    int student = random.nextInt(problem.size());
+    if (random.nextDouble() < settings.moveShare()) {
+      return new Step.Move(student, source.groupOf(student), random.nextInt(problem.getGroupCount()));
+    }
+    return new Step.Swap(student, random.nextInt(problem.size()));
   }
 
   // roulette by 1 / (1 + cost), so cheaper sources get more onlookers
