@@ -14,8 +14,9 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
   public record Settings(int sources, int limit, double partnerShare, double moveShare) {
   }
 
-  // from MatchingTuning: a long limit mattered most (100 was far worse), learning from partners helped
-  public static final Settings DEFAULTS = new Settings(40, 3_000, 0.75, 0.5);
+  // from MatchingTuning: a long limit mattered most (100 was far worse), learning from partners helped; on 80
+  // students fewer sources and swaps only were better (moves hurt here like they did for the ants)
+  public static final Settings DEFAULTS = new Settings(10, 3_000, 0.9, 0);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;
