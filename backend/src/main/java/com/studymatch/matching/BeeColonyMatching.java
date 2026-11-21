@@ -15,13 +15,24 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
   // moveShare: random steps that move a student instead of swapping two;
   // targetedShare: random steps that start from a group paying a penalty;
   // scoutKick: above 0 a scout starts from the best source this many random steps away, instead of from greedy;
-  // rankedOnlookers: onlookers pick by rank instead of by 1 / (1 + cost), which barely separates close costs
+  // rankedOnlookers: onlookers pick by rank instead of by 1 / (1 + cost), which barely separates close costs;
+  // temperature: above 0 a bee sometimes keeps a worse change, like annealing, cooling to a thousandth by the end
   public record Settings(int sources, int limit, double partnerShare, double moveShare, double targetedShare,
-      int scoutKick, boolean rankedOnlookers) {
+      int scoutKick, boolean rankedOnlookers, double temperature) {
 
-    // the first version, without the three additions
+    // the first version, without the additions
     public Settings(int sources, int limit, double partnerShare, double moveShare) {
-      this(sources, limit, partnerShare, moveShare, 0, 0, false);
+      this(sources, limit, partnerShare, moveShare, 0, 0, false, 0);
+    }
+
+    // without a temperature
+    public Settings(int sources, int limit, double partnerShare, double moveShare, double targetedShare,
+        int scoutKick, boolean rankedOnlookers) {
+      this(sources, limit, partnerShare, moveShare, targetedShare, scoutKick, rankedOnlookers, 0);
+    }
+
+    public Settings withTemperature(double value) {
+      return new Settings(sources, limit, partnerShare, moveShare, targetedShare, scoutKick, rankedOnlookers, value);
     }
 
   }
@@ -94,11 +105,20 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
       return false;
     }
     double before = source.total();
-    if (step.apply(source) < before) {
+    double after = step.apply(source);
+    if (after < before) {
       return true;
+    }
+    // the hybrid: a worse change is sometimes kept, it just doesn't count as an improvement
+    if (settings.temperature() > 0 && random.nextDouble() < Math.exp(-(after - before) / temperature(budget))) {
+      return false;
     }
     step.undo(source);
     return false;
+  }
+
+  private double temperature(MatchingBudget budget) {
+    return settings.temperature() * Math.pow(0.001, budget.progress());
   }
 
   private Step randomStep(MatchingProblem problem, TrackedCost source, Random random) {
