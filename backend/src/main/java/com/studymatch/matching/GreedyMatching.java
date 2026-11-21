@@ -9,8 +9,9 @@ import com.studymatch.matching.MatchingProblem.Member;
 // the baseline: place the students one by one where they add the least cost, never going back
 public final class GreedyMatching implements MatchingAlgorithm {
 
-  // new random orders to try before deciding the separations can't be met
-  static final int MAX_ATTEMPTS = 20;
+  // new random orders to try before deciding the separations can't be met; with tight separations an order can
+  // hit a dead end now and then, and the algorithms that restart from greedy call it hundreds of times per run
+  static final int MAX_ATTEMPTS = 100;
 
   // one pass needs far fewer evaluations than any budget, so the budget isn't used
   @Override
