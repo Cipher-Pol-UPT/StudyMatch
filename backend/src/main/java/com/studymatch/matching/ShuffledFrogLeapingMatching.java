@@ -14,7 +14,8 @@ public final class ShuffledFrogLeapingMatching implements MatchingAlgorithm {
   public record Settings(int frogs, int memeplexes, int leapsPerMemeplex, int maxLeap) {
   }
 
-  public static final Settings DEFAULTS = new Settings(30, 5, 10, 4);
+  // from MatchingTuning
+  public static final Settings DEFAULTS = new Settings(20, 5, 10, 6);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;

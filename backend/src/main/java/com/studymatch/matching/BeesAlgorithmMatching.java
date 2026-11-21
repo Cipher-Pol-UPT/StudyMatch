@@ -15,7 +15,8 @@ public final class BeesAlgorithmMatching implements MatchingAlgorithm {
       int stagnationLimit) {
   }
 
-  public static final Settings DEFAULTS = new Settings(15, 6, 2, 8, 3, 6, 10);
+  // from MatchingTuning
+  public static final Settings DEFAULTS = new Settings(10, 6, 2, 8, 3, 6, 10);
 
   private static final class Site {
 

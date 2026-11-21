@@ -9,7 +9,8 @@ public final class GreyWolfMatching implements MatchingAlgorithm {
   public record Settings(int wolves) {
   }
 
-  public static final Settings DEFAULTS = new Settings(20);
+  // from MatchingTuning
+  public static final Settings DEFAULTS = new Settings(40);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;

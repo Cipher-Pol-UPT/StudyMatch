@@ -10,7 +10,8 @@ public final class IteratedLocalSearchMatching implements MatchingAlgorithm {
   public record Settings(int kick, int polishSteps) {
   }
 
-  public static final Settings DEFAULTS = new Settings(5, 2_000);
+  // from MatchingTuning: small kicks were far better than big ones
+  public static final Settings DEFAULTS = new Settings(2, 5_000);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;

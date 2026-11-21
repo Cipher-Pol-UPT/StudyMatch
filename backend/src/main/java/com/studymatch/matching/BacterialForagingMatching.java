@@ -14,7 +14,8 @@ public final class BacterialForagingMatching implements MatchingAlgorithm {
   public record Settings(int bacteria, int chemotaxis, int swims, int reproductions, double dispersal) {
   }
 
-  public static final Settings DEFAULTS = new Settings(10, 50, 4, 4, 0.25);
+  // from MatchingTuning
+  public static final Settings DEFAULTS = new Settings(10, 20, 4, 4, 0.4);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;

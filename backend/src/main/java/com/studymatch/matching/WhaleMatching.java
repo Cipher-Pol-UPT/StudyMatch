@@ -9,7 +9,8 @@ public final class WhaleMatching implements MatchingAlgorithm {
   public record Settings(int whales) {
   }
 
-  public static final Settings DEFAULTS = new Settings(20);
+  // from MatchingTuning
+  public static final Settings DEFAULTS = new Settings(80);
 
   // shape of the logarithmic spiral, 1 in the paper
   private static final double SPIRAL = 1;

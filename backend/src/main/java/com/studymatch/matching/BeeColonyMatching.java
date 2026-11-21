@@ -13,8 +13,8 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
   public record Settings(int sources, int limit, double partnerShare) {
   }
 
-  // from MatchingTuning: a long limit mattered most (100 was far worse)
-  public static final Settings DEFAULTS = new Settings(40, 1_000, 0.5);
+  // from MatchingTuning: a long limit mattered most (100 was far worse), learning from partners helped
+  public static final Settings DEFAULTS = new Settings(40, 3_000, 0.75);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;

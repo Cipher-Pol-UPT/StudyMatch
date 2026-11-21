@@ -15,7 +15,8 @@ public final class ImperialistCompetitiveMatching implements MatchingAlgorithm {
   public record Settings(int countries, int empires, int assimilation, double revolution) {
   }
 
-  public static final Settings DEFAULTS = new Settings(30, 4, 2, 0.3);
+  // from MatchingTuning
+  public static final Settings DEFAULTS = new Settings(30, 3, 2, 0.1);
 
   private static final class Empire {
 

@@ -15,7 +15,8 @@ public final class SpiderMonkeyMatching implements MatchingAlgorithm {
   public record Settings(int monkeys, int maxGroups, int localLimit, int globalLimit, double perturbation) {
   }
 
-  public static final Settings DEFAULTS = new Settings(30, 4, 20, 30, 0.3);
+  // from MatchingTuning: patient local leaders, impatient global leader
+  public static final Settings DEFAULTS = new Settings(30, 4, 50, 20, 0.3);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;

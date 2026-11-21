@@ -14,7 +14,8 @@ public final class InvasiveWeedMatching implements MatchingAlgorithm {
   public record Settings(int weeds, int maxPopulation, int minSeeds, int maxSeeds, double initialSpread) {
   }
 
-  public static final Settings DEFAULTS = new Settings(10, 20, 1, 5, 8);
+  // from MatchingTuning: many seeds that land close to home
+  public static final Settings DEFAULTS = new Settings(10, 20, 1, 8, 4);
 
   // how fast the spread shrinks over the budget, the value from the paper
   private static final double SPREAD_EXPONENT = 3;

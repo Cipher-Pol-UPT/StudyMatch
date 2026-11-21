@@ -15,7 +15,7 @@ public final class ClonalSelectionMatching implements MatchingAlgorithm {
   }
 
   // from MatchingTuning: more clones and a faster mutation decay were better
-  public static final Settings DEFAULTS = new Settings(20, 10, 1, 3, 2);
+  public static final Settings DEFAULTS = new Settings(20, 10, 2, 3, 2);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;

@@ -17,7 +17,7 @@ public final class ChemicalReactionMatching implements MatchingAlgorithm {
   }
 
   // from MatchingTuning: decomposing rarely mattered most
-  public static final Settings DEFAULTS = new Settings(10, 2, 0.2, 0.2, 500, 0.05);
+  public static final Settings DEFAULTS = new Settings(10, 2, 0.2, 0.2, 2_000, 0.05);
 
   private static final class Molecule {
 

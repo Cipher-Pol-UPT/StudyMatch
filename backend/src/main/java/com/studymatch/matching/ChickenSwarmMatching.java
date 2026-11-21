@@ -14,7 +14,8 @@ public final class ChickenSwarmMatching implements MatchingAlgorithm {
   public record Settings(int chickens, double roosterShare, double henShare, int regroup) {
   }
 
-  public static final Settings DEFAULTS = new Settings(30, 0.2, 0.6, 10);
+  // from MatchingTuning
+  public static final Settings DEFAULTS = new Settings(40, 0.2, 0.6, 5);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;

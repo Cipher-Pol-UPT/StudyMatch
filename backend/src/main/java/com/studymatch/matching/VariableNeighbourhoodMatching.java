@@ -10,7 +10,8 @@ public final class VariableNeighbourhoodMatching implements MatchingAlgorithm {
   public record Settings(int maxShake, int polishSteps) {
   }
 
-  public static final Settings DEFAULTS = new Settings(8, 2_000);
+  // from MatchingTuning: a long polish mattered most
+  public static final Settings DEFAULTS = new Settings(8, 5_000);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;

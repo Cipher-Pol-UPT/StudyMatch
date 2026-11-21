@@ -11,7 +11,8 @@ public final class FireflyMatching implements MatchingAlgorithm {
   public record Settings(int fireflies, double attraction, double absorption, double wander) {
   }
 
-  public static final Settings DEFAULTS = new Settings(15, 1, 1, 0.05);
+  // from MatchingTuning
+  public static final Settings DEFAULTS = new Settings(15, 1, 0.1, 0.1);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;
