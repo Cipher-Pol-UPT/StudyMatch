@@ -180,7 +180,7 @@ class MatchingTuning {
     for (int sources : new int[] { 10, 20, 40 }) {
       for (int limit : new int[] { 100, 1_000 }) {
         candidates.put("bee colony " + sources + " sources, limit " + limit,
-            () -> new BeeColonyMatching(new BeeColonyMatching.Settings(sources, limit, 0.5)));
+            () -> new BeeColonyMatching(new BeeColonyMatching.Settings(sources, limit, 0.5, 0.5)));
       }
     }
     for (int nests : new int[] { 10, 25 }) {
@@ -232,7 +232,7 @@ class MatchingTuning {
     for (int limit : new int[] { 1_000, 3_000, 10_000 }) {
       for (double partner : new double[] { 0.25, 0.5, 0.75 }) {
         candidates.put("bee colony limit " + limit + ", partner " + partner,
-            () -> new BeeColonyMatching(new BeeColonyMatching.Settings(40, limit, partner)));
+            () -> new BeeColonyMatching(new BeeColonyMatching.Settings(40, limit, partner, 0.5)));
       }
     }
     for (int history : new int[] { 5_000, 10_000 }) {
@@ -256,6 +256,41 @@ class MatchingTuning {
       results.add(new Result(candidate.getKey(), averageCost(candidate.getValue())));
     }
     print("table of metaheuristics, edges", results);
+  }
+
+  // the best nature-inspired ones fell behind on 80 students in the arena (tuning mixed 40 and 80, and 40 is easy),
+  // so they get a round on 80 students only, with annealing and late acceptance on the same classes for reference
+  @Test
+  void tuneNatureAt80() {
+    Map<String, Supplier<MatchingAlgorithm>> candidates = new LinkedHashMap<>();
+    candidates.put("annealing (reference)", SimulatedAnnealingMatching::new);
+    candidates.put("late acceptance (reference)", LateAcceptanceMatching::new);
+    for (int sources : new int[] { 10, 20, 40 }) {
+      for (double moveShare : new double[] { 0, 0.5 }) {
+        for (double partner : new double[] { 0.75, 0.9 }) {
+          candidates.put("bee colony " + sources + " sources, moves " + moveShare + ", partner " + partner,
+              () -> new BeeColonyMatching(new BeeColonyMatching.Settings(sources, 3_000, partner, moveShare)));
+        }
+      }
+    }
+    for (int monkeys : new int[] { 10, 20, 30 }) {
+      for (int localLimit : new int[] { 50, 200 }) {
+        candidates.put("spider monkeys " + monkeys + ", local limit " + localLimit,
+            () -> new SpiderMonkeyMatching(new SpiderMonkeyMatching.Settings(monkeys, 4, localLimit, 20, 0.3)));
+      }
+    }
+    for (int chickens : new int[] { 10, 20, 40 }) {
+      for (int regroup : new int[] { 5, 20 }) {
+        candidates.put("chickens " + chickens + ", regroup " + regroup,
+            () -> new ChickenSwarmMatching(new ChickenSwarmMatching.Settings(chickens, 0.2, 0.6, regroup)));
+      }
+    }
+
+    List<Result> results = new ArrayList<>();
+    for (Map.Entry<String, Supplier<MatchingAlgorithm>> candidate : candidates.entrySet()) {
+      results.add(new Result(candidate.getKey(), averageCost(candidate.getValue(), new int[] { 80 })));
+    }
+    print("nature-inspired at 80 students", results);
   }
 
   // the second wave from the table, tuned the same way
@@ -370,9 +405,13 @@ class MatchingTuning {
   }
 
   private static double averageCost(Supplier<MatchingAlgorithm> algorithm) {
+    return averageCost(algorithm, POOL_SIZES);
+  }
+
+  private static double averageCost(Supplier<MatchingAlgorithm> algorithm, int[] poolSizes) {
     double sum = 0;
     int runs = 0;
-    for (int students : POOL_SIZES) {
+    for (int students : poolSizes) {
       for (long seed : SEEDS) {
         MatchingProblem problem = MatchingTestData.randomProblem(students, 0.05, seed, 3, 4, 5);
         Grouping grouping = algorithm.get().solve(problem, MatchingBudget.cpuTime(BUDGET), new Random(seed));
