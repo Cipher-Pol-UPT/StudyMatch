@@ -99,23 +99,32 @@ class MatchingBenchmark {
 
   // the long validation of the best ones, on classes none of them saw before (seeds 201-210): two class sizes,
   // normal and tight separations, 10 classes x 3 runs each
+  // split in two so they can run at the same time; same classes and run seeds, so the CSVs can be put together
   @Test
-  void compareFinal() throws IOException {
-    for (int students : new int[] { 80, 120 }) {
-      for (double separations : new double[] { 0.05, 0.15 }) {
-        arena(finalists(), students, separations, 201, 10,
-            Path.of("target", "matching-final-" + students + "-" + Math.round(separations * 100) + ".csv"));
-      }
-    }
-  }
-
-  private static Map<String, MatchingAlgorithm> finalists() {
+  void compareFinalReference() throws IOException {
     Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
     algorithms.put("annealing", new SimulatedAnnealingMatching());
     algorithms.put("ants, hybrid", new AntColonyMatching());
-    algorithms.put("bee colony", new BeeColonyMatching());
     algorithms.put("late acceptance", new LateAcceptanceMatching());
-    return algorithms;
+    finalRun("reference", algorithms);
+  }
+
+  @Test
+  void compareFinalNature() throws IOException {
+    Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
+    algorithms.put("bee colony", new BeeColonyMatching());
+    algorithms.put("spider monkey", new SpiderMonkeyMatching());
+    algorithms.put("chicken swarm", new ChickenSwarmMatching());
+    finalRun("nature", algorithms);
+  }
+
+  private static void finalRun(String label, Map<String, MatchingAlgorithm> algorithms) throws IOException {
+    for (int students : new int[] { 80, 120 }) {
+      for (double separations : new double[] { 0.05, 0.15 }) {
+        arena(algorithms, students, separations, 201, 10, Path.of("target",
+            "matching-final-" + label + "-" + students + "-" + Math.round(separations * 100) + ".csv"));
+      }
+    }
   }
 
   private static Map<String, MatchingAlgorithm> tableAlgorithms() {
