@@ -131,6 +131,16 @@ class MatchingBenchmark {
     arena(algorithms, 40, 0.05, 201, 10, Path.of("target", "matching-final-tier-40-5.csv"));
   }
 
+  // between the 40 students where the colonies edge ahead and the 80-120 where annealing does: where do they cross
+  @Test
+  void compareFinalCrossover() throws IOException {
+    Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
+    algorithms.put("annealing", new SimulatedAnnealingMatching());
+    algorithms.put("ants, hybrid", new AntColonyMatching());
+    algorithms.put("bee colony", new BeeColonyMatching());
+    arena(algorithms, 60, 0.05, 201, 10, Path.of("target", "matching-final-crossover-60-5.csv"));
+  }
+
   private static void finalRun(String label, Map<String, MatchingAlgorithm> algorithms) throws IOException {
     for (int students : new int[] { 80, 120 }) {
       for (double separations : new double[] { 0.05, 0.15 }) {
