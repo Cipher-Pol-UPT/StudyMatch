@@ -9,7 +9,8 @@ public final class BlackHoleMatching implements MatchingAlgorithm {
   public record Settings(int stars) {
   }
 
-  public static final Settings DEFAULTS = new Settings(20);
+  // from MatchingTuning
+  public static final Settings DEFAULTS = new Settings(10);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;

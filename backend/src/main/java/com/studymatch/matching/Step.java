@@ -1,5 +1,6 @@
 package com.studymatch.matching;
 
+import java.util.List;
 import java.util.Random;
 
 // one change to a grouping that a search can try and take back: a swap, a move or a rotation
@@ -20,6 +21,21 @@ sealed interface Step permits Step.Swap, Step.Move, Step.Rotation {
       return new Swap(student, random.nextInt(problem.size()));
     }
     return new Move(student, tracked.groupOf(student), random.nextInt(problem.getGroupCount()));
+  }
+
+  // learning from another grouping: a pair that's together there but not here, the second brought into the first's
+  // group with a swap; null when the pair picked is already together. Group numbers mean nothing across groupings,
+  // so this copies who's together instead
+  static Step learnPair(MatchingProblem problem, TrackedCost source, TrackedCost teacher, Random random) {
+    int student = random.nextInt(problem.size());
+    List<Integer> together = teacher.members(teacher.groupOf(student));
+    int mate = together.get(random.nextInt(together.size()));
+    if (mate == student || source.groupOf(mate) == source.groupOf(student)) {
+      return null;
+    }
+    List<Integer> group = source.members(source.groupOf(student));
+    int leaving = group.get(random.nextInt(group.size()));
+    return leaving == student ? null : new Swap(mate, leaving);
   }
 
   // a random step that's allowed, applied; NaN when none was found in a few tries

@@ -13,7 +13,8 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
   public record Settings(int sources, int limit, double partnerShare) {
   }
 
-  public static final Settings DEFAULTS = new Settings(20, 200, 0.5);
+  // from MatchingTuning: a long limit mattered most (100 was far worse)
+  public static final Settings DEFAULTS = new Settings(40, 1_000, 0.5);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;
@@ -70,7 +71,7 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
       Random random) {
     TrackedCost source = sources.get(index);
     Step step = random.nextDouble() < settings.partnerShare()
-        ? fromPartner(problem, source, sources.get(random.nextInt(sources.size())), random)
+        ? Step.learnPair(problem, source, sources.get(random.nextInt(sources.size())), random)
         : Step.random(problem, source, random);
     if (step == null || !step.allowed(problem, source) || !budget.spend()) {
       return false;
@@ -81,19 +82,6 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
     }
     step.undo(source);
     return false;
-  }
-
-  // a pair that's together in the partner but not here: bring the second into the first's group with a swap
-  private static Step fromPartner(MatchingProblem problem, TrackedCost source, TrackedCost partner, Random random) {
-    int student = random.nextInt(problem.size());
-    List<Integer> together = partner.members(partner.groupOf(student));
-    int mate = together.get(random.nextInt(together.size()));
-    if (mate == student || source.groupOf(mate) == source.groupOf(student)) {
-      return null;
-    }
-    List<Integer> group = source.members(source.groupOf(student));
-    int leaving = group.get(random.nextInt(group.size()));
-    return leaving == student ? null : new Step.Swap(mate, leaving);
   }
 
   // roulette by 1 / (1 + cost), so cheaper sources get more onlookers

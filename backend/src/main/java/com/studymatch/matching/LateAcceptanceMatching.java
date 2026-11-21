@@ -10,7 +10,8 @@ public final class LateAcceptanceMatching implements MatchingAlgorithm {
   public record Settings(int historyLength) {
   }
 
-  public static final Settings DEFAULTS = new Settings(1_000);
+  // from MatchingTuning: 5000 best, 20000 was far worse
+  public static final Settings DEFAULTS = new Settings(5_000);
 
   // steps that break a rule aren't evaluated, this stops the loop if nearly all of them do
   static final int MAX_FAILED_TRIES = 10_000;

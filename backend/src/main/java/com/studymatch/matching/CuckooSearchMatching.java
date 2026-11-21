@@ -14,7 +14,8 @@ public final class CuckooSearchMatching implements MatchingAlgorithm {
   public record Settings(int nests, double abandon, double flightScale) {
   }
 
-  public static final Settings DEFAULTS = new Settings(15, 0.25, 1);
+  // from MatchingTuning
+  public static final Settings DEFAULTS = new Settings(25, 0.1, 1);
 
   // Mantegna's method for a Levy distribution with beta 1.5: sigma of the numerator
   private static final double BETA = 1.5;

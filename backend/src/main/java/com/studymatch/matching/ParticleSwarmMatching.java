@@ -10,7 +10,8 @@ public final class ParticleSwarmMatching implements MatchingAlgorithm {
   public record Settings(int particles, double inertia, double personal, double social, double maxVelocity) {
   }
 
-  public static final Settings DEFAULTS = new Settings(20, 0.7298, 1.49618, 1.49618, 0.2);
+  // from MatchingTuning
+  public static final Settings DEFAULTS = new Settings(30, 0.7298, 1.49618, 1.49618, 0.5);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;
