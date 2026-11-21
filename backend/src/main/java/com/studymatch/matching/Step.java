@@ -1,5 +1,7 @@
 package com.studymatch.matching;
 
+import java.util.Random;
+
 // one change to a grouping that a search can try and take back: a swap, a move or a rotation
 sealed interface Step permits Step.Swap, Step.Move, Step.Rotation {
 
@@ -10,6 +12,26 @@ sealed interface Step permits Step.Swap, Step.Move, Step.Rotation {
   double apply(TrackedCost tracked);
 
   void undo(TrackedCost tracked);
+
+  // half swaps with someone random, half moves to a random group
+  static Step random(MatchingProblem problem, TrackedCost tracked, Random random) {
+    int student = random.nextInt(problem.size());
+    if (random.nextBoolean()) {
+      return new Swap(student, random.nextInt(problem.size()));
+    }
+    return new Move(student, tracked.groupOf(student), random.nextInt(problem.getGroupCount()));
+  }
+
+  // a random step that's allowed, applied; NaN when none was found in a few tries
+  static double applyRandom(MatchingProblem problem, TrackedCost tracked, Random random) {
+    for (int attempt = 0; attempt < 20; attempt++) {
+      Step step = random(problem, tracked, random);
+      if (step.allowed(problem, tracked)) {
+        return step.apply(tracked);
+      }
+    }
+    return Double.NaN;
+  }
 
   // two students in different groups trade places; sizes don't change
   record Swap(int first, int second) implements Step {

@@ -38,7 +38,7 @@ public final class SimulatedAnnealingMatching implements MatchingAlgorithm {
     int failedTries = 0;
 
     while (!budget.isExhausted()) {
-      Step step = randomStep(problem, current, random);
+      Step step = Step.random(problem, current, random);
       if (!step.allowed(problem, current)) {
         if (++failedTries > MAX_FAILED_TRIES) {
           break;
@@ -63,15 +63,6 @@ public final class SimulatedAnnealingMatching implements MatchingAlgorithm {
       }
     }
     return best;
-  }
-
-  // half swaps with someone random, half moves to a random group
-  private static Step randomStep(MatchingProblem problem, TrackedCost current, Random random) {
-    int student = random.nextInt(problem.size());
-    if (random.nextBoolean()) {
-      return new Step.Swap(student, random.nextInt(problem.size()));
-    }
-    return new Step.Move(student, current.groupOf(student), random.nextInt(problem.getGroupCount()));
   }
 
   // cools geometrically from the start to the end temperature as the budget runs out
