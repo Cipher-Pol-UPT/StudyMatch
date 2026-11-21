@@ -293,6 +293,30 @@ class MatchingTuning {
     print("nature-inspired at 80 students", results);
   }
 
+  // the bee colony with what the ants had and it didn't: targeted steps, smarter scouts, rank-based onlookers
+  @Test
+  void tuneBeeColony() {
+    Map<String, Supplier<MatchingAlgorithm>> candidates = new LinkedHashMap<>();
+    candidates.put("annealing (reference)", SimulatedAnnealingMatching::new);
+    candidates.put("ants, hybrid (reference)", AntColonyMatching::new);
+    BeeColonyMatching.Settings base = BeeColonyMatching.DEFAULTS;
+    for (double targeted : new double[] { 0, 0.25, 0.5 }) {
+      for (int scoutKick : new int[] { 0, 5 }) {
+        for (boolean ranked : new boolean[] { false, true }) {
+          candidates.put("bee colony targeted " + targeted + ", scout kick " + scoutKick + ", ranked " + ranked,
+              () -> new BeeColonyMatching(new BeeColonyMatching.Settings(base.sources(), base.limit(),
+                  base.partnerShare(), base.moveShare(), targeted, scoutKick, ranked)));
+        }
+      }
+    }
+
+    List<Result> results = new ArrayList<>();
+    for (Map.Entry<String, Supplier<MatchingAlgorithm>> candidate : candidates.entrySet()) {
+      results.add(new Result(candidate.getKey(), averageCost(candidate.getValue(), new int[] { 80 })));
+    }
+    print("bee colony upgrades at 80 students", results);
+  }
+
   // the bee colony's best partner share was the largest tried; one step further, and late acceptance around 5000
   @Test
   void tuneEdgesAt80() {
