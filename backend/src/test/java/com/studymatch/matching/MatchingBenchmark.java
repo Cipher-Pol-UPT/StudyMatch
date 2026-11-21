@@ -141,6 +141,20 @@ class MatchingBenchmark {
     arena(algorithms, 60, 0.05, 201, 10, Path.of("target", "matching-final-crossover-60-5.csv"));
   }
 
+  // the upgraded bee colony against the version from the night, annealing and the hybrid ants; a shorter check:
+  // 5 unseen classes x 2 runs per size
+  @Test
+  void compareBeeColony() throws IOException {
+    Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
+    algorithms.put("annealing", new SimulatedAnnealingMatching());
+    algorithms.put("ants, hybrid", new AntColonyMatching());
+    algorithms.put("bee colony, night", new BeeColonyMatching(new BeeColonyMatching.Settings(10, 3_000, 0.9, 0)));
+    algorithms.put("bee colony, upgraded", new BeeColonyMatching());
+    for (int students : new int[] { 40, 80, 120 }) {
+      arena(algorithms, students, 0.05, 201, 5, 2, Path.of("target", "matching-bee-" + students + ".csv"));
+    }
+  }
+
   private static void finalRun(String label, Map<String, MatchingAlgorithm> algorithms) throws IOException {
     for (int students : new int[] { 80, 120 }) {
       for (double separations : new double[] { 0.05, 0.15 }) {
@@ -185,8 +199,12 @@ class MatchingBenchmark {
   // every class several times, 10 s each; the first algorithm is the one the others are compared to
   private static void arena(Map<String, MatchingAlgorithm> algorithms, int students, double separations,
       long firstSeed, int classes, Path output) throws IOException {
+    arena(algorithms, students, separations, firstSeed, classes, 3, output);
+  }
+
+  private static void arena(Map<String, MatchingAlgorithm> algorithms, int students, double separations,
+      long firstSeed, int classes, int repeats, Path output) throws IOException {
     int seconds = 10;
-    int repeats = 3;
 
     List<String> lines = new ArrayList<>(List.of("algorithm,class,run,cost"));
     Map<String, List<Double>> costs = new LinkedHashMap<>();

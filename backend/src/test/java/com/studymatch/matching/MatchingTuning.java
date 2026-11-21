@@ -317,6 +317,25 @@ class MatchingTuning {
     print("bee colony upgrades at 80 students", results);
   }
 
+  // the upgrades didn't help, so the hybrid: bees that sometimes keep a worse change, like the hybrid ants
+  @Test
+  void tuneBeeHybrid() {
+    Map<String, Supplier<MatchingAlgorithm>> candidates = new LinkedHashMap<>();
+    candidates.put("annealing (reference)", SimulatedAnnealingMatching::new);
+    candidates.put("ants, hybrid (reference)", AntColonyMatching::new);
+    candidates.put("bee colony (reference)", BeeColonyMatching::new);
+    for (double temperature : new double[] { 0.02, 0.05, 0.1, 0.2, 0.5 }) {
+      candidates.put("bee colony, temperature " + temperature,
+          () -> new BeeColonyMatching(BeeColonyMatching.DEFAULTS.withTemperature(temperature)));
+    }
+
+    List<Result> results = new ArrayList<>();
+    for (Map.Entry<String, Supplier<MatchingAlgorithm>> candidate : candidates.entrySet()) {
+      results.add(new Result(candidate.getKey(), averageCost(candidate.getValue(), new int[] { 80 })));
+    }
+    print("hybrid bee colony at 80 students", results);
+  }
+
   // the bee colony's best partner share was the largest tried; one step further, and late acceptance around 5000
   @Test
   void tuneEdgesAt80() {
