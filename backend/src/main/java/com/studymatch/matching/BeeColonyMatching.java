@@ -1,8 +1,10 @@
 package com.studymatch.matching;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
+import java.util.stream.IntStream;
 
 // Artificial Bee Colony (Karaboga): food sources are groupings; employed bees try a change on their own source,
 // onlookers visit the better sources more often, and a source nobody improves for a while is left for a new one
@@ -10,8 +12,18 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
 
   // sources: food sources (and employed bees); limit: tries without improving before a scout replaces a source;
   // partnerShare: changes that copy a pairing from another source instead of a random step;
-  // moveShare: random steps that move a student instead of swapping two
-  public record Settings(int sources, int limit, double partnerShare, double moveShare) {
+  // moveShare: random steps that move a student instead of swapping two;
+  // targetedShare: random steps that start from a group paying a penalty;
+  // scoutKick: above 0 a scout starts from the best source this many random steps away, instead of from greedy;
+  // rankedOnlookers: onlookers pick by rank instead of by 1 / (1 + cost), which barely separates close costs
+  public record Settings(int sources, int limit, double partnerShare, double moveShare, double targetedShare,
+      int scoutKick, boolean rankedOnlookers) {
+
+    // the first version, without the three additions
+    public Settings(int sources, int limit, double partnerShare, double moveShare) {
+      this(sources, limit, partnerShare, moveShare, 0, 0, false);
+    }
+
   }
 
   // from MatchingTuning: a long limit mattered most (100 was far worse), learning from partners helped; on 80
@@ -39,7 +51,8 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
       return sources.getFirst().grouping();
     }
     int[] trials = new int[sources.size()];
-    Grouping best = null;
+    TrackedCost best = sources.getFirst();
+    Grouping bestGrouping = null;
     double bestCost = Double.POSITIVE_INFINITY;
 
     while (!budget.isExhausted()) {
@@ -49,23 +62,25 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
       }
       // onlookers, more often to the better sources
       for (int onlooker = 0; onlooker < sources.size(); onlooker++) {
-        int source = chooseByQuality(sources, random);
+        int source = settings.rankedOnlookers() ? chooseByRank(sources, random) : chooseByQuality(sources, random);
         trials[source] = forage(problem, sources, source, budget, random) ? 0 : trials[source] + 1;
       }
-      for (int source = 0; source < sources.size(); source++) {
-        TrackedCost food = sources.get(source);
+      for (TrackedCost food : sources) {
         if (food.total() < bestCost) {
-          best = food.grouping();
+          best = food;
+          bestGrouping = food.grouping();
           bestCost = food.total();
         }
-        // scouts: an exhausted source is left for a new one
+      }
+      // scouts: an exhausted source is left for a new one
+      for (int source = 0; source < sources.size(); source++) {
         if (trials[source] > settings.limit()) {
-          sources.set(source, new TrackedCost(problem, greedy.solve(problem, budget, random)));
+          sources.set(source, scout(problem, best, budget, random));
           trials[source] = 0;
         }
       }
     }
-    return best != null ? best : sources.getFirst().grouping();
+    return bestGrouping != null ? bestGrouping : sources.getFirst().grouping();
   }
 
   // one bee tries one change on the source and keeps it if it's better; true when it was
@@ -87,11 +102,22 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
   }
 
   private Step randomStep(MatchingProblem problem, TrackedCost source, Random random) {
-    int student = random.nextInt(problem.size());
+    // the extra draw only when targeting is on, so the first version's runs stay the same
+    int student = settings.targetedShare() > 0 && random.nextDouble() < settings.targetedShare()
+        ? source.memberOfCostlyGroup(random)
+        : random.nextInt(problem.size());
     if (random.nextDouble() < settings.moveShare()) {
       return new Step.Move(student, source.groupOf(student), random.nextInt(problem.getGroupCount()));
     }
     return new Step.Swap(student, random.nextInt(problem.size()));
+  }
+
+  // a new source: from greedy, or a few random steps away from the best one, which keeps what was learned
+  private TrackedCost scout(MatchingProblem problem, TrackedCost best, MatchingBudget budget, Random random) {
+    if (settings.scoutKick() > 0) {
+      return Kick.apply(problem, best, settings.scoutKick(), budget, random);
+    }
+    return new TrackedCost(problem, greedy.solve(problem, budget, random));
   }
 
   // roulette by 1 / (1 + cost), so cheaper sources get more onlookers
@@ -108,6 +134,21 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
       }
     }
     return sources.size() - 1;
+  }
+
+  // linear ranking: the best source has weight n, the worst 1, whatever their costs are
+  private static int chooseByRank(List<TrackedCost> sources, Random random) {
+    List<Integer> ranked = IntStream.range(0, sources.size()).boxed()
+        .sorted(Comparator.comparingDouble(index -> sources.get(index).total())).toList();
+    int n = sources.size();
+    int spin = random.nextInt(n * (n + 1) / 2);
+    for (int rank = 0; rank < n; rank++) {
+      spin -= n - rank;
+      if (spin < 0) {
+        return ranked.get(rank);
+      }
+    }
+    return ranked.getLast();
   }
 
 }
