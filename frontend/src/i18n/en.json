@@ -729,7 +729,20 @@
     "INVALID_SLOT": "Slots are 30 minutes, Monday to Friday, from 8:00 to 20:00.",
     "NO_CURRENT_ACADEMIC_YEAR": "There's no academic year yet. Staff has to start one first.",
     "TOO_MANY_TICKETS": "You can send up to {{max}} requests an hour. Please try again later.",
-    "TICKET_ALREADY_RESOLVED": "This ticket is already resolved."
+    "TICKET_ALREADY_RESOLVED": "This ticket is already resolved.",
+    "SEMESTER_DATES_MISSING": "The semester needs its start and end dates first.",
+    "NOTHING_TO_SCHEDULE": "No class of this semester has a subject to schedule.",
+    "SCHEDULE_NOT_READY": "Some things have to be fixed before the timetable can be generated.",
+    "SCHEDULE_ALREADY_GENERATING": "A timetable for this semester is already being generated.",
+    "INVALID_SCHEDULE_SECONDS": "The time limit has to be between {{min}} and {{max}} seconds.",
+    "SUBJECT_WITHOUT_WEEKLY_PLAN": "{{subject}} has no weekly plan.",
+    "SECTION_WITHOUT_TEACHER": "Class {{classSection}} of {{subject}} has no teacher.",
+    "NO_ROOM_OF_TYPE": "There's no active room of type {{roomType}}.",
+    "NO_ROOM_BIG_ENOUGH": "No {{roomType}} room fits the {{students}} students of class {{classSection}} of {{subject}}.",
+    "NOT_ENOUGH_FREE_SLOTS": "Someone needs {{neededMinutes}} minutes of classes a week but is free for only {{freeMinutes}}.",
+    "NOT_ENOUGH_ROOM_SLOTS": "The {{roomType}} rooms are needed for {{neededMinutes}} minutes a week but only have {{freeMinutes}}.",
+    "NO_SCHEDULE_IN_TIME": "No timetable was found within the time limit.",
+    "SCHEDULE_GENERATION_FAILED": "Something went wrong while generating the timetable."
   },
   "validation": {
     "NOT_BLANK": "This field is required.",
