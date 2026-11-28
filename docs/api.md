@@ -43,6 +43,9 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | PUT | `/students/me/profile` | Student | edit your banner, photo, about me, skills, interests and languages |
 | GET | `/students/me/groups` | Student | the published groups you're in, latest assignment first, with the subject, the assignment and its date, and each member's name and institutional email; blocked members still show, marked `blocked` (GR5) |
 | GET | `/students/me/subjects` | Student | every edition you're or were enrolled in, newest year first, with the subject, year, your class, status and final grade; its `subjectEditionId` is what the subject's other calls take |
+| GET | `/students/me/grades` | Student | your grades in every edition, newest year first: each assignment with its type, date, weight and your grade (null if not graded), the final grade and `weightsComplete` |
+| GET | `/students/me/subjects/{editionId}/grades` | Student | one edition's entry of `me/grades`; one you were never in is `NOT_FOUND` |
+| GET | `/students/me/record` | Student | your average grade, category levels and history (every final grade with its year and status) |
 | GET | `/students/{number}/profile` | logged in | a student's profile, with the private part only for them, Staff and their teachers |
 | GET | `/students/{number}/pfp` | logged in | just the profile photo, as an image for `<img src>` (cached for 5 minutes), 404 without one |
 | POST | `/students/personality-test` | Student | send the 20 Mini-IPIP answers, once per academic year |
