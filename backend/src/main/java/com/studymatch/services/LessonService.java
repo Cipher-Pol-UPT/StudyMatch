@@ -8,11 +8,13 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.studymatch.dtos.LessonOverlapDTO;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.AcademicYear;
 import com.studymatch.models.ClassSection;
 import com.studymatch.models.Lesson;
+import com.studymatch.models.Room;
 import com.studymatch.repositories.LessonRepository;
 
 @Service
@@ -74,6 +76,17 @@ public class LessonService {
   // its absences have to go first
   public void deleteLesson(Lesson lesson) {
     lessonRepository.delete(lesson);
+  }
+
+  // GR14: a room with a lesson then can't hold an evaluation session
+  public boolean isRoomTaken(Room room, LocalDateTime startsAt, LocalDateTime endsAt) {
+    return lessonRepository.existsByRoomAndStartsAtLessThanAndEndsAtGreaterThan(room, endsAt, startsAt);
+  }
+
+  // GR14: only a warning, an exam often replaces a lesson
+  public List<LessonOverlapDTO> findOverlaps(Collection<Long> studentNumbers, LocalDateTime startsAt,
+      LocalDateTime endsAt) {
+    return studentNumbers.isEmpty() ? List.of() : lessonRepository.findOverlaps(studentNumbers, startsAt, endsAt);
   }
 
 }
