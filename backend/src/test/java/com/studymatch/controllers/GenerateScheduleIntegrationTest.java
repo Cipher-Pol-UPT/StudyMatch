@@ -189,7 +189,9 @@ class GenerateScheduleIntegrationTest {
   @Test
   @DisplayName("The checklist lists subjects without a plan, then classes without a teacher, then missing room types")
   void checklistInOrder() throws Exception {
-    // Arrange: and a third subject that needs an auditorium nobody has
+    // Arrange: and a third subject that needs an auditorium. the seed's auditoriums go inactive, rolled back after
+    roomRepository.findAll().stream().filter(r -> r.getType() == RoomType.AUDITORIUM)
+        .forEach(r -> r.setActive(false));
     addSubjectWithoutPlan();
     Subject subject = new Subject("ITGS3", "IT Generate Schedule 3", 6, category);
     subject.addDegree(degree, 2, 1);
