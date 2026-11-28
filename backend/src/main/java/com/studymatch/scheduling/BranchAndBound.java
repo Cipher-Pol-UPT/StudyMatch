@@ -26,10 +26,34 @@ final class BranchAndBound {
   }
 
   // what a room re-plan changed on one day, to undo it
-  private record RoomChange(int day, int[] items, int[] old, int[] blocks) {
+  // a class, not a record: it's only ever undone, never compared, so arrays by reference are fine
+  private static final class RoomChange {
+
+    private final int[] items;
+    private final int[] old;
+    private final int[] blocks;
+
+    RoomChange(int[] items, int[] old, int[] blocks) {
+      this.items = items;
+      this.old = old;
+      this.blocks = blocks;
+    }
+
+    int[] items() {
+      return items;
+    }
+
+    int[] old() {
+      return old;
+    }
+
+    int[] blocks() {
+      return blocks;
+    }
+
   }
 
-  private static final RoomChange SIMPLE = new RoomChange(-1, null, null, null);
+  private static final RoomChange SIMPLE = new RoomChange(null, null, null);
 
   private final TimetableProblem problem;
   private final TimetableBudget budget;
@@ -653,7 +677,7 @@ final class BranchAndBound {
       roomOf[list[i]] = choice[i];
       roomBusy[choice[i]][d] |= blocks[i];
     }
-    return new RoomChange(d, list, old, blocks);
+    return new RoomChange(list, old, blocks);
   }
 
   private boolean planRooms(int[] list, int[] blocks, int[] used, int[] choice, int i, int[] nodes) {
