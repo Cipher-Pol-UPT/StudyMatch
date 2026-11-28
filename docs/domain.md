@@ -233,6 +233,7 @@ Notifications are in-app only. Each one is a `NotificationType` with its params,
 | `GRADE_GIVEN` | the student, on their first grade in an assignment | `assignment`, `subject` | the subject's grades |
 | `GRADE_CHANGED` | the student, when the teacher changes that grade (the same value again tells nobody) | `assignment`, `subject` | the subject's grades |
 | `FINAL_GRADE_SET` | the student, when a grade sets the final grade or changes it | `subject`, `finalGrade` | the subject's grades |
+| `SCHEDULE_PUBLISHED` | the teachers and students of the classes that changed (every class on the first publish) | `startYear`, `semester` | nothing |
 
 A group notification opens the assignment, not the group: publishing again or an edit can delete the group, and the assignment stays. Importing groups only makes drafts, so its students are told when the drafts are published. A user only sees their own: someone else's notification is `NOT_FOUND`, the same as one that doesn't exist. A Student without this year's personality test can't see them yet (GR1).
 
