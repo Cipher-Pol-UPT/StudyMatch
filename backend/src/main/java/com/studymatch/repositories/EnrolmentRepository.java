@@ -19,6 +19,11 @@ public interface EnrolmentRepository extends JpaRepository<Enrolment, Long> {
 
   List<Enrolment> findByStudent(Student student);
 
+  // list my subjects: each row's subject, year and class in the same select, not one select per subject
+  @EntityGraph(attributePaths = { "subjectEdition", "subjectEdition.subject", "subjectEdition.academicYear",
+      "classSection" })
+  List<Enrolment> findByStudent_Number(Long studentNumber);
+
   // an edition's enrolments: each student and their class in the same select, not one select per student
   @EntityGraph(attributePaths = { "student", "student.degree", "student.personalityProfile", "classSection" })
   List<Enrolment> findBySubjectEditionId(Long subjectEditionId);

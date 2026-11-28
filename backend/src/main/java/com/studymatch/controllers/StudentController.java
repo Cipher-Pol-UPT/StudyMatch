@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.studymatch.dtos.EditStudentRequestDTO;
+import com.studymatch.dtos.EnrolmentRecordDTO;
 import com.studymatch.dtos.ImageFileDTO;
 import com.studymatch.dtos.ImportPreviewRowDTO;
 import com.studymatch.dtos.ImportResultRowDTO;
@@ -46,6 +47,7 @@ import com.studymatch.enums.AccountStatus;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.ErrorCodes;
 import com.studymatch.models.User;
+import com.studymatch.services.EnrolmentService;
 import com.studymatch.services.GroupService;
 import com.studymatch.services.RatingService;
 import com.studymatch.services.StudentService;
@@ -64,14 +66,16 @@ public class StudentController {
   private final StudentService studentService;
   private final RatingService ratingService;
   private final GroupService groupService;
+  private final EnrolmentService enrolmentService;
   private final UserService userService;
   private final StudentCsvReader csvReader;
 
   public StudentController(StudentService studentService, RatingService ratingService, GroupService groupService,
-      UserService userService, StudentCsvReader csvReader) {
+      EnrolmentService enrolmentService, UserService userService, StudentCsvReader csvReader) {
     this.studentService = studentService;
     this.ratingService = ratingService;
     this.groupService = groupService;
+    this.enrolmentService = enrolmentService;
     this.userService = userService;
     this.csvReader = csvReader;
   }
@@ -235,6 +239,16 @@ public class StudentController {
   public ResponseEntity<List<MyGroupDTO>> getMyGroups(Authentication authentication) {
     User student = userService.getByInstitutionalEmail(authentication.getName());
     return ResponseEntity.ok(groupService.listMyGroups(student.getNumber()));
+  }
+
+  // list my subjects: the edition id is what the subject's other calls take, like its classmates
+  @GetMapping("me/subjects")
+  @PreAuthorize("hasRole('STUDENT')")
+  @Operation(summary = "Every edition you're or were enrolled in, newest year first, with the subject, year, your "
+      + "class, status and final grade (null while in progress)")
+  public ResponseEntity<List<EnrolmentRecordDTO>> getMySubjects(Authentication authentication) {
+    User student = userService.getByInstitutionalEmail(authentication.getName());
+    return ResponseEntity.ok(enrolmentService.listMySubjects(student.getNumber()));
   }
 
   @PostMapping("personality-test")

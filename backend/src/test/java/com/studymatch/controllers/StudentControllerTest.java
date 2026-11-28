@@ -27,6 +27,7 @@ import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.ModelTestData;
 import com.studymatch.models.Student;
+import com.studymatch.services.EnrolmentService;
 import com.studymatch.services.GroupService;
 import com.studymatch.services.RatingService;
 import com.studymatch.services.StudentService;
@@ -51,7 +52,7 @@ class StudentControllerTest {
     studentService = mock(StudentService.class);
     userService = mock(UserService.class);
     controller = new StudentController(studentService, mock(RatingService.class), mock(GroupService.class),
-        userService, new StudentCsvReader());
+        mock(EnrolmentService.class), userService, new StudentCsvReader());
 
     student = ModelTestData.student("Test Student");
     ReflectionTestUtils.setField(student, "number", NUMBER);
