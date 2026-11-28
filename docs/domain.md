@@ -129,6 +129,18 @@ A subject's weekly plan says what sessions it has each week, and every class of 
 
 The plan belongs to the subject, not to an edition: it's set when registering the subject and changed when updating it. An update with sessions replaces the whole plan in the order given, an empty list clears it, and leaving the field out keeps it, so the current pages that don't send it lose nothing. A subject without a plan is allowed, and Generate Schedule lists it as missing one (#345). In the demo data every subject has a plan except UX.
 
+## Timetable
+
+The timetable is built one semester at a time by the solver in `com.studymatch.scheduling` (#344). [scheduling.md](scheduling.md) explains the search and why it's a Java port of the solver from our AI course. Generate Schedule is #345 and Publish Schedule #347.
+
+Every weekly session of every class of a subject taught that semester is one course to place (#338): a room and a start slot, on the 30-minute grid from Monday to Friday, 8:00 to 20:00 (GR13). The course needs as many slots in a row as the session's minutes divided by 30, all on one day, so a 3-hour session can start at 17:00 at the latest. Its room must be active, of the session's type, and have a seat for every student enrolled in the class. Its teacher must be free in all of its slots (#342).
+
+The students who follow the same timetable are a student set: one degree, one curricular year and one class code, like the 2nd year of Computing in class T1. A student set is never in two places at once, just like a teacher or a room. A course belongs to the student sets of its class, one for each degree that has the subject that semester. So a subject shared by two degrees, say Statistics in the 2nd year of Computing and of Management, gives its class T1 two student sets, and its sessions can't clash with any other class of either one. Most courses have one student set; only shared subjects have more.
+
+A class needs a teacher to be scheduled. Generate Schedule lists the classes that still don't have one, and the solver refuses them.
+
+The penalty counts, for every teacher and student set, the days they have classes plus the empty half hours between their first and last class of each day. Lower is better.
+
 ## Tutors and StudyRooms
 
 A student can apply to tutor a subject they passed if their final grade is in the top 5% of the edition they took it in, rounded up with at least one student, and everyone tied at the cut-off is eligible (no minimum grade). `GET /tutors/me/applicable-subjects` lists the subjects they passed with their grade, position and eligibility, and `POST /tutor-applications/` creates the Pending application. A Pending application (`TUTOR_APPLICATION_ALREADY_PENDING`) or an existing Tutor Role (`TUTOR_ROLE_ALREADY_EXISTS`) blocks a new one, but a Rejected application doesn't. A subject with no edition this year can't be applied to (`SUBJECT_NOT_TAUGHT_THIS_YEAR`).
