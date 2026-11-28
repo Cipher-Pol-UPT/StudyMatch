@@ -8,5 +8,6 @@ public enum NotificationTarget {
   TUTOR_APPLICATION,
   ACHIEVEMENT,
   TICKET,
-  CHAT
+  CHAT,
+  SUBJECT_EDITION
 }
