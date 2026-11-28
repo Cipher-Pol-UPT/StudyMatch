@@ -18,6 +18,10 @@ public interface GradeRepository extends JpaRepository<Grade, Long> {
 
   List<Grade> findByEnrolment(Enrolment enrolment);
 
+  // my grades: all of one student's grades in one select, every subject
+  @EntityGraph(attributePaths = { "enrolment", "assignment" })
+  List<Grade> findByEnrolment_Student_Number(Long studentNumber);
+
   Optional<Grade> findByEnrolmentAndAssignment(Enrolment enrolment, Assignment assignment);
 
 }

@@ -25,6 +25,7 @@ import com.studymatch.dtos.EditionStudentDTO;
 import com.studymatch.dtos.EnrolmentRecordDTO;
 import com.studymatch.dtos.EnrolmentResultDTO;
 import com.studymatch.dtos.EnrolmentResultDTO.Result;
+import com.studymatch.dtos.MyRecordDTO;
 import com.studymatch.dtos.PersonalityProfileDTO;
 import com.studymatch.dtos.TutorRankingDTO;
 import com.studymatch.dtos.UnfinishedEnrolmentDTO;
@@ -281,12 +282,32 @@ public class EnrolmentService {
   // list my subjects: every edition the student was ever enrolled in, finished or not, newest year first
   @Transactional(readOnly = true)
   public List<EnrolmentRecordDTO> listMySubjects(Long studentNumber) {
-    return enrolmentRepository.findByStudent_Number(studentNumber).stream()
+    return listMyEnrolments(studentNumber).stream()
         .map(EnrolmentRecordDTO::from)
-        .sorted(Comparator.comparingInt(EnrolmentRecordDTO::academicYear).reversed()
-            .thenComparing(EnrolmentRecordDTO::subjectName)
-            .thenComparing(EnrolmentRecordDTO::subjectEditionId))
+        .sorted(EnrolmentRecordDTO.NEWEST_FIRST)
         .toList();
+  }
+
+  // with the subject, year and class loaded, for my subjects and my grades
+  public List<Enrolment> listMyEnrolments(Long studentNumber) {
+    return enrolmentRepository.findByStudent_Number(studentNumber);
+  }
+
+  // one of the student's own editions; one they were never in is NOT_FOUND, like list classmates
+  public Enrolment getMyEnrolment(Long subjectEditionId, Long studentNumber) {
+    return enrolmentRepository.findBySubjectEditionIdAndStudent_Number(subjectEditionId, studentNumber)
+        .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
+  }
+
+  // student information: the same average and category levels staff see, plus every final grade, newest first
+  @Transactional(readOnly = true)
+  public MyRecordDTO getMyRecord(Long studentNumber) {
+    List<Enrolment> finished = listMyEnrolments(studentNumber).stream().filter(Enrolment::isFinished).toList();
+    List<EnrolmentRecordDTO> history = finished.stream()
+        .map(EnrolmentRecordDTO::from)
+        .sorted(EnrolmentRecordDTO.NEWEST_FIRST)
+        .toList();
+    return new MyRecordDTO(weightedAverage(finished), categoryLevels(finished), history);
   }
 
   // apply for tutoring (#41): the subjects the student already passed, one enrolment per subject
@@ -426,7 +447,11 @@ public class EnrolmentService {
 
   // one level per category the student has finished something in, sorted by category name
   public List<CategoryLevelDTO> getCategoryLevels(Student student) {
-    Map<Long, List<Enrolment>> byCategory = finishedEnrolments(student).stream()
+    return categoryLevels(finishedEnrolments(student));
+  }
+
+  private static List<CategoryLevelDTO> categoryLevels(List<Enrolment> finished) {
+    Map<Long, List<Enrolment>> byCategory = finished.stream()
         .collect(Collectors.groupingBy(enrolment -> categoryOf(enrolment).getId()));
 
     return byCategory.values().stream()

@@ -1,6 +1,7 @@
 package com.studymatch.repositories;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,6 +17,9 @@ import jakarta.persistence.LockModeType;
 public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
 
   List<Assignment> findBySubjectEdition(SubjectEdition subjectEdition);
+
+  // my grades: every edition's assignments in one select
+  List<Assignment> findBySubjectEditionIn(Collection<SubjectEdition> subjectEditions);
 
   Optional<Assignment> findByIdAndSubjectEditionId(Long id, Long subjectEditionId);
 
