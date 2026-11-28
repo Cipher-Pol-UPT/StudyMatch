@@ -30,7 +30,9 @@ import com.studymatch.dtos.ImageFileDTO;
 import com.studymatch.dtos.ImportPreviewRowDTO;
 import com.studymatch.dtos.ImportResultRowDTO;
 import com.studymatch.dtos.ImportStudentsRequestDTO;
+import com.studymatch.dtos.MyEditionGradesDTO;
 import com.studymatch.dtos.MyGroupDTO;
+import com.studymatch.dtos.MyRecordDTO;
 import com.studymatch.dtos.PageDTO;
 import com.studymatch.dtos.PersonalityProfileDTO;
 import com.studymatch.dtos.PersonalityTestRequestDTO;
@@ -48,6 +50,7 @@ import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.ErrorCodes;
 import com.studymatch.models.User;
 import com.studymatch.services.EnrolmentService;
+import com.studymatch.services.GradeService;
 import com.studymatch.services.GroupService;
 import com.studymatch.services.RatingService;
 import com.studymatch.services.StudentService;
@@ -67,15 +70,18 @@ public class StudentController {
   private final RatingService ratingService;
   private final GroupService groupService;
   private final EnrolmentService enrolmentService;
+  private final GradeService gradeService;
   private final UserService userService;
   private final StudentCsvReader csvReader;
 
   public StudentController(StudentService studentService, RatingService ratingService, GroupService groupService,
-      EnrolmentService enrolmentService, UserService userService, StudentCsvReader csvReader) {
+      EnrolmentService enrolmentService, GradeService gradeService, UserService userService,
+      StudentCsvReader csvReader) {
     this.studentService = studentService;
     this.ratingService = ratingService;
     this.groupService = groupService;
     this.enrolmentService = enrolmentService;
+    this.gradeService = gradeService;
     this.userService = userService;
     this.csvReader = csvReader;
   }
@@ -249,6 +255,36 @@ public class StudentController {
   public ResponseEntity<List<EnrolmentRecordDTO>> getMySubjects(Authentication authentication) {
     User student = userService.getByInstitutionalEmail(authentication.getName());
     return ResponseEntity.ok(enrolmentService.listMySubjects(student.getNumber()));
+  }
+
+  // view my grades: only your own, they show as soon as the teacher saves them
+  @GetMapping("me/grades")
+  @PreAuthorize("hasRole('STUDENT')")
+  @Operation(summary = "Your grades in every edition you're or were in, newest year first: each assignment with its "
+      + "type, date, weight and your grade (null if not graded), the final grade, and weightsComplete")
+  public ResponseEntity<List<MyEditionGradesDTO>> getMyGrades(Authentication authentication) {
+    User student = userService.getByInstitutionalEmail(authentication.getName());
+    return ResponseEntity.ok(gradeService.listMyGrades(student.getNumber()));
+  }
+
+  @GetMapping("me/subjects/{subjectEditionId}/grades")
+  @PreAuthorize("hasRole('STUDENT')")
+  @Operation(summary = "Your grades in one edition, same shape as one entry of me/grades")
+  @ErrorCodes(ErrorCode.NOT_FOUND)
+  public ResponseEntity<MyEditionGradesDTO> getMySubjectGrades(@PathVariable Long subjectEditionId,
+      Authentication authentication) {
+    User student = userService.getByInstitutionalEmail(authentication.getName());
+    return ResponseEntity.ok(gradeService.getMyGrades(subjectEditionId, student.getNumber()));
+  }
+
+  // student information: the same average and category levels staff see on your record
+  @GetMapping("me/record")
+  @PreAuthorize("hasRole('STUDENT')")
+  @Operation(summary = "Your average grade (by ECTS), category levels and academic history (every final grade, "
+      + "newest year first)")
+  public ResponseEntity<MyRecordDTO> getMyRecord(Authentication authentication) {
+    User student = userService.getByInstitutionalEmail(authentication.getName());
+    return ResponseEntity.ok(enrolmentService.getMyRecord(student.getNumber()));
   }
 
   @PostMapping("personality-test")

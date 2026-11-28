@@ -1,9 +1,11 @@
 package com.studymatch.services;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +21,10 @@ import com.studymatch.repositories.AssignmentRepository;
 
 @Service
 public class AssignmentService {
+
+  // in the order they happen
+  private static final Comparator<Assignment> IN_ORDER = Comparator.comparing(Assignment::getDate)
+      .thenComparing(Assignment::getName);
 
   private final AssignmentRepository assignmentRepository;
   private final SubjectEditionService subjectEditionService;
@@ -76,9 +82,23 @@ public class AssignmentService {
 
   // in the order they happen, the grade sheet's columns
   public List<Assignment> listAssignments(SubjectEdition edition) {
-    return assignmentRepository.findBySubjectEdition(edition).stream()
-        .sorted(Comparator.comparing(Assignment::getDate).thenComparing(Assignment::getName))
-        .toList();
+    return assignmentRepository.findBySubjectEdition(edition).stream().sorted(IN_ORDER).toList();
+  }
+
+  // my grades: each edition's assignments by edition id, in the same order, editions without any left out
+  public Map<Long, List<Assignment>> listAssignments(Collection<SubjectEdition> editions) {
+    if (editions.isEmpty()) {
+      return Map.of();
+    }
+    return assignmentRepository.findBySubjectEditionIn(editions).stream()
+        .sorted(IN_ORDER)
+        .collect(Collectors.groupingBy(assignment -> assignment.getSubjectEdition().getId()));
+  }
+
+  // hasFullWeight for assignments already loaded
+  public static boolean hasFullWeight(List<Assignment> assignments) {
+    return assignments.stream().map(Assignment::getWeight).reduce(BigDecimal.ZERO, BigDecimal::add)
+        .compareTo(BigDecimal.ONE) == 0;
   }
 
   // just how many, without loading them

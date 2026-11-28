@@ -37,10 +37,10 @@ export type ChatEventType = typeof ChatEventType[number];
 export const NotificationLevel = ["ALL", "MENTIONS", "NONE"] as const;
 export type NotificationLevel = typeof NotificationLevel[number];
 
-export const NotificationType = ["ACCOUNT_UNBLOCKED", "TUTOR_APPLICATION_SUBMITTED", "TUTOR_APPLICATION_APPROVED", "TUTOR_APPLICATION_REJECTED", "STUDYROOM_LEFT", "STUDYROOM_UPDATED", "STUDYROOM_CANCELLED", "STUDYROOM_RATING_OPEN", "ACHIEVEMENT_EARNED", "GROUP_PUBLISHED", "GROUP_UPDATED", "TICKET_ANSWERED", "TICKET_RESOLVED", "CHAT_MESSAGES", "SCHEDULE_PUBLISHED"] as const;
+export const NotificationType = ["ACCOUNT_UNBLOCKED", "TUTOR_APPLICATION_SUBMITTED", "TUTOR_APPLICATION_APPROVED", "TUTOR_APPLICATION_REJECTED", "STUDYROOM_LEFT", "STUDYROOM_UPDATED", "STUDYROOM_CANCELLED", "STUDYROOM_RATING_OPEN", "ACHIEVEMENT_EARNED", "GROUP_PUBLISHED", "GROUP_UPDATED", "TICKET_ANSWERED", "TICKET_RESOLVED", "CHAT_MESSAGES", "GRADE_GIVEN", "GRADE_CHANGED", "FINAL_GRADE_SET", "SCHEDULE_PUBLISHED"] as const;
 export type NotificationType = typeof NotificationType[number];
 
-export const NotificationTarget = ["STUDYROOM", "ASSIGNMENT", "TUTOR_APPLICATION", "ACHIEVEMENT", "TICKET", "CHAT"] as const;
+export const NotificationTarget = ["STUDYROOM", "ASSIGNMENT", "TUTOR_APPLICATION", "ACHIEVEMENT", "TICKET", "CHAT", "SUBJECT_EDITION"] as const;
 export type NotificationTarget = typeof NotificationTarget[number];
 
 export const NoteColour = ["YELLOW", "PINK", "BLUE", "GREEN"] as const;

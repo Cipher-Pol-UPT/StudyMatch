@@ -1549,6 +1549,18 @@
         "body_one": "Open the chat to read it.",
         "body_other": "Open the chat to read them."
       },
+      "GRADE_GIVEN": {
+        "title": "New grade in {{assignment}}",
+        "body": "Your grade for {{assignment}} in {{subject}} is in."
+      },
+      "GRADE_CHANGED": {
+        "title": "Grade changed in {{assignment}}",
+        "body": "Your grade for {{assignment}} in {{subject}} was changed."
+      },
+      "FINAL_GRADE_SET": {
+        "title": "Final grade in {{subject}}",
+        "body": "Your final grade in {{subject}} is {{finalGrade}}."
+      },
       "SCHEDULE_PUBLISHED": {
         "title": "Your timetable is out",
         "body": "The timetable for semester {{semester}} of {{year}} is out. Check your classes' times and rooms."
@@ -1631,6 +1643,16 @@
     "headline": "Your ticket",
     "gone": "This link doesn't work",
     "goneBody": "Each email we send has a new link and the older ones stop working. Use the one in our latest email, or contact support again."
+  },
+  "mySubjects": {
+    "title": "My subjects",
+    "intro": "The subjects you're enrolled in and the ones you took before, newest year first.",
+    "none": "No subjects yet",
+    "noneBody": "Once Staff enrol you in a subject, it shows here.",
+    "meta": "{{ects}} ECTS · class {{classSection}}",
+    "noFinalGrade": "No final grade yet",
+    "notFound": "This subject isn't one you're enrolled in.",
+    "backToList": "Back to My subjects"
   },
   "help": {
     "title": "Help",

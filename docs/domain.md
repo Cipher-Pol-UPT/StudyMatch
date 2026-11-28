@@ -43,6 +43,8 @@ On the frontend a student opens a classmate's profile at `/classmates/{number}`,
 
 A student lists the students of an edition they're enrolled in with `GET /subject-editions/{id}/classmates`, any edition they have an enrolment in, finished or not. Each row has only the public part: number, name and class, with the photo from `/students/{number}/pfp`. They're in the list themselves so the page can link their own row to My profile. Accounts blocked by an admin aren't listed. Blocking someone's DMs doesn't hide them here, it only affects chat. A student who isn't enrolled gets `NOT_FOUND`, the same as for an edition that doesn't exist, so the call doesn't reveal which editions exist (#298).
 
+In the app a student's Subjects lists `GET /students/me/subjects` grouped by academic year, newest first, past years included (#425). Each card has the code, name, ECTS, class, status and the final grade, or that there's none yet while in progress. A card opens `/subjects/{subjectEditionId}`, found in the same list since there's no call for one edition; one that isn't in it shows a banner back to the list.
+
 Staff's student record (`GET /students/{number}`) adds the average grade, the category levels, every enrolment, and the special statute.
 
 The self-declared fields (about me, skills, interests, banner) are only for display and never used to form groups. Languages are the exception, since every group must share one (GR4).
@@ -66,6 +68,8 @@ Two numbers come from the finished enrolments (the ones with a final grade, pass
 Neither is stored; they're calculated every time from the enrolments (`EnrolmentService`), so a new final grade shows up straight away.
 
 When there's no data, there's no number. A category the student hasn't finished anything in has no level and doesn't appear in the list; a teacher's student list shows the level for that subject's category as empty. A student with no finished subjects has no average grade. We never put a 0 or a guess in their place, because a 0 would look like a very bad student.
+
+Students see only their own grades (#424). There's no publish step, so a grade shows as soon as the teacher saves it. `GET /students/me/grades` has every edition they're or were in, newest year first like My subjects. Each one has its assignments in date order with the type, date, weight and the student's grade (null until it's graded), the final grade and status, and `weightsComplete` like the teacher's sheet. It takes three queries however many subjects there are: the enrolments, all their assignments and all the student's grades. `GET /students/me/subjects/{editionId}/grades` is one of those entries, and an edition they were never in is `NOT_FOUND`. `GET /students/me/record` has the average grade and the category levels, from the same calculation Staff see on the record, and the history: every final grade with its year and status. The student is told about each new grade and each change, and about the final grade when a grade sets it or changes it. Taking a final grade away tells nobody.
 
 ## Cold start
 
@@ -226,6 +230,9 @@ Notifications are in-app only. Each one is a `NotificationType` with its params,
 | `TICKET_ANSWERED` | the ticket's author, when the queue replies (a guest gets an email instead) | `subject` | the ticket |
 | `TICKET_RESOLVED` | the ticket's author, when the queue resolves it (a guest gets an email instead) | `subject` | the ticket |
 | `CHAT_MESSAGES` | the other members of a chat, as far as their level lets it, one unread per chat counting the new messages | `chat`, `count`, `mentions` | the chat |
+| `GRADE_GIVEN` | the student, on their first grade in an assignment | `assignment`, `subject` | the subject's grades |
+| `GRADE_CHANGED` | the student, when the teacher changes that grade (the same value again tells nobody) | `assignment`, `subject` | the subject's grades |
+| `FINAL_GRADE_SET` | the student, when a grade sets the final grade or changes it | `subject`, `finalGrade` | the subject's grades |
 
 A group notification opens the assignment, not the group: publishing again or an edit can delete the group, and the assignment stays. Importing groups only makes drafts, so its students are told when the drafts are published. A user only sees their own: someone else's notification is `NOT_FOUND`, the same as one that doesn't exist. A Student without this year's personality test can't see them yet (GR1).
 
