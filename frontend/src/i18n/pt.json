@@ -32,7 +32,8 @@
       "tutorApplications": "Candidaturas a tutor",
       "rooms": "Salas",
       "help": "Ajuda",
-      "helpdesk": "Apoio"
+      "helpdesk": "Apoio",
+      "availability": "Disponibilidade"
     },
     "descriptions": {
       "createAccount": "Criar contas de funcionários e docentes.",
@@ -57,7 +58,8 @@
       "tutorApplications": "Consultar e decidir candidaturas a tutor nas suas unidades curriculares.",
       "rooms": "Registe salas e coloque-as no seu piso.",
       "help": "Fale com o apoio e acompanhe as respostas.",
-      "helpdesk": "Responda aos pedidos da sua fila."
+      "helpdesk": "Responda aos pedidos da sua fila.",
+      "availability": "Marque as meias horas da semana em que não pode dar aulas."
     }
   },
   "directory": {
@@ -1638,6 +1640,21 @@
     "headline": "O seu pedido",
     "gone": "Esta ligação não funciona",
     "goneBody": "Cada email que enviamos tem uma ligação nova e as anteriores deixam de funcionar. Use a do nosso último email, ou contacte o apoio novamente."
+  },
+  "availability": {
+    "title": "Disponibilidade",
+    "intro": "Marque as meias horas da semana em que não pode dar aulas. Repetem-se todas as semanas neste ano letivo e contam na próxima vez que o horário for gerado.",
+    "grid": "A sua semana, de segunda a sexta, das 8:00 às 20:00",
+    "time": "Hora",
+    "slot": "{{day}}, das {{start}} às {{end}}",
+    "available": "Disponível",
+    "unavailable": "Indisponível",
+    "allWeek": "Disponível toda a semana",
+    "hour": "1 hora por semana marcada como indisponível",
+    "hours": "{{hours}} horas por semana marcadas como indisponíveis",
+    "save": "Guardar disponibilidade",
+    "saved": "Disponibilidade guardada.",
+    "hint": "Clique numa meia hora para a marcar, ou use as setas e a barra de espaços."
   },
   "mySubjects": {
     "title": "As minhas unidades curriculares",

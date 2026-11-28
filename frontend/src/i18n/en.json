@@ -32,7 +32,8 @@
       "tutorApplications": "Tutor applications",
       "rooms": "Rooms",
       "help": "Help",
-      "helpdesk": "Helpdesk"
+      "helpdesk": "Helpdesk",
+      "availability": "Availability"
     },
     "descriptions": {
       "createAccount": "Create staff and teacher accounts.",
@@ -57,7 +58,8 @@
       "tutorApplications": "Review and decide tutor applications for your subjects.",
       "rooms": "Register rooms and place them on their floor.",
       "help": "Ask the helpdesk and follow the answers.",
-      "helpdesk": "Answer the tickets in your queue."
+      "helpdesk": "Answer the tickets in your queue.",
+      "availability": "Mark the half hours of the week when you can't teach."
     }
   },
   "directory": {
@@ -1638,6 +1640,21 @@
     "headline": "Your ticket",
     "gone": "This link doesn't work",
     "goneBody": "Each email we send has a new link and the older ones stop working. Use the one in our latest email, or contact support again."
+  },
+  "availability": {
+    "title": "Availability",
+    "intro": "Mark the half hours of the week when you can't teach. They repeat every week this academic year and count the next time the schedule is generated.",
+    "grid": "Your week, Monday to Friday, 8:00 to 20:00",
+    "time": "Time",
+    "slot": "{{day}}, {{start}} to {{end}}",
+    "available": "Available",
+    "unavailable": "Can't teach",
+    "allWeek": "Available all week",
+    "hour": "1 hour a week marked as unavailable",
+    "hours": "{{hours}} hours a week marked as unavailable",
+    "save": "Save availability",
+    "saved": "Availability saved.",
+    "hint": "Click a half hour to mark it, or use the arrow keys and Space."
   },
   "mySubjects": {
     "title": "My subjects",
