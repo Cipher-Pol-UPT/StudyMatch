@@ -1,7 +1,12 @@
 package com.studymatch.services;
 
-import org.springframework.stereotype.Service;
+import java.util.List;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.studymatch.models.AcademicYear;
+import com.studymatch.models.ClassSection;
 import com.studymatch.repositories.ClassSectionRepository;
 
 @Service
@@ -11,6 +16,12 @@ public class ClassSectionService {
 
   public ClassSectionService(ClassSectionRepository classSectionRepository) {
     this.classSectionRepository = classSectionRepository;
+  }
+
+  // every class of the year, with its subject's weekly plan and degrees, for the timetable
+  @Transactional(readOnly = true)
+  public List<ClassSection> listOfYear(AcademicYear academicYear) {
+    return classSectionRepository.findBySubjectEdition_AcademicYear(academicYear);
   }
 
 }

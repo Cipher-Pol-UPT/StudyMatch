@@ -156,6 +156,13 @@ public class EnrolmentService {
     return enrolmentRepository.findBySubjectEdition_AcademicYear(academicYear);
   }
 
+  // generate schedule: students in each class of the year by section id, a class nobody is in isn't there
+  @Transactional(readOnly = true)
+  public Map<Long, Integer> countByClassSection(AcademicYear academicYear) {
+    return enrolmentRepository.countByClassSection(academicYear).stream()
+        .collect(Collectors.toMap(EnrolmentRepository.SectionCount::getSectionId, c -> (int) c.getStudents()));
+  }
+
   public Double getAttendanceRate(Student student) {
     return attendanceRate(enrolmentRepository.findByStudent(student));
   }
