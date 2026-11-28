@@ -58,6 +58,12 @@ On a push to `main`, it updates the full analysis of the project, which is where
 
 Coverage counts the backend and the frontend, except `frontend/src/studymatch-ui`. That's our component library: the pages that use it are what we test, and it's left out of the coverage numbers on purpose. It's still analysed for bugs, code smells, duplication and security. To see the frontend coverage locally, run `npm run test:coverage` and open `frontend/coverage/lcov-report/index.html`. When this was written it was 94% of lines and 90% of branches.
 
+### CodeQL
+
+CodeQL is the static security analysis. It follows data through the code, from what comes in (request params, CSV cells, message text) to places where it could do harm (SQL, file paths, logs, the page's HTML), and flags paths with no check in between. It's in its own workflow, `.github/workflows/codeql.yml`, with one job for Java and one for TypeScript. Neither compiles anything (`build-mode: none`), so they need no Maven or database and run next to the CI jobs.
+
+It runs on every pull request, on every push to `main`, and every Monday at 06:00 UTC, which catches problems that new CodeQL queries find in code nobody changed. Each run scans the whole repo. On a PR, GitHub only marks the alerts that PR adds, on the lines it changed. The full list is in Security > Code scanning on GitHub. The CodeQL checks aren't required, so a new alert doesn't block a merge.
+
 The tests themselves (`backend/src/test` and `frontend/tests`) aren't analysed. The scanner ignores `sonar.tests`, so without excluding them it treated test code as production code: every new test counted as uncovered code, shared test setup counted as duplication, and the assertions were reported as bugs. Their coverage still shows up, because it comes from the JaCoCo and Vitest reports.
 
 ## How we write backend tests
