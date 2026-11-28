@@ -12,16 +12,18 @@ import { StudentArea } from './pages/student/StudentArea';
 import { AdminArea } from './pages/admin/AdminArea';
 import { StaffArea } from './pages/staff/StaffArea';
 import { TeacherArea } from './pages/teacher/TeacherArea';
+import { GuestTicketPage } from './pages/support/GuestTicketPage';
 import { VerifyCertificatePage } from './pages/verify/VerifyCertificatePage';
 import { LoadingScreen } from './studymatch-ui';
 import type { CurrentUser } from './types/currentUser';
 
 export default function App() {
-  // a certificate's QR code works for anyone, so it's outside the session
+  // a certificate's QR code and the link a guest gets for their ticket work for anyone, so they're outside the session
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/verify/:code" element={<VerifyCertificatePage />} />
+        <Route path="/support/:token" element={<GuestTicketPage />} />
         <Route path="*" element={<ApplicationSession />} />
       </Routes>
     </BrowserRouter>

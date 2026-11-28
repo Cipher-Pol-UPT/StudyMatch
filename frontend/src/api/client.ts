@@ -14,7 +14,9 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   if (response.status === 204) {
     return undefined as T;
   }
-  return response.json();
+  // a 201 can come with no body, like a guest's ticket, whose link only goes by email (#366)
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 export async function upload<T>(path: string, form: FormData): Promise<T> {

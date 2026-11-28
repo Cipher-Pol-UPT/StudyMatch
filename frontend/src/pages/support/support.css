@@ -1,0 +1,3 @@
+/* a guest's ticket (#367), on the login page's layout */
+.support { display: grid; gap: 16px; }
+.support__loading { display: grid; place-items: center; min-height: 160px; }

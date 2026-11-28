@@ -1600,6 +1600,20 @@
     "between": "De {{min}} a {{max}}.",
     "capacityHint": "Lugares, de 1 a 1000."
   },
+  "support": {
+    "link": "Contactar o apoio",
+    "cantLogIn": "Não consegue entrar?",
+    "title": "Contactar o apoio",
+    "intro": "Diga-nos o que se passa. Enviamos-lhe por email uma ligação privada para acompanhar o seu pedido e ler as nossas respostas.",
+    "email": "O seu email",
+    "emailHint": "A ligação para o seu pedido é enviada para aqui.",
+    "sent": "Pedido enviado",
+    "sentBody": "Consulte o seu email para encontrar a ligação para acompanhar o seu pedido. Enviámo-la para {{email}}.",
+    "backToLogin": "Voltar ao início de sessão",
+    "headline": "O seu pedido",
+    "gone": "Esta ligação não funciona",
+    "goneBody": "Cada email que enviamos tem uma ligação nova e as anteriores deixam de funcionar. Use a do nosso último email, ou contacte o apoio novamente."
+  },
   "help": {
     "title": "Ajuda",
     "intro": "Pergunte ao apoio sobre a sua conta, notas e inscrições, ou algo que não esteja a funcionar.",
