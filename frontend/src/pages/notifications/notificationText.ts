@@ -65,6 +65,7 @@ export function pathOf(notification: NotificationData, role: Role): string | nul
     case 'ASSIGNMENT': return '/groups';
     case 'TUTOR_APPLICATION': return role === 'TEACHER' ? '/tutor-applications' : '/study-rooms';
     case 'ACHIEVEMENT': return '/achievements';
+    case 'TICKET': return notification.targetId === null ? '/help' : `/help/${notification.targetId}`;
     case 'CHAT': return notification.targetId === null ? '/chats' : `/chats/open/${notification.targetId}`;
     default: return null;
   }

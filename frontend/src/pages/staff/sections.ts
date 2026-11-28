@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, CalendarDays, ClipboardList, DoorOpen, GraduationCap, Layers, ListChecks, ShieldCheck, UserPlus, Users } from 'lucide-react';
+import { BarChart3, BookOpen, CalendarDays, ClipboardList, DoorOpen, GraduationCap, Layers, LifeBuoy, ListChecks, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import type { NavigationSection } from '../../types/navigation';
 
 export const STAFF_SECTIONS: NavigationSection[] = [
@@ -14,4 +14,5 @@ export const STAFF_SECTIONS: NavigationSection[] = [
   { key: 'rooms', path: '/rooms', icon: DoorOpen, ready: true },
   { key: 'academicYear', path: '/academic-year', icon: CalendarDays, ready: true },
   { key: 'analytics', path: '/analytics', icon: BarChart3, ready: true },
+  { key: 'help', path: '/help', icon: LifeBuoy, ready: true },
 ];

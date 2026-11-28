@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getNotifications, getUnreadNotifications, markAllNotificationsRead, markNotificationRead } from '../src/api/notifications';
 import i18n from '../src/i18n';
@@ -24,6 +24,12 @@ const achievement: NotificationData = { id: 4, type: 'ACHIEVEMENT_EARNED', param
 const application: NotificationData = { id: 5, type: 'TUTOR_APPLICATION_SUBMITTED', params: { subject: 'Programming I', subjectId: 2, student: 'Ana Silva', number: 50001 },
   target: 'TUTOR_APPLICATION', targetId: 11, createdAt: at(2), read: false };
 
+const answered: NotificationData = { id: 6, type: 'TICKET_ANSWERED', params: { subject: 'My grade is missing' }, target: 'TICKET',
+  targetId: 12, createdAt: at(3), read: false };
+function TicketShown() {
+  return <p>Ticket {useParams().ticketId}</p>;
+}
+
 const page = (content: NotificationData[], totalPages = 1, number = 0) => ({ content, page: number, size: 20, totalElements: content.length, totalPages });
 
 function answer(first: NotificationData[], unread = first.filter(item => !item.read).length, older?: NotificationData[]) {
@@ -43,6 +49,7 @@ function renderAt(path: string, role: Role = 'STUDENT') {
             <Route path="/groups" element={<p>Study groups page</p>} />
             <Route path="/tutor-applications" element={<p>Tutor applications page</p>} />
             <Route path="/achievements" element={<p>Achievements page</p>} />
+            <Route path="/help/:ticketId" element={<TicketShown />} />
             <Route path="/" element={<p>Home</p>} />
           </Routes>
           <NewAchievement />
@@ -94,6 +101,14 @@ describe('notifications', () => {
     expect(await screen.findByText('Study groups page')).toBeTruthy();
     expect(markNotificationRead).toHaveBeenCalledWith(2);
     expect(bellButton().getAttribute('aria-label')).toBe('Notifications, 1 unread');
+  });
+
+  it("a ticket's answer opens that ticket", async () => {
+    answer([answered]);
+    renderAt('/notifications');
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(i18n.t('notifications.types.TICKET_ANSWERED.title')) }));
+    expect(await screen.findByText('Ticket 12')).toBeTruthy();
+    expect(markNotificationRead).toHaveBeenCalledWith(6);
   });
 
   it('mark all as read sends it once and brings the count to zero', async () => {
