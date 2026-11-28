@@ -189,8 +189,8 @@ describe('open a group chat', () => {
     expect(messages.getByText('Test Rui')).toBeTruthy();
     expect(screen.getByText('3 members')).toBeTruthy();
 
-    fireEvent.change(screen.getByRole('textbox', { name: 'Message Test Study Group' }), { target: { value: 'Hi everyone' } });
-    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Message Test Study Group' }), { key: 'Enter' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Message Test Study Group' }), { target: { value: 'Hi everyone' } });
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Message Test Study Group' }), { key: 'Enter' });
 
     await waitFor(() => expect(calls.find(call => call.method === 'POST' && call.path === '/api/chats/5/messages')?.body).toEqual({ text: 'Hi everyone' }));
     expect(await messages.findByText('Hi everyone')).toBeTruthy();

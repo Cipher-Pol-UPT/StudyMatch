@@ -68,7 +68,7 @@ function backend(messages: MessageData[] = []) {
 
 async function open() {
   render(<StudyMatchProvider><MemoryRouter initialEntries={['/chats/group/5']}><TeacherArea currentUser={{ ...me, institutionalEmail: 'teacher@school.pt', mustChangePassword: false, personalityTestRequired: false }} onLoggedOut={vi.fn()} /></MemoryRouter></StudyMatchProvider>);
-  return screen.findByRole('textbox', { name: 'Message Test Study Group' });
+  return screen.findByRole('combobox', { name: 'Message Test Study Group' });
 }
 const pick = (...files: File[]) => fireEvent.change(document.querySelector('input[type=file]')!, { target: { files } });
 // found again each time, waiting for the cards to show (CI is slower)
@@ -86,7 +86,7 @@ describe('send attachments', () => {
     pick(file('notes.pdf', 1_400_000), file('diagram.png', 180_000, PNG));
     expect((await cards()).getByText('notes.pdf')).toBeTruthy();
     expect((await cards()).getByText('1.3 MB')).toBeTruthy();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Message Test Study Group' }), { target: { value: '  for tomorrow ' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Message Test Study Group' }), { target: { value: '  for tomorrow ' } });
     await waitFor(() => expect(sendButton().disabled).toBe(false));
     fireEvent.click(sendButton());
 
