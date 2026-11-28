@@ -41,6 +41,19 @@ class TimetableBenchmark {
     write("size-test.csv", rows);
   }
 
+  // the default limit (#345): 10 s against 30 s on the five unseen university semesters
+  @Test
+  void defaultLimit() throws IOException {
+    List<String> rows = new ArrayList<>();
+    for (long seed = FIRST_UNSEEN_SEED; seed < FIRST_UNSEEN_SEED + 5; seed++) {
+      Generated g = TimetableTestData.generate(TimetableTestData.UNIVERSITY, seed);
+      for (int seconds : new int[] { 10, 30 }) {
+        rows.add(run("lns", new LnsSolver(), g, seed, Duration.ofSeconds(seconds)));
+      }
+    }
+    write("default-limit.csv", rows);
+  }
+
   // the tuned solver, the same port with the Python settings, and plain backtracking, on unseen semesters
   @Test
   void compareFinal() throws IOException {
