@@ -31,7 +31,8 @@
       "chats": "Chats",
       "tutorApplications": "Tutor applications",
       "rooms": "Rooms",
-      "help": "Help"
+      "help": "Help",
+      "helpdesk": "Helpdesk"
     },
     "descriptions": {
       "createAccount": "Create staff and teacher accounts.",
@@ -55,7 +56,8 @@
       "chats": "Message your students and colleagues.",
       "tutorApplications": "Review and decide tutor applications for your subjects.",
       "rooms": "Register rooms and place them on their floor.",
-      "help": "Ask the helpdesk and follow the answers."
+      "help": "Ask the helpdesk and follow the answers.",
+      "helpdesk": "Answer the tickets in your queue."
     }
   },
   "directory": {
@@ -1645,5 +1647,27 @@
     "reopens": "This ticket is resolved. Replying opens it again.",
     "needHelp": "Need help? Ask the helpdesk",
     "backToTest": "Back to the personality test"
+  },
+  "helpdesk": {
+    "intro": "Tickets about grades, enrolment, technical problems and the rest, Open first.",
+    "introAdmin": "Account tickets, Open first.",
+    "queue": "Queue",
+    "from": "From",
+    "all": "All",
+    "openCount": "Open ({{count}})",
+    "allCategories": "All categories",
+    "empty": "The queue is empty",
+    "emptyBody": "New tickets show here as soon as someone opens one.",
+    "noMatches": "No tickets match these filters",
+    "noMatchesBody": "Try another status or category.",
+    "clear": "Clear filters",
+    "askedBy": "{{who}} · {{category}} · opened {{date}}",
+    "resolve": "Resolve",
+    "resolved": "Ticket resolved. The author was told.",
+    "answered": "Reply sent. The author was told.",
+    "answeredGuest": "Reply sent. The guest gets it by email.",
+    "resolvedNote": "This ticket is resolved. Answering it puts it back In progress.",
+    "guestNote": "This person isn't logged in. Your reply goes to {{email}} with a link to the ticket.",
+    "replyPlaceholder": "Write back to the person who asked"
   }
 }

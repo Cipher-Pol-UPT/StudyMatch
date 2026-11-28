@@ -1,4 +1,5 @@
 import type { Role, TicketCategory, TicketStatus } from './enums';
+import type { PageData } from './studentDirectory';
 
 // a row of my tickets (#362)
 export interface TicketSummaryData {
@@ -31,3 +32,22 @@ export interface OpenTicketRequest {
   subject: string;
   description: string;
 }
+
+// who asked, for the helpdesk: a user, or the email of a guest who contacted support (#364)
+export interface TicketAsker {
+  authorNumber: number | null;
+  authorName: string | null;
+  guestEmail: string | null;
+}
+
+// a row of a helpdesk queue
+export interface QueueTicketData extends TicketSummaryData, TicketAsker {}
+
+// a page of the queue, and how many in the whole queue are Open
+export interface QueueData {
+  openCount: number;
+  tickets: PageData<QueueTicketData>;
+}
+
+// a ticket in the queue with its thread
+export interface HelpdeskTicketData extends TicketData, TicketAsker {}
