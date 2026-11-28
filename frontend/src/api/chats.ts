@@ -12,15 +12,19 @@ export const getDirectChat = (number: number) => request<DirectChatData>('GET', 
 export const sendDirectMessage = (number: number, text: string, replyToId?: number) =>
   request<MessageData>('POST', `/chats/direct/${number}/messages`, replyToId === undefined ? { text } : { text, replyToId });
 // send to a chat you're in by its id, a group chat (#227)
-export const sendMessage = (chatId: number, text: string, replyToId?: number) =>
-  request<MessageData>('POST', `/chats/${chatId}/messages`, replyToId === undefined ? { text } : { text, replyToId });
+export const sendMessage = (chatId: number, text: string, replyToId?: number, mentions: number[] = []) =>
+  request<MessageData>('POST', `/chats/${chatId}/messages`, {
+    text, ...(replyToId === undefined ? {} : { replyToId }), ...(mentions.length ? { mentions } : {}),
+  });
 // a message with files (#211), to a chat by its id or to a DM by the person's number; the text can be empty
 export function sendFiles(to: { chatId: number } | { number: number }, text: string, files: File[], replyToId: number | undefined,
-  onProgress: (percent: number) => void) {
+  onProgress: (percent: number) => void, mentions: number[] = []) {
   const form = new FormData();
   files.forEach(file => form.append('files', file, file.name));
   if (text) form.append('text', text);
   if (replyToId !== undefined) form.append('replyToId', String(replyToId));
+  // one field per person mentioned (#239)
+  mentions.forEach(number => form.append('mentions', String(number)));
   const path = 'chatId' in to ? `/chats/${to.chatId}/messages` : `/chats/direct/${to.number}/messages`;
   return uploadWithProgress<MessageData>(path, form, onProgress);
 }

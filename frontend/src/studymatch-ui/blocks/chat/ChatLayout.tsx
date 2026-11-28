@@ -350,7 +350,10 @@ export interface ChatReaction {
 export interface ChatMessageProps {
   // on the message's row, for going to it
   id?: string;
-  text: string;
+  // the text, or the text with its @mentions marked (ChatMention, #240)
+  text: ReactNode;
+  // it mentions you: the bubble is highlighted (#240)
+  mentioned?: boolean;
   // a sticker instead of the text, bigger and without a bubble (#215)
   sticker?: ReactNode;
   // a GIF instead of the text, without a bubble either (#213)
@@ -413,8 +416,8 @@ const OWN_CLICKS = 'button, a, textarea, input';
 
 export function ChatMessage({ id, text, time, dateTime, mine = false, first = true, author, avatarSrc, online, hidden, editedLabel, editedTitle, status, statusLabel, retryLabel, discardLabel, onRetry, onDiscard,
   toolsLabel, editLabel = '', deleteLabel = '', onEdit, onDelete, editor, quote, replyLabel = '', onReply,
-  reactions, onReaction, reactLabel = '', onAddReaction, onDoubleTap, picking, files, sticker, gif }: ChatMessageProps) {
-  const cls = ['sm-msg', mine && 'sm-msg--mine', first && 'sm-msg--first', status === 'sending' && 'sm-msg--sending', picking && 'sm-msg--picking'].filter(Boolean).join(' ');
+  reactions, onReaction, reactLabel = '', onAddReaction, onDoubleTap, picking, files, sticker, gif, mentioned }: ChatMessageProps) {
+  const cls = ['sm-msg', mine && 'sm-msg--mine', mentioned && 'sm-msg--mentioned', first && 'sm-msg--first', status === 'sending' && 'sm-msg--sending', picking && 'sm-msg--picking'].filter(Boolean).join(' ');
   // touch screens don't always send a double click, so two taps are counted here
   const lastTap = useRef(0);
   const touched = useRef(false);
@@ -608,7 +611,7 @@ export interface ChatComposerProps {
   // Arrow up in an empty box, to edit your last message
   onEditLast?: () => boolean;
   // lets the page put the cursor back in the box, after editing a message
-  inputRef?: Ref<{ focus: () => void }>;
+  inputRef?: Ref<{ focus: () => void; moveCaret?: (caret: number) => void }>;
   // above the box, like the ChatReplyBar
   above?: ReactNode;
   // Esc in the box, like stopping a reply; true when it did something
@@ -624,16 +627,24 @@ export interface ChatComposerProps {
   filesInvalid?: boolean;
   // buttons at the start of the box, like the sticker one (#215)
   tools?: ReactNode;
+  // a ChatMentionList open over the box (#240): its id and the option the arrows are on, and the keys it takes first
+  suggestions?: { list: ReactNode; id: string; activeId?: string; onKey: (key: string) => boolean };
+  // where the cursor is after each change, for what's being typed after @
+  onCaret?: (caret: number) => void;
 }
 
 const COMPOSER_MAX_HEIGHT = 160;
 
 // the message box: grows with the text, Enter sends and Shift+Enter adds a line
 export function ChatComposer({ label, placeholder, value, onChange, onSend, sendLabel, max, error, onEditLast, inputRef, above, onEscape,
-  onAddFiles, addFilesLabel = '', accept, files, filesReady, filesInvalid, tools }: ChatComposerProps) {
+  onAddFiles, addFilesLabel = '', accept, files, filesReady, filesInvalid, tools, suggestions, onCaret }: ChatComposerProps) {
   const id = useId();
   const input = useRef<HTMLTextAreaElement>(null);
-  useImperativeHandle(inputRef, () => ({ focus: () => input.current?.focus() }), []);
+  useImperativeHandle(inputRef, () => ({
+    focus: () => input.current?.focus(),
+    // after the page changes the text, like a picked mention
+    moveCaret: (caret: number) => requestAnimationFrame(() => { input.current?.focus(); input.current?.setSelectionRange(caret, caret); }),
+  }), []);
   // counted without the spaces around it, like the backend does before its limit
   const length = value.trim().length;
   const over = length > max;
@@ -654,6 +665,7 @@ export function ChatComposer({ label, placeholder, value, onChange, onSend, send
 
   return (
     <div className="sm-composer">
+      {suggestions?.list}
       {above}
       {files}
       <div className="sm-composer__box">
@@ -669,7 +681,11 @@ export function ChatComposer({ label, placeholder, value, onChange, onSend, send
         <label className="sm-visually-hidden" htmlFor={`${id}-input`}>{label}</label>
         <textarea ref={input} id={`${id}-input`} className="sm-composer__input" rows={1} placeholder={placeholder} value={value}
           aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined}
-          onChange={event => onChange(event.target.value)}
+          {...(onCaret ? { role: 'combobox', 'aria-autocomplete': 'list' as const, 'aria-expanded': !!suggestions,
+            'aria-controls': suggestions?.id, 'aria-activedescendant': suggestions?.activeId } : {})}
+          onChange={event => { onChange(event.target.value); onCaret?.(event.target.selectionStart); }}
+          onSelect={event => onCaret?.(event.currentTarget.selectionStart)}
+          onBlur={() => onCaret?.(-1)}
           // a pasted image (a screenshot) is added as a file, text pastes as usual
           onPaste={event => {
             const pasted = Array.from(event.clipboardData.files);
@@ -678,6 +694,10 @@ export function ChatComposer({ label, placeholder, value, onChange, onSend, send
             onAddFiles(pasted);
           }}
           onKeyDown={event => {
+            if (suggestions && !event.nativeEvent.isComposing && suggestions.onKey(event.key)) {
+              event.preventDefault();
+              return;
+            }
             if (event.key === 'Escape' && onEscape?.()) {
               event.preventDefault();
               return;
@@ -704,4 +724,44 @@ export function ChatComposer({ label, placeholder, value, onChange, onSend, send
       )}
     </div>
   );
+}
+
+export interface ChatMentionOption {
+  key: string;
+  name: string;
+  // under the name, like their role and number
+  detail?: string;
+  avatarSrc?: string;
+}
+
+export interface ChatMentionListProps {
+  id: string;
+  label: string;
+  options: ChatMentionOption[];
+  // the one the arrows are on
+  active: number;
+  onPick: (option: ChatMentionOption) => void;
+}
+
+// the members to mention after @ (#240), over the message box. Clicking one picks it; the box keeps the focus.
+// Each option's id is the list's id and its key, `${id}-${key}`, for the box's aria-activedescendant
+export function ChatMentionList({ id, label, options, active, onPick }: ChatMentionListProps) {
+  return (
+    <ul className="sm-mentions" id={id} role="listbox" aria-label={label}>
+      {options.map((option, index) => (
+        <li key={option.key} id={`${id}-${option.key}`} role="option" aria-selected={index === active}
+          className={`sm-mentions__option${index === active ? ' sm-mentions__option--active' : ''}`}
+          onMouseDown={event => { event.preventDefault(); onPick(option); }}>
+          <Avatar name={option.name} src={option.avatarSrc} size={28} />
+          <span className="sm-mentions__name">{option.name}</span>
+          {option.detail && <span className="sm-mentions__detail">{option.detail}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// an @name in a message's text (#240)
+export function ChatMention({ children, me }: { children: ReactNode; me?: boolean }) {
+  return <span className={`sm-mention${me ? ' sm-mention--me' : ''}`}>{children}</span>;
 }

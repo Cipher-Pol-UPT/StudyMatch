@@ -1388,6 +1388,9 @@
         "MENTIONS": "Só será notificado quando alguém o mencionar.",
         "NONE": "Não será notificado deste chat."
       }
+    },
+    "mentions": {
+      "label": "Membros a mencionar"
     }
   },
   "classmate": {
