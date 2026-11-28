@@ -742,7 +742,8 @@
     "NOT_ENOUGH_FREE_SLOTS": "Someone needs {{neededMinutes}} minutes of classes a week but is free for only {{freeMinutes}}.",
     "NOT_ENOUGH_ROOM_SLOTS": "The {{roomType}} rooms are needed for {{neededMinutes}} minutes a week but only have {{freeMinutes}}.",
     "NO_SCHEDULE_IN_TIME": "No timetable was found within the time limit.",
-    "SCHEDULE_GENERATION_FAILED": "Something went wrong while generating the timetable."
+    "SCHEDULE_GENERATION_FAILED": "Something went wrong while generating the timetable.",
+    "NO_DRAFT_SCHEDULE": "There's no draft timetable to publish. Generate one first."
   },
   "validation": {
     "NOT_BLANK": "This field is required.",
@@ -1547,6 +1548,10 @@
         "title_other": "{{count}} new messages in {{chat}}",
         "body_one": "Open the chat to read it.",
         "body_other": "Open the chat to read them."
+      },
+      "SCHEDULE_PUBLISHED": {
+        "title": "Your timetable changed",
+        "body": "The timetable for semester {{semester}} of {{startYear}} is out. Some of your classes have new times or rooms."
       }
     }
   },

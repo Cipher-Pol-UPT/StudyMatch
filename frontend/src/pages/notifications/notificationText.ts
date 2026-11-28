@@ -19,6 +19,7 @@ const LOOK: Record<NotificationType, { icon: IconComponent; tone: NonNullable<No
   TICKET_ANSWERED: { icon: MessageSquareReply, tone: 'info' },
   TICKET_RESOLVED: { icon: CircleCheck, tone: 'success' },
   CHAT_MESSAGES: { icon: MessageCircle, tone: 'info' },
+  SCHEDULE_PUBLISHED: { icon: CalendarClock, tone: 'info' },
 };
 
 // the params the backend sends as dates, shown in the user's language

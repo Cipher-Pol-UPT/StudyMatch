@@ -742,7 +742,8 @@
     "NOT_ENOUGH_FREE_SLOTS": "Alguém precisa de {{neededMinutes}} minutos de aulas por semana, mas só está livre {{freeMinutes}}.",
     "NOT_ENOUGH_ROOM_SLOTS": "As salas do tipo {{roomType}} são precisas durante {{neededMinutes}} minutos por semana, mas só têm {{freeMinutes}}.",
     "NO_SCHEDULE_IN_TIME": "Não foi encontrado nenhum horário dentro do limite de tempo.",
-    "SCHEDULE_GENERATION_FAILED": "Ocorreu um erro ao gerar o horário."
+    "SCHEDULE_GENERATION_FAILED": "Ocorreu um erro ao gerar o horário.",
+    "NO_DRAFT_SCHEDULE": "Não há um horário em rascunho para publicar. Gere um primeiro."
   },
   "validation": {
     "NOT_BLANK": "Este campo é obrigatório.",
@@ -1547,6 +1548,10 @@
         "title_other": "{{count}} novas mensagens em {{chat}}",
         "body_one": "Abra o chat para a ler.",
         "body_other": "Abra o chat para as ler."
+      },
+      "SCHEDULE_PUBLISHED": {
+        "title": "O seu horário mudou",
+        "body": "Saiu o horário do {{semester}}.º semestre de {{startYear}}. Algumas das suas aulas têm novas horas ou salas."
       }
     }
   },
