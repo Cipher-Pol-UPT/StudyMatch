@@ -123,6 +123,11 @@ public class Room {
     this.floor = floor;
     this.type = type;
     this.capacity = capacity;
+    move(x, y, width, depth);
+  }
+
+  // edit room positions only touches where it is on the floor
+  public void move(int x, int y, int width, int depth) {
     this.x = x;
     this.y = y;
     this.width = width;
