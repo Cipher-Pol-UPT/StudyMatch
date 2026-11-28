@@ -23,6 +23,8 @@ function backend(onGet: () => Response, onPut: () => Response = () => reply({}))
     const url = new URL(String(input), 'https://test.invalid');
     const method = init?.method ?? 'GET';
     if (url.pathname === '/api/subject-editions/current') return reply([edition]);
+    // the Open tickets on the side menu's Helpdesk item (#365)
+    if (url.pathname === '/api/helpdesk/tickets/') return reply({ openCount: 0, tickets: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 } });
     sent.push({ path: url.pathname + url.search, method, body: init?.body ? JSON.parse(String(init.body)) : null });
     if (url.pathname === '/api/subject-editions/7/attendance') return method === 'PUT' ? onPut() : onGet();
     throw new Error(`Unexpected request: ${url.pathname}`);
