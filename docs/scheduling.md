@@ -47,7 +47,7 @@ Keeping it meant a Python process next to the backend, Python in the Docker imag
 - `BranchAndBound` and `PersonBound`: the search and its bound, used by `LnsSolver` only.
 - `TimetableMapper`: from the rooms, classes, weekly plans and unavailable slots to a `TimetableProblem`, and from the answer back to sessions with a room, a day, a start and an end.
 
-The time limit is `studymatch.schedule-seconds` in `application.properties`.
+The default time limit is `studymatch.schedule-seconds` in `application.properties`. Nothing reads it yet: Generate Schedule (#345) will, and pass it to the solver.
 
 In the tests, `TimetableTestData` generates the semesters, `TimetableBenchmark` runs the comparisons below on the clock, and `TimetableTuning` compares settings on a fixed number of nodes. Neither of the last two is a test, so `mvn test` skips them.
 
@@ -104,7 +104,7 @@ A university semester (216 courses, 25 rooms, 60 teachers), seeds 201 to 203:
 | 202 | 289 | 277 | 277 |
 | 203 | 248 | 247 | 247 |
 
-Every run ended with a valid timetable. The extra time buys 1-4%, so the default limit is 30 s (`studymatch.schedule-seconds`), and Generate Schedule doubles it on each retry up to 10 minutes (#345). The plan B in #344, one degree at a time, wasn't needed.
+Every run ended with a valid timetable. The extra time buys 1-4%, so the default limit is 30 s (`studymatch.schedule-seconds`). Generate Schedule will double it on each retry, up to 10 minutes (#345). The plan B in #344, one degree at a time, wasn't needed.
 
 With shared subjects (a fifth of the subjects also taught to the same year of a second degree), the same size averages 275 at 30 s, all valid. It's higher because those courses have to fit two student sets at once.
 
