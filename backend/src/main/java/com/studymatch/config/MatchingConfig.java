@@ -14,7 +14,7 @@ import com.studymatch.matching.GroupGenerator;
 public class MatchingConfig {
 
   @Bean
-  public GroupGenerator groupGenerator(@Value("${studymatch.matching-seconds:10}") double seconds) {
+  public GroupGenerator groupGenerator(@Value("${studymatch.matching-seconds:3}") double seconds) {
     return new GroupGenerator(new BeeColonyMatching(), Duration.ofMillis(Math.round(seconds * 1000)));
   }
 
