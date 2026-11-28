@@ -26,6 +26,8 @@ const application: NotificationData = { id: 5, type: 'TUTOR_APPLICATION_SUBMITTE
 
 const answered: NotificationData = { id: 6, type: 'TICKET_ANSWERED', params: { subject: 'My grade is missing' }, target: 'TICKET',
   targetId: 12, createdAt: at(3), read: false };
+const timetable: NotificationData = { id: 7, type: 'SCHEDULE_PUBLISHED', params: { startYear: 2026, semester: 1 }, target: null,
+  targetId: null, createdAt: at(4), read: false };
 function TicketShown() {
   return <p>Ticket {useParams().ticketId}</p>;
 }
@@ -194,5 +196,17 @@ describe('notifications', () => {
     renderAt('/notifications');
     expect(await screen.findByText('O seu grupo está pronto')).toBeTruthy();
     expect(screen.getByText('Está no grupo 3 de Project em Databases.')).toBeTruthy();
+  });
+
+  it('a published timetable says the academic year like the rest of the app', async () => {
+    answer([timetable]);
+    renderAt('/notifications');
+    expect(await screen.findByText('Your timetable is out')).toBeTruthy();
+    expect(screen.getByText("The timetable for semester 1 of 2026/2027 is out. Check your classes' times and rooms.")).toBeTruthy();
+    cleanup();
+
+    await i18n.changeLanguage('pt');
+    renderAt('/notifications');
+    expect(await screen.findByText('Saiu o horário do 1.º semestre de 2026/2027. Confirme as horas e salas das suas aulas.')).toBeTruthy();
   });
 });

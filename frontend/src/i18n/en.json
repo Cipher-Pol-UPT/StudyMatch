@@ -1550,8 +1550,8 @@
         "body_other": "Open the chat to read them."
       },
       "SCHEDULE_PUBLISHED": {
-        "title": "Your timetable changed",
-        "body": "The timetable for semester {{semester}} of {{startYear}} is out. Some of your classes have new times or rooms."
+        "title": "Your timetable is out",
+        "body": "The timetable for semester {{semester}} of {{year}} is out. Check your classes' times and rooms."
       }
     }
   },

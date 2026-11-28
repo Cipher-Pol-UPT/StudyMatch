@@ -1550,8 +1550,8 @@
         "body_other": "Abra o chat para as ler."
       },
       "SCHEDULE_PUBLISHED": {
-        "title": "O seu horário mudou",
-        "body": "Saiu o horário do {{semester}}.º semestre de {{startYear}}. Algumas das suas aulas têm novas horas ou salas."
+        "title": "Saiu o seu horário",
+        "body": "Saiu o horário do {{semester}}.º semestre de {{year}}. Confirme as horas e salas das suas aulas."
       }
     }
   },
