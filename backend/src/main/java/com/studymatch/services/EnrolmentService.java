@@ -162,6 +162,13 @@ public class EnrolmentService {
         .collect(Collectors.toMap(EnrolmentRepository.SectionCount::getSectionId, c -> (int) c.getStudents()));
   }
 
+  // publish schedule: everyone in these classes, once each
+  public Set<Student> studentsOf(Collection<ClassSection> classSections) {
+    return enrolmentRepository.findWithStudentByClassSectionIn(classSections).stream()
+        .map(Enrolment::getStudent)
+        .collect(Collectors.toSet());
+  }
+
   public Double getAttendanceRate(Student student) {
     return attendanceRate(enrolmentRepository.findByStudent(student));
   }
