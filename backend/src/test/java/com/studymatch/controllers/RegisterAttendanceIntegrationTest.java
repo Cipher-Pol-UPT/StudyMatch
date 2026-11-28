@@ -168,7 +168,8 @@ class RegisterAttendanceIntegrationTest {
 
   // only this test's class, the database can already have other lessons
   private long lessonsOfT1() {
-    return lessonRepository.countByClassSection(edition.getClassSection("T1"));
+    return lessonRepository.countByClassSectionAndStartsAtLessThanEqual(edition.getClassSection("T1"),
+        LocalDateTime.now());
   }
 
   private int absencesOfLesson() {

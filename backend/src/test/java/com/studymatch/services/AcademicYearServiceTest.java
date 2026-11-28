@@ -43,7 +43,7 @@ class AcademicYearServiceTest {
   void setUp() {
     academicYearRepository = mock(AcademicYearRepository.class);
     eventPublisher = mock(ApplicationEventPublisher.class);
-    academicYearService = new AcademicYearService(academicYearRepository, eventPublisher);
+    academicYearService = new AcademicYearService(academicYearRepository, eventPublisher, mock(LessonService.class));
   }
 
   @Test
@@ -221,7 +221,7 @@ class AcademicYearServiceTest {
   void editCurrentYear() {
     // Arrange
     AcademicYear current = new AcademicYear(2028);
-    when(academicYearRepository.findById(2028)).thenReturn(Optional.of(current));
+    when(academicYearRepository.findLockedByStartYear(2028)).thenReturn(Optional.of(current));
     when(academicYearRepository.findFirstByOrderByStartYearDesc()).thenReturn(Optional.of(current));
     when(academicYearRepository.save(current)).thenReturn(current);
 
@@ -238,7 +238,7 @@ class AcademicYearServiceTest {
   void editOlderYear() {
     // Arrange
     AcademicYear older = new AcademicYear(2028);
-    when(academicYearRepository.findById(2028)).thenReturn(Optional.of(older));
+    when(academicYearRepository.findLockedByStartYear(2028)).thenReturn(Optional.of(older));
     when(academicYearRepository.findFirstByOrderByStartYearDesc()).thenReturn(Optional.of(new AcademicYear(2029)));
 
     // Act

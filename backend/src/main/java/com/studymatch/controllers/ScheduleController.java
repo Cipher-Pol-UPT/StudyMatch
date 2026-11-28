@@ -79,4 +79,14 @@ public class ScheduleController {
     return ResponseEntity.ok(scheduleService.getSchedule(startYear, semester, status));
   }
 
+  // the page asks for confirmation first, cancelling keeps the draft
+  @PostMapping("publish")
+  @Operation(summary = "Publish the draft, replacing the published timetable. The semester's upcoming lessons are "
+      + "made again from it and the teachers and students of the classes that changed are notified")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACADEMIC_YEAR_NOT_CURRENT, ErrorCode.NO_DRAFT_SCHEDULE })
+  public ResponseEntity<Void> publish(@PathVariable int startYear, @PathVariable int semester) {
+    scheduleService.publish(startYear, semester);
+    return ResponseEntity.noContent().build();
+  }
+
 }

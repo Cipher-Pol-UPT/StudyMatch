@@ -148,6 +148,7 @@ export const ERROR_CODES = [
   "NOT_ENOUGH_ROOM_SLOTS",
   "NO_SCHEDULE_IN_TIME",
   "SCHEDULE_GENERATION_FAILED",
+  "NO_DRAFT_SCHEDULE",
 ] as const;
 export type ErrorCode = typeof ERROR_CODES[number];
 export type ErrorParams = Record<string, unknown>;

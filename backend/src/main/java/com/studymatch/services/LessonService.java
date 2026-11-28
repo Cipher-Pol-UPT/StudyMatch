@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
+import com.studymatch.models.AcademicYear;
 import com.studymatch.models.ClassSection;
 import com.studymatch.models.Lesson;
 import com.studymatch.repositories.LessonRepository;
@@ -23,14 +24,26 @@ public class LessonService {
     this.lessonRepository = lessonRepository;
   }
 
-  // every stored lesson counts for attendance, so only lessons that already happened should be stored
+  // a published schedule stores lessons ahead (#347), only the ones that started count for attendance
   public long countLessons(ClassSection classSection) {
-    return lessonRepository.countByClassSection(classSection);
+    return lessonRepository.countByClassSectionAndStartsAtLessThanEqual(classSection, LocalDateTime.now());
   }
 
-  // analytics: every lesson of these classes in one query
+  // analytics: every lesson of these classes that started, in one query
   public List<Lesson> listLessons(Collection<ClassSection> classSections) {
-    return lessonRepository.findByClassSectionIn(classSections);
+    return lessonRepository.findByClassSectionInAndStartsAtLessThanEqual(classSections, LocalDateTime.now());
+  }
+
+  // publishing a schedule (#347)
+  public void createLessons(List<Lesson> lessons) {
+    lessonRepository.saveAll(lessons);
+  }
+
+  // the year's lessons from..to that haven't started, for a republish, a day off or new semester dates.
+  // started ones and ones with absences stay
+  public void deleteUpcomingLessons(AcademicYear year, LocalDateTime from, LocalDateTime to) {
+    LocalDateTime now = LocalDateTime.now();
+    lessonRepository.deleteOfYearBetween(year, from.isAfter(now) ? from : now, to);
   }
 
   // seconds dropped so 9:00 and 9:00:30 are the same lesson, and a future one would count as held

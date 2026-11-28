@@ -43,6 +43,10 @@ public interface EnrolmentRepository extends JpaRepository<Enrolment, Long> {
 
   List<Enrolment> findByClassSection(ClassSection classSection);
 
+  // publish schedule: the students of the classes that changed, in one select
+  @EntityGraph(attributePaths = "student")
+  List<Enrolment> findWithStudentByClassSectionIn(Collection<ClassSection> classSections);
+
   Optional<Enrolment> findBySubjectEditionIdAndStudent_Number(Long subjectEditionId, Long studentNumber);
 
   List<Enrolment> findBySubjectEdition_AcademicYearAndFinalGradeIsNull(AcademicYear academicYear);
