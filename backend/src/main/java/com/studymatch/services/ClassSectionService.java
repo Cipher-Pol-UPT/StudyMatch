@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.studymatch.exceptions.ErrorCode;
+import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.AcademicYear;
 import com.studymatch.models.ClassSection;
 import com.studymatch.repositories.ClassSectionRepository;
@@ -22,6 +24,11 @@ public class ClassSectionService {
   @Transactional(readOnly = true)
   public List<ClassSection> listOfYear(AcademicYear academicYear) {
     return classSectionRepository.findBySubjectEdition_AcademicYear(academicYear);
+  }
+
+  @Transactional(readOnly = true)
+  public ClassSection getClassSection(Long id) {
+    return classSectionRepository.findById(id).orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
   }
 
 }
