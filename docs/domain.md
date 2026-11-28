@@ -125,6 +125,8 @@ The page saves the whole grid at once. The new slots replace the old ones, an em
 
 New slots are used the next time the schedule is generated (#344, #345). The issue also wants a teacher who marks a slot where they already teach a published class to be told which class it is, and Staff to be asked to move it. There are no published schedules yet, so that check belongs to Move a Class (#349). The demo data marks Monday 8:00 to 10:00 for Tiago and Wednesday 18:00 to 20:00 for Marta. Rui has nothing marked.
 
+In the app it's Availability in the teacher's side menu (#343): the week grid, Monday to Friday by the 24 half hours, where clicking a slot marks or unmarks it. Save and Cancel show only while something changed, and saving sends the whole grid. It works without a mouse: the grid is one Tab stop, the arrows, Home and End move inside it, and Space or Enter marks the slot. Each slot is read out with its day and time. Errors like `NO_CURRENT_ACADEMIC_YEAR` show in a banner and keep the marks. Showing which class a slot already has, and the confirmation that Staff will be asked to move it, wait for published schedules (#349).
+
 ## Weekly plan
 
 A subject's weekly plan says what sessions it has each week, and every class of the subject gets all of them in the timetable (#338). Each session has a length and the room type it needs. The timetable runs from 8:00 to 20:00 in 30-minute slots, so a session lasts 60, 90, 120, 150 or 180 minutes, which is 2 to 6 slots in a row. Any other length is `INVALID_SESSION_LENGTH`. A subject has at most 5 sessions (`TOO_MANY_WEEKLY_SESSIONS`), so 15 hours a week at most.
