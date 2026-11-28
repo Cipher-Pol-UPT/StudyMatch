@@ -1639,6 +1639,16 @@
     "gone": "This link doesn't work",
     "goneBody": "Each email we send has a new link and the older ones stop working. Use the one in our latest email, or contact support again."
   },
+  "mySubjects": {
+    "title": "My subjects",
+    "intro": "The subjects you're enrolled in and the ones you took before, newest year first.",
+    "none": "No subjects yet",
+    "noneBody": "Once Staff enrol you in a subject, it shows here.",
+    "meta": "{{ects}} ECTS · class {{classSection}}",
+    "noFinalGrade": "No final grade yet",
+    "notFound": "This subject isn't one you're enrolled in.",
+    "backToList": "Back to My subjects"
+  },
   "help": {
     "title": "Help",
     "intro": "Ask the helpdesk about your account, grades and enrolment, or anything that isn't working.",

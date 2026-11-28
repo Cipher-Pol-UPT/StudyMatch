@@ -1639,6 +1639,16 @@
     "gone": "Esta ligação não funciona",
     "goneBody": "Cada email que enviamos tem uma ligação nova e as anteriores deixam de funcionar. Use a do nosso último email, ou contacte o apoio novamente."
   },
+  "mySubjects": {
+    "title": "As minhas unidades curriculares",
+    "intro": "As unidades curriculares em que está inscrito e as que já fez, da mais recente para a mais antiga.",
+    "none": "Ainda sem unidades curriculares",
+    "noneBody": "Quando os serviços académicos o inscreverem numa unidade curricular, ela aparece aqui.",
+    "meta": "{{ects}} ECTS · turma {{classSection}}",
+    "noFinalGrade": "Ainda sem classificação final",
+    "notFound": "Não está inscrito nesta unidade curricular.",
+    "backToList": "Voltar às minhas unidades curriculares"
+  },
   "help": {
     "title": "Ajuda",
     "intro": "Pergunte ao apoio sobre a sua conta, notas e inscrições, ou algo que não esteja a funcionar.",

@@ -43,6 +43,8 @@ On the frontend a student opens a classmate's profile at `/classmates/{number}`,
 
 A student lists the students of an edition they're enrolled in with `GET /subject-editions/{id}/classmates`, any edition they have an enrolment in, finished or not. Each row has only the public part: number, name and class, with the photo from `/students/{number}/pfp`. They're in the list themselves so the page can link their own row to My profile. Accounts blocked by an admin aren't listed. Blocking someone's DMs doesn't hide them here, it only affects chat. A student who isn't enrolled gets `NOT_FOUND`, the same as for an edition that doesn't exist, so the call doesn't reveal which editions exist (#298).
 
+In the app a student's Subjects lists `GET /students/me/subjects` grouped by academic year, newest first, past years included (#425). Each card has the code, name, ECTS, class, status and the final grade, or that there's none yet while in progress. A card opens `/subjects/{subjectEditionId}`, found in the same list since there's no call for one edition; one that isn't in it shows a banner back to the list.
+
 Staff's student record (`GET /students/{number}`) adds the average grade, the category levels, every enrolment, and the special statute.
 
 The self-declared fields (about me, skills, interests, banner) are only for display and never used to form groups. Languages are the exception, since every group must share one (GR4).
