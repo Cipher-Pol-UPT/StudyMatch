@@ -1,0 +1,52 @@
+name: CodeQL
+
+# the weekly run picks up new queries github ships, even on code nobody touched
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+# same as ci.yml, a new push to the same PR cancels the old scan, main always finishes
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # security-events is what lets it upload the alerts to the Security tab
+    permissions:
+      contents: read
+      security-events: write
+
+    # one job per language, a broken java scan doesn't cancel the typescript one
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [java-kotlin, javascript-typescript]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # no build: codeql reads the java source as it is, so no maven, jdk or postgres here
+      - name: Set up CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      # the category keeps the java and typescript results apart, or one would replace the other
+      - name: Analyse
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
