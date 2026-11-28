@@ -198,6 +198,7 @@ The live part is the WebSocket at `/ws` (STOMP), open to logged-in Students and 
 | GET | `/rooms/`, `/rooms/{id}` | logged in | every room by building, floor and code, inactive ones included, or one |
 | POST | `/rooms/` | Staff | register a room with `code`, `building`, `floor` (-5 to 50), `type` (`CLASSROOM`, `LAB`, `AUDITORIUM`), `capacity` (1 to 1000) and its place on the floor's 100 × 100 grid: `x`, `y` (0 to 99), `width`, `depth` (1 to 100) (201). `ROOM_ALREADY_EXISTS` for a taken code whatever its case, `ROOM_OUTSIDE_FLOOR` past the edge of the grid, `ROOM_OVERLAP` with the code of the active room it overlaps |
 | PUT | `/rooms/{id}` | Staff | edit every field of a room with the same rules, its own old place doesn't count. An inactive room isn't checked for overlaps until it's activated |
+| PUT | `/rooms/layout` | Staff | move a floor's rooms at once: `building`, `floor` and `rooms` (1 to 500), each with its `id`, `x`, `y`, `width` and `depth`. Rooms left out stay put, and the floor's active rooms come back in code order. `NOT_FOUND`, `ROOM_NOT_ON_FLOOR` for a room that isn't active on that floor, `ROOM_OUTSIDE_FLOOR`, `ROOMS_OVERLAP` with `first` and `second`. Nothing is saved if any room fails (GR12) |
 | PUT | `/rooms/{id}/deactivate` | Staff | mark it inactive: new schedules and sessions leave it out, what already uses it keeps it, and its place is free |
 | PUT | `/rooms/{id}/activate` | Staff | make it active again, `ROOM_OVERLAP` if another room took its place meanwhile |
 

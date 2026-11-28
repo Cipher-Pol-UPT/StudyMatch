@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -113,6 +115,21 @@ class RoomTest {
   @DisplayName("A new room is active")
   void newRoomIsActive() {
     assertTrue(room("Building A", 1, 0, 0, 10, 10).isActive());
+  }
+
+  @Test
+  @DisplayName("Moving a room changes only its position and size")
+  void move() {
+    // Arrange
+    Room room = new Room("A.101", "Building A", 1, RoomType.LAB, 24, 0, 0, 10, 10);
+
+    // Act
+    room.move(30, 40, 20, 5);
+
+    // Assert
+    assertEquals(List.of(30, 40, 20, 5), List.of(room.getX(), room.getY(), room.getWidth(), room.getDepth()));
+    assertEquals(List.of("A.101", "Building A", 1, RoomType.LAB, 24),
+        List.of(room.getCode(), room.getBuilding(), room.getFloor(), room.getType(), room.getCapacity()));
   }
 
 }

@@ -720,6 +720,8 @@
     "ROOM_ALREADY_EXISTS": "A room with this code already exists.",
     "ROOM_OVERLAP": "This position overlaps room {{code}} on the same floor.",
     "ROOM_OUTSIDE_FLOOR": "The room has to fit inside the floor's {{size}} × {{size}} grid.",
+    "ROOM_NOT_ON_FLOOR": "Only active rooms on this floor can be moved here.",
+    "ROOMS_OVERLAP": "Rooms {{first}} and {{second}} overlap.",
     "INVALID_SLOT": "Slots are 30 minutes, Monday to Friday, from 8:00 to 20:00.",
     "NO_CURRENT_ACADEMIC_YEAR": "There's no academic year yet. Staff has to start one first.",
     "TOO_MANY_TICKETS": "You can send up to {{max}} requests an hour. Please try again later.",

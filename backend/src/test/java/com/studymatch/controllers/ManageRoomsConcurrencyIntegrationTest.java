@@ -12,6 +12,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +24,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.studymatch.dtos.FloorLayoutRequestDTO;
+import com.studymatch.dtos.RoomPositionDTO;
 import com.studymatch.dtos.RoomRequestDTO;
 import com.studymatch.enums.RoomType;
 import com.studymatch.exceptions.ErrorCode;
@@ -31,7 +34,7 @@ import com.studymatch.models.Room;
 import com.studymatch.repositories.RoomRepository;
 import com.studymatch.services.RoomService;
 
-// two Staff saving rooms at once. real commits, so it cleans up after itself
+// two Staff saving rooms at once, and layouts that only commit whole. real commits, so it cleans up after itself
 @SpringBootTest
 @ActiveProfiles("test")
 class ManageRoomsConcurrencyIntegrationTest {
@@ -110,6 +113,54 @@ class ManageRoomsConcurrencyIntegrationTest {
     assertEquals(ErrorCode.ROOM_OVERLAP, refused.getCode());
     assertEquals(Map.of("code", "ITC.101"), refused.getParams());
     assertEquals(1, roomsInBuilding().size());
+  }
+
+  // edit room positions
+
+  private Runnable move(Long id, int x) {
+    return () -> roomService.moveRooms(
+        new FloorLayoutRequestDTO(BUILDING, 1, List.of(new RoomPositionDTO(id, x, 0, 20, 20))));
+  }
+
+  private int xInDatabase(Long id) {
+    return roomRepository.findById(id).orElseThrow().getX();
+  }
+
+  @Test
+  @DisplayName("A layout refused on its second room saves nothing, not even the first (GR12)")
+  void refusedLayoutSavesNothing() {
+    // Arrange
+    register("ITC.101", 1, 0).run();
+    register("ITC.102", 1, 50).run();
+    Map<String, Long> ids = roomsInBuilding().stream().collect(Collectors.toMap(Room::getCode, Room::getId));
+    FloorLayoutRequestDTO layout = new FloorLayoutRequestDTO(BUILDING, 1, List.of(
+        new RoomPositionDTO(ids.get("ITC.101"), 70, 0, 20, 20),
+        new RoomPositionDTO(ids.get("ITC.102"), 0, 0, 90, 20)));
+
+    // Act
+    StudyMatchException e = assertThrows(StudyMatchException.class, () -> roomService.moveRooms(layout));
+
+    // Assert
+    assertEquals(ErrorCode.ROOMS_OVERLAP, e.getCode());
+    assertEquals(0, xInDatabase(ids.get("ITC.101")));
+    assertEquals(50, xInDatabase(ids.get("ITC.102")));
+  }
+
+  @Test
+  @DisplayName("A layout saved while a room is registered on its floor waits, then sees it: ROOMS_OVERLAP")
+  void layoutWaitsForRegister() {
+    // Arrange
+    register("ITC.102", 1, 50).run();
+    Long id = roomsInBuilding().get(0).getId();
+
+    // Act
+    Future<?> second = during(register("ITC.101", 1, 0), move(id, 10));
+
+    // Assert
+    StudyMatchException refused = refusal(second);
+    assertEquals(ErrorCode.ROOMS_OVERLAP, refused.getCode());
+    assertEquals(Map.of("first", "ITC.101", "second", "ITC.102"), refused.getParams());
+    assertEquals(50, xInDatabase(id));
   }
 
 }

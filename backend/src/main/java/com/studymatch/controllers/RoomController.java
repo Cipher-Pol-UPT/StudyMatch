@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.studymatch.dtos.FloorLayoutRequestDTO;
 import com.studymatch.dtos.RoomRequestDTO;
 import com.studymatch.dtos.RoomResponseDTO;
 import com.studymatch.exceptions.ErrorCode;
@@ -66,6 +67,16 @@ public class RoomController {
   public ResponseEntity<RoomResponseDTO> editRoom(@PathVariable Long id,
       @Valid @RequestBody RoomRequestDTO editRequest) {
     return ResponseEntity.ok(RoomResponseDTO.from(roomService.editRoom(id, editRequest)));
+  }
+
+  // spring picks the literal path over {id}, so this never reaches editRoom
+  @PutMapping("layout")
+  @PreAuthorize("hasRole('STAFF')")
+  @Operation(summary = "Move a floor's rooms at once, rooms left out stay put")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ROOM_NOT_ON_FLOOR, ErrorCode.ROOM_OUTSIDE_FLOOR,
+      ErrorCode.ROOMS_OVERLAP })
+  public ResponseEntity<List<RoomResponseDTO>> moveRooms(@Valid @RequestBody FloorLayoutRequestDTO layoutRequest) {
+    return ResponseEntity.ok(roomService.moveRooms(layoutRequest).stream().map(RoomResponseDTO::from).toList());
   }
 
   @PutMapping("{id}/deactivate")
