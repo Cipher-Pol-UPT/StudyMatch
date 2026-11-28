@@ -161,10 +161,13 @@ class MentionSomeoneIntegrationTest {
   }
 
   @Test
-  @DisplayName("Two members can be mentioned in one message, they come back by name")
+  @DisplayName("Two members can be mentioned in one message, they come back by name and not by when they joined")
   void twoMentions() throws Exception {
+    // Arrange
+    CustomChat evasGroup = chatRepository.save(new CustomChat("Eva's group", null, eva, List.of(rui, ana)));
+
     // Act + Assert
-    send(group, ruiSession, "@Eva Mention Test @Ana Mention Test meeting?", eva, ana)
+    send(evasGroup, ruiSession, "@Eva Mention Test @Ana Mention Test meeting?", eva, ana)
         .andExpect(jsonPath("$.mentions.length()").value(2))
         .andExpect(jsonPath("$.mentions[0].number").value(ana.getNumber()))
         .andExpect(jsonPath("$.mentions[1].number").value(eva.getNumber()));

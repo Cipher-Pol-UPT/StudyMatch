@@ -388,7 +388,7 @@ public class MessageService {
   }
 
   // the other members of a group chat out of the numbers picked. someone who isn't in it is left out and the text
-  // is still sent, a DM has no mentions (#239)
+  // is still sent, a DM has no mentions (#239). by name like @OrderBy, or the send and its event come in join order
   private static List<User> mentionable(Chat chat, User author, List<Long> numbers) {
     if (chat instanceof DirectChat) {
       return List.of();
@@ -396,6 +396,7 @@ public class MessageService {
     return chat.getMembers().stream()
         .filter(member -> numbers.contains(member.getNumber()))
         .filter(member -> !member.getNumber().equals(author.getNumber()))
+        .sorted(Comparator.comparing(User::getName, String.CASE_INSENSITIVE_ORDER))
         .toList();
   }
 
