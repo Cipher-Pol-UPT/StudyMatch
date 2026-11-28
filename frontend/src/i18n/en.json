@@ -1735,5 +1735,18 @@
     "resolvedNote": "This ticket is resolved. Answering it puts it back In progress.",
     "guestNote": "This person isn't logged in. Your reply goes to {{email}} with a link to the ticket.",
     "replyPlaceholder": "Write back to the person who asked"
+  },
+  "studentInformation": {
+    "title": "Student information",
+    "intro": "Your degree, your average and how you're doing in each category, with every subject you've taken.",
+    "course": "Your degree",
+    "yearOf": "Year {{year}}",
+    "averageNote": "Weighted by credits, over the subjects with a final grade.",
+    "noAverage": "No average yet. It shows once you have your first final grade.",
+    "noLevels": "No levels yet. Each category's level comes from the final grades of its subjects, so they show once you have your first one.",
+    "status": "Status",
+    "history": "Academic history",
+    "historyNote": "Every subject you've finished, passed or failed, with its final grade.",
+    "noHistory": "No finished subjects yet."
   }
 }

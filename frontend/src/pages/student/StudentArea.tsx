@@ -11,6 +11,7 @@ import { NewAchievement } from '../notifications/NewAchievement';
 import { NotificationsBell } from '../notifications/NotificationsBell';
 import { NotificationsPage } from '../notifications/NotificationsPage';
 import { NotificationsProvider } from '../notifications/NotificationsProvider';
+import { StudentInformationPage } from './information/StudentInformationPage';
 import { ChatsPage } from '../chats/ChatsPage';
 import { ClassmateProfilePage } from './ClassmateProfilePage';
 import type { ChatContactData } from '../../types/chat';
@@ -75,6 +76,7 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
         <Route path="/chats/open/:openChatId" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
         <Route path="/chats/blocked" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} view="blocked" />} />
         <Route path="/classmates/:number" element={<ClassmateProfilePage myNumber={currentUser.number} profilePath={PROFILE_PATH} />} />
+        <Route path="/student-information" element={<StudentInformationPage />} />
         <Route path={CHANGE_PASSWORD_PATH} element={<AccountPasswordPage />} />
         <Route path="/achievements" element={<AchievementsPage profile={profile} failed={failed} />} />
         <Route path="/notifications" element={<NotificationsPage />} />
@@ -82,7 +84,7 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
         <Route path="/subjects/:editionId" element={<StudentSubjectPage />} />
         <Route path="/help" element={<MyTicketsPage />} />
         <Route path="/help/:ticketId" element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
-        {pages.filter((p) => ![PROFILE_PATH, '/study-rooms', '/chats', '/subjects', '/help', CHANGE_PASSWORD_PATH, '/notifications'].includes(p.path)).map((p) => (
+        {pages.filter((p) => ![PROFILE_PATH, '/study-rooms', '/chats', '/subjects', '/student-information', '/help', CHANGE_PASSWORD_PATH, '/notifications'].includes(p.path)).map((p) => (
           <Route key={p.path} path={p.path} element={<EmptyState icon={p.icon} title={t(`nav.${p.key}`)} body={t('placeholder.comingSoon')} />} />
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />
