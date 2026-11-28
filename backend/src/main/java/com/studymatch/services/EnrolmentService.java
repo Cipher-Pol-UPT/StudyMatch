@@ -277,6 +277,17 @@ public class EnrolmentService {
     return enrolmentRepository.findByStudent(student);
   }
 
+  // list my subjects: every edition the student was ever enrolled in, finished or not, newest year first
+  @Transactional(readOnly = true)
+  public List<EnrolmentRecordDTO> listMySubjects(Long studentNumber) {
+    return enrolmentRepository.findByStudent_Number(studentNumber).stream()
+        .map(EnrolmentRecordDTO::from)
+        .sorted(Comparator.comparingInt(EnrolmentRecordDTO::academicYear).reversed()
+            .thenComparing(EnrolmentRecordDTO::subjectName)
+            .thenComparing(EnrolmentRecordDTO::subjectEditionId))
+        .toList();
+  }
+
   // apply for tutoring (#41): the subjects the student already passed, one enrolment per subject
   public List<Enrolment> getPassedEnrolments(Student student) {
     return enrolmentRepository.findByStudent(student).stream()
