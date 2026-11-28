@@ -18,6 +18,8 @@ import { HomePage } from '../home/HomePage';
 import { AccountPasswordPage } from '../password/AccountPasswordPage';
 import { ProfilePage } from '../profile/ProfilePage';
 import { StudyRoomsPage } from '../studyRooms/StudyRoomsPage';
+import { MySubjectsPage } from './subjects/MySubjectsPage';
+import { StudentSubjectPage } from './subjects/StudentSubjectPage';
 import { ACCOUNT, SECTIONS, type Section } from './sections';
 import '../../styles/appShell.css';
 import './student.css';
@@ -76,9 +78,11 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
         <Route path={CHANGE_PASSWORD_PATH} element={<AccountPasswordPage />} />
         <Route path="/achievements" element={<AchievementsPage profile={profile} failed={failed} />} />
         <Route path="/notifications" element={<NotificationsPage />} />
+        <Route path="/subjects" element={<MySubjectsPage />} />
+        <Route path="/subjects/:editionId" element={<StudentSubjectPage />} />
         <Route path="/help" element={<MyTicketsPage />} />
         <Route path="/help/:ticketId" element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
-        {pages.filter((p) => ![PROFILE_PATH, '/study-rooms', '/chats', '/help', CHANGE_PASSWORD_PATH, '/notifications'].includes(p.path)).map((p) => (
+        {pages.filter((p) => ![PROFILE_PATH, '/study-rooms', '/chats', '/subjects', '/help', CHANGE_PASSWORD_PATH, '/notifications'].includes(p.path)).map((p) => (
           <Route key={p.path} path={p.path} element={<EmptyState icon={p.icon} title={t(`nav.${p.key}`)} body={t('placeholder.comingSoon')} />} />
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />
