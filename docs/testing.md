@@ -60,6 +60,12 @@ Coverage counts the backend and the frontend, except `frontend/src/studymatch-ui
 
 The tests themselves (`backend/src/test` and `frontend/tests`) aren't analysed. The scanner ignores `sonar.tests`, so without excluding them it treated test code as production code: every new test counted as uncovered code, shared test setup counted as duplication, and the assertions were reported as bugs. Their coverage still shows up, because it comes from the JaCoCo and Vitest reports.
 
+### CodeQL
+
+CodeQL is the static security analysis. It follows data through the code, from what comes in (request params, CSV cells, message text) to places where it could do harm (SQL, file paths, logs, the page's HTML), and flags paths with no check in between. It's in its own workflow, `.github/workflows/codeql.yml`, with one job for Java and one for TypeScript. Neither compiles anything (`build-mode: none`), so they need no Maven or database and run next to the CI jobs.
+
+It runs on every pull request, on every push to `main`, and every Monday at 06:00 UTC, which catches problems that new CodeQL queries find in code nobody changed. Each run scans the whole repo. On a PR, GitHub only marks the alerts that PR adds, on the lines it changed. The full list is in Security > Code scanning on GitHub. The CodeQL checks aren't required, so a new alert doesn't block a merge.
+
 ## How we write backend tests
 
 ### Structure
