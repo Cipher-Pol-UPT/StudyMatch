@@ -1534,6 +1534,18 @@
         "title_other": "{{count}} novas mensagens em {{chat}}",
         "body_one": "Abra o chat para a ler.",
         "body_other": "Abra o chat para as ler."
+      },
+      "GRADE_GIVEN": {
+        "title": "Nova nota em {{assignment}}",
+        "body": "Já tem a nota de {{assignment}} em {{subject}}."
+      },
+      "GRADE_CHANGED": {
+        "title": "Nota alterada em {{assignment}}",
+        "body": "A sua nota de {{assignment}} em {{subject}} foi alterada."
+      },
+      "FINAL_GRADE_SET": {
+        "title": "Nota final em {{subject}}",
+        "body": "A sua nota final em {{subject}} é {{finalGrade}}."
       }
     }
   },

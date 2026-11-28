@@ -1534,6 +1534,18 @@
         "title_other": "{{count}} new messages in {{chat}}",
         "body_one": "Open the chat to read it.",
         "body_other": "Open the chat to read them."
+      },
+      "GRADE_GIVEN": {
+        "title": "New grade in {{assignment}}",
+        "body": "Your grade for {{assignment}} in {{subject}} is in."
+      },
+      "GRADE_CHANGED": {
+        "title": "Grade changed in {{assignment}}",
+        "body": "Your grade for {{assignment}} in {{subject}} was changed."
+      },
+      "FINAL_GRADE_SET": {
+        "title": "Final grade in {{subject}}",
+        "body": "Your final grade in {{subject}} is {{finalGrade}}."
       }
     }
   },
