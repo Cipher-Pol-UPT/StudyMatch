@@ -1,12 +1,19 @@
 package com.studymatch.services;
 
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.studymatch.dtos.FloorLayoutRequestDTO;
+import com.studymatch.dtos.RoomPositionDTO;
 import com.studymatch.dtos.RoomRequestDTO;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
@@ -81,6 +88,36 @@ public class RoomService {
     return roomRepository.save(room);
   }
 
+  // GR12: all or nothing. every query runs before the first move, so hibernate has nothing to flush early.
+  // overlaps are checked on the floor as it ends up, so two rooms can swap places
+  @Transactional
+  public List<Room> moveRooms(FloorLayoutRequestDTO request) {
+    String building = request.building().trim();
+    List<Room> floor = lockFloor(building, request.floor()).stream()
+        .sorted(Comparator.comparing(Room::getCode, String.CASE_INSENSITIVE_ORDER))
+        .toList();
+    Map<Long, Room> byId = floor.stream().collect(Collectors.toMap(Room::getId, Function.identity()));
+
+    Set<Long> seen = new HashSet<>();
+    for (RoomPositionDTO position : request.rooms()) {
+      if (!seen.add(position.id())) {
+        throw new StudyMatchException(ErrorCode.VALIDATION_FAILED);
+      }
+      if (!byId.containsKey(position.id())) {
+        throw new StudyMatchException(
+            roomRepository.existsById(position.id()) ? ErrorCode.ROOM_NOT_ON_FLOOR : ErrorCode.NOT_FOUND);
+      }
+    }
+
+    for (RoomPositionDTO position : request.rooms()) {
+      Room room = byId.get(position.id());
+      room.move(position.x(), position.y(), position.width(), position.depth());
+      checkFitsOnFloor(room);
+    }
+    checkNoOverlaps(floor, seen);
+    return floor;
+  }
+
   @Transactional(readOnly = true)
   public List<Room> listRooms() {
     return roomRepository.findAllByOrderByBuildingAscFloorAscCodeAsc();
@@ -112,6 +149,20 @@ public class RoomService {
         .ifPresent(other -> {
           throw new StudyMatchException(ErrorCode.ROOM_OVERLAP, Map.of("code", other.getCode()));
         });
+  }
+
+  // two rooms that both stayed put already didn't overlap, so only pairs with a moved one are checked
+  private static void checkNoOverlaps(List<Room> floor, Set<Long> moved) {
+    for (int i = 0; i < floor.size(); i++) {
+      for (int j = i + 1; j < floor.size(); j++) {
+        Room first = floor.get(i);
+        Room second = floor.get(j);
+        if ((moved.contains(first.getId()) || moved.contains(second.getId())) && first.overlaps(second)) {
+          throw new StudyMatchException(ErrorCode.ROOMS_OVERLAP,
+              Map.of("first", first.getCode(), "second", second.getCode()));
+        }
+      }
+    }
   }
 
   // the code lock already stops two saves of one code, the unique column is only there if something skips it.
