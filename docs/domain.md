@@ -83,6 +83,8 @@ Generating groups (#57) will use the best evidence each student has, in this ord
 
 So the personality test carries the whole decision for a new student. It counts less as their grades and attendance build up, because those take its place. On the profile, `hasAcademicHistory` turns true with the student's first enrolment, while the category levels and the average stay empty until a subject is finished. The full matching strategy is in [group-matching.md](group-matching.md).
 
+A student's own Student information, in the account menu (#428), shows their degree, curricular year and attendance from their profile, and from `GET /students/me/record` their average grade, one bar per category level (out of 20) and their academic history: every finished subject with its year, credits, status and final grade. Before the first final grade the average and the levels are empty and say why.
+
 ## Attendance
 
 Attendance is worked out per enrolment: the lessons stored for the student's class, minus their unjustified absences, divided by the lessons. Every stored lesson counts, so only lessons that already happened get stored. A justified absence counts as attended. The profile's overall attendance adds up every enrolment the same way.
