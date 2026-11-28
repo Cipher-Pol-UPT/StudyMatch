@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import { ArrowLeft, Ban, LogOut, MessagesSquare, Pencil, ShieldCheck, SquarePen, UserPlus, Users, UsersRound } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getBlocked, unblockUser } from '../../api/blocks';
@@ -47,7 +47,7 @@ const pictureOf = (chat: ChatSummaryData) => {
 export function ChatsPage({ me, profilePath, view }: ChatsPageProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { number, chatId } = useParams();
+  const { number, chatId, openChatId } = useParams();
   const [choosing, setChoosing] = useState(false);
   const [creating, setCreating] = useState(false);
   const isOpen = (chat: ChatSummaryData) => chat.contact ? String(chat.contact.number) === number : String(chat.chatId) === chatId;
@@ -57,6 +57,14 @@ export function ChatsPage({ me, profilePath, view }: ChatsPageProps) {
   // blocking or unblocking takes a DM off the list or brings it back, and nothing is pushed about it
   const blocksChanged = () => { blocks.retry(); void reload(); };
   const online = useOnline();
+
+  // a chat notification only knows the chat's id (#238): once the list is in, go to that DM's or group chat's own
+  // page, or to the list when it's no longer there
+  useEffect(() => {
+    if (!openChatId || (chats === null && !error)) return;
+    const found = chats?.find(chat => String(chat.chatId) === openChatId);
+    navigate(!found ? '/chats' : found.contact ? `/chats/direct/${found.contact.number}` : `/chats/group/${found.chatId}`, { replace: true });
+  }, [openChatId, chats, error, navigate]);
 
   const newMessage = (
     <>
