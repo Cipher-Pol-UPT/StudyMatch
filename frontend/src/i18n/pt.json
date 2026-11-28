@@ -31,7 +31,8 @@
       "chats": "Conversas",
       "tutorApplications": "Candidaturas a tutor",
       "rooms": "Salas",
-      "help": "Ajuda"
+      "help": "Ajuda",
+      "helpdesk": "Apoio"
     },
     "descriptions": {
       "createAccount": "Criar contas de funcionários e docentes.",
@@ -55,7 +56,8 @@
       "chats": "Envie mensagens aos seus estudantes e colegas.",
       "tutorApplications": "Consultar e decidir candidaturas a tutor nas suas unidades curriculares.",
       "rooms": "Registe salas e coloque-as no seu piso.",
-      "help": "Fale com o apoio e acompanhe as respostas."
+      "help": "Fale com o apoio e acompanhe as respostas.",
+      "helpdesk": "Responda aos pedidos da sua fila."
     }
   },
   "directory": {
@@ -1645,5 +1647,27 @@
     "reopens": "Este pedido está resolvido. Responder volta a abri-lo.",
     "needHelp": "Precisa de ajuda? Fale com o apoio",
     "backToTest": "Voltar ao teste de personalidade"
+  },
+  "helpdesk": {
+    "intro": "Pedidos sobre notas, inscrições, problemas técnicos e outros, primeiro os Abertos.",
+    "introAdmin": "Pedidos de conta, primeiro os Abertos.",
+    "queue": "Fila",
+    "from": "De",
+    "all": "Todos",
+    "openCount": "Abertos ({{count}})",
+    "allCategories": "Todas as categorias",
+    "empty": "A fila está vazia",
+    "emptyBody": "Os novos pedidos aparecem aqui assim que alguém abre um.",
+    "noMatches": "Nenhum pedido corresponde a estes filtros",
+    "noMatchesBody": "Experimente outro estado ou categoria.",
+    "clear": "Limpar filtros",
+    "askedBy": "{{who}} · {{category}} · aberto a {{date}}",
+    "resolve": "Resolver",
+    "resolved": "Pedido resolvido. O autor foi avisado.",
+    "answered": "Resposta enviada. O autor foi avisado.",
+    "answeredGuest": "Resposta enviada. O convidado recebe-a por email.",
+    "resolvedNote": "Este pedido está resolvido. Ao responder, volta a ficar Em curso.",
+    "guestNote": "Esta pessoa não tem sessão iniciada. A sua resposta vai para {{email}} com uma ligação para o pedido.",
+    "replyPlaceholder": "Responda a quem fez o pedido"
   }
 }

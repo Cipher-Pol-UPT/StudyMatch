@@ -21,3 +21,9 @@
 /* before the personality test: help on its own, with the way back to the test */
 .help-standalone { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
 .help-standalone__back { justify-self: start; }
+/* Helpdesk (#365): the queue's filters, who asked, and Resolve next to the status */
+.helpdesk__filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.helpdesk__filters .sm-field { min-width: 220px; }
+.helpdesk__asker { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.helpdesk__asker span { color: var(--sm-text-3); font-size: 12px; }
+.helpdesk__status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
