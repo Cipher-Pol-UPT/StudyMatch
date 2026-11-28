@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.studymatch.dtos.AttendanceRequestDTO;
 import com.studymatch.dtos.AttendanceSheetDTO;
 import com.studymatch.dtos.CategoryLevelDTO;
+import com.studymatch.dtos.ClassmateDTO;
 import com.studymatch.dtos.EditionStudentDTO;
 import com.studymatch.dtos.EnrolmentRecordDTO;
 import com.studymatch.dtos.EnrolmentResultDTO;
@@ -352,6 +353,21 @@ public class EnrolmentService {
         .filter(enrolment -> searchText.isEmpty() || matchesSearch(enrolment.getStudent(), searchText))
         .map(this::toEditionStudent)
         .sorted(Comparator.comparing(EditionStudentDTO::name).thenComparing(EditionStudentDTO::number))
+        .toList();
+  }
+
+  // list classmates: you included, so the page can open your own profile. Not enrolled is NOT_FOUND, as if the
+  // edition didn't exist, and blocked accounts are left out
+  @Transactional(readOnly = true)
+  public List<ClassmateDTO> listClassmates(Long subjectEditionId, Long studentNumber) {
+    List<Enrolment> enrolments = enrolmentRepository.findWithStudentBySubjectEditionId(subjectEditionId);
+    if (enrolments.stream().noneMatch(enrolment -> enrolment.getStudent().getNumber().equals(studentNumber))) {
+      throw new StudyMatchException(ErrorCode.NOT_FOUND);
+    }
+    return enrolments.stream()
+        .filter(enrolment -> !enrolment.getStudent().isBlocked())
+        .map(ClassmateDTO::from)
+        .sorted(Comparator.comparing(ClassmateDTO::name).thenComparing(ClassmateDTO::number))
         .toList();
   }
 

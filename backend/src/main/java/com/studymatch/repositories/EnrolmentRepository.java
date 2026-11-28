@@ -23,6 +23,10 @@ public interface EnrolmentRepository extends JpaRepository<Enrolment, Long> {
   @EntityGraph(attributePaths = { "student", "student.degree", "student.personalityProfile", "classSection" })
   List<Enrolment> findBySubjectEditionId(Long subjectEditionId);
 
+  // list classmates: only the public part shows, so the degree and personality profile stay behind
+  @EntityGraph(attributePaths = { "student", "classSection" })
+  List<Enrolment> findWithStudentBySubjectEditionId(Long subjectEditionId);
+
   // analytics: each student comes with their profile in the same select, not one select per student
   @EntityGraph(attributePaths = { "student", "student.degree", "student.personalityProfile", "classSection",
       "subjectEdition", "subjectEdition.subject", "subjectEdition.subject.category" })
