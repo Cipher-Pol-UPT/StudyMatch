@@ -31,6 +31,7 @@ import com.studymatch.dtos.AssignmentResponseDTO;
 import com.studymatch.dtos.AttendanceRequestDTO;
 import com.studymatch.dtos.AttendanceSheetDTO;
 import com.studymatch.dtos.ChangeClassRequestDTO;
+import com.studymatch.dtos.ClassmateDTO;
 import com.studymatch.dtos.CreateAssignmentRequestDTO;
 import com.studymatch.dtos.EditGroupsRequestDTO;
 import com.studymatch.dtos.EditionStudentDTO;
@@ -184,6 +185,17 @@ public class SubjectEditionController {
     User teacher = userService.getByInstitutionalEmail(authentication.getName());
     subjectEditionService.checkTaughtBy(id, teacher.getNumber());
     return ResponseEntity.ok(enrolmentService.listStudentsOfEdition(id, search, classSection));
+  }
+
+  // list classmates: only for students enrolled in this edition
+  @GetMapping("{id}/classmates")
+  @PreAuthorize("hasRole('STUDENT')")
+  @Operation(summary = "The students of an edition you're enrolled in, you included, with only their number, name "
+      + "and class. Blocked accounts aren't listed. NOT_FOUND if you're not enrolled")
+  @ErrorCodes(ErrorCode.NOT_FOUND)
+  public ResponseEntity<List<ClassmateDTO>> listClassmates(@PathVariable Long id, Authentication authentication) {
+    User student = userService.getByInstitutionalEmail(authentication.getName());
+    return ResponseEntity.ok(enrolmentService.listClassmates(id, student.getNumber()));
   }
 
   // create assignment: only for teachers of this edition
