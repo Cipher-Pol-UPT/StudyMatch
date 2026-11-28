@@ -126,6 +126,31 @@ class TimetableMapperTest {
   }
 
   @Test
+  @DisplayName("Each class adds its teacher and then its student sets, so person p can be either")
+  void peopleInClassOrder() {
+    // Arrange: algebra, 1st year of computing in semester 1, taught by another teacher
+    Teacher other = withId(new Teacher("o@example.com", "o@studymatch.com", "Other", "hash"), "number", 11L);
+    Subject algebra = new Subject("ALG", "Algebra", 6, new Category("Maths"));
+    Degree computing = shared.getSubjectEdition().getSubject().getDegreeSubjects().stream()
+        .filter(ds -> ds.getDegree().getId() == 1L).findFirst().orElseThrow().getDegree();
+    algebra.addDegree(computing, 1, 1);
+    algebra.setWeeklySessions(List.of(new WeeklySession(60, RoomType.CLASSROOM)));
+    withId(algebra.getDegreeSubjects().iterator().next(), "id", 300L);
+    SubjectEdition edition = new SubjectEdition(algebra, year, Set.of(other));
+    edition.addClassSection("T1");
+    ClassSection second = withId(edition.assignTeacher("T1", other), "id", 70L);
+
+    // Act
+    TimetableMapper mapper = TimetableMapper.map(1, rooms, List.of(second, shared), Map.of(), List.of());
+
+    // Assert: statistics (section 50) comes first, then algebra
+    assertEquals(10L, mapper.person(0));
+    assertEquals(new StudentSet(2L, 2, "T1"), mapper.person(2));
+    assertEquals(11L, mapper.person(3));
+    assertEquals(new StudentSet(1L, 1, "T1"), mapper.person(4));
+  }
+
+  @Test
   @DisplayName("Only active rooms can be used")
   void activeRooms() {
     // Act

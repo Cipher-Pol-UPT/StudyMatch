@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { Award, CalendarClock, CalendarX, CircleCheck, ClipboardCheck, LogOut, MessageCircle, MessageSquareReply, Star, UserCheck, UserRoundCheck, UserRoundX, Users, UsersRound } from 'lucide-react';
+import { Award, CalendarClock, CalendarX, CircleCheck, ClipboardCheck, ClipboardList, GraduationCap, LogOut, MessageCircle, MessageSquareReply, PencilLine, Star, UserCheck, UserRoundCheck, UserRoundX, Users, UsersRound } from 'lucide-react';
 import type { IconComponent, NotificationItem } from '../../studymatch-ui';
 import type { NotificationType, Role } from '../../types/enums';
 import type { NotificationData } from '../../types/notifications';
@@ -19,6 +19,9 @@ const LOOK: Record<NotificationType, { icon: IconComponent; tone: NonNullable<No
   TICKET_ANSWERED: { icon: MessageSquareReply, tone: 'info' },
   TICKET_RESOLVED: { icon: CircleCheck, tone: 'success' },
   CHAT_MESSAGES: { icon: MessageCircle, tone: 'info' },
+  GRADE_GIVEN: { icon: ClipboardList, tone: 'info' },
+  GRADE_CHANGED: { icon: PencilLine, tone: 'warning' },
+  FINAL_GRADE_SET: { icon: GraduationCap, tone: 'success' },
 };
 
 // the params the backend sends as dates, shown in the user's language

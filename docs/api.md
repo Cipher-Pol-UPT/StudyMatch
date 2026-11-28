@@ -43,6 +43,9 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | PUT | `/students/me/profile` | Student | edit your banner, photo, about me, skills, interests and languages |
 | GET | `/students/me/groups` | Student | the published groups you're in, latest assignment first, with the subject, the assignment and its date, and each member's name and institutional email; blocked members still show, marked `blocked` (GR5) |
 | GET | `/students/me/subjects` | Student | every edition you're or were enrolled in, newest year first, with the subject, year, your class, status and final grade; its `subjectEditionId` is what the subject's other calls take |
+| GET | `/students/me/grades` | Student | your grades in every edition, newest year first: each assignment with its type, date, weight and your grade (null if not graded), the final grade and `weightsComplete` |
+| GET | `/students/me/subjects/{editionId}/grades` | Student | one edition's entry of `me/grades`; one you were never in is `NOT_FOUND` |
+| GET | `/students/me/record` | Student | your average grade, category levels and history (every final grade with its year and status) |
 | GET | `/students/{number}/profile` | logged in | a student's profile, with the private part only for them, Staff and their teachers |
 | GET | `/students/{number}/pfp` | logged in | just the profile photo, as an image for `<img src>` (cached for 5 minutes), 404 without one |
 | POST | `/students/personality-test` | Student | send the 20 Mini-IPIP answers, once per academic year |
@@ -203,6 +206,18 @@ The live part is the WebSocket at `/ws` (STOMP), open to logged-in Students and 
 | PUT | `/rooms/layout` | Staff | move a floor's rooms at once: `building`, `floor` and `rooms` (1 to 500), each with its `id`, `x`, `y`, `width` and `depth`. Rooms left out stay put, and the floor's active rooms come back in code order. `NOT_FOUND`, `ROOM_NOT_ON_FLOOR` for a room that isn't active on that floor, `ROOM_OUTSIDE_FLOOR`, `ROOMS_OVERLAP` with `first` and `second`. Nothing is saved if any room fails (GR12) |
 | PUT | `/rooms/{id}/deactivate` | Staff | mark it inactive: new schedules and sessions leave it out, what already uses it keeps it, and its place is free |
 | PUT | `/rooms/{id}/activate` | Staff | make it active again, `ROOM_OVERLAP` if another room took its place meanwhile |
+
+## Schedule
+
+Staff only. `{semester}` is 1 or 2, anything else is `NOT_FOUND`. Checking and generating only work on the current year (`ACADEMIC_YEAR_NOT_CURRENT`), once it has semester dates (`SEMESTER_DATES_MISSING`) and some class to place (`NOTHING_TO_SCHEDULE`).
+
+| Method | Path | Who | What it does |
+| --- | --- | --- | --- |
+| GET | `/academic-years/{startYear}/semesters/{semester}/schedule/check` | Staff | the checklist, empty when Generate can start. Each item is a `code` with `params`: `SUBJECT_WITHOUT_WEEKLY_PLAN` (`subjectId`, `subject`), `SECTION_WITHOUT_TEACHER` (`subjectEditionId`, `subject`, `classSection`), `NO_ROOM_OF_TYPE` (`roomType`), then once those are fixed `NO_ROOM_BIG_ENOUGH` (the class and `roomType`, `students`), `NOT_ENOUGH_FREE_SLOTS` (a teacher's `teacherNumber` and `teacher`, or a student set's `degreeId`, `degree`, `curricularYear`, `classSection`) and `NOT_ENOUGH_ROOM_SLOTS` (`roomType`), both with `neededMinutes` and `freeMinutes` a week |
+| POST | `/academic-years/{startYear}/semesters/{semester}/schedule/generations?seconds=` | Staff | start the solver in the background, 202 with the run: `id`, `status` `RUNNING`, `seconds`, `startedAt`. `seconds` defaults to `studymatch.schedule-seconds` (10) and goes up to 600, `INVALID_SCHEDULE_SECONDS` with `min` and `max` otherwise. `SCHEDULE_NOT_READY` with the checklist as `problems`, `SCHEDULE_ALREADY_GENERATING` while the semester has a run going |
+| GET | `/academic-years/{startYear}/semesters/{semester}/schedule/generations/{id}` | Staff | the run, asked every few seconds: `RUNNING`, `DONE` once the draft is saved, or `FAILED` with `error` `NO_SCHEDULE_IN_TIME` and `nextSeconds` (double the limit, null at 600) or `SCHEDULE_GENERATION_FAILED`. Only the semester's latest run is kept, an older id is `NOT_FOUND` |
+| GET | `/academic-years/{startYear}/semesters/{semester}/schedule/generations/latest` | Staff | the same for the semester's latest run, so the page finds it after leaving. `NOT_FOUND` if there's none since the server started |
+| GET | `/academic-years/{startYear}/semesters/{semester}/schedule?status=DRAFT` | Staff | the semester's `DRAFT` (the default) or `PUBLISHED` timetable: `days` and `gaps` (its penalty), `seconds`, `generatedAt` and `entries` by day and time, each with the class (`subjectEditionId`, `subject`, `classSection`, `session`), `teacherNumber` and `teacher`, its `studentSets`, `roomId`, `room`, `day`, `start` and `end` like `"08:30"`. `NOT_FOUND` if there's none |
 
 ## Tickets
 

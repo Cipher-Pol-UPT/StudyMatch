@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import com.studymatch.enums.EnrolmentStatus;
 import com.studymatch.models.AcademicYear;
@@ -60,5 +61,16 @@ public interface EnrolmentRepository extends JpaRepository<Enrolment, Long> {
 
   boolean existsByStudent_NumberAndSubjectEdition_SubjectAndStatus(
       Long studentNumber, Subject subject, EnrolmentStatus status);
+
+  interface SectionCount {
+    Long getSectionId();
+
+    long getStudents();
+  }
+
+  // generate schedule: how many seats each class of the year needs, counted in the database
+  @Query("select e.classSection.id as sectionId, count(e) as students from Enrolment e "
+      + "where e.subjectEdition.academicYear = :academicYear group by e.classSection.id")
+  List<SectionCount> countByClassSection(AcademicYear academicYear);
 
 }

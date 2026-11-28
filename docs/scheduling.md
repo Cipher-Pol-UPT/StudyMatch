@@ -47,7 +47,7 @@ Keeping it meant a Python process next to the backend, Python in the Docker imag
 - `BranchAndBound` and `PersonBound`: the search and its bound, used by `LnsSolver` only.
 - `TimetableMapper`: from the rooms, classes, weekly plans and unavailable slots to a `TimetableProblem`, and from the answer back to sessions with a room, a day, a start and an end.
 
-The default time limit is `studymatch.schedule-seconds` in `application.properties`. Nothing reads it yet: Generate Schedule (#345) will, and pass it to the solver.
+The default time limit is `studymatch.schedule-seconds` in `application.properties`, 10 s (see Default limit below). `ScheduleService` passes it to the solver, and doubles it on each Try again up to 10 minutes (#345).
 
 In the tests, `TimetableTestData` generates the semesters, `TimetableBenchmark` runs the comparisons below on the clock, and `TimetableTuning` compares settings on a fixed number of nodes. Neither of the last two is a test, so `mvn test` skips them.
 
@@ -104,7 +104,22 @@ A university semester (216 courses, 25 rooms, 60 teachers), seeds 201 to 203:
 | 202 | 289 | 277 | 277 |
 | 203 | 248 | 247 | 247 |
 
-Every run ended with a valid timetable. The extra time buys 1-4%, so the default limit is 30 s (`studymatch.schedule-seconds`). Generate Schedule will double it on each retry, up to 10 minutes (#345). The plan B in #344, one degree at a time, wasn't needed.
+Every run ended with a valid timetable. The extra time buys 1-4%. The plan B in #344, one degree at a time, wasn't needed.
+
+### Default limit (#345)
+
+We first set the default to 30 s, the shortest limit in the size test. Before Generate Schedule we tried 10 s on all five unseen university semesters:
+
+| Seed | 10 s | 30 s |
+| --- | --- | --- |
+| 201 | 237 | 235 |
+| 202 | 288 | 289 |
+| 203 | 243 | 248 |
+| 204 | 245 | 245 |
+| 205 | 240 | 237 |
+| average | 250.6 | 250.8 |
+
+30 s searched about 9.5 million nodes against 3.2 million and found nothing better; 10 s even won on two semesters, which is just the random search. So the default is 10 s (`studymatch.schedule-seconds`), the same as generating groups. Try again doubles it each time, up to 10 minutes, for a semester where 10 s finds nothing.
 
 With shared subjects (a fifth of the subjects also taught to the same year of a second degree), the same size averages 275 at 30 s, all valid. It's higher because those courses have to fit two student sets at once.
 

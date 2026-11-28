@@ -1,0 +1,7 @@
+/* My subjects (#425) */
+.my-subjects__year { display: grid; gap: 12px; }
+.my-subjects__year h2 { margin: 0; }
+.my-subjects__card h3 { margin: 0; font-size: 18px; }
+.my-subjects__result { display: flex; align-items: center; gap: 10px; color: var(--sm-text-2); font-size: 14px; }
+.my-subjects__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.my-subjects__head h1 { margin: 6px 0 12px; }

@@ -41,15 +41,17 @@ public final class TimetableMapper {
   private final List<Room> rooms;
   private final List<Long> teachers;
   private final List<StudentSet> studentSets;
+  private final List<Object> people;
   private final List<Integer> minutes;
 
   private TimetableMapper(TimetableProblem problem, List<CourseKey> courses, List<Room> rooms, List<Long> teachers,
-      List<StudentSet> studentSets, List<Integer> minutes) {
+      List<StudentSet> studentSets, List<Object> people, List<Integer> minutes) {
     this.problem = problem;
     this.courses = courses;
     this.rooms = rooms;
     this.teachers = teachers;
     this.studentSets = studentSets;
+    this.people = people;
     this.minutes = minutes;
   }
 
@@ -60,7 +62,7 @@ public final class TimetableMapper {
     List<TimetableProblem.Room> problemRooms = rooms.stream()
         .map(r -> new TimetableProblem.Room(r.getCapacity(), r.getType().ordinal())).toList();
 
-    // teachers first, then student sets; a person is their index in this map
+    // a person is their index in this map: each class adds its teacher, then its student sets, so they're mixed
     Map<Object, Integer> people = new LinkedHashMap<>();
     List<CourseKey> keys = new ArrayList<>();
     List<Integer> minutes = new ArrayList<>();
@@ -121,7 +123,7 @@ public final class TimetableMapper {
     }
     TimetableProblem problem = new TimetableProblem(DAYS, SLOTS_PER_DAY, problemRooms, courses, availability);
     return new TimetableMapper(problem, List.copyOf(keys), rooms, List.copyOf(teachers), List.copyOf(studentSets),
-        List.copyOf(minutes));
+        List.copyOf(people.keySet()), List.copyOf(minutes));
   }
 
   // the slot a time starts, 0 at 8:00
@@ -147,6 +149,11 @@ public final class TimetableMapper {
 
   public List<StudentSet> studentSets() {
     return studentSets;
+  }
+
+  // person p of the problem: a teacher's number (Long) or a StudentSet
+  public Object person(int p) {
+    return people.get(p);
   }
 
   public List<ScheduledSession> sessions(Timetable timetable) {

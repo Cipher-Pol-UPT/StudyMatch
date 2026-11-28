@@ -18,3 +18,6 @@ export function importEnrolments(editionId: number, classSection: string, file: 
   form.append('file', file);
   return upload<EnrolmentResultData[]>(`/subject-editions/${editionId}/enrolments/import?classSection=${encodeURIComponent(classSection)}`, form);
 }
+
+// every edition you're or were enrolled in, newest year first (#416)
+export const getMySubjects = () => request<EnrolmentRecordData[]>('GET', '/students/me/subjects');

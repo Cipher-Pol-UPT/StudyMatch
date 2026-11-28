@@ -731,7 +731,20 @@
     "INVALID_SLOT": "Os blocos são de 30 minutos, de segunda a sexta, das 8:00 às 20:00.",
     "NO_CURRENT_ACADEMIC_YEAR": "Ainda não existe nenhum ano letivo. Os serviços académicos têm de iniciar um primeiro.",
     "TOO_MANY_TICKETS": "Pode enviar até {{max}} pedidos por hora. Tente novamente mais tarde.",
-    "TICKET_ALREADY_RESOLVED": "Este pedido já está resolvido."
+    "TICKET_ALREADY_RESOLVED": "Este pedido já está resolvido.",
+    "SEMESTER_DATES_MISSING": "O semestre precisa primeiro das datas de início e de fim.",
+    "NOTHING_TO_SCHEDULE": "Nenhuma turma deste semestre tem uma unidade curricular para agendar.",
+    "SCHEDULE_NOT_READY": "É preciso corrigir algumas coisas antes de gerar o horário.",
+    "SCHEDULE_ALREADY_GENERATING": "Já está a ser gerado um horário para este semestre.",
+    "INVALID_SCHEDULE_SECONDS": "O limite de tempo tem de estar entre {{min}} e {{max}} segundos.",
+    "SUBJECT_WITHOUT_WEEKLY_PLAN": "{{subject}} não tem plano semanal.",
+    "SECTION_WITHOUT_TEACHER": "A turma {{classSection}} de {{subject}} não tem docente.",
+    "NO_ROOM_OF_TYPE": "Não existe nenhuma sala ativa do tipo {{roomType}}.",
+    "NO_ROOM_BIG_ENOUGH": "Nenhuma sala do tipo {{roomType}} tem lugar para os {{students}} estudantes da turma {{classSection}} de {{subject}}.",
+    "NOT_ENOUGH_FREE_SLOTS": "Alguém precisa de {{neededMinutes}} minutos de aulas por semana, mas só está livre {{freeMinutes}}.",
+    "NOT_ENOUGH_ROOM_SLOTS": "As salas do tipo {{roomType}} são precisas durante {{neededMinutes}} minutos por semana, mas só têm {{freeMinutes}}.",
+    "NO_SCHEDULE_IN_TIME": "Não foi encontrado nenhum horário dentro do limite de tempo.",
+    "SCHEDULE_GENERATION_FAILED": "Ocorreu um erro ao gerar o horário."
   },
   "validation": {
     "NOT_BLANK": "Este campo é obrigatório.",
@@ -1536,6 +1549,18 @@
         "title_other": "{{count}} novas mensagens em {{chat}}",
         "body_one": "Abra o chat para a ler.",
         "body_other": "Abra o chat para as ler."
+      },
+      "GRADE_GIVEN": {
+        "title": "Nova nota em {{assignment}}",
+        "body": "Já tem a nota de {{assignment}} em {{subject}}."
+      },
+      "GRADE_CHANGED": {
+        "title": "Nota alterada em {{assignment}}",
+        "body": "A sua nota de {{assignment}} em {{subject}} foi alterada."
+      },
+      "FINAL_GRADE_SET": {
+        "title": "Nota final em {{subject}}",
+        "body": "A sua nota final em {{subject}} é {{finalGrade}}."
       }
     }
   },
@@ -1630,6 +1655,16 @@
     "save": "Guardar disponibilidade",
     "saved": "Disponibilidade guardada.",
     "hint": "Clique numa meia hora para a marcar, ou use as setas e a barra de espaços."
+  },
+  "mySubjects": {
+    "title": "As minhas unidades curriculares",
+    "intro": "As unidades curriculares em que está inscrito e as que já fez, da mais recente para a mais antiga.",
+    "none": "Ainda sem unidades curriculares",
+    "noneBody": "Quando os serviços académicos o inscreverem numa unidade curricular, ela aparece aqui.",
+    "meta": "{{ects}} ECTS · turma {{classSection}}",
+    "noFinalGrade": "Ainda sem classificação final",
+    "notFound": "Não está inscrito nesta unidade curricular.",
+    "backToList": "Voltar às minhas unidades curriculares"
   },
   "help": {
     "title": "Ajuda",

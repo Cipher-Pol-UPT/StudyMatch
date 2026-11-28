@@ -54,6 +54,12 @@ public class UnavailableSlotService {
     return sorted(unavailableSlotRepository.saveAll(newSlots));
   }
 
+  // every teacher's slots of a year, for the timetable
+  @Transactional(readOnly = true)
+  public List<UnavailableSlot> listOfYear(AcademicYear year) {
+    return unavailableSlotRepository.findByAcademicYear(year);
+  }
+
   private static List<UnavailableSlot> sorted(List<UnavailableSlot> slots) {
     return slots.stream().sorted(GRID_ORDER).toList();
   }

@@ -63,7 +63,8 @@ class GradeServiceTest {
     subjectEditionService = mock(SubjectEditionService.class);
     assignmentService = mock(AssignmentService.class);
     enrolmentService = mock(EnrolmentService.class);
-    gradeService = new GradeService(gradeRepository, subjectEditionService, assignmentService, enrolmentService);
+    gradeService = new GradeService(gradeRepository, subjectEditionService, assignmentService, enrolmentService,
+        mock(NotificationService.class));
 
     edition = ModelTestData.subjectEdition();
     project = assignment(1L, "Project", AssignmentType.PROJECT, "0.40");
