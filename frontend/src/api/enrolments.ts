@@ -1,5 +1,5 @@
 import type { EnrolmentResultData, EnrolStudentsRequest } from '../types/enrolments';
-import type { EnrolmentRecordData, SubjectEditionData } from '../types/studentDirectory';
+import type { ClassmateData, EnrolmentRecordData, SubjectEditionData } from '../types/studentDirectory';
 import { download, request, upload } from './client';
 
 export const getCurrentEditions = () => request<SubjectEditionData[]>('GET', '/subject-editions/current');
@@ -21,3 +21,5 @@ export function importEnrolments(editionId: number, classSection: string, file: 
 
 // every edition you're or were enrolled in, newest year first (#416)
 export const getMySubjects = () => request<EnrolmentRecordData[]>('GET', '/students/me/subjects');
+// the students of an edition you're enrolled in, you included; not enrolled is NOT_FOUND (#298)
+export const getClassmates = (editionId: number) => request<ClassmateData[]>('GET', `/subject-editions/${editionId}/classmates`);
