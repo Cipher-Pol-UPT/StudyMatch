@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import type { MessageQuoteData } from '../../types/chat';
+import type { MessageQuoteData, ChatContactData } from '../../types/chat';
 import type { Sticker } from '../../types/enums';
 
 // a message of this conversation: 'sending' until the backend confirms it, 'failed' to retry or discard
@@ -17,6 +17,8 @@ export interface ThreadMessage {
   sticker?: Sticker;
   // a GIPHY GIF instead of the text (#213)
   gifId?: string;
+  // who it mentions (#240)
+  mentions?: ChatContactData[];
 }
 
 // what's typed and sent in one conversation
@@ -29,6 +31,8 @@ export interface Conversation {
   replyTo?: MessageQuoteData;
   // added to the next one, shown above the message box (#211)
   files?: File[];
+  // who was picked after @ for the next one, kept with the draft so switching chats doesn't lose them (#240)
+  picked?: ChatContactData[];
 }
 
 const EMPTY: Conversation = { draft: '', messages: [] };

@@ -9,6 +9,8 @@ import type { GifData, GiphyProblem } from '../../api/giphy';
 import { isBackendError } from '../../api/errors';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useChatEvents, useChatListEvents, useChatSocketReconnect } from '../../hooks/useChatEvents';
+import { markMentions } from './mentionText';
+import { useMentions } from './useMentions';
 import { useNotificationLevel } from './useNotificationLevel';
 import { typingLine, useTyping } from './useTyping';
 import { Banner, buttonClass, ChatComposer, ChatGif, ChatGifButton, ChatGifPicker, ChatDay, ChatHead, ChatJump, ChatMessage, ChatMessageEditor, ChatMessages, ChatOlder, ChatEmojiPicker, ChatReplyBar, ChatTyping, ChatStart, ChatThread, ConfirmDialog, Dialog, Button, Menu, EMOJI_CATEGORIES, flashMessage, IconButton, SearchField, useToast, type ChatQuote, type ChatReaction, type MenuEntry, ChatStickerButton, ChatStickerPicker, ANIMATED_STICKERS, orderedPacks, packInSeason, StickerArt, type ChatGifResults, type ChatStickerPack } from '../../studymatch-ui';
@@ -64,6 +66,8 @@ interface Item {
   replyTo: MessageQuoteData | null;
   sticker?: Sticker | null;
   gifId?: string | null;
+  // who it mentions (#240)
+  mentions?: ChatContactData[];
   // the message as the backend has it, for editing and deleting it
   message?: MessageData;
   pending?: ThreadMessage;
@@ -104,7 +108,7 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
   const lastKey = useRef<string | undefined>(undefined);
   // the last place the screen went to (history.focus)
   const focused = useRef(0);
-  const composer = useRef<{ focus: () => void }>(null);
+  const composer = useRef<{ focus: () => void; moveCaret?: (caret: number) => void }>(null);
   // the message being edited, with its new text and why saving it failed
   const [editing, setEditing] = useState<{ id: number; text: string; error?: string; saving?: boolean } | null>(null);
   // the box open now, for an edit that finishes after you've moved on
@@ -149,11 +153,11 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
   const items: Item[] = [
     ...history.messages.map(message => ({
       key: keys.get(message.id) ?? `message-${message.id}`, text: message.text, sentAt: message.sentAt, author: message.author,
-      mine: isMine(message.author), editedAt: message.editedAt, reply: message.reply, replyTo: message.replyTo, sticker: message.sticker, gifId: message.gifId, message,
+      mine: isMine(message.author), editedAt: message.editedAt, reply: message.reply, replyTo: message.replyTo, sticker: message.sticker, gifId: message.gifId, mentions: message.mentions, message,
     })),
     ...conversation.messages.filter(message => !claimed(keys).has(message.key)).map(message => ({
       key: message.key, text: message.text, sentAt: message.sentAt, author: self, mine: true,
-      reply: message.replyTo !== undefined, replyTo: message.replyTo ?? null, sticker: message.sticker, gifId: message.gifId, pending: message,
+      reply: message.replyTo !== undefined, replyTo: message.replyTo ?? null, sticker: message.sticker, gifId: message.gifId, mentions: message.mentions, pending: message,
     })),
   ];
   const nameOf = (author: ChatContactData) => isMine(author) ? t('chats.you') : author.name;
@@ -215,6 +219,10 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
 
   const typing = useTyping(chatId, person => isMine(person));
   const notificationEntries = useNotificationLevel(chatId);
+  // @ in a group chat offers its members (#240); a DM has nobody else to mention
+  const mention = useMentions({ members, me, draft: conversation.draft, picked: conversation.picked ?? [],
+    onPick: (draft, picked) => update(current => ({ ...current, draft, picked })),
+    moveCaret: caret => composer.current?.moveCaret?.(caret), photoOf });
 
   useChatEvents(chatId, event => {
     if (typing.onEvent(event)) return;
@@ -315,12 +323,13 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
   // how much of a message's files went up, on its cards
   const progressed = (key: string, progress: number) =>
     update(current => ({ ...current, messages: current.messages.map(m => m.key === key ? { ...m, progress } : m) }));
-  const deliver = (key: string, text: string, replyTo?: MessageQuoteData, files?: File[], sticker?: Sticker, gifId?: string) => {
+  const deliver = (key: string, text: string, replyTo?: MessageQuoteData, files?: File[], sticker?: Sticker, gifId?: string, mentions: ChatContactData[] = []) => {
+    const numbers = mentions.map(person => person.number);
     const to = contact ? { number: contact.number } : { chatId: chatId! };
     (sticker ? sendSticker(to, sticker, replyTo?.id)
       : gifId ? sendGif(to, gifId, replyTo?.id)
-      : files?.length ? sendFiles(to, text, files, replyTo?.id, progress => progressed(key, progress))
-      : contact ? sendDirectMessage(contact.number, text, replyTo?.id) : sendMessage(chatId!, text, replyTo?.id)).then(
+      : files?.length ? sendFiles(to, text, files, replyTo?.id, progress => progressed(key, progress), numbers)
+      : contact ? sendDirectMessage(contact.number, text, replyTo?.id) : sendMessage(chatId!, text, replyTo?.id, numbers)).then(
       message => {
         answered(key, message);
         setChatId(id => id ?? message.chatId);
@@ -333,17 +342,20 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
     const key = newMessageKey();
     const { replyTo } = conversation;
     const files = conversation.files?.length ? conversation.files : undefined;
+    const mentions = mention.take(text);
     typing.sent();
     update(current => ({
       draft: '',
       error: undefined,
       replyTo: undefined,
       files: undefined,
-      messages: [...current.messages, { key, text, sentAt: new Date().toISOString(), status: 'sending', replyTo, files, progress: files && 0 }],
+      picked: undefined,
+      messages: [...current.messages, { key, text, sentAt: new Date().toISOString(), status: 'sending', replyTo, files, progress: files && 0,
+        ...(mentions.length ? { mentions } : {}) }],
     }));
     // what you send goes at the end of the chat, so the latest come back if you'd jumped to an old message
     toLatest();
-    deliver(key, text, replyTo, files);
+    deliver(key, text, replyTo, files, undefined, undefined, mentions);
   };
   // a sticker goes on its own, straight away, answering the message being replied to (#215)
   const [stickers, setStickers] = useState<HTMLElement | null>(null);
@@ -366,7 +378,7 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
   const retry = (message: ThreadMessage) => {
     update(current => ({ ...current, error: undefined, messages: current.messages.map(m => m.key === message.key
       ? { ...m, status: 'sending', progress: m.files && 0 } : m) }));
-    deliver(message.key, message.text, message.replyTo, message.files, message.sticker, message.gifId);
+    deliver(message.key, message.text, message.replyTo, message.files, message.sticker, message.gifId, message.mentions);
   };
   // a GIF goes on its own straight away too (#213)
   const [gifPanel, setGifPanel] = useState<HTMLElement | null>(null);
@@ -584,6 +596,7 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
       ) : (
         <ChatComposer label={t('chats.messageLabel', { name })} placeholder={t('chats.messageLabel', { name: firstName })}
           value={conversation.draft} onChange={draft => { update(current => ({ ...current, draft })); if (draft.trim()) typing.typed(); }} onSend={send}
+          {...(chat.kind === 'group' ? { suggestions: mention.suggestions, onCaret: mention.onCaret } : {})}
           sendLabel={t('chats.send')} max={MESSAGE_MAX_LENGTH} error={conversation.error === undefined ? undefined : sendError(conversation.error, t)}
           onEditLast={editLast} inputRef={composer} above={<><ChatTyping text={typingLine(typing.typing, t)} />{replyBar}</>} onEscape={stopReply}
           onAddFiles={addFiles} addFilesLabel={t('chats.addFiles')} accept={ACCEPT}
@@ -618,7 +631,8 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
                 {newDay && <ChatDay label={dayLabel(sentAt)} />}
                 <ChatMessage id={item.message && rowId(item.message.id)} mine={item.mine}
                   hidden={item.message && !item.mine && blocked?.has(item.author.number) && !shown.has(item.message.id)
-                    ? { label: t('chats.fromBlocked'), onShow: () => setShown(current => new Set(current).add(item.message!.id)) } : undefined} text={item.text} quote={quoteOf(item)} sticker={item.sticker ? <StickerArt id={item.sticker} animated={ANIMATED_STICKERS.has(item.sticker)} className="sm-sticker--pop" /> : undefined}
+                    ? { label: t('chats.fromBlocked'), onShow: () => setShown(current => new Set(current).add(item.message!.id)) } : undefined} text={markMentions(item.text, item.mentions, me)}
+                  mentioned={!item.mine && !!item.mentions?.some(person => person.number === me)} quote={quoteOf(item)} sticker={item.sticker ? <StickerArt id={item.sticker} animated={ANIMATED_STICKERS.has(item.sticker)} className="sm-sticker--pop" /> : undefined}
                   gif={item.gifId ? <ChatGif gif={gifs.get(item.gifId)} unavailableLabel={t('chats.gifs.unavailable')} /> : undefined} first={first} author={item.author.name} online={isOnline(item.author)} avatarSrc={photoOf(item.author)}
                   time={timeFormat.format(sentAt)} dateTime={item.sentAt} status={status}
                   editedLabel={item.editedAt ? t('chats.edited') : undefined}

@@ -32,6 +32,8 @@ export interface MessageData {
   replyTo: MessageQuoteData | null;
   // its files (#210); text is empty when it only has these
   attachments?: AttachmentData[];
+  // who it mentions, picked after @ (#239)
+  mentions?: ChatContactData[];
 }
 
 // a message's file without what's in it, size in bytes

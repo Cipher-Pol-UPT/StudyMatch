@@ -148,6 +148,6 @@ describe('remove a member from a group chat', () => {
     expect(await screen.findByText("You're no longer in Test Study Group")).toBeTruthy();
     expect(screen.getByText("Its messages aren't available to you anymore.")).toBeTruthy();
     expect(screen.queryByRole('link', { name: /Test Study Group/ })).toBeNull();
-    expect(screen.queryByRole('textbox', { name: /Message/ })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: /Message/ })).toBeNull();
   });
 });

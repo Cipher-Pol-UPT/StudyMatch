@@ -421,3 +421,19 @@
   .sm-gifs, .sm-gifs__item { animation: none; transition: none; }
   .sm-gifs__item:hover { transform: none; }
 }
+
+/* @mentions (#240): the list over the message box, the names in a message, and a message that mentions you */
+.sm-composer { position: relative; }
+.sm-mentions {
+  position: absolute; left: var(--sm-chat-gutter); bottom: calc(100% - 4px); z-index: 6;
+  width: min(320px, calc(100% - 2 * var(--sm-chat-gutter))); margin: 0; padding: 6px; list-style: none;
+  border-radius: var(--sm-r-lg); background: var(--sm-surface); box-shadow: var(--sm-shadow-lg);
+}
+.sm-mentions__option { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--sm-r-md); cursor: pointer; }
+.sm-mentions__option--active, .sm-mentions__option:hover { background: var(--sm-fill); }
+.sm-mentions__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.sm-mentions__detail { font-size: 12px; color: var(--sm-text-2); white-space: nowrap; }
+.sm-mention { padding: 0 2px; border-radius: 4px; background: var(--sm-violet-50); color: var(--sm-violet-ink); font-weight: 600; }
+.sm-msg--mine .sm-mention { background: rgba(255, 255, 255, 0.22); color: inherit; }
+.sm-mention--me { background: var(--sm-warning-50); color: var(--sm-warning-ink); }
+.sm-msg--mentioned .sm-msg__bubble { background: var(--sm-warning-50); box-shadow: inset 3px 0 0 var(--sm-warning), var(--sm-shadow-sm); }
