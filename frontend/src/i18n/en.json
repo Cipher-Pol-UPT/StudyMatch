@@ -1377,7 +1377,18 @@
     "moreResults": "Show more",
     "noResults": "No messages found",
     "noResultsBody": "Nothing in this chat says “{{text}}”.",
-    "resultGone": "That message isn't there anymore."
+    "resultGone": "That message isn't there anymore.",
+    "notifications": {
+      "title": "Notifications",
+      "ALL": "All messages",
+      "MENTIONS": "Only @mentions",
+      "NONE": "Nothing",
+      "set": {
+        "ALL": "You'll be notified of every message.",
+        "MENTIONS": "You'll only be notified when someone mentions you.",
+        "NONE": "You won't be notified of this chat."
+      }
+    }
   },
   "classmate": {
     "title": "Student profile",

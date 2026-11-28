@@ -1377,7 +1377,18 @@
     "moreResults": "Mostrar mais",
     "noResults": "Nenhuma mensagem encontrada",
     "noResultsBody": "Nada nesta conversa diz “{{text}}”.",
-    "resultGone": "Essa mensagem já não existe."
+    "resultGone": "Essa mensagem já não existe.",
+    "notifications": {
+      "title": "Notificações",
+      "ALL": "Todas as mensagens",
+      "MENTIONS": "Só @menções",
+      "NONE": "Nada",
+      "set": {
+        "ALL": "Será notificado de todas as mensagens.",
+        "MENTIONS": "Só será notificado quando alguém o mencionar.",
+        "NONE": "Não será notificado deste chat."
+      }
+    }
   },
   "classmate": {
     "title": "Perfil do estudante",

@@ -9,6 +9,7 @@ import type { GifData, GiphyProblem } from '../../api/giphy';
 import { isBackendError } from '../../api/errors';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useChatEvents, useChatListEvents, useChatSocketReconnect } from '../../hooks/useChatEvents';
+import { useNotificationLevel } from './useNotificationLevel';
 import { typingLine, useTyping } from './useTyping';
 import { Banner, buttonClass, ChatComposer, ChatGif, ChatGifButton, ChatGifPicker, ChatDay, ChatHead, ChatJump, ChatMessage, ChatMessageEditor, ChatMessages, ChatOlder, ChatEmojiPicker, ChatReplyBar, ChatTyping, ChatStart, ChatThread, ConfirmDialog, Dialog, Button, Menu, EMOJI_CATEGORIES, flashMessage, IconButton, SearchField, useToast, type ChatQuote, type ChatReaction, type MenuEntry, ChatStickerButton, ChatStickerPicker, ANIMATED_STICKERS, orderedPacks, packInSeason, StickerArt, type ChatGifResults, type ChatStickerPack } from '../../studymatch-ui';
 import type { Sticker } from '../../types/enums';
@@ -213,6 +214,7 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
   });
 
   const typing = useTyping(chatId, person => isMine(person));
+  const notificationEntries = useNotificationLevel(chatId);
 
   useChatEvents(chatId, event => {
     if (typing.onEvent(event)) return;
@@ -520,10 +522,12 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
   );
   // only a DM has it, someone in a group chat is blocked from their DM
   // what the page adds (a group chat's Add members, #229), then Block in a DM
-  const menuEntries: MenuEntry[] = [
+  const chatEntries: MenuEntry[] = [
     ...(menuItems ?? []),
     ...(contact && !youBlocked ? [{ label: t('chats.block', { name: firstName }), icon: Ban, danger: true, onSelect: () => setAskingToBlock(true) }] : []),
   ];
+  const menuEntries: MenuEntry[] = notificationEntries.length > 0 && chatEntries.length > 0
+    ? [...notificationEntries, { type: 'separator' }, ...chatEntries] : [...notificationEntries, ...chatEntries];
   const menu = menuEntries.length > 0 && (
     <Menu label={t('chats.chatOptions')} trigger={<IconButton icon={Ellipsis} label={t('chats.chatOptions')} variant="ghost" />} items={menuEntries} />
   );

@@ -28,6 +28,7 @@ export function TeacherArea({ currentUser, onLoggedOut }: TeacherAreaProps) {
       <Route path="/chats" element={<ChatsPage me={currentUser.number} />} />
       <Route path="/chats/direct/:number" element={<ChatsPage me={currentUser.number} />} />
       <Route path="/chats/group/:chatId" element={<ChatsPage me={currentUser.number} />} />
+      <Route path="/chats/open/:openChatId" element={<ChatsPage me={currentUser.number} />} />
       <Route path="/chats/blocked" element={<ChatsPage me={currentUser.number} view="blocked" />} />
       <Route path="/help" element={<MyTicketsPage />} />
       <Route path="/help/:ticketId" element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
