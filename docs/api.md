@@ -204,6 +204,18 @@ The live part is the WebSocket at `/ws` (STOMP), open to logged-in Students and 
 | PUT | `/rooms/{id}/deactivate` | Staff | mark it inactive: new schedules and sessions leave it out, what already uses it keeps it, and its place is free |
 | PUT | `/rooms/{id}/activate` | Staff | make it active again, `ROOM_OVERLAP` if another room took its place meanwhile |
 
+## Schedule
+
+Staff only. `{semester}` is 1 or 2, anything else is `NOT_FOUND`. Checking and generating only work on the current year (`ACADEMIC_YEAR_NOT_CURRENT`), once it has semester dates (`SEMESTER_DATES_MISSING`) and some class to place (`NOTHING_TO_SCHEDULE`).
+
+| Method | Path | Who | What it does |
+| --- | --- | --- | --- |
+| GET | `/academic-years/{startYear}/semesters/{semester}/schedule/check` | Staff | the checklist, empty when Generate can start. Each item is a `code` with `params`: `SUBJECT_WITHOUT_WEEKLY_PLAN` (`subjectId`, `subject`), `SECTION_WITHOUT_TEACHER` (`subjectEditionId`, `subject`, `classSection`), `NO_ROOM_OF_TYPE` (`roomType`), then once those are fixed `NO_ROOM_BIG_ENOUGH` (the class and `roomType`, `students`), `NOT_ENOUGH_FREE_SLOTS` (a teacher's `teacherNumber` and `teacher`, or a student set's `degreeId`, `degree`, `curricularYear`, `classSection`) and `NOT_ENOUGH_ROOM_SLOTS` (`roomType`), both with `neededMinutes` and `freeMinutes` a week |
+| POST | `/academic-years/{startYear}/semesters/{semester}/schedule/generations?seconds=` | Staff | start the solver in the background, 202 with the run: `id`, `status` `RUNNING`, `seconds`, `startedAt`. `seconds` defaults to `studymatch.schedule-seconds` (10) and goes up to 600, `INVALID_SCHEDULE_SECONDS` with `min` and `max` otherwise. `SCHEDULE_NOT_READY` with the checklist as `problems`, `SCHEDULE_ALREADY_GENERATING` while the semester has a run going |
+| GET | `/academic-years/{startYear}/semesters/{semester}/schedule/generations/{id}` | Staff | the run, asked every few seconds: `RUNNING`, `DONE` once the draft is saved, or `FAILED` with `error` `NO_SCHEDULE_IN_TIME` and `nextSeconds` (double the limit, null at 600) or `SCHEDULE_GENERATION_FAILED`. Only the semester's latest run is kept, an older id is `NOT_FOUND` |
+| GET | `/academic-years/{startYear}/semesters/{semester}/schedule/generations/latest` | Staff | the same for the semester's latest run, so the page finds it after leaving. `NOT_FOUND` if there's none since the server started |
+| GET | `/academic-years/{startYear}/semesters/{semester}/schedule?status=DRAFT` | Staff | the semester's `DRAFT` (the default) or `PUBLISHED` timetable: `days` and `gaps` (its penalty), `seconds`, `generatedAt` and `entries` by day and time, each with the class (`subjectEditionId`, `subject`, `classSection`, `session`), `teacherNumber` and `teacher`, its `studentSets`, `roomId`, `room`, `day`, `start` and `end` like `"08:30"`. `NOT_FOUND` if there's none |
+
 ## Tickets
 
 These work before the personality test too (GR1). Admin answers tickets and doesn't open them, so it gets `ACCESS_DENIED` here.
