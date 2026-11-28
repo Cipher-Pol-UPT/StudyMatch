@@ -28,23 +28,29 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.studymatch.dtos.AssignmentGroupsDTO;
 import com.studymatch.dtos.AssignmentResponseDTO;
+import com.studymatch.dtos.AssignmentSessionsDTO;
 import com.studymatch.dtos.AttendanceRequestDTO;
 import com.studymatch.dtos.AttendanceSheetDTO;
 import com.studymatch.dtos.ChangeClassRequestDTO;
 import com.studymatch.dtos.ClassmateDTO;
 import com.studymatch.dtos.CreateAssignmentRequestDTO;
 import com.studymatch.dtos.EditGroupsRequestDTO;
+import com.studymatch.dtos.EditSessionRequestDTO;
 import com.studymatch.dtos.EditionStudentDTO;
 import com.studymatch.dtos.EnrolStudentsRequestDTO;
 import com.studymatch.dtos.EnrolmentRecordDTO;
 import com.studymatch.dtos.EnrolmentResultDTO;
+import com.studymatch.dtos.EvaluationSessionDTO;
 import com.studymatch.dtos.GradeRequestDTO;
 import com.studymatch.dtos.GradeResponseDTO;
 import com.studymatch.dtos.GradeSheetDTO;
 import com.studymatch.dtos.GroupDTO;
 import com.studymatch.dtos.GroupGenerationDTO;
 import com.studymatch.dtos.GroupImportDTO;
+import com.studymatch.dtos.LessonOverlapDTO;
+import com.studymatch.dtos.MoveStudentRequestDTO;
 import com.studymatch.dtos.SectionTeacherRequestDTO;
+import com.studymatch.dtos.SessionRequestDTO;
 import com.studymatch.dtos.SubjectEditionResponseDTO;
 import com.studymatch.enums.ExportFormat;
 import com.studymatch.enums.GroupStatus;
@@ -54,6 +60,7 @@ import com.studymatch.models.Student;
 import com.studymatch.models.User;
 import com.studymatch.services.AssignmentService;
 import com.studymatch.services.EnrolmentService;
+import com.studymatch.services.EvaluationSessionService;
 import com.studymatch.services.GradeService;
 import com.studymatch.services.GroupService;
 import com.studymatch.services.StudentService;
@@ -80,11 +87,12 @@ public class SubjectEditionController {
   private final GroupCsvReader groupCsvReader;
   private final GradeService gradeService;
   private final GroupService groupService;
+  private final EvaluationSessionService evaluationSessionService;
 
   public SubjectEditionController(SubjectEditionService subjectEditionService, EnrolmentService enrolmentService,
       UserService userService, AssignmentService assignmentService, StudentService studentService,
       EnrolmentCsvReader enrolmentCsvReader, GroupCsvReader groupCsvReader, GradeService gradeService,
-      GroupService groupService) {
+      GroupService groupService, EvaluationSessionService evaluationSessionService) {
     this.subjectEditionService = subjectEditionService;
     this.enrolmentService = enrolmentService;
     this.userService = userService;
@@ -94,6 +102,7 @@ public class SubjectEditionController {
     this.groupCsvReader = groupCsvReader;
     this.gradeService = gradeService;
     this.groupService = groupService;
+    this.evaluationSessionService = evaluationSessionService;
   }
 
   @GetMapping
@@ -387,6 +396,94 @@ public class SubjectEditionController {
     User teacher = userService.getByInstitutionalEmail(authentication.getName());
     subjectEditionService.checkTaughtBy(id, teacher.getNumber());
     return ResponseEntity.ok(groupService.editGroups(id, assignmentId, GroupStatus.PUBLISHED, request.groups()));
+  }
+
+  // schedule evaluation sessions (#353)
+  @GetMapping("{id}/assignments/{assignmentId}/sessions")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "An assignment's evaluation sessions by time, and the students who don't have one yet")
+  @ErrorCodes({ ErrorCode.NOT_FOUND })
+  public ResponseEntity<AssignmentSessionsDTO> listSessions(@PathVariable Long id, @PathVariable Long assignmentId,
+      Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    return ResponseEntity.ok(evaluationSessionService.listSessions(id, assignmentId));
+  }
+
+  // schedule evaluation sessions, the warning before saving
+  @PostMapping("{id}/assignments/{assignmentId}/sessions/check")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "The lessons the sessions would overlap, one row per student and lesson. Nothing is saved, "
+      + "the teacher can save anyway")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.VALIDATION_FAILED, ErrorCode.SESSION_ENDS_BEFORE_START,
+      ErrorCode.SESSION_IN_PAST, ErrorCode.SESSION_WITHOUT_STUDENTS, ErrorCode.STUDENT_NOT_ENROLLED,
+      ErrorCode.ASSIGNMENT_NOT_GROUP_WORK })
+  public ResponseEntity<List<LessonOverlapDTO>> checkSessions(@PathVariable Long id, @PathVariable Long assignmentId,
+      @Valid @RequestBody SessionRequestDTO request, Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    return ResponseEntity.ok(evaluationSessionService.checkSessions(id, assignmentId, request));
+  }
+
+  // schedule evaluation sessions, save
+  @PostMapping("{id}/assignments/{assignmentId}/sessions")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "Add a session per room at the same time, the students split across them in student number "
+      + "order up to each room's capacity. Its students are notified")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.VALIDATION_FAILED, ErrorCode.SESSION_ENDS_BEFORE_START,
+      ErrorCode.SESSION_IN_PAST, ErrorCode.SESSION_WITHOUT_STUDENTS, ErrorCode.STUDENT_NOT_ENROLLED,
+      ErrorCode.ASSIGNMENT_NOT_GROUP_WORK, ErrorCode.ROOM_INACTIVE, ErrorCode.ROOM_TOO_SMALL, ErrorCode.ROOM_TAKEN,
+      ErrorCode.STUDENT_IN_TWO_SESSIONS })
+  public ResponseEntity<List<EvaluationSessionDTO>> createSessions(@PathVariable Long id,
+      @PathVariable Long assignmentId, @Valid @RequestBody SessionRequestDTO request, Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(evaluationSessionService.createSessions(id, assignmentId, request));
+  }
+
+  // schedule evaluation sessions, change one
+  @PutMapping("{id}/assignments/{assignmentId}/sessions/{sessionId}")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "Change a session's time, room or students. Who joins, leaves or has a new time is notified")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.VALIDATION_FAILED, ErrorCode.SESSION_ALREADY_STARTED,
+      ErrorCode.SESSION_ENDS_BEFORE_START, ErrorCode.SESSION_IN_PAST, ErrorCode.SESSION_WITHOUT_STUDENTS,
+      ErrorCode.STUDENT_NOT_ENROLLED, ErrorCode.ROOM_INACTIVE, ErrorCode.ROOM_TOO_SMALL, ErrorCode.ROOM_TAKEN,
+      ErrorCode.STUDENT_IN_TWO_SESSIONS })
+  public ResponseEntity<EvaluationSessionDTO> editSession(@PathVariable Long id, @PathVariable Long assignmentId,
+      @PathVariable Long sessionId, @Valid @RequestBody EditSessionRequestDTO request,
+      Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    return ResponseEntity.ok(evaluationSessionService.editSession(id, assignmentId, sessionId, request));
+  }
+
+  // schedule evaluation sessions, move a student
+  @PutMapping("{id}/assignments/{assignmentId}/sessions/students/{studentNumber}")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "Move a student to another session of the assignment, or give one to a student who has none. "
+      + "A session left empty is deleted")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.VALIDATION_FAILED, ErrorCode.STUDENT_NOT_ENROLLED,
+      ErrorCode.SESSION_ALREADY_STARTED, ErrorCode.ROOM_TOO_SMALL, ErrorCode.STUDENT_IN_TWO_SESSIONS })
+  public ResponseEntity<AssignmentSessionsDTO> moveStudent(@PathVariable Long id, @PathVariable Long assignmentId,
+      @PathVariable Long studentNumber, @Valid @RequestBody MoveStudentRequestDTO request,
+      Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    return ResponseEntity.ok(evaluationSessionService.moveStudent(id, assignmentId, studentNumber, request));
+  }
+
+  // schedule evaluation sessions, delete one
+  @DeleteMapping("{id}/assignments/{assignmentId}/sessions/{sessionId}")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "Delete a session that hasn't started. Its students are told and have no session again")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.SESSION_ALREADY_STARTED })
+  public ResponseEntity<Void> deleteSession(@PathVariable Long id, @PathVariable Long assignmentId,
+      @PathVariable Long sessionId, Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    evaluationSessionService.deleteSession(id, assignmentId, sessionId);
+    return ResponseEntity.noContent().build();
   }
 
   // register attendance: the class's students for one lesson, with the record if it was registered before
