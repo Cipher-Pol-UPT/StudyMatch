@@ -6,19 +6,31 @@ import { isBackendError } from '../../api/errors';
 import { AuthLayout, BlockedNotice, LoginForm, ThemeSwitcher, useToast } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
 import type { LoginInput } from '../../types/forms';
+import { ContactSupport } from './ContactSupport';
 import { ForgotPassword } from './ForgotPassword';
 import { RevealText } from './RevealText';
+import './login.css';
 
 export interface LoginPageProps {
   onLoggedIn: (user: CurrentUser) => void;
 }
 
-type LoginView = 'login' | 'accountBlocked' | 'forgotPassword';
+type LoginView = 'login' | 'accountBlocked' | 'forgotPassword' | 'contactSupport';
+
+// /?contact opens Contact support straight away, like the link on a ticket's page that no longer works (#367)
+export const CONTACT_SUPPORT_PATH = '/?contact';
+const firstView = (): LoginView => new URLSearchParams(window.location.search).has('contact') ? 'contactSupport' : 'login';
 
 export function LoginPage({ onLoggedIn }: LoginPageProps) {
   const { t } = useTranslation();
   const toast = useToast();
-  const [view, setView] = useState<LoginView>('login');
+  const [view, setView] = useState<LoginView>(firstView);
+
+  // back to the login view without /?contact, so a refresh doesn't open the form again
+  function backFromContactSupport() {
+    if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
+    setView('login');
+  }
 
   async function handleLogin(credentials: LoginInput) {
     try {
@@ -42,13 +54,19 @@ export function LoginPage({ onLoggedIn }: LoginPageProps) {
       <AuthLayout centerBrand hideArt hideFooter topRight={<ThemeSwitcher />} headline={<RevealText text={t('auth.headline')} />}>
         <FadeIn key={view}>
           {view === 'accountBlocked' && (
-            <BlockedNotice message={<p>{t('errors.ACCOUNT_BLOCKED')}</p>} onBack={() => setView('login')} />
+            <BlockedNotice message={<p>{t('errors.ACCOUNT_BLOCKED')}</p>} contact={{ label: t('support.link'), href: CONTACT_SUPPORT_PATH }} onBack={() => setView('login')} />
           )}
           {view === 'forgotPassword' && (
             <ForgotPassword onPasswordReset={showLoginAfterPasswordReset} onBack={() => setView('login')} />
           )}
+          {view === 'contactSupport' && <ContactSupport onBack={backFromContactSupport} />}
           {view === 'login' && (
-            <LoginForm onSubmit={handleLogin} onForgotPassword={() => setView('forgotPassword')} />
+            <>
+              <LoginForm onSubmit={handleLogin} onForgotPassword={() => setView('forgotPassword')} />
+              <p className="sm-auth__muted login__support">
+                {t('support.cantLogIn')} <button className="sm-auth__link" type="button" onClick={() => setView('contactSupport')}>{t('support.link')}</button>
+              </p>
+            </>
           )}
         </FadeIn>
       </AuthLayout>

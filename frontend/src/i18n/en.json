@@ -1598,6 +1598,20 @@
     "between": "From {{min}} to {{max}}.",
     "capacityHint": "Seats, from 1 to 1000."
   },
+  "support": {
+    "link": "Contact support",
+    "cantLogIn": "Can't log in?",
+    "title": "Contact support",
+    "intro": "Tell us what's wrong. We'll email you a private link to follow your ticket and read our answers.",
+    "email": "Your email",
+    "emailHint": "The link to your ticket goes here.",
+    "sent": "Ticket sent",
+    "sentBody": "Check your email for a link to follow your ticket. We sent it to {{email}}.",
+    "backToLogin": "Back to login",
+    "headline": "Your ticket",
+    "gone": "This link doesn't work",
+    "goneBody": "Each email we send has a new link and the older ones stop working. Use the one in our latest email, or contact support again."
+  },
   "help": {
     "title": "Help",
     "intro": "Ask the helpdesk about your account, grades and enrolment, or anything that isn't working.",
