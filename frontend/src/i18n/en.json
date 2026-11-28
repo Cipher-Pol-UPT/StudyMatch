@@ -743,7 +743,15 @@
     "NOT_ENOUGH_ROOM_SLOTS": "The {{roomType}} rooms are needed for {{neededMinutes}} minutes a week but only have {{freeMinutes}}.",
     "NO_SCHEDULE_IN_TIME": "No timetable was found within the time limit.",
     "SCHEDULE_GENERATION_FAILED": "Something went wrong while generating the timetable.",
-    "NO_DRAFT_SCHEDULE": "There's no draft timetable to publish. Generate one first."
+    "NO_DRAFT_SCHEDULE": "There's no draft timetable to publish. Generate one first.",
+    "SESSION_ENDS_BEFORE_START": "The session must end after it starts.",
+    "SESSION_IN_PAST": "The session cannot start in the past.",
+    "SESSION_ALREADY_STARTED": "This session has already started and can't be changed.",
+    "SESSION_WITHOUT_STUDENTS": "Pick at least one student for the session.",
+    "ROOM_INACTIVE": "Room {{room}} is inactive.",
+    "ROOM_TAKEN": "Room {{room}} already has a lesson or another session at that time.",
+    "ROOM_TOO_SMALL": "The rooms hold {{capacity}} students, but the session has {{students}}.",
+    "STUDENT_IN_TWO_SESSIONS": "Student {{number}} already has a session for this assignment or another evaluation at that time."
   },
   "validation": {
     "NOT_BLANK": "This field is required.",
@@ -1564,6 +1572,18 @@
       "SCHEDULE_PUBLISHED": {
         "title": "Your timetable is out",
         "body": "The timetable for semester {{semester}} of {{year}} is out. Check your classes' times and rooms."
+      },
+      "EVALUATION_SESSION_SCHEDULED": {
+        "title": "{{assignment}} is scheduled",
+        "body": "Your {{assignment}} session in {{subject}} is on {{startsAt}} until {{endsAt}}, in room {{room}}."
+      },
+      "EVALUATION_SESSION_CHANGED": {
+        "title": "{{assignment}} changed",
+        "body": "Your {{assignment}} session in {{subject}} is now on {{startsAt}} until {{endsAt}}, in room {{room}}."
+      },
+      "EVALUATION_SESSION_CANCELLED": {
+        "title": "{{assignment}} session cancelled",
+        "body": "Your {{assignment}} session in {{subject}} on {{startsAt}} was cancelled. You'll be told when you have a new one."
       }
     }
   },
