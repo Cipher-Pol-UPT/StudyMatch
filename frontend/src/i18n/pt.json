@@ -1669,7 +1669,13 @@
     "meta": "{{ects}} ECTS · turma {{classSection}}",
     "noFinalGrade": "Ainda sem classificação final",
     "notFound": "Não está inscrito nesta unidade curricular.",
-    "backToList": "Voltar às minhas unidades curriculares"
+    "backToList": "Voltar às minhas unidades curriculares",
+    "classmates": "Estudantes",
+    "classmatesCount_one": "Mais {{count}} estudante",
+    "classmatesCount_other": "Mais {{count}} estudantes",
+    "classOf": "Turma {{classSection}}",
+    "alone": "Ainda não há mais ninguém",
+    "aloneBody": "Por agora, é o único estudante nesta unidade curricular."
   },
   "help": {
     "title": "Ajuda",

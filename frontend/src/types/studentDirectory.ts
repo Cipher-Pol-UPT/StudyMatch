@@ -29,3 +29,6 @@ export interface SubjectEditionData {
   subject: { id: number; code: string; name: string; ects: number; category: { id: number; name: string }; degrees: { degreeId: number; degreeName: string; curricularYear: number; semester: number }[] };
   teachers: { number: number; name: string }[]; classSections: string[];
 }
+
+// one of a subject's students, only the public part (#298)
+export interface ClassmateData { number: number; name: string; classSection: string }

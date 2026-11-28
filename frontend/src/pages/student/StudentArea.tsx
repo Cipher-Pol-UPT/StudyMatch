@@ -79,7 +79,7 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
         <Route path="/achievements" element={<AchievementsPage profile={profile} failed={failed} />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/subjects" element={<MySubjectsPage />} />
-        <Route path="/subjects/:editionId" element={<StudentSubjectPage />} />
+        <Route path="/subjects/:editionId" element={<StudentSubjectPage me={currentUser.number} profilePath={PROFILE_PATH} />} />
         <Route path="/help" element={<MyTicketsPage />} />
         <Route path="/help/:ticketId" element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
         {pages.filter((p) => ![PROFILE_PATH, '/study-rooms', '/chats', '/subjects', '/help', CHANGE_PASSWORD_PATH, '/notifications'].includes(p.path)).map((p) => (

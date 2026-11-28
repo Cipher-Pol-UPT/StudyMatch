@@ -39,9 +39,11 @@ Everyone sees the public part: name, banner, photo, about me, skills, interests,
 
 The student themselves, Staff, and the teachers of any edition the student is enrolled in also see the private part: institutional email, degree, curricular year, personality profile, attendance, and whether the student has any academic history yet.
 
-On the frontend a student opens a classmate's profile at `/classmates/{number}`, from the head of a DM with them: the public part, with a Message button to that DM. Their own number opens My profile instead. Teachers in Chats have no profile, so their name isn't a link (#286). Opening it from a subject's students is #299.
+On the frontend a student opens a classmate's profile at `/classmates/{number}`, from the head of a DM with them: the public part, with a Message button to that DM. Their own number opens My profile instead. Teachers in Chats have no profile, so their name isn't a link (#286). It also opens from a subject's students (#299).
 
 A student lists the students of an edition they're enrolled in with `GET /subject-editions/{id}/classmates`, any edition they have an enrolment in, finished or not. Each row has only the public part: number, name and class, with the photo from `/students/{number}/pfp`. They're in the list themselves so the page can link their own row to My profile. Accounts blocked by an admin aren't listed. Blocking someone's DMs doesn't hide them here, it only affects chat. A student who isn't enrolled gets `NOT_FOUND`, the same as for an edition that doesn't exist, so the call doesn't reveal which editions exist (#298).
+
+In the app the list is on the subject's page from My subjects (#299): each student's picture, name and class, nothing more. A row opens their profile at `/classmates/{number}`, whose Back returns to the subject, and your own row (marked You) opens My profile. While it loads it shows a skeleton; when you're the only student, a message says there's nobody else yet. `NOT_FOUND` shows a banner back to My subjects.
 
 In the app a student's Subjects lists `GET /students/me/subjects` grouped by academic year, newest first, past years included (#425). Each card has the code, name, ECTS, class, status and the final grade, or that there's none yet while in progress. A card opens `/subjects/{subjectEditionId}`, found in the same list since there's no call for one edition; one that isn't in it shows a banner back to the list.
 
