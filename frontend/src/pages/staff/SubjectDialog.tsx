@@ -8,8 +8,9 @@ import { isBackendError } from '../../api/errors';
 import { getSubject, registerEdition, registerSubject } from '../../api/subjects';
 import { getTeachers } from '../../api/timetables';
 import { useRemoteData } from '../../hooks/useRemoteData';
-import { Banner, Button, Chip, Dialog, IconButton, NumberStepper, Segmented, Select, TagInput, TextField, useFormFeedback } from '../../studymatch-ui';
+import { Banner, Button, Dialog, IconButton, NumberStepper, Segmented, Select, TagInput, TextField, useFormFeedback } from '../../studymatch-ui';
 import type { SubjectData, SubjectRequest } from '../../types/subjects';
+import { SubjectTeachers } from './SubjectTeachers';
 import '../../styles/subjects.css';
 
 interface DegreeRow { degreeId: string; year: number; semester: number }
@@ -61,11 +62,6 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
   const removeDegree = (index: number) => setDegreeRows((rows) => rows.filter((_, i) => i !== index));
   const setDegree = (index: number, patch: Partial<DegreeRow>) =>
     setDegreeRows((rows) => rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
-
-  const addTeacher = (number: number) => {
-    if (!number || teacherNumbers.includes(number)) return;
-    setTeacherNumbers((list) => [...list, number]);
-  };
 
   // each row keeps its own picked degree; the other rows can't pick the same degree twice
   const availableDegrees = (index: number) => (degrees.data ?? []).filter(
@@ -119,7 +115,6 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
     });
   };
 
-  const availableTeachers = (teachers.data ?? []).filter((teacher) => !teacherNumbers.includes(teacher.number));
   const noTeachers = teachers.data !== undefined && teachers.data.length === 0;
   const loadFailed = [degrees, categories, teachers, academicYears].some((item) => item.error !== undefined);
 
@@ -180,31 +175,8 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
             placeholder={t('subjects.classesPlaceholder')} />
         </div>
 
-        <section className="sm-subject-teachers">
-          <p className="sm-subject-teachers__label">{t('subjects.teachersHint')}</p>
-          {feedback.fieldError('teachers') && <p role="alert" className="sm-subject-teachers__error">{feedback.fieldError('teachers')}</p>}
-          {noTeachers ? (
-            <Banner tone="warning">{t('subjects.noTeachers')}</Banner>
-          ) : (
-            <>
-              <div className="sm-chip-group">
-                {teacherNumbers.map((number) => {
-                  const teacher = teachers.data?.find((item) => item.number === number);
-                  return (
-                    <Chip key={number} onRemove={() => setTeacherNumbers((list) => list.filter((n) => n !== number))}
-                      removeLabel={t('subjects.removeTeacher', { name: teacher?.name ?? number })} disabled={feedback.busy}>
-                      {teacher?.name ?? number}
-                    </Chip>
-                  );
-                })}
-              </div>
-              <Select label={t('subjects.addTeacher')} value="" disabled={feedback.busy}
-                onChange={(event) => addTeacher(Number(event.target.value))}
-                options={availableTeachers.map((item) => ({ value: String(item.number), label: item.name }))}
-                placeholder={t('subjects.chooseTeacher')} />
-            </>
-          )}
-        </section>
+        <SubjectTeachers label={t('subjects.teachersHint')} teachers={teachers.data} value={teacherNumbers}
+          onChange={setTeacherNumbers} error={feedback.fieldError('teachers')} disabled={feedback.busy} />
 
         {feedback.message && <Banner tone="danger">{feedback.message}</Banner>}
 
