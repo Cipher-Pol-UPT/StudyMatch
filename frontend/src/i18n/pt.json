@@ -253,7 +253,7 @@
   "subjects": {
     "intro": "Registe uma unidade curricular e a sua primeira edição.",
     "newSubject": "Nova unidade curricular",
-    "newSubjectDescription": "Cria a unidade curricular e a sua edição para o ano escolhido.",
+    "newSubjectDescription": "Cria a unidade curricular e a sua primeira edição. O ano letivo atual está selecionado por predefinição.",
     "registerSubject": "Registar unidade curricular",
     "subjectRegistered": "Unidade curricular {{name}} registada.",
     "noSubjects": "Ainda não existem unidades curriculares",

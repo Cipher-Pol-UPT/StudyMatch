@@ -84,10 +84,11 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
   });
 
   const submitSubject = () => {
+    if (!year) return;
+    setExisting(null);
     // a degree row without a degree is shown on that row, not silently dropped
     setAttempted(true);
     if (degreeRows.some((row) => row.degreeId === '')) return;
-    setExisting(null);
     void feedback.submit(async () => {
       try {
         const created = await registerSubject(buildRequest());
@@ -96,10 +97,13 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
         // offer to register this year's edition of the subject that already has this code. The fetch is
         // awaited while the form is busy (the code field is disabled), so a later change can't resurrect it
         if (isBackendError(error) && error.code === 'SUBJECT_ALREADY_EXISTS' && error.params?.id != null) {
-          try {
-            setExisting(await getSubject(Number(error.params.id)));
-          } catch {
-            setExisting(null);
+          const subjectId = Number(error.params.id);
+          if (Number.isSafeInteger(subjectId) && subjectId > 0) {
+            try {
+              setExisting(await getSubject(subjectId));
+            } catch {
+              setExisting(null);
+            }
           }
         }
         throw error;
@@ -108,7 +112,7 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
   };
 
   const submitExistingEdition = () => {
-    if (existing == null) return;
+    if (existing == null || !year) return;
     void feedback.submit(async () => {
       const created = await registerEdition(existing.id, edition());
       onRegistered(created.subject);
@@ -213,7 +217,7 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
 
         <div className="sm-subject-form__actions">
           <Button variant="secondary" type="button" onClick={onClose} disabled={feedback.busy}>{t('common.cancel')}</Button>
-          <Button type="submit" icon={Plus} loading={feedback.busy} disabled={noTeachers}>{t('subjects.registerSubject')}</Button>
+          <Button type="submit" icon={Plus} loading={feedback.busy} disabled={noTeachers || !year}>{t('subjects.registerSubject')}</Button>
         </div>
       </form>
     </Dialog>

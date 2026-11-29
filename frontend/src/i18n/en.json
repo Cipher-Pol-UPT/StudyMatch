@@ -253,7 +253,7 @@
   "subjects": {
     "intro": "Register a subject and its first edition.",
     "newSubject": "New subject",
-    "newSubjectDescription": "Creates the subject and its edition for the chosen year.",
+    "newSubjectDescription": "Creates the subject and its first edition. The current academic year is selected by default.",
     "registerSubject": "Register subject",
     "subjectRegistered": "Subject {{name}} registered.",
     "noSubjects": "No subjects yet",
