@@ -5,6 +5,7 @@ import { useSignOut } from '../../components/navigation/useSignOut';
 import { AppShell, Avatar, EmptyState, Logo, Menu, ThemeSwitcher, type MenuEntry, type NavItem, type NavSection } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
 import { AchievementsPage } from '../achievements/AchievementsPage';
+import { AllGradesPage } from './grades/AllGradesPage';
 import { MyTicketsPage } from '../help/MyTicketsPage';
 import { TicketPage } from '../help/TicketPage';
 import { NewAchievement } from '../notifications/NewAchievement';
@@ -81,10 +82,11 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
         <Route path="/achievements" element={<AchievementsPage profile={profile} failed={failed} />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/subjects" element={<MySubjectsPage />} />
-        <Route path="/subjects/:editionId" element={<StudentSubjectPage />} />
+        <Route path="/subjects/:editionId" element={<StudentSubjectPage me={currentUser.number} profilePath={PROFILE_PATH} />} />
         <Route path="/help" element={<MyTicketsPage />} />
         <Route path="/help/:ticketId" element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
-        {pages.filter((p) => ![PROFILE_PATH, '/study-rooms', '/chats', '/subjects', '/student-information', '/help', CHANGE_PASSWORD_PATH, '/notifications'].includes(p.path)).map((p) => (
+        <Route path="/grades" element={<AllGradesPage />} />
+        {pages.filter((p) => ![PROFILE_PATH, '/study-rooms', '/chats', '/subjects', '/grades', '/student-information', '/help', CHANGE_PASSWORD_PATH, '/notifications'].includes(p.path)).map((p) => (
           <Route key={p.path} path={p.path} element={<EmptyState icon={p.icon} title={t(`nav.${p.key}`)} body={t('placeholder.comingSoon')} />} />
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />

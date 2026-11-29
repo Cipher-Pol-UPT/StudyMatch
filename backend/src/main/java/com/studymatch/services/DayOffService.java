@@ -16,17 +16,21 @@ import com.studymatch.models.AcademicYear;
 import com.studymatch.models.DayOff;
 import com.studymatch.repositories.DayOffRepository;
 
-// the days without classes of an academic year (#336). Lessons only exist once attendance is taken, so there is
-// nothing to remove yet: publishing a schedule (#347) skips the days datesWithoutClasses gives
+// the days without classes of an academic year (#336). publishing a schedule (#347) skips the days
+// datesWithoutClasses gives, and a day marked after that loses its lessons. removing one doesn't bring them back,
+// publishing again does
 @Service
 public class DayOffService {
 
   private final DayOffRepository dayOffRepository;
   private final AcademicYearService academicYearService;
+  private final LessonService lessonService;
 
-  public DayOffService(DayOffRepository dayOffRepository, AcademicYearService academicYearService) {
+  public DayOffService(DayOffRepository dayOffRepository, AcademicYearService academicYearService,
+      LessonService lessonService) {
     this.dayOffRepository = dayOffRepository;
     this.academicYearService = academicYearService;
+    this.lessonService = lessonService;
   }
 
   @Transactional(readOnly = true)
@@ -56,6 +60,7 @@ public class DayOffService {
           throw new StudyMatchException(ErrorCode.DAY_OFF_OVERLAPS, Map.of("firstDay", existing.getFirstDay().toString(),
               "lastDay", existing.getLastDay().toString(), "reason", existing.getReason()));
         });
+    lessonService.deleteUpcomingLessons(academicYear, firstDay.atStartOfDay(), lastDay.plusDays(1).atStartOfDay());
     return dayOffRepository.save(new DayOff(academicYear, firstDay, lastDay, request.reason()));
   }
 

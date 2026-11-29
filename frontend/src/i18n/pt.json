@@ -560,7 +560,8 @@
       "chats": "Envie mensagens aos seus colegas e professores.",
       "subjects": "Explore as suas unidades curriculares e aprofunde cada uma.",
       "groups": "Consulte os seus grupos e conheça a sua equipa.",
-      "assignments": "Veja o que está para entregar e acompanhe as suas entregas."
+      "assignments": "Veja o que está para entregar e acompanhe as suas entregas.",
+      "grades": "Todas as suas notas, por unidade curricular."
     },
     "nextAchievement": "Próxima conquista",
     "seeAchievements": "Ver conquistas",
@@ -744,7 +745,8 @@
     "NOT_ENOUGH_FREE_SLOTS": "Alguém precisa de {{neededMinutes}} minutos de aulas por semana, mas só está livre {{freeMinutes}}.",
     "NOT_ENOUGH_ROOM_SLOTS": "As salas do tipo {{roomType}} são precisas durante {{neededMinutes}} minutos por semana, mas só têm {{freeMinutes}}.",
     "NO_SCHEDULE_IN_TIME": "Não foi encontrado nenhum horário dentro do limite de tempo.",
-    "SCHEDULE_GENERATION_FAILED": "Ocorreu um erro ao gerar o horário."
+    "SCHEDULE_GENERATION_FAILED": "Ocorreu um erro ao gerar o horário.",
+    "NO_DRAFT_SCHEDULE": "Não há um horário em rascunho para publicar. Gere um primeiro."
   },
   "validation": {
     "NOT_BLANK": "Este campo é obrigatório.",
@@ -973,7 +975,8 @@
     "logout": "Terminar sessão",
     "accountMenu": "Menu da conta",
     "comingSoon": "Brevemente",
-    "help": "Ajuda"
+    "help": "Ajuda",
+    "grades": "Notas"
   },
   "passwordRules": {
     "length": "Pelo menos 8 caracteres",
@@ -1112,6 +1115,29 @@
     "changeTitle": "Alterar a classificação de {{name}}?",
     "changeBody": "{{assignment}} · de {{from}} para {{to}}. A classificação final é recalculada.",
     "change": "Alterar classificação"
+  },
+  "myGrades": {
+    "assignment": "Avaliação",
+    "type": "Tipo",
+    "date": "Data",
+    "weight": "Peso",
+    "grade": "Nota",
+    "notGraded": "Ainda sem nota",
+    "ofSubject": "Notas em {{subject}}",
+    "noAssignments": "Ainda sem avaliações",
+    "noAssignmentsBody": "Os docentes ainda não adicionaram avaliações a esta unidade curricular.",
+    "weightsIncomplete": "Ainda sem nota final: os pesos das avaliações ainda não somam 100%.",
+    "notAllGraded": "A nota final aparece quando todas as avaliações tiverem nota."
+  },
+  "allGrades": {
+    "title": "Notas",
+    "intro": "Todas as suas notas, por unidade curricular, da mais recente para a mais antiga. As que estão a decorrer aparecem abertas.",
+    "status": "Estado",
+    "all": "Todas",
+    "none": "Ainda sem notas",
+    "noneBody": "Quando estiver inscrito numa unidade curricular, as avaliações e as notas aparecem aqui.",
+    "noMatches": "Nenhuma unidade curricular corresponde a estes filtros",
+    "noMatchesBody": "Experimente outro ano ou estado."
   },
   "attendance": {
     "intro": "Escolha a aula e depois marque quem faltou.",
@@ -1561,6 +1587,10 @@
       "FINAL_GRADE_SET": {
         "title": "Nota final em {{subject}}",
         "body": "A sua nota final em {{subject}} é {{finalGrade}}."
+      },
+      "SCHEDULE_PUBLISHED": {
+        "title": "Saiu o seu horário",
+        "body": "Saiu o horário do {{semester}}.º semestre de {{year}}. Confirme as horas e salas das suas aulas."
       }
     }
   },
@@ -1664,7 +1694,13 @@
     "meta": "{{ects}} ECTS · turma {{classSection}}",
     "noFinalGrade": "Ainda sem classificação final",
     "notFound": "Não está inscrito nesta unidade curricular.",
-    "backToList": "Voltar às minhas unidades curriculares"
+    "backToList": "Voltar às minhas unidades curriculares",
+    "classmates": "Estudantes",
+    "classmatesCount_one": "Mais {{count}} estudante",
+    "classmatesCount_other": "Mais {{count}} estudantes",
+    "classOf": "Turma {{classSection}}",
+    "alone": "Ainda não há mais ninguém",
+    "aloneBody": "Por agora, é o único estudante nesta unidade curricular."
   },
   "help": {
     "title": "Ajuda",

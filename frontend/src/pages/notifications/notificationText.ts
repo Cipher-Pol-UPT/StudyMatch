@@ -22,6 +22,7 @@ const LOOK: Record<NotificationType, { icon: IconComponent; tone: NonNullable<No
   GRADE_GIVEN: { icon: ClipboardList, tone: 'info' },
   GRADE_CHANGED: { icon: PencilLine, tone: 'warning' },
   FINAL_GRADE_SET: { icon: GraduationCap, tone: 'success' },
+  SCHEDULE_PUBLISHED: { icon: CalendarClock, tone: 'info' },
 };
 
 // the params the backend sends as dates, shown in the user's language
@@ -38,6 +39,8 @@ export function messageOf(notification: NotificationData, t: TFunction, language
     } else params[key] = value;
   }
   if (typeof params.achievement === 'string') params.achievement = t(`achievements.${params.achievement}.name`);
+  // an academic year as the rest of the app writes it, 2026/2027
+  if (typeof params.startYear === 'number') params.year = t('daysOff.year', { from: params.startYear, to: params.startYear + 1 });
   const key = `notifications.types.${notification.type}`;
   const reason = typeof params.reason === 'string' && params.reason ? ` ${t('notifications.reason', { reason: params.reason })}` : '';
   return { title: t(`${key}.title`, params), body: t(`${key}.body`, params) + reason };

@@ -123,6 +123,15 @@ public class AcademicYear implements Persistable<Integer> {
     return 0;
   }
 
+  // semester 1 or 2, null on a year with no dates
+  public LocalDate semesterStart(int semester) {
+    return semester == 1 ? semester1Start : semester2Start;
+  }
+
+  public LocalDate semesterEnd(int semester) {
+    return semester == 1 ? semester1End : semester2End;
+  }
+
   private boolean outside(LocalDate date) {
     return date.isBefore(firstDay()) || date.isAfter(lastDay());
   }

@@ -1,7 +1,9 @@
 package com.studymatch.services;
 
 import java.security.SecureRandom;
+import java.time.DayOfWeek;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -9,6 +11,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -31,6 +34,7 @@ import com.studymatch.dtos.ScheduleEntryDTO;
 import com.studymatch.dtos.ScheduleGenerationDTO;
 import com.studymatch.dtos.ScheduleProblemDTO;
 import com.studymatch.dtos.StudentSetDTO;
+import com.studymatch.enums.NotificationType;
 import com.studymatch.enums.RoomType;
 import com.studymatch.enums.ScheduleStatus;
 import com.studymatch.exceptions.ErrorCode;
@@ -38,12 +42,14 @@ import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.AcademicYear;
 import com.studymatch.models.ClassSection;
 import com.studymatch.models.DegreeSubject;
+import com.studymatch.models.Lesson;
 import com.studymatch.models.Room;
 import com.studymatch.models.Schedule;
 import com.studymatch.models.ScheduleEntry;
 import com.studymatch.models.Subject;
 import com.studymatch.models.Teacher;
 import com.studymatch.models.UnavailableSlot;
+import com.studymatch.models.User;
 import com.studymatch.models.WeeklySession;
 import com.studymatch.repositories.ScheduleRepository;
 import com.studymatch.scheduling.Timetable;
@@ -57,7 +63,8 @@ import com.studymatch.scheduling.TimetableSolver;
 import jakarta.annotation.PreDestroy;
 
 // generate schedule (#345): checks a semester's inputs, runs the solver in the background and saves what it finds
-// as the semester's draft. runs live in memory, a restart only loses one that was running
+// as the semester's draft. runs live in memory, a restart only loses one that was running. publish schedule (#347)
+// turns the draft into lessons
 @Service
 public class ScheduleService {
 
@@ -87,6 +94,9 @@ public class ScheduleService {
   private final RoomService roomService;
   private final UnavailableSlotService unavailableSlotService;
   private final EnrolmentService enrolmentService;
+  private final LessonService lessonService;
+  private final DayOffService dayOffService;
+  private final NotificationService notificationService;
   private final TimetableSolver solver;
   private final TransactionTemplate transactionTemplate;
   private final int defaultSeconds;
@@ -99,7 +109,8 @@ public class ScheduleService {
 
   public ScheduleService(ScheduleRepository scheduleRepository, AcademicYearService academicYearService,
       ClassSectionService classSectionService, RoomService roomService,
-      UnavailableSlotService unavailableSlotService, EnrolmentService enrolmentService, TimetableSolver solver,
+      UnavailableSlotService unavailableSlotService, EnrolmentService enrolmentService, LessonService lessonService,
+      DayOffService dayOffService, NotificationService notificationService, TimetableSolver solver,
       TransactionTemplate transactionTemplate, @Value("${studymatch.schedule-seconds}") int defaultSeconds) {
     this.scheduleRepository = scheduleRepository;
     this.academicYearService = academicYearService;
@@ -107,6 +118,9 @@ public class ScheduleService {
     this.roomService = roomService;
     this.unavailableSlotService = unavailableSlotService;
     this.enrolmentService = enrolmentService;
+    this.lessonService = lessonService;
+    this.dayOffService = dayOffService;
+    this.notificationService = notificationService;
     this.solver = solver;
     this.transactionTemplate = transactionTemplate;
     this.defaultSeconds = defaultSeconds;
@@ -183,6 +197,84 @@ public class ScheduleService {
         schedule.getGaps(), schedule.getSeconds(), schedule.getGeneratedAt(), entries);
   }
 
+  // publish schedule (#347): the draft replaces the published timetable, the semester's upcoming lessons are made
+  // again from it and whoever's class changed is told. started lessons and the ones made for attendance stay
+  @Transactional
+  public void publish(int startYear, int semester) {
+    requireSemester(semester);
+    AcademicYear year = academicYearService.getLockedAcademicYear(startYear);
+    if (!academicYearService.isCurrent(year)) {
+      throw new StudyMatchException(ErrorCode.ACADEMIC_YEAR_NOT_CURRENT);
+    }
+    Schedule draft = scheduleRepository.findByAcademicYearAndSemesterAndStatus(year, semester, ScheduleStatus.DRAFT)
+        .orElseThrow(() -> new StudyMatchException(ErrorCode.NO_DRAFT_SCHEDULE));
+    Optional<Schedule> published = scheduleRepository.findByAcademicYearAndSemesterAndStatus(year, semester,
+        ScheduleStatus.PUBLISHED);
+    // worked out before the old one is deleted
+    Set<Long> changed = changedSections(published, draft);
+    published.ifPresent(old -> {
+      scheduleRepository.delete(old);
+      scheduleRepository.flush();
+    });
+    draft.publish();
+
+    LocalDate first = year.semesterStart(semester);
+    LocalDate last = year.semesterEnd(semester);
+    lessonService.deleteUpcomingLessons(year, first.atStartOfDay(), last.plusDays(1).atStartOfDay());
+    lessonService.createLessons(lessons(draft, first, last, dayOffService.datesWithoutClasses(year)));
+    notifyChanged(year, semester, changed);
+  }
+
+  // one lesson per session on its weekday of every week, skipping days off. only from now on, the past stays
+  private static List<Lesson> lessons(Schedule schedule, LocalDate first, LocalDate last, Set<LocalDate> daysOff) {
+    Map<DayOfWeek, List<ScheduleEntry>> byDay = schedule.getEntries().stream()
+        .collect(Collectors.groupingBy(ScheduleEntry::getDay));
+    LocalDateTime now = LocalDateTime.now();
+    List<Lesson> lessons = new ArrayList<>();
+    for (LocalDate date = first; !date.isAfter(last); date = date.plusDays(1)) {
+      if (daysOff.contains(date)) {
+        continue;
+      }
+      for (ScheduleEntry entry : byDay.getOrDefault(date.getDayOfWeek(), List.of())) {
+        LocalDateTime startsAt = date.atTime(entry.getStart());
+        if (!startsAt.isBefore(now)) {
+          lessons.add(new Lesson(entry.getClassSection(), startsAt, date.atTime(entry.getEnd()), entry.getRoom()));
+        }
+      }
+    }
+    return lessons;
+  }
+
+  // classes whose sessions moved, got another room, or are only in one of the two. all of them on a first publish
+  private static Set<Long> changedSections(Optional<Schedule> published, Schedule draft) {
+    Map<Long, Set<List<Object>>> before = published.map(ScheduleService::sessionsBySection).orElse(Map.of());
+    Map<Long, Set<List<Object>>> after = sessionsBySection(draft);
+    Set<Long> sections = new HashSet<>(before.keySet());
+    sections.addAll(after.keySet());
+    sections.removeIf(id -> Objects.equals(before.get(id), after.get(id)));
+    return sections;
+  }
+
+  private static Map<Long, Set<List<Object>>> sessionsBySection(Schedule schedule) {
+    return schedule.getEntries().stream().collect(Collectors.groupingBy(e -> e.getClassSection().getId(),
+        Collectors.mapping(e -> List.<Object>of(e.getSession(), e.getRoom().getId(), e.getDay(), e.getStart(),
+            e.getEnd()), Collectors.toSet())));
+  }
+
+  // the teachers and students of those classes, once each
+  private void notifyChanged(AcademicYear year, int semester, Set<Long> changed) {
+    if (changed.isEmpty()) {
+      return;
+    }
+    List<ClassSection> sections = classSectionService.listOfYear(year).stream()
+        .filter(s -> changed.contains(s.getId()))
+        .toList();
+    Set<User> recipients = new HashSet<>(enrolmentService.studentsOf(sections));
+    sections.stream().map(ClassSection::getTeacher).filter(Objects::nonNull).forEach(recipients::add);
+    notificationService.notifyAll(recipients, NotificationType.SCHEDULE_PUBLISHED, null, null,
+        Map.of("startYear", year.getStartYear(), "semester", semester));
+  }
+
   // checked in this order: the semester exists, is the current year's and has dates, has classes, then the
   // checklist. the counts only run once the inputs are complete, the mapper refuses a class without a teacher
   private Readiness readiness(int startYear, int semester) {
@@ -208,10 +300,14 @@ public class ScheduleService {
   }
 
   private AcademicYear getYear(int startYear, int semester) {
+    requireSemester(semester);
+    return academicYearService.getAcademicYear(startYear);
+  }
+
+  private static void requireSemester(int semester) {
     if (semester != 1 && semester != 2) {
       throw new StudyMatchException(ErrorCode.NOT_FOUND);
     }
-    return academicYearService.getAcademicYear(startYear);
   }
 
   // the classes of subjects some degree has in this semester

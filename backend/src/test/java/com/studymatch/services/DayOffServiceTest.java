@@ -25,7 +25,8 @@ class DayOffServiceTest {
     when(repository.findByAcademicYearOrderByFirstDay(year)).thenReturn(List.of(
         new DayOff(year, LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 5), "Republic Day"),
         new DayOff(year, LocalDate.of(2026, 12, 30), LocalDate.of(2027, 1, 1), "New Year")));
-    DayOffService service = new DayOffService(repository, mock(AcademicYearService.class));
+    DayOffService service = new DayOffService(repository, mock(AcademicYearService.class),
+        mock(LessonService.class));
 
     // Act + Assert
     assertEquals(List.of(LocalDate.of(2026, 10, 5), LocalDate.of(2026, 12, 30), LocalDate.of(2026, 12, 31),

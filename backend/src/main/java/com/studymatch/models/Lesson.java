@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -12,7 +13,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PastOrPresent;
 
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = { "class_section_id", "starts_at" }))
@@ -28,9 +28,16 @@ public class Lesson {
   private ClassSection classSection;
 
   @NotNull
-  @PastOrPresent
   @Column(name = "starts_at")
   private LocalDateTime startsAt;
+
+  // only lessons from a published schedule (#347) have these, a lesson made for attendance (#38) doesn't
+  @Column(name = "ends_at")
+  private LocalDateTime endsAt;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "room_id")
+  private Room room;
 
   protected Lesson() {
   }
@@ -38,6 +45,12 @@ public class Lesson {
   public Lesson(ClassSection classSection, LocalDateTime startsAt) {
     this.classSection = classSection;
     this.startsAt = startsAt;
+  }
+
+  public Lesson(ClassSection classSection, LocalDateTime startsAt, LocalDateTime endsAt, Room room) {
+    this(classSection, startsAt);
+    this.endsAt = endsAt;
+    this.room = room;
   }
 
   public Long getId() {
@@ -50,6 +63,14 @@ public class Lesson {
 
   public LocalDateTime getStartsAt() {
     return startsAt;
+  }
+
+  public LocalDateTime getEndsAt() {
+    return endsAt;
+  }
+
+  public Room getRoom() {
+    return room;
   }
 
 }
