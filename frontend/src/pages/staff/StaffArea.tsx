@@ -14,6 +14,7 @@ import { StaffCategoriesPage } from './StaffCategoriesPage';
 import { StaffDegreesPage } from './StaffDegreesPage';
 import { StaffEnrolmentsPage } from './StaffEnrolmentsPage';
 import { StaffRoomsPage } from './StaffRoomsPage';
+import { StaffSchedulePage } from './StaffSchedulePage';
 import { StaffStudentsPage } from './StaffStudentsPage';
 import { StaffStudentDetailsPage } from './StaffStudentDetailsPage';
 import { StaffTimetablesPage } from './StaffTimetablesPage';
@@ -35,6 +36,7 @@ export function StaffArea({ currentUser, onLoggedOut }: StaffAreaProps) {
       <Route path="/categories" element={<StaffCategoriesPage />} />
       <Route path="/academic-year" element={<StaffAcademicYearPage />} />
       <Route path="/rooms" element={<StaffRoomsPage />} />
+      <Route path="/schedule" element={<StaffSchedulePage />} />
       <Route path="/timetables" element={<StaffTimetablesPage />} />
       <Route path="/analytics" element={<StaffAnalyticsPage />} />
       <Route path="/helpdesk" element={<HelpdeskPage role="STAFF" />} />
