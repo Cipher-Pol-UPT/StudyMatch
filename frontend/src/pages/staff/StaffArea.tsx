@@ -18,6 +18,7 @@ import { StaffSchedulePage } from './StaffSchedulePage';
 import { StaffStudentsPage } from './StaffStudentsPage';
 import { StaffStudentDetailsPage } from './StaffStudentDetailsPage';
 import { StaffTimetablesPage } from './StaffTimetablesPage';
+import { StaffSubjectsPage } from './StaffSubjectsPage';
 
 interface StaffAreaProps {
   currentUser: CurrentUser;
@@ -38,6 +39,7 @@ export function StaffArea({ currentUser, onLoggedOut }: StaffAreaProps) {
       <Route path="/rooms" element={<StaffRoomsPage />} />
       <Route path="/schedule" element={<StaffSchedulePage />} />
       <Route path="/timetables" element={<StaffTimetablesPage />} />
+      <Route path="/subjects" element={<StaffSubjectsPage />} />
       <Route path="/analytics" element={<StaffAnalyticsPage />} />
       <Route path="/helpdesk" element={<HelpdeskPage role="STAFF" />} />
       <Route path="/helpdesk/:ticketId" element={<HelpdeskTicketPage me={currentUser.number} myName={currentUser.name} />} />
