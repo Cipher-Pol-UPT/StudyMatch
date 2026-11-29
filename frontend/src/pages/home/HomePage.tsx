@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { SubscribeCalendarButton } from '../../components/calendar/SubscribeCalendar';
 import { StickyNotes } from '../../components/notes/StickyNotes';
 import { Card, IconTile, StudentPass, type StudentProfile } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
@@ -66,7 +67,10 @@ export function HomePage({ currentUser, profile, failed, tasks = [], onTaskClick
 
       <section aria-labelledby="home-agenda">
         <Card>
-          <h2 id="home-agenda">{t('home.thisWeek')}</h2>
+          <div className="home__agenda-head">
+            <h2 id="home-agenda">{t('home.thisWeek')}</h2>
+            <SubscribeCalendarButton />
+          </div>
           <TaskCalendar tasks={tasks} weeks={1} showWeekends onTaskClick={onTaskClick} />
           {tasks.length === 0 && <p className="home__hint">{t('home.noTasksBody')}</p>}
         </Card>

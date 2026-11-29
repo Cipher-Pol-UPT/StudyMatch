@@ -2180,5 +2180,25 @@
     "history": "Academic history",
     "historyNote": "Every subject you've finished, passed or failed, with its final grade.",
     "noHistory": "No finished subjects yet."
+  },
+  "calendarSubscription": {
+    "subscribe": "Subscribe",
+    "title": "Subscribe to your calendar",
+    "description": "Your lessons, assignment dates, evaluation sessions and StudyRooms in Google Calendar or Apple Calendar, kept up to date.",
+    "none": "You don't have a link yet. Make one and add it to your calendar app.",
+    "hidden": "You already have a link. It's only shown once, so if you lost it make a new one.",
+    "makeLink": "Make a link",
+    "newLink": "New link",
+    "link": "Your private link",
+    "linkHint": "Anyone with this link sees your calendar, so don't share it.",
+    "copy": "Copy",
+    "copied": "Link copied.",
+    "copyFailed": "Couldn't copy the link. Select it and copy it yourself.",
+    "google": "Google Calendar",
+    "googleSteps": "On the web, next to Other calendars click +, then From URL. Paste the link and click Add calendar. Google can take a few hours to show changes.",
+    "apple": "Apple Calendar",
+    "appleSteps": "On a Mac, choose File, then New Calendar Subscription, and paste the link. On an iPhone, go to Settings, Calendar, Calendar Accounts, Add Account, Other, Add Subscribed Calendar.",
+    "confirmTitle": "Make a new link?",
+    "confirmBody": "The old link stops working, so calendars that use it stop updating until you add the new one."
   }
 }

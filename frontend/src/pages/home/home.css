@@ -7,6 +7,8 @@
 .home__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sm-s4); align-items: start; }
 .home__cards:empty { display: none; }
 .home__hint { margin: var(--sm-s3) 0 0; font-size: 14px; color: var(--sm-text-2); }
+.home__agenda-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sm-s3); margin-bottom: var(--sm-s4); }
+.home__agenda-head h2 { margin: 0; }
 
 /* Home cards: the link always sits at the bottom left */
 .home-card { display: grid; gap: var(--sm-s4); justify-items: start; }
