@@ -19,6 +19,7 @@
 .assignments__head .sm-title { margin: 0; }
 
 .groups__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.assignments__links { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .groups__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 
 /* edit groups (#62) */

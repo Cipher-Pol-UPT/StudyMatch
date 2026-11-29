@@ -1,4 +1,4 @@
-import { ClipboardList, Plus, Users } from 'lucide-react';
+import { CalendarClock, ClipboardList, Plus, Users } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useOutletContext } from 'react-router-dom';
@@ -39,10 +39,17 @@ export function TeacherAssignmentsPage() {
     { key: 'weight', header: t('assignments.weightColumn'), align: 'right', render: row => <span className="sm-num">{row.weight}%</span> },
     {
       key: 'actions', header: <span className="sm-visually-hidden">{t('ui.actions')}</span>, align: 'right',
-      render: row => row.groupWork && (
-        <Link className={buttonClass({ variant: 'secondary', size: 'sm' })} to={`${row.id}/groups`} aria-label={t('groups.of', { name: row.name })}>
-          <Users size={14} aria-hidden="true" />{t('assignments.groups')}
-        </Link>
+      render: row => (
+        <span className="assignments__links">
+          <Link className={buttonClass({ variant: 'secondary', size: 'sm' })} to={`${row.id}/sessions`} aria-label={t('sessions.of', { name: row.name })}>
+            <CalendarClock size={14} aria-hidden="true" />{t('assignments.sessions')}
+          </Link>
+          {row.groupWork && (
+            <Link className={buttonClass({ variant: 'secondary', size: 'sm' })} to={`${row.id}/groups`} aria-label={t('groups.of', { name: row.name })}>
+              <Users size={14} aria-hidden="true" />{t('assignments.groups')}
+            </Link>
+          )}
+        </span>
       ),
     },
   ];
