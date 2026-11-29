@@ -9,10 +9,12 @@ export interface AttendanceSheetProps {
   editionId: number;
   subject: string;
   sheet: AttendanceSheetData;
+  // the lesson's start once it's saved, so the lesson list can mark it
+  onSaved?: (startsAt: string) => void;
 }
 
 // one lesson of one class; a statute student can't be marked, their attendance doesn't count (GR7)
-export function AttendanceSheet({ editionId, subject, sheet }: AttendanceSheetProps) {
+export function AttendanceSheet({ editionId, subject, sheet, onSaved }: AttendanceSheetProps) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const feedback = useFormFeedback();
@@ -31,6 +33,7 @@ export function AttendanceSheet({ editionId, subject, sheet }: AttendanceSheetPr
     setSaved(result);
     setRows(result.students);
     toast.success(t('attendance.saved', { count: absences.length }));
+    onSaved?.(result.startsAt);
   }
 
   const columns: TableColumn<AttendanceRow>[] = [
