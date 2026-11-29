@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -37,6 +38,7 @@ import com.studymatch.dtos.StudentSetDTO;
 import com.studymatch.enums.NotificationType;
 import com.studymatch.enums.RoomType;
 import com.studymatch.enums.ScheduleStatus;
+import com.studymatch.events.SchedulePublishedEvent;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.AcademicYear;
@@ -99,6 +101,7 @@ public class ScheduleService {
   private final NotificationService notificationService;
   private final TimetableSolver solver;
   private final TransactionTemplate transactionTemplate;
+  private final ApplicationEventPublisher eventPublisher;
   private final int defaultSeconds;
 
   private final Random seeds = new SecureRandom();
@@ -111,7 +114,8 @@ public class ScheduleService {
       ClassSectionService classSectionService, RoomService roomService,
       UnavailableSlotService unavailableSlotService, EnrolmentService enrolmentService, LessonService lessonService,
       DayOffService dayOffService, NotificationService notificationService, TimetableSolver solver,
-      TransactionTemplate transactionTemplate, @Value("${studymatch.schedule-seconds}") int defaultSeconds) {
+      TransactionTemplate transactionTemplate, ApplicationEventPublisher eventPublisher,
+      @Value("${studymatch.schedule-seconds}") int defaultSeconds) {
     this.scheduleRepository = scheduleRepository;
     this.academicYearService = academicYearService;
     this.classSectionService = classSectionService;
@@ -123,6 +127,7 @@ public class ScheduleService {
     this.notificationService = notificationService;
     this.solver = solver;
     this.transactionTemplate = transactionTemplate;
+    this.eventPublisher = eventPublisher;
     this.defaultSeconds = defaultSeconds;
   }
 
@@ -223,6 +228,18 @@ public class ScheduleService {
     lessonService.deleteUpcomingLessons(year, first.atStartOfDay(), last.plusDays(1).atStartOfDay());
     lessonService.createLessons(lessons(draft, first, last, dayOffService.datesWithoutClasses(year)));
     notifyChanged(year, semester, changed);
+    eventPublisher.publishEvent(new SchedulePublishedEvent(year, semester));
+  }
+
+  public Optional<Schedule> findPublished(AcademicYear year, int semester) {
+    return scheduleRepository.findByAcademicYearAndSemesterAndStatus(year, semester, ScheduleStatus.PUBLISHED);
+  }
+
+  // the semester as the solver sees it, the classes that have a teacher (#349)
+  public TimetableMapper mapperOfTaught(AcademicYear year, int semester) {
+    Inputs inputs = load(year, semester);
+    List<ClassSection> taught = inputs.sections().stream().filter(s -> s.getTeacher() != null).toList();
+    return TimetableMapper.map(semester, inputs.rooms(), taught, inputs.students(), inputs.unavailable());
   }
 
   // one lesson per session on its weekday of every week, skipping days off. only from now on, the past stays

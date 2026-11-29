@@ -6,16 +6,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.studymatch.dtos.ClassInSlotDTO;
 import com.studymatch.dtos.UnavailabilityRequestDTO;
 import com.studymatch.dtos.UnavailableSlotDTO;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.ErrorCodes;
 import com.studymatch.models.UnavailableSlot;
+import com.studymatch.services.MoveRequestService;
 import com.studymatch.services.UnavailableSlotService;
 import com.studymatch.services.UserService;
 
@@ -31,10 +34,13 @@ public class UnavailableSlotController {
 
   private final UnavailableSlotService unavailableSlotService;
   private final UserService userService;
+  private final MoveRequestService moveRequestService;
 
-  public UnavailableSlotController(UnavailableSlotService unavailableSlotService, UserService userService) {
+  public UnavailableSlotController(UnavailableSlotService unavailableSlotService, UserService userService,
+      MoveRequestService moveRequestService) {
     this.unavailableSlotService = unavailableSlotService;
     this.userService = userService;
+    this.moveRequestService = moveRequestService;
   }
 
   @GetMapping
@@ -52,6 +58,15 @@ public class UnavailableSlotController {
       @Valid @RequestBody UnavailabilityRequestDTO request, Authentication authentication) {
     Long teacherNumber = userService.getByInstitutionalEmail(authentication.getName()).getNumber();
     return ResponseEntity.ok(toDTOs(unavailableSlotService.replaceCurrent(teacherNumber, request.slots())));
+  }
+
+  @PostMapping("check")
+  @Operation(summary = "Your published classes these slots fall on, to confirm before saving: saving opens a move "
+      + "request for each one (#349). Nothing is saved here")
+  public ResponseEntity<List<ClassInSlotDTO>> checkMyUnavailability(
+      @Valid @RequestBody UnavailabilityRequestDTO request, Authentication authentication) {
+    Long teacherNumber = userService.getByInstitutionalEmail(authentication.getName()).getNumber();
+    return ResponseEntity.ok(moveRequestService.classesInSlots(teacherNumber, request.slots()));
   }
 
   private static List<UnavailableSlotDTO> toDTOs(List<UnavailableSlot> slots) {

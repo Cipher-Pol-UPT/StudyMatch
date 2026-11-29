@@ -135,6 +135,11 @@ public final class TimetableMapper {
     return UnavailableSlot.DAY_START.plusMinutes((long) slot * WeeklySession.SLOT_MINUTES);
   }
 
+  // the problem's rooms in its order, the active ones by id
+  List<Room> rooms() {
+    return rooms;
+  }
+
   public TimetableProblem problem() {
     return problem;
   }

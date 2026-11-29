@@ -77,4 +77,12 @@ public class ScheduleEntry {
     return end;
   }
 
+  // Move a Class (#349): the same session at another time and room
+  public void moveTo(Room room, DayOfWeek day, LocalTime start, LocalTime end) {
+    this.room = room;
+    this.day = day;
+    this.start = start;
+    this.end = end;
+  }
+
 }

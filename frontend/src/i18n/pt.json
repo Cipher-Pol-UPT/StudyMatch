@@ -757,6 +757,8 @@
     "ROOM_NOT_ON_FLOOR": "Só pode mover aqui as salas ativas deste piso.",
     "ROOMS_OVERLAP": "As salas {{first}} e {{second}} sobrepõem-se.",
     "INVALID_SLOT": "Os blocos são de 30 minutos, de segunda a sexta, das 8:00 às 20:00.",
+    "MOVE_REQUEST_CLOSED": "Este pedido de mudança já foi respondido.",
+    "MOVE_OPTION_INVALID": "Essa opção já não é possível. Carregue as opções novamente.",
     "NO_CURRENT_ACADEMIC_YEAR": "Ainda não existe nenhum ano letivo. Os serviços académicos têm de iniciar um primeiro.",
     "TOO_MANY_TICKETS": "Pode enviar até {{max}} pedidos por hora. Tente novamente mais tarde.",
     "TICKET_ALREADY_RESOLVED": "Este pedido já está resolvido.",
@@ -1667,6 +1669,14 @@
       "EVALUATION_SESSION_CANCELLED": {
         "title": "Sessão de {{assignment}} cancelada",
         "body": "A sua sessão de {{assignment}} em {{subject}} de {{startsAt}} foi cancelada. Será avisado quando tiver uma nova."
+      },
+      "CLASS_MOVED": {
+        "title": "{{subject}} mudou de horário",
+        "body": "A turma {{classSection}} de {{subject}} passa a ser à {{day}} às {{start}}, na sala {{room}}, a partir desta semana."
+      },
+      "CLASS_MOVE_REJECTED": {
+        "title": "{{subject}} mantém o horário",
+        "body": "Um funcionário manteve a turma {{classSection}} de {{subject}} à {{day}} às {{start}}."
       }
     }
   },

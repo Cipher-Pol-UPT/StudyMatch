@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -21,9 +22,12 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
+import org.springframework.context.ApplicationEventPublisher;
 
 import com.studymatch.dtos.UnavailableSlotDTO;
+import com.studymatch.events.SlotsMarkedEvent;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.AcademicYear;
@@ -38,6 +42,7 @@ class UnavailableSlotServiceTest {
   private UnavailableSlotRepository unavailableSlotRepository;
   private TeacherService teacherService;
   private AcademicYearService academicYearService;
+  private ApplicationEventPublisher eventPublisher;
   private UnavailableSlotService unavailableSlotService;
 
   private Teacher ana;
@@ -48,8 +53,9 @@ class UnavailableSlotServiceTest {
     unavailableSlotRepository = mock(UnavailableSlotRepository.class);
     teacherService = mock(TeacherService.class);
     academicYearService = mock(AcademicYearService.class);
+    eventPublisher = mock(ApplicationEventPublisher.class);
     unavailableSlotService = new UnavailableSlotService(unavailableSlotRepository, teacherService,
-        academicYearService);
+        academicYearService, eventPublisher);
 
     ana = new Teacher("ana@example.com", "ana@studymatch.com", "Ana", "hash");
     year2026 = new AcademicYear(2026);
@@ -174,6 +180,27 @@ class UnavailableSlotServiceTest {
     // Assert
     assertSame(ErrorCode.NO_CURRENT_ACADEMIC_YEAR, e.getCode());
     verifyNoInteractions(unavailableSlotRepository);
+  }
+
+  @Test
+  @DisplayName("Only the slots that weren't saved before go to Move a Class, and saving the same grid sends nothing")
+  void onlyNewSlotsArePublished() {
+    // Arrange
+    when(unavailableSlotRepository.findByTeacher_NumberAndAcademicYear(ANA_NUMBER, year2026))
+        .thenReturn(List.of(slot(DayOfWeek.MONDAY, "08:00")));
+
+    // Act
+    unavailableSlotService.replaceCurrent(ANA_NUMBER,
+        List.of(dto(DayOfWeek.MONDAY, "08:00"), dto(DayOfWeek.FRIDAY, "10:00")));
+    unavailableSlotService.replaceCurrent(ANA_NUMBER, List.of(dto(DayOfWeek.MONDAY, "08:00")));
+
+    // Assert
+    ArgumentCaptor<SlotsMarkedEvent> event = ArgumentCaptor.forClass(SlotsMarkedEvent.class);
+    verify(eventPublisher, times(1)).publishEvent(event.capture());
+    assertEquals(List.of(dto(DayOfWeek.FRIDAY, "10:00")), event.getValue().slots());
+    assertEquals(List.of(dto(DayOfWeek.FRIDAY, "10:00")),
+        unavailableSlotService.notSavedYet(ANA_NUMBER, List.of(dto(DayOfWeek.MONDAY, "08:00"),
+            dto(DayOfWeek.FRIDAY, "10:00"))));
   }
 
 }
