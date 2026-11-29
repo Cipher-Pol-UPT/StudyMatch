@@ -23,6 +23,9 @@ import jakarta.validation.constraints.NotNull;
 public class Enrolment {
 
   public static final int PASSING_GRADE = 10;
+  // attendance, in % of the lessons: at the warning level or below it the student is warned (#452)
+  public static final int MINIMUM_ATTENDANCE = 70;
+  public static final int ATTENDANCE_WARNING = 75;
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
