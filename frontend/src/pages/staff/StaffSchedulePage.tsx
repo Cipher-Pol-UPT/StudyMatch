@@ -10,6 +10,7 @@ import { useRemoteData } from '../../hooks/useRemoteData';
 import { Banner, Button, Card, DOMAIN_STATUS, EmptyState, Segmented, Select, Spinner, StatusPill, WeekTimetable, type TimetableItem } from '../../studymatch-ui';
 import type { ScheduleData, ScheduleEntryData, ScheduleGenerationData, ScheduleProblemData } from '../../types/schedules';
 import { subjectColor } from '../studyRooms/subjectColor';
+import { MoveRequests } from './MoveRequests';
 import './generateSchedule.css';
 
 type View = 'studentSet' | 'teacher' | 'room';
@@ -36,7 +37,8 @@ async function loadSchedule(startYear: number, semester: number): Promise<Schedu
   return null;
 }
 
-// Staff → Schedule (#346): check what's missing, generate a semester's timetable and look at the draft; Publish is #348
+// Staff → Schedule (#346): check what's missing, generate a semester's timetable and look at the draft; Publish is #348.
+// the teachers' move requests are under it (#350)
 export function StaffSchedulePage() {
   const { t } = useTranslation();
   const years = useRemoteData('academic-years', getAcademicYears);
@@ -185,6 +187,9 @@ export function StaffSchedulePage() {
           ) : (
             <Draft schedule={draft} view={view} setView={setView} shown={shown} setShown={setShown} />
           )}
+
+          <MoveRequests key={`${year.startYear}|${semester}`} startYear={year.startYear} semester={semester}
+            onMoved={() => setVersion(value => value + 1)} />
         </>
       )}
     </div>
