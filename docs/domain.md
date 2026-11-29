@@ -37,6 +37,8 @@ In the app, Subjects is in Staff's side menu (#20), with every subject from `GET
 
 Each subject's row has Edit (#26), which opens the subject with its name, ECTS and this year's teachers from `GET /subjects/{id}/editions/current`. Code and category are shown but locked, because they define the students' category levels. Save sends `PUT /subjects/{id}` and the row shows the new name. Removing the last teacher says "Keep at least one teacher in this edition." under the teachers and doesn't save. `TEACHER_STILL_TEACHES_SECTION` shows under the teachers too, naming the classes, and validation errors under their fields. A subject with no edition this year changes only its name and ECTS, and the dialog says so. Registering and editing share the same teacher picker.
 
+Under the teachers, Edit subject lists this year's classes, each with a select of the edition's saved teachers (#341). A class without a teacher shows No teacher. Picking one saves it straight away (`PUT /subject-editions/{id}/class-sections/{classSection}/teacher`) with a toast, so a class can move to another teacher before Save removes the old one, which is what `TEACHER_STILL_TEACHES_SECTION` asks for. An error shows under that class and keeps its saved teacher. A teacher added in the chips can teach a class once the subject is saved. New subject has no edition yet while it's filled in, so the classes get their teachers in Edit subject.
+
 ## The student profile
 
 Anyone logged in can open a student's profile (`GET /students/{number}/profile`), but what they see depends on who they are.
