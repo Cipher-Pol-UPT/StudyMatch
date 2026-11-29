@@ -18,6 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.studymatch.dtos.AssignmentSessionsDTO;
+import com.studymatch.dtos.CalendarEventDTO;
+import com.studymatch.dtos.CalendarQueryDTO;
 import com.studymatch.dtos.EditSessionRequestDTO;
 import com.studymatch.dtos.EvaluationSessionDTO;
 import com.studymatch.dtos.EvaluationSessionDTO.SessionStudentDTO;
@@ -40,6 +42,7 @@ import com.studymatch.models.EvaluationSession;
 import com.studymatch.models.Group;
 import com.studymatch.models.Room;
 import com.studymatch.models.Student;
+import com.studymatch.models.SubjectEdition;
 import com.studymatch.repositories.EvaluationSessionRepository;
 
 // schedule evaluation sessions (#353), GR14. the controller checks the teacher teaches the edition
@@ -67,6 +70,25 @@ public class EvaluationSessionService {
     this.roomService = roomService;
     this.lessonService = lessonService;
     this.notificationService = notificationService;
+  }
+
+  // the calendar: a student's own sessions in the period
+  @Transactional(readOnly = true)
+  public List<CalendarEventDTO> calendarOfStudent(Long studentNumber, CalendarQueryDTO query) {
+    return evaluationSessionRepository.findOfStudentBetween(studentNumber, query.start(), query.end()).stream()
+        .map(CalendarEventDTO::from)
+        .toList();
+  }
+
+  // the calendar: every session of the editions' assignments in the period, for their teachers
+  @Transactional(readOnly = true)
+  public List<CalendarEventDTO> calendarOfEditions(Collection<SubjectEdition> editions, CalendarQueryDTO query) {
+    if (editions.isEmpty()) {
+      return List.of();
+    }
+    return evaluationSessionRepository.findOfEditionsBetween(editions, query.start(), query.end()).stream()
+        .map(CalendarEventDTO::from)
+        .toList();
   }
 
   // the sessions by time, then room, and the students still without one

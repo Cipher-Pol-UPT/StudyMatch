@@ -20,6 +20,12 @@ public class ClassSectionService {
     this.classSectionRepository = classSectionRepository;
   }
 
+  // the classes the teacher teaches, in every year
+  @Transactional(readOnly = true)
+  public List<ClassSection> listTaughtBy(Long teacherNumber) {
+    return classSectionRepository.findByTeacher_Number(teacherNumber);
+  }
+
   // every class of the year, with its subject's weekly plan and degrees, for the timetable
   @Transactional(readOnly = true)
   public List<ClassSection> listOfYear(AcademicYear academicYear) {

@@ -12,6 +12,8 @@ vi.mock('../src/api/academicYears', () => ({
   addDayOff: vi.fn(),
   removeDayOff: vi.fn(),
   editSemesters: vi.fn(),
+  getNextAcademicYear: vi.fn(async () => ({ nextStartYear: 2097, currentStartYear: 2096, unfinishedEnrolments: [] })),
+  startAcademicYear: vi.fn(),
 }));
 
 const year: AcademicYearData = { startYear: 2096,

@@ -7,6 +7,9 @@ export type Achievement = typeof Achievement[number];
 export const AssignmentType = ["PROJECT", "EXAM", "PRACTICAL_EXAM"] as const;
 export type AssignmentType = typeof AssignmentType[number];
 
+export const CalendarEventType = ["LESSON", "ASSIGNMENT", "STUDY_ROOM", "EVALUATION_SESSION"] as const;
+export type CalendarEventType = typeof CalendarEventType[number];
+
 export const EnrolmentStatus = ["IN_PROGRESS", "PASSED", "FAILED"] as const;
 export type EnrolmentStatus = typeof EnrolmentStatus[number];
 

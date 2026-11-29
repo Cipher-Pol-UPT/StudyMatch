@@ -160,6 +160,7 @@ export const ERROR_CODES = [
   "ROOM_TOO_SMALL",
   "STUDENT_IN_TWO_SESSIONS",
   "GROUP_IN_TWO_SLOTS",
+  "CALENDAR_PERIOD_INVALID",
 ] as const;
 export type ErrorCode = typeof ERROR_CODES[number];
 export type ErrorParams = Record<string, unknown>;

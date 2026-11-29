@@ -166,4 +166,16 @@ public class SubjectEditionService {
         .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
   }
 
+  // every edition the teacher is one of the teachers of, in every year
+  @Transactional(readOnly = true)
+  public List<SubjectEdition> findTaughtBy(Long teacherNumber) {
+    return subjectEditionRepository.findDistinctByTeachers_Number(teacherNumber);
+  }
+
+  // the calendar's subject filter, NOT_FOUND for an edition that doesn't exist
+  @Transactional(readOnly = true)
+  public String getSubjectCode(Long editionId) {
+    return getEdition(editionId).getSubject().getCode();
+  }
+
 }
