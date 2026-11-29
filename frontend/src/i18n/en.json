@@ -730,6 +730,8 @@
     "ROOM_NOT_ON_FLOOR": "Only active rooms on this floor can be moved here.",
     "ROOMS_OVERLAP": "Rooms {{first}} and {{second}} overlap.",
     "INVALID_SLOT": "Slots are 30 minutes, Monday to Friday, from 8:00 to 20:00.",
+    "MOVE_REQUEST_CLOSED": "This move request was already answered.",
+    "MOVE_OPTION_INVALID": "That option doesn't fit anymore. Load the options again.",
     "NO_CURRENT_ACADEMIC_YEAR": "There's no academic year yet. Staff has to start one first.",
     "TOO_MANY_TICKETS": "You can send up to {{max}} requests an hour. Please try again later.",
     "TICKET_ALREADY_RESOLVED": "This ticket is already resolved.",
@@ -1612,6 +1614,14 @@
       "EVALUATION_SESSION_CANCELLED": {
         "title": "{{assignment}} session cancelled",
         "body": "Your {{assignment}} session in {{subject}} on {{startsAt}} was cancelled. You'll be told when you have a new one."
+      },
+      "CLASS_MOVED": {
+        "title": "{{subject}} has moved",
+        "body": "Class {{classSection}} of {{subject}} is now on {{day}} at {{start}}, in {{room}}, from this week on."
+      },
+      "CLASS_MOVE_REJECTED": {
+        "title": "{{subject}} stays where it is",
+        "body": "Staff kept class {{classSection}} of {{subject}} on {{day}} at {{start}}."
       }
     }
   },

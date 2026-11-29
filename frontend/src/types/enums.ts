@@ -16,6 +16,9 @@ export type ExportFormat = typeof ExportFormat[number];
 export const GroupStatus = ["DRAFT", "PUBLISHED"] as const;
 export type GroupStatus = typeof GroupStatus[number];
 
+export const MoveRequestStatus = ["OPEN", "ACCEPTED", "REJECTED", "OUTDATED"] as const;
+export type MoveRequestStatus = typeof MoveRequestStatus[number];
+
 export const Language = ["PORTUGUESE", "ENGLISH", "SPANISH", "FRENCH", "GERMAN", "ITALIAN", "DUTCH", "RUSSIAN", "UKRAINIAN", "ARABIC", "HINDI", "MANDARIN", "JAPANESE", "KOREAN"] as const;
 export type Language = typeof Language[number];
 
@@ -37,7 +40,7 @@ export type ChatEventType = typeof ChatEventType[number];
 export const NotificationLevel = ["ALL", "MENTIONS", "NONE"] as const;
 export type NotificationLevel = typeof NotificationLevel[number];
 
-export const NotificationType = ["ACCOUNT_UNBLOCKED", "TUTOR_APPLICATION_SUBMITTED", "TUTOR_APPLICATION_APPROVED", "TUTOR_APPLICATION_REJECTED", "STUDYROOM_LEFT", "STUDYROOM_UPDATED", "STUDYROOM_CANCELLED", "STUDYROOM_RATING_OPEN", "ACHIEVEMENT_EARNED", "GROUP_PUBLISHED", "GROUP_UPDATED", "TICKET_ANSWERED", "TICKET_RESOLVED", "CHAT_MESSAGES", "GRADE_GIVEN", "GRADE_CHANGED", "FINAL_GRADE_SET", "SCHEDULE_PUBLISHED", "EVALUATION_SESSION_SCHEDULED", "EVALUATION_SESSION_CHANGED", "EVALUATION_SESSION_CANCELLED"] as const;
+export const NotificationType = ["ACCOUNT_UNBLOCKED", "TUTOR_APPLICATION_SUBMITTED", "TUTOR_APPLICATION_APPROVED", "TUTOR_APPLICATION_REJECTED", "STUDYROOM_LEFT", "STUDYROOM_UPDATED", "STUDYROOM_CANCELLED", "STUDYROOM_RATING_OPEN", "ACHIEVEMENT_EARNED", "GROUP_PUBLISHED", "GROUP_UPDATED", "TICKET_ANSWERED", "TICKET_RESOLVED", "CHAT_MESSAGES", "GRADE_GIVEN", "GRADE_CHANGED", "FINAL_GRADE_SET", "SCHEDULE_PUBLISHED", "EVALUATION_SESSION_SCHEDULED", "EVALUATION_SESSION_CHANGED", "EVALUATION_SESSION_CANCELLED", "CLASS_MOVED", "CLASS_MOVE_REJECTED"] as const;
 export type NotificationType = typeof NotificationType[number];
 
 export const NotificationTarget = ["STUDYROOM", "ASSIGNMENT", "TUTOR_APPLICATION", "ACHIEVEMENT", "TICKET", "CHAT", "SUBJECT_EDITION"] as const;

@@ -1,11 +1,15 @@
 package com.studymatch.services;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +22,7 @@ import com.studymatch.models.AcademicYear;
 import com.studymatch.models.ClassSection;
 import com.studymatch.models.Lesson;
 import com.studymatch.models.Room;
+import com.studymatch.models.ScheduleEntry;
 import com.studymatch.models.Teacher;
 import com.studymatch.repositories.LessonRepository;
 
@@ -56,6 +61,26 @@ public class LessonService {
   public void deleteUpcomingLessons(AcademicYear year, LocalDateTime from, LocalDateTime to) {
     LocalDateTime now = LocalDateTime.now();
     lessonRepository.deleteOfYearBetween(year, from.isAfter(now) ? from : now, to);
+  }
+
+  // Move a Class (#349): upcoming lessons at the old day and time go to the new day of their week, or are dropped
+  public void moveUpcoming(ClassSection classSection, DayOfWeek oldDay, LocalTime oldStart, ScheduleEntry entry,
+      LocalDate last, Set<LocalDate> daysOff) {
+    LocalDateTime now = LocalDateTime.now();
+    List<Lesson> old = lessonRepository
+        .findWithoutAbsencesBetween(classSection, now, last.plusDays(1).atStartOfDay()).stream()
+        .filter(l -> l.getStartsAt().getDayOfWeek().equals(oldDay) && l.getStartsAt().toLocalTime().equals(oldStart))
+        .toList();
+    lessonRepository.deleteAll(old);
+    lessonRepository.flush();
+    lessonRepository.saveAll(old.stream()
+        .map(l -> l.getStartsAt().toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            .with(TemporalAdjusters.nextOrSame(entry.getDay())))
+        .distinct()
+        .filter(date -> !date.isAfter(last) && !daysOff.contains(date) && date.atTime(entry.getStart()).isAfter(now))
+        .map(date -> new Lesson(classSection, date.atTime(entry.getStart()), date.atTime(entry.getEnd()),
+            entry.getRoom()))
+        .toList());
   }
 
   // seconds dropped so 9:00 and 9:00:30 are the same lesson, and a future one would count as held

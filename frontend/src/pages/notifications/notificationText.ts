@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { Award, CalendarClock, CalendarPlus, CalendarX, CircleCheck, ClipboardCheck, ClipboardList, GraduationCap, LogOut, MessageCircle, MessageSquareReply, PencilLine, Star, UserCheck, UserRoundCheck, UserRoundX, Users, UsersRound } from 'lucide-react';
+import { ArrowRightLeft, Award, CalendarClock, CalendarPlus, CalendarX, CalendarX2, CircleCheck, ClipboardCheck, ClipboardList, GraduationCap, LogOut, MessageCircle, MessageSquareReply, PencilLine, Star, UserCheck, UserRoundCheck, UserRoundX, Users, UsersRound } from 'lucide-react';
 import type { IconComponent, NotificationItem } from '../../studymatch-ui';
 import type { NotificationType, Role } from '../../types/enums';
 import type { NotificationData } from '../../types/notifications';
@@ -26,10 +26,13 @@ const LOOK: Record<NotificationType, { icon: IconComponent; tone: NonNullable<No
   EVALUATION_SESSION_SCHEDULED: { icon: CalendarPlus, tone: 'info' },
   EVALUATION_SESSION_CHANGED: { icon: CalendarClock, tone: 'warning' },
   EVALUATION_SESSION_CANCELLED: { icon: CalendarX, tone: 'danger' },
+  CLASS_MOVED: { icon: ArrowRightLeft, tone: 'warning' },
+  CLASS_MOVE_REJECTED: { icon: CalendarX2, tone: 'info' },
 };
 
 // the params the backend sends as dates, shown in the user's language
 const DATES = new Set(['startsAt', 'endsAt']);
+const WEEKDAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
 // the title and the line under it, in the user's language, from the type and its params
 export function messageOf(notification: NotificationData, t: TFunction, language: string) {
@@ -40,6 +43,10 @@ export function messageOf(notification: NotificationData, t: TFunction, language
     if (DATES.has(key) && typeof value === 'string' && !Number.isNaN(Date.parse(value))) {
       params[key] = (key === 'endsAt' ? time : when).format(new Date(value));
     } else params[key] = value;
+  }
+  // a weekday like MONDAY, as the user's language names it: 1 January 2024 was a Monday
+  if (typeof params.day === 'string' && WEEKDAYS.includes(params.day)) {
+    params.day = new Intl.DateTimeFormat(language, { weekday: 'long' }).format(new Date(2024, 0, 1 + WEEKDAYS.indexOf(params.day)));
   }
   if (typeof params.achievement === 'string') params.achievement = t(`achievements.${params.achievement}.name`);
   // an academic year as the rest of the app writes it, 2026/2027

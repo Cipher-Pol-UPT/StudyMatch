@@ -4,10 +4,12 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.studymatch.dtos.UnavailableSlotDTO;
+import com.studymatch.events.SlotsMarkedEvent;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.AcademicYear;
@@ -24,12 +26,14 @@ public class UnavailableSlotService {
   private final UnavailableSlotRepository unavailableSlotRepository;
   private final TeacherService teacherService;
   private final AcademicYearService academicYearService;
+  private final ApplicationEventPublisher eventPublisher;
 
   public UnavailableSlotService(UnavailableSlotRepository unavailableSlotRepository, TeacherService teacherService,
-      AcademicYearService academicYearService) {
+      AcademicYearService academicYearService, ApplicationEventPublisher eventPublisher) {
     this.unavailableSlotRepository = unavailableSlotRepository;
     this.teacherService = teacherService;
     this.academicYearService = academicYearService;
+    this.eventPublisher = eventPublisher;
   }
 
   // the current year's slots by day and time. none marked, or no year yet, means available all week
@@ -40,7 +44,7 @@ public class UnavailableSlotService {
   }
 
   // the teacher saves the whole grid at once. the same slot twice counts once, and every slot is checked
-  // before the old ones go, so one bad slot changes nothing. slots that hit a published class go to Staff (#349)
+  // before the old ones go, so one bad slot changes nothing
   @Transactional
   public List<UnavailableSlot> replaceCurrent(Long teacherNumber, Collection<UnavailableSlotDTO> slots) {
     Teacher teacher = teacherService.getLockedTeacher(teacherNumber);
@@ -50,14 +54,36 @@ public class UnavailableSlotService {
         .map(slot -> new UnavailableSlot(teacher, year, slot.day(), slot.start()))
         .toList();
 
+    List<UnavailableSlot> old = unavailableSlotRepository.findByTeacher_NumberAndAcademicYear(teacherNumber, year);
+    List<UnavailableSlotDTO> added = added(old, slots);
+
     unavailableSlotRepository.deleteByTeacherAndYear(teacherNumber, year);
-    return sorted(unavailableSlotRepository.saveAll(newSlots));
+    List<UnavailableSlot> saved = sorted(unavailableSlotRepository.saveAll(newSlots));
+    if (!added.isEmpty()) {
+      eventPublisher.publishEvent(new SlotsMarkedEvent(teacher, year, added));
+    }
+    return saved;
   }
 
   // every teacher's slots of a year, for the timetable
   @Transactional(readOnly = true)
   public List<UnavailableSlot> listOfYear(AcademicYear year) {
     return unavailableSlotRepository.findByAcademicYear(year);
+  }
+
+  // the ones the teacher hadn't saved yet, the ones Move a Class (#349) asks about
+  @Transactional(readOnly = true)
+  public List<UnavailableSlotDTO> notSavedYet(Long teacherNumber, Collection<UnavailableSlotDTO> slots) {
+    return academicYearService.findCurrent()
+        .map(year -> added(unavailableSlotRepository.findByTeacher_NumberAndAcademicYear(teacherNumber, year), slots))
+        .orElse(List.copyOf(slots));
+  }
+
+  private static List<UnavailableSlotDTO> added(List<UnavailableSlot> saved, Collection<UnavailableSlotDTO> slots) {
+    return slots.stream().distinct()
+        .filter(slot -> saved.stream()
+            .noneMatch(old -> old.getDay().equals(slot.day()) && old.getStart().equals(slot.start())))
+        .toList();
   }
 
   private static List<UnavailableSlot> sorted(List<UnavailableSlot> slots) {

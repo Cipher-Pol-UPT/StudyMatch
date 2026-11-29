@@ -30,6 +30,11 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
   List<Lesson> findByClassSectionAndStartsAtLessThanEqualOrderByStartsAtDesc(ClassSection classSection,
       LocalDateTime now);
 
+  // Move a Class (#349): a class's lessons from..to that nobody took attendance in, the ones that can move
+  @Query("select l from Lesson l where l.classSection = :classSection and l.startsAt >= :from and l.startsAt < :to"
+      + " and not exists (select a from Absence a where a.lesson = l)")
+  List<Lesson> findWithoutAbsencesBetween(ClassSection classSection, LocalDateTime from, LocalDateTime to);
+
   // the year's lessons starting from..to, one delete. a lesson with absences stays
   @Modifying
   @Query("delete from Lesson l where l.startsAt >= :from and l.startsAt < :to"
