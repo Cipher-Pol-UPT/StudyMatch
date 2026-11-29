@@ -28,6 +28,8 @@ const answered: NotificationData = { id: 6, type: 'TICKET_ANSWERED', params: { s
   targetId: 12, createdAt: at(3), read: false };
 const timetable: NotificationData = { id: 7, type: 'SCHEDULE_PUBLISHED', params: { startYear: 2026, semester: 1 }, target: null,
   targetId: null, createdAt: at(4), read: false };
+const moved: NotificationData = { id: 8, type: 'CLASS_MOVED', params: { subject: 'Databases', classSection: 'T1', day: 'WEDNESDAY',
+  start: '14:00', room: 'B-204' }, target: null, targetId: null, createdAt: at(5), read: false };
 function TicketShown() {
   return <p>Ticket {useParams().ticketId}</p>;
 }
@@ -208,5 +210,17 @@ describe('notifications', () => {
     await i18n.changeLanguage('pt');
     renderAt('/notifications');
     expect(await screen.findByText('Saiu o horário do 1.º semestre de 2026/2027. Confirme as horas e salas das suas aulas.')).toBeTruthy();
+  });
+
+  it("a moved class names the new weekday in the user's language", async () => {
+    answer([moved]);
+    renderAt('/notifications');
+    expect(await screen.findByText('Databases has moved')).toBeTruthy();
+    expect(screen.getByText('Class T1 of Databases is now on Wednesday at 14:00, in B-204, from this week on.')).toBeTruthy();
+    cleanup();
+
+    await i18n.changeLanguage('pt');
+    renderAt('/notifications');
+    expect(await screen.findByText('A turma T1 de Databases passa a ser à quarta-feira às 14:00, na sala B-204, a partir desta semana.')).toBeTruthy();
   });
 });
