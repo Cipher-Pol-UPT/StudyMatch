@@ -15,6 +15,7 @@ import com.studymatch.models.AcademicYear;
 import com.studymatch.models.ClassSection;
 import com.studymatch.models.Lesson;
 import com.studymatch.models.Room;
+import com.studymatch.models.Teacher;
 
 public interface LessonRepository extends JpaRepository<Lesson, Long> {
 
@@ -57,5 +58,19 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
       + " and l.startsAt < :endsAt and l.endsAt > :startsAt"
       + " order by st.number, l.startsAt")
   List<LessonOverlapDTO> findOverlaps(Collection<Long> numbers, LocalDateTime startsAt, LocalDateTime endsAt);
+
+  // timetables (#359): a week of published lessons, the ones with an end, with what the page shows in the same select
+  String WEEK = "select l from Lesson l join fetch l.classSection c join fetch c.subjectEdition e join fetch e.subject"
+      + " left join fetch c.teacher left join fetch l.room"
+      + " where l.endsAt is not null and l.startsAt >= :from and l.startsAt < :to";
+
+  @Query(WEEK + " and c = :classSection order by l.startsAt")
+  List<Lesson> findWeekOfClassSection(ClassSection classSection, LocalDateTime from, LocalDateTime to);
+
+  @Query(WEEK + " and c.teacher = :teacher order by l.startsAt")
+  List<Lesson> findWeekOfTeacher(Teacher teacher, LocalDateTime from, LocalDateTime to);
+
+  @Query(WEEK + " and l.room = :room order by l.startsAt")
+  List<Lesson> findWeekOfRoom(Room room, LocalDateTime from, LocalDateTime to);
 
 }

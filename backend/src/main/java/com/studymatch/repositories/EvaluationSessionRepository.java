@@ -53,4 +53,9 @@ public interface EvaluationSessionRepository extends JpaRepository<EvaluationSes
   List<Long> findBusyStudents(Assignment assignment, LocalDateTime startsAt, LocalDateTime endsAt,
       Collection<Long> numbers, Long except);
 
+  // a room's week, with the assignment and subject it shows
+  @Query("select s from EvaluationSession s join fetch s.assignment a join fetch a.subjectEdition e"
+      + " join fetch e.subject where s.room = :room and s.startsAt >= :from and s.startsAt < :to order by s.startsAt")
+  List<EvaluationSession> findOfRoomBetween(Room room, LocalDateTime from, LocalDateTime to);
+
 }

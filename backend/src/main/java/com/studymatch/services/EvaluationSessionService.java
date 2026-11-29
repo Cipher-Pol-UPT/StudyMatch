@@ -1,5 +1,6 @@
 package com.studymatch.services;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -29,6 +30,7 @@ import com.studymatch.dtos.PresentationPlanRequestDTO;
 import com.studymatch.dtos.PresentationSlotDTO;
 import com.studymatch.dtos.PresentationsRequestDTO;
 import com.studymatch.dtos.SessionRequestDTO;
+import com.studymatch.dtos.TimetableEvaluationDTO;
 import com.studymatch.enums.NotificationTarget;
 import com.studymatch.enums.NotificationType;
 import com.studymatch.exceptions.ErrorCode;
@@ -489,6 +491,15 @@ public class EvaluationSessionService {
             "startsAt", session.getStartsAt().toString(),
             "endsAt", session.getEndsAt().toString(),
             "room", session.getRoom().getCode()));
+  }
+
+  // a room's week for View a Timetable, without the students
+  @Transactional(readOnly = true)
+  public List<TimetableEvaluationDTO> weekOfRoom(Room room, LocalDate monday) {
+    return evaluationSessionRepository.findOfRoomBetween(room, monday.atStartOfDay(),
+        monday.plusWeeks(1).atStartOfDay()).stream()
+        .map(TimetableEvaluationDTO::from)
+        .toList();
   }
 
   private static AssignmentSessionsDTO toDTO(List<EvaluationSession> sessions, Map<Long, Enrolment> enrolments) {
