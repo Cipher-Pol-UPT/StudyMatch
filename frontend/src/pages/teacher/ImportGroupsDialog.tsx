@@ -46,14 +46,16 @@ export function ImportGroupsDialog({ open, editionId, assignmentId, name, hasDra
     URL.revokeObjectURL(link.href);
   }
 
-  // the warning above the file already asked, so published groups are replaced without a second question
+  // the warning above the file already asked, so published groups are replaced without a second question. The import
+  // saves the drafts, so it goes last: anything failing before it leaves the backend as the page shows it
   function readFile([file]: File[]) {
     if (!file) return;
     setInvalid(undefined);
     void feedback.submit(async () => {
       try {
-        const [data, assignment] = await Promise.all([importGroups(editionId, assignmentId, file, hasPublished), getAssignment(editionId, assignmentId)]);
+        const assignment = await getAssignment(editionId, assignmentId);
         if (!assignment.grouping) throw { code: 'ASSIGNMENT_NOT_GROUP_WORK' };
+        const data = await importGroups(editionId, assignmentId, file, hasPublished);
         setPreview({ data, rule: assignment.grouping });
       } catch (caught) {
         if (isBackendError(caught) && caught.code === 'GROUP_IMPORT_INVALID_ROWS') setInvalid(caught.params?.rows as ImportProblemData[]);
