@@ -22,7 +22,8 @@ export interface WeekTimetableProps {
   // the week's Monday, yyyy-mm-dd
   weekStart: string;
   items: TimetableItem[];
-  onWeekChange: (weekStart: string) => void;
+  // without it the grid is a weekly template: no week to move through and no dates, only the weekdays
+  onWeekChange?: (weekStart: string) => void;
   label: string;
   // shown above the grid when the week has nothing
   empty?: ReactNode;
@@ -79,7 +80,7 @@ export function WeekTimetable({ weekStart, items, onWeekChange, label, empty, lo
   const length = on(week[6]) ? 7 : on(week[5]) ? 6 : WEEKDAYS;
   const days = week.slice(0, length);
   const thisMonday = isoDay(mondayOf(new Date()));
-  const today = isoDay(new Date());
+  const today = onWeekChange ? isoDay(new Date()) : '';
 
   const shown = items.filter(item => days.some(day => item.start.startsWith(isoDay(day))));
   const from = Math.min(firstHour, ...shown.map(item => Math.floor(minutesOf(item.start) / 60)));
@@ -89,30 +90,31 @@ export function WeekTimetable({ weekStart, items, onWeekChange, label, empty, lo
 
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
   const dayNumber = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' });
-  const longDay = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  const longWeekday = new Intl.DateTimeFormat(locale, { weekday: 'long' });
+  const longDay = onWeekChange ? new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }) : longWeekday;
   const range = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
   const rangeLabel = `${dayNumber.format(days[0])} – ${range.format(days[days.length - 1])}`;
-  const move = (weeks: number) => onWeekChange(isoDay(addDays(monday, weeks * 7)));
+  const move = (weeks: number) => onWeekChange?.(isoDay(addDays(monday, weeks * 7)));
 
   return (
     <section className="sm-timetable" aria-label={label}>
-      <div className="sm-timetable__bar">
+      {onWeekChange && <div className="sm-timetable__bar">
         <span className="sm-timetable__range" aria-live="polite">{rangeLabel}</span>
         <div className="sm-timetable__nav">
           <IconButton icon={ChevronLeft} variant="ghost" size="sm" label={i18n.t('ui.previous_week')} onClick={() => move(-1)} />
-          <Button variant="secondary" size="sm" disabled={weekStart === thisMonday} onClick={() => onWeekChange(thisMonday)}>
+          <Button variant="secondary" size="sm" disabled={weekStart === thisMonday} onClick={() => onWeekChange?.(thisMonday)}>
             {i18n.t('ui.this_week')}
           </Button>
           <IconButton icon={ChevronRight} variant="ghost" size="sm" label={i18n.t('ui.next_week')} onClick={() => move(1)} />
         </div>
-      </div>
+      </div>}
       {shown.length === 0 && empty && <div className="sm-timetable__empty">{empty}</div>}
       <div className="sm-timetable__grid" style={{ '--sm-timetable-slots': slots, '--sm-timetable-days': days.length } as CSSProperties}>
         <span className="sm-timetable__corner" aria-hidden />
         {days.map((day, i) => (
           <span key={isoDay(day)} className={cx('sm-timetable__day', isoDay(day) === today && 'is-today')}
             style={{ gridColumn: i + 2 }} aria-hidden>
-            <b>{weekday.format(day)}</b> {dayNumber.format(day)}
+            <b>{(onWeekChange ? weekday : longWeekday).format(day)}</b> {onWeekChange && dayNumber.format(day)}
           </span>
         ))}
         {Array.from({ length: to - from }, (_, h) => (
