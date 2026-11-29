@@ -60,6 +60,23 @@ describe('subscribe to my calendar', () => {
     expect(within(subscribe).getByText('Apple Calendar')).toBeTruthy();
   });
 
+  it('stays open while the new link is on its way, so it is not lost', async () => {
+    // Arrange
+    let answer: (subscription: { subscribed: boolean; url: string }) => void = () => undefined;
+    vi.mocked(getCalendarSubscription).mockResolvedValue({ subscribed: false, url: null });
+    vi.mocked(newCalendarSubscription).mockReturnValue(new Promise(resolve => { answer = resolve; }));
+    const subscribe = await openDialog();
+    fireEvent.click(await within(subscribe).findByRole('button', { name: 'Make a link' }));
+
+    // Act
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(within(subscribe).getByRole('button', { name: 'Close' }));
+    answer({ subscribed: true, url: NEW });
+
+    // Assert
+    expect(await within(dialog()).findByLabelText('Your private link')).toHaveProperty('value', NEW);
+  });
+
   it('with a link already made, asks before a new one and then shows it', async () => {
     // Arrange
     vi.mocked(getCalendarSubscription).mockResolvedValue({ subscribed: true, url: null });

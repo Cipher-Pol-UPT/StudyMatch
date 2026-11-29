@@ -29,16 +29,18 @@ export interface SubscribeCalendarDialogProps {
 
 export function SubscribeCalendarDialog({ open, onClose }: SubscribeCalendarDialogProps) {
   const { t } = useTranslation();
+  // the new link only comes back once, so the dialog stays open until it does
+  const [busy, setBusy] = useState(false);
   return (
-    <Dialog open={open} onClose={onClose} size="sm" icon={CalendarArrowDown} title={t('calendarSubscription.title')}
+    <Dialog open={open} onClose={onClose} dismissible={!busy} size="sm" icon={CalendarArrowDown} title={t('calendarSubscription.title')}
       description={t('calendarSubscription.description')}>
       {/* asks again every time it opens, and a link shown before is gone */}
-      {open && <SubscribeCalendarContent onClose={onClose} />}
+      {open && <SubscribeCalendarContent onClose={onClose} onBusy={setBusy} />}
     </Dialog>
   );
 }
 
-function SubscribeCalendarContent({ onClose }: { onClose: () => void }) {
+function SubscribeCalendarContent({ onClose, onBusy }: { onClose: () => void; onBusy: (busy: boolean) => void }) {
   const { t } = useTranslation();
   const toast = useToast();
   const feedback = useFormFeedback();
@@ -48,7 +50,14 @@ function SubscribeCalendarContent({ onClose }: { onClose: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const subscription = made ?? loaded.data ?? null;
 
-  const newLink = () => feedback.submit(async () => setMade(await newCalendarSubscription()));
+  async function newLink() {
+    onBusy(true);
+    try {
+      await feedback.submit(async () => setMade(await newCalendarSubscription()));
+    } finally {
+      onBusy(false);
+    }
+  }
 
   async function copy(url: string) {
     try {
@@ -92,7 +101,7 @@ function SubscribeCalendarContent({ onClose }: { onClose: () => void }) {
       )}
 
       <div className="subscribe-calendar__actions">
-        <Button variant="secondary" onClick={onClose}>{t('ui.close')}</Button>
+        <Button variant="secondary" disabled={feedback.busy} onClick={onClose}>{t('ui.close')}</Button>
         {subscription && (
           subscription.subscribed
             ? <Button variant="outline" icon={RefreshCw} loading={feedback.busy} onClick={() => setConfirming(true)}>{t('calendarSubscription.newLink')}</Button>
