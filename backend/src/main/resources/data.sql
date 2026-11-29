@@ -419,13 +419,16 @@ ON CONFLICT (student_id, subject_edition_id) DO NOTHING;
 
 -- lessons: 4 weekly lessons per 2026 class, all already given (the weekday depends on the class)
 
-INSERT INTO lesson (class_section_id, starts_at)
-SELECT cs.id, TIMESTAMP '2026-09-21 09:00' + (cs.id % 5) * INTERVAL '1 day' + week * INTERVAL '7 days'
+INSERT INTO lesson (class_section_id, starts_at, attendance_registered)
+SELECT cs.id, TIMESTAMP '2026-09-21 09:00' + (cs.id % 5) * INTERVAL '1 day' + week * INTERVAL '7 days', true
 FROM class_section cs
 JOIN subject_edition e ON e.id = cs.subject_edition_id
 CROSS JOIN generate_series(0, 3) AS week
 WHERE e.academic_year = 2026
 ON CONFLICT (class_section_id, starts_at) DO NOTHING;
+
+-- a lesson without an end only exists because its attendance was saved, fixes DBs from before the column
+UPDATE lesson SET attendance_registered = true WHERE ends_at IS NULL AND NOT attendance_registered;
 
 -- absences: the student misses the first <lessons> lessons of that subject
 

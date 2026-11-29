@@ -47,6 +47,7 @@ import com.studymatch.dtos.GradeSheetDTO;
 import com.studymatch.dtos.GroupDTO;
 import com.studymatch.dtos.GroupGenerationDTO;
 import com.studymatch.dtos.GroupImportDTO;
+import com.studymatch.dtos.HeldLessonDTO;
 import com.studymatch.dtos.LessonOverlapDTO;
 import com.studymatch.dtos.MoveStudentRequestDTO;
 import com.studymatch.dtos.SectionTeacherRequestDTO;
@@ -498,6 +499,17 @@ public class SubjectEditionController {
     return ResponseEntity.ok(enrolmentService.getAttendanceSheet(id, classSection, startsAt));
   }
 
+  // attendance from the schedule: the lessons to pick from instead of typing the start
+  @GetMapping("{id}/attendance/lessons")
+  @PreAuthorize("hasRole('STAFF')")
+  @Operation(summary = "The class's lessons that already started, newest first: the published ones with their end "
+      + "and room, the extra ones without, and whether their attendance was registered")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.CLASS_SECTION_NOT_IN_SUBJECT_EDITION })
+  public ResponseEntity<List<HeldLessonDTO>> listHeldLessons(@PathVariable Long id,
+      @RequestParam String classSection) {
+    return ResponseEntity.ok(enrolmentService.listHeldLessons(id, classSection));
+  }
+
   // register attendance: PUT since saving the same lesson again replaces its record
   @PutMapping("{id}/attendance")
   @PreAuthorize("hasRole('STAFF')")
@@ -512,7 +524,8 @@ public class SubjectEditionController {
   // delete a lesson: same way of picking it as the sheet
   @DeleteMapping("{id}/attendance")
   @PreAuthorize("hasRole('STAFF')")
-  @Operation(summary = "Delete a lesson registered by mistake, with its absences, so it stops counting as held")
+  @Operation(summary = "Delete a lesson registered by mistake, with its absences, so it stops counting as held. "
+      + "A lesson of the published timetable stays, only its absences go and it shows as not registered")
   @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.SUBJECT_EDITION_NOT_CURRENT,
       ErrorCode.CLASS_SECTION_NOT_IN_SUBJECT_EDITION, ErrorCode.LESSON_IN_FUTURE })
   public ResponseEntity<Void> deleteLesson(@PathVariable Long id, @RequestParam String classSection,

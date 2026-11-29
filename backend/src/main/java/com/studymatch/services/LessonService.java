@@ -36,6 +36,12 @@ public class LessonService {
     return lessonRepository.findByClassSectionInAndStartsAtLessThanEqual(classSections, LocalDateTime.now());
   }
 
+  // attendance from the schedule (#351): what Staff picks from, newest first
+  public List<Lesson> listHeldLessons(ClassSection classSection) {
+    return lessonRepository.findByClassSectionAndStartsAtLessThanEqualOrderByStartsAtDesc(classSection,
+        LocalDateTime.now());
+  }
+
   // publishing a schedule (#347)
   public void createLessons(List<Lesson> lessons) {
     lessonRepository.saveAll(lessons);

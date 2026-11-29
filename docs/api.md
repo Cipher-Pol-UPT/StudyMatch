@@ -108,9 +108,10 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | PUT | `/subject-editions/{id}/assignments/{assignmentId}/sessions/{sessionId}` | Teacher of the edition | `{ date, start, end, roomId, studentNumbers }`, every student it has after the change, checked again like a new one. Who joins gets `EVALUATION_SESSION_SCHEDULED`, who leaves `EVALUATION_SESSION_CANCELLED`, and who stays `EVALUATION_SESSION_CHANGED` only when the time or room changed. Started is `SESSION_ALREADY_STARTED` |
 | PUT | `/subject-editions/{id}/assignments/{assignmentId}/sessions/students/{studentNumber}` | Teacher of the edition | `{ sessionId }`: move the student to that session, or give one to a student who had none, and get the whole list back. A session left empty is deleted. The student is told |
 | DELETE | `/subject-editions/{id}/assignments/{assignmentId}/sessions/{sessionId}` | Teacher of the edition | delete a session that hasn't started, 204. Its students get `EVALUATION_SESSION_CANCELLED` |
+| GET | `/subject-editions/{id}/attendance/lessons?classSection=` | Staff | the class's lessons that started, newest first, with `startsAt`, `endsAt` and `room` (null for an extra lesson) and `recorded` |
 | GET | `/subject-editions/{id}/attendance?classSection=&startsAt=` | Staff | one lesson's attendance sheet, with the saved record if there is one |
 | PUT | `/subject-editions/{id}/attendance` | Staff | register or correct a lesson's absences (current year only) |
-| DELETE | `/subject-editions/{id}/attendance?classSection=&startsAt=` | Staff | delete a lesson registered by mistake, with its absences (current year only) |
+| DELETE | `/subject-editions/{id}/attendance?classSection=&startsAt=` | Staff | delete a lesson registered by mistake, with its absences (current year only). A published lesson stays and only loses its absences |
 
 ## Tutors and StudyRooms
 

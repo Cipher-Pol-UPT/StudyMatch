@@ -39,6 +39,10 @@ public class Lesson {
   @JoinColumn(name = "room_id")
   private Room room;
 
+  // a published lesson exists before anyone takes its attendance, so existing isn't enough
+  @Column(name = "attendance_registered", nullable = false, columnDefinition = "boolean default false")
+  private boolean attendanceRegistered;
+
   protected Lesson() {
   }
 
@@ -71,6 +75,23 @@ public class Lesson {
 
   public Room getRoom() {
     return room;
+  }
+
+  // from the timetable (#347), an extra lesson has no end
+  public boolean isPublished() {
+    return endsAt != null;
+  }
+
+  public boolean isAttendanceRegistered() {
+    return attendanceRegistered;
+  }
+
+  public void registerAttendance() {
+    attendanceRegistered = true;
+  }
+
+  public void clearAttendance() {
+    attendanceRegistered = false;
   }
 
 }
