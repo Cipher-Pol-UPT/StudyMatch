@@ -67,7 +67,7 @@ export function warningsOf(group: EditableGroup, rule: GroupingData): GroupWarni
   if (size === 0) return warnings;
   if (size < rule.minSize) warnings.push({ code: 'TOO_SMALL', size, limit: rule.minSize });
   if (size > rule.maxSize) warnings.push({ code: 'TOO_BIG', size, limit: rule.maxSize });
-  const classes = [...new Set(group.members.map(member => member.classSection))].sort();
+  const classes = [...new Set(group.members.map(member => member.classSection))].sort((a, b) => a.localeCompare(b));
   if (rule.sameClass && classes.length > 1) warnings.push({ code: 'MIXED_CLASSES', classes });
   const names = new Map(group.members.map(member => [member.number, member.name]));
   for (const { firstStudent, secondStudent } of rule.separations) {
