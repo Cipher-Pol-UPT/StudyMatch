@@ -9,7 +9,7 @@ export const STAFF_SECTIONS: NavigationSection[] = [
   { key: 'statutes', path: '/student-statutes', icon: ShieldCheck },
   { key: 'attendance', path: '/attendance', icon: ClipboardList, ready: true },
   { key: 'subjects', path: '/subjects', icon: BookOpen },
-  { key: 'degrees', path: '/degrees', icon: GraduationCap },
+  { key: 'degrees', path: '/degrees', icon: GraduationCap, ready: true },
   { key: 'categories', path: '/categories', icon: Layers, ready: true },
   { key: 'rooms', path: '/rooms', icon: DoorOpen, ready: true },
   { key: 'academicYear', path: '/academic-year', icon: CalendarDays, ready: true },
