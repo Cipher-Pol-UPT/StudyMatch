@@ -9,6 +9,7 @@ import { StudentArea } from '../src/pages/student/StudentArea';
 import type { CurrentUser } from '../src/types/currentUser';
 
 vi.mock('../src/api/auth', () => ({ logout: vi.fn(async () => undefined) }));
+vi.mock('../src/api/calendar', () => ({ getCalendarEvents: vi.fn(async () => []) }));
 vi.mock('../src/api/students', () => ({
   getMyProfile: vi.fn(async () => ({
     number: 45123, name: 'Ana Silva', banner: null, pfp: null, aboutMe: null, skills: [], interests: [],
@@ -151,10 +152,12 @@ describe('StudentArea', () => {
     expect(screen.queryByText(/Student no\./)).toBeNull();
   });
 
-  it('always shows this week, and says where tasks will come from while there are none', () => {
+  it('keeps the empty week visible and opens the calendar from See all', async () => {
     renderArea();
     expect(screen.getByRole('heading', { name: 'This week' })).toBeTruthy();
     expect(screen.getAllByRole('columnheader')).toHaveLength(7);
-    expect(screen.getByText('Deadlines and StudyRooms will show up here.')).toBeTruthy();
+    expect(await screen.findByText('Nothing scheduled this week.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: 'See all' }));
+    expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeTruthy();
   });
 });

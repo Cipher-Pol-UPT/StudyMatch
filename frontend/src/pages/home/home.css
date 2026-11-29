@@ -7,6 +7,7 @@
 .home__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sm-s4); align-items: start; }
 .home__cards:empty { display: none; }
 .home__hint { margin: var(--sm-s3) 0 0; font-size: 14px; color: var(--sm-text-2); }
+.home__agenda-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--sm-s3); }
 
 /* Home cards: the link always sits at the bottom left */
 .home-card { display: grid; gap: var(--sm-s4); justify-items: start; }
@@ -56,6 +57,9 @@ button.home-task:hover { background: var(--sm-fill); }
 .home-task__bar { flex: none; width: 4px; height: 12px; border-radius: 2px; }
 .home-task__label { overflow: hidden; text-overflow: ellipsis; }
 .home-task--more { color: var(--sm-text-2); }
+.home__calendar-page .home-cal__table { min-width: 600px; }
+.home__calendar-page .home-task { white-space: normal; }
+.home__calendar-page .home-task__label { overflow-wrap: anywhere; }
 
 @media (max-width: 600px) {
   .home { gap: var(--sm-s6); }

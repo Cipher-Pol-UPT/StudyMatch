@@ -767,8 +767,20 @@
       "newRoom": "New StudyRoom"
     },
     "thisWeek": "This week",
-    "noTasksBody": "Deadlines and StudyRooms will show up here.",
+    "noTasksBody": "Nothing scheduled this week.",
     "calendar": {
+      "pageTitle": "Calendar",
+      "seeAll": "See all",
+      "loading": "Loading calendar events…",
+      "loadFailed": "Could not load calendar events.",
+      "allDay": "All day",
+      "event": "{{title}} · {{type}} · {{when}}",
+      "types": {
+        "LESSON": "Lesson",
+        "ASSIGNMENT": "Assignment",
+        "EVALUATION_SESSION": "Evaluation session",
+        "STUDY_ROOM": "StudyRoom"
+      },
       "label": "Task calendar",
       "previousWeek": "Previous week",
       "nextWeek": "Next week",
