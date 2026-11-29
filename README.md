@@ -193,6 +193,21 @@ Everything has a default that matches `docker-compose.yml`, so nothing needs to 
 | `GOOGLE_CLIENT_SECRET` | empty | its secret |
 | `GOOGLE_REFRESH_TOKEN` | empty | refresh token of the StudyMatch Google account the Meet links are made on |
 
+By default every email goes to Mailpit, so nobody outside your machine gets one. To send real ones, use the StudyMatch Gmail account: turn on 2-Step Verification, create an app password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) and put both in `backend/.env`, which git ignores:
+
+```bash
+MAIL_USERNAME=your-account@gmail.com
+MAIL_PASSWORD=your-app-password
+```
+
+Then run the backend with the `gmail` profile. It sets the other `MAIL_*` variables for Gmail and sends from that same address, because Gmail won't send from any other:
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=gmail
+```
+
+The app password is a full login to the account, so never commit it. The tests never send real email, so CI doesn't need it.
+
 Without the three Google variables everything works, but tutors have to paste their own Meet link. To set them up:
 
 1. In a Google Cloud project, enable the Google Meet REST API and create an OAuth client of type "Web application" with `https://developers.google.com/oauthplayground` as a redirect URI.
