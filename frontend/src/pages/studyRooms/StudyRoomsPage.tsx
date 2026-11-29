@@ -38,6 +38,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [detail, setDetail] = useState<StudyRoomDetailData | null>(null);
   const [ratingRevision, setRatingRevision] = useState(0);
+  const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<Date | null>(null);
   // a joined room waiting for Leave to be confirmed, and the room a join clashed with (#44)
   const [leaving, setLeaving] = useState<StudyRoomData | null>(null);
@@ -312,6 +313,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
       </header>
 
       <TutorRatings now={now} notificationRoom={ratingRoom} onCloseNotification={onCloseRatingLink}
+        onRatingDialogChange={setRatingDialogOpen}
         onRated={() => setRatingRevision(revision => revision + 1)} />
 
       <Dialog open={creating} onClose={() => setCreating(false)} title={t('rooms.newRoom')} description={t('rooms.newRoomDescription')} size="lg">
@@ -360,7 +362,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
         />
       )}
 
-      <Dialog open={view === 'calendar' && !!selectedRoom && !ratingRoom} onClose={() => openRoom(null)} title={t('studyRooms.selectedRoom')} className="study-rooms-dialog">
+      <Dialog open={view === 'calendar' && !!selectedRoom && !ratingDialogOpen} onClose={() => openRoom(null)} title={t('studyRooms.selectedRoom')} className="study-rooms-dialog">
         {selectedRoom && (
           preview(detail ?? selectedRoom, { rating: detail?.tutorAverageRating, ratingCount: detail?.tutorRatingCount, actions: manage(selectedRoom) })
         )}

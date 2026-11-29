@@ -1,5 +1,5 @@
 import { Star } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isBackendError } from '../../api/errors';
 import { getPendingTutorRatings, rateTutor, type PendingTutorRating } from '../../api/tutorRatings';
@@ -14,10 +14,11 @@ interface TutorRatingsProps {
   now: number;
   notificationRoom?: string | null;
   onCloseNotification?: () => void;
+  onRatingDialogChange?: (open: boolean) => void;
   onRated: () => void;
 }
 
-export function TutorRatings({ now, notificationRoom, onCloseNotification, onRated }: TutorRatingsProps) {
+export function TutorRatings({ now, notificationRoom, onCloseNotification, onRatingDialogChange, onRated }: TutorRatingsProps) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const ratings = useRemoteData(`pending-ratings:${notificationRoom ?? ''}`, getPendingTutorRatings);
@@ -26,6 +27,10 @@ export function TutorRatings({ now, notificationRoom, onCloseNotification, onRat
   const pending = ratings.data?.filter(room => !removed.has(room.roomId) && new Date(room.closesAt).getTime() >= now) ?? [];
   const room = selected ?? pending.find(item => String(item.roomId) === notificationRoom);
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+
+  useEffect(() => {
+    onRatingDialogChange?.(!!room);
+  }, [room, onRatingDialogChange]);
 
   function close() {
     setSelected(null);

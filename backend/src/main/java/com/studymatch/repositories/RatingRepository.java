@@ -38,7 +38,8 @@ public interface RatingRepository extends JpaRepository<Rating, Long> {
         AND NOT EXISTS (SELECT r.id FROM Rating r WHERE r.participation = p)
       ORDER BY room.endsAt, room.id
       """)
-  List<PendingTutorRatingDTO> findPendingRatings(Long studentNumber, LocalDateTime cutoff, LocalDateTime now);
+  List<PendingTutorRatingDTO> findPendingRatings(@Param("studentNumber") Long studentNumber,
+      @Param("cutoff") LocalDateTime cutoff, @Param("now") LocalDateTime now);
 
   List<Rating> findByParticipation_StudyRoom_TutorRole_Student_NumberOrderByRatedAtDesc(Long tutorNumber);
 

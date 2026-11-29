@@ -2,6 +2,7 @@ package com.studymatch.controllers;
 
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,8 +30,8 @@ public class RatingController {
   @GetMapping("pending")
   @PreAuthorize("hasRole('STUDENT')")
   @Operation(summary = "The StudyRooms you attended and can still rate, earliest deadline first")
-  public List<PendingTutorRatingDTO> listPending(Authentication authentication) {
+  public ResponseEntity<List<PendingTutorRatingDTO>> listPending(Authentication authentication) {
     Long studentNumber = userService.getByInstitutionalEmail(authentication.getName()).getNumber();
-    return ratingService.listPendingRatings(studentNumber);
+    return ResponseEntity.ok(ratingService.listPendingRatings(studentNumber));
   }
 }
