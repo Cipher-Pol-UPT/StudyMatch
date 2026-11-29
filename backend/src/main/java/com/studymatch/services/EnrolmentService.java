@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.studymatch.dtos.AttendanceRequestDTO;
 import com.studymatch.dtos.AttendanceSheetDTO;
+import com.studymatch.dtos.HeldLessonDTO;
 import com.studymatch.dtos.CategoryLevelDTO;
 import com.studymatch.dtos.ClassmateDTO;
 import com.studymatch.dtos.EditionStudentDTO;
@@ -234,6 +235,14 @@ public class EnrolmentService {
     return attendanceSheet(classSection, start, lessonService.findLesson(classSection, start));
   }
 
+  // attendance from the schedule (#351): the class's lessons that started, published and extra ones
+  @Transactional(readOnly = true)
+  public List<HeldLessonDTO> listHeldLessons(Long subjectEditionId, String classSectionCode) {
+    ClassSection classSection = subjectEditionService.getEdition(subjectEditionId)
+        .getClassSection(classSectionCode.trim());
+    return lessonService.listHeldLessons(classSection).stream().map(HeldLessonDTO::from).toList();
+  }
+
   // register attendance: the first record and a correction are the same call
   @Transactional
   public AttendanceSheetDTO registerAttendance(Long subjectEditionId, AttendanceRequestDTO request) {
@@ -255,7 +264,9 @@ public class EnrolmentService {
       absent.put(enrolment, student.justified());
     }
 
+    // a published lesson is reused here, an extra one is created without a room
     Lesson lesson = lessonService.getOrCreateLesson(classSection, start);
+    lesson.registerAttendance();
     absenceService.registerAbsences(lesson, enrolments, absent);
     return attendanceSheet(classSection, start, Optional.of(lesson));
   }
@@ -267,7 +278,12 @@ public class EnrolmentService {
         .getClassSection(classSectionCode.trim());
     Lesson lesson = lessonService.getLesson(classSection, lessonService.lessonStart(startsAt));
     absenceService.deleteAbsences(lesson);
-    lessonService.deleteLesson(lesson);
+    // a published lesson is part of the timetable, only its record goes
+    if (lesson.isPublished()) {
+      lesson.clearAttendance();
+    } else {
+      lessonService.deleteLesson(lesson);
+    }
   }
 
   private AttendanceSheetDTO attendanceSheet(ClassSection classSection, LocalDateTime startsAt,
@@ -278,7 +294,8 @@ public class EnrolmentService {
         .map(enrolment -> AttendanceSheetDTO.Row.from(enrolment, absences.get(enrolment),
             attendanceUnlessStatute(enrolment)))
         .toList();
-    return new AttendanceSheetDTO(classSection.getCode(), startsAt, lesson.isPresent(), rows);
+    return new AttendanceSheetDTO(classSection.getCode(), startsAt,
+        lesson.map(Lesson::isAttendanceRegistered).orElse(false), rows);
   }
 
   // by name like the other lists
