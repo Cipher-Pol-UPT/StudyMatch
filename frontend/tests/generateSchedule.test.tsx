@@ -15,6 +15,7 @@ vi.mock('../src/api/schedules', () => ({
   getGeneration: vi.fn(),
   getLatestGeneration: vi.fn(),
   getSchedule: vi.fn(),
+  publishSchedule: vi.fn(),
 }));
 
 const YEAR = { startYear: 2026, semesters: { semester1Start: '2026-09-14', semester1End: '2027-01-30', semester2Start: '2099-02-15', semester2End: '2099-06-30' } };

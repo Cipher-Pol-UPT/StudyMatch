@@ -77,6 +77,20 @@
     "loadFailed": "Could not load StudyRooms to rate.",
     "unavailable": "This StudyRoom is no longer available to rate."
   },
+  "tutorApplications": {
+    "noSubjects": "You don't teach any subjects this academic year.",
+    "empty": "No pending tutor applications",
+    "motivation": "Motivation",
+    "previousRatings": "Previous tutor ratings",
+    "noRatings": "No previous ratings",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectTitle": "Reject tutor application?",
+    "rejectDescription": "{{name}} can apply again while eligible. If you give a reason, the student will receive it.",
+    "reason": "Reason (optional)",
+    "approved": "Tutor application approved.",
+    "rejected": "Tutor application rejected."
+  },
   "directory": {
     "number": "Number",
     "name": "Name",
@@ -320,6 +334,42 @@
     "noDegrees": "No degree programmes yet",
     "noDegreesBody": "Register the first one so students can be registered in it."
   },
+  "subjects": {
+    "intro": "Register a subject and its first edition.",
+    "newSubject": "New subject",
+    "newSubjectDescription": "Creates the subject and its first edition. The current academic year is selected by default.",
+    "registerSubject": "Register subject",
+    "subjectRegistered": "Subject {{name}} registered.",
+    "noSubjects": "No subjects yet",
+    "noSubjectsBody": "Register the first one so it can be chosen for study rooms and editions.",
+    "code": "Code",
+    "ects": "ECTS",
+    "category": "Category",
+    "chooseCategory": "Choose a category",
+    "degrees": "Degrees",
+    "degreesHint": "At least one. Each with its own year and semester.",
+    "addDegree": "Add degree",
+    "removeDegree": "Remove degree {{number}}",
+    "degree": "Degree",
+    "chooseDegree": "Choose a degree",
+    "year": "Year",
+    "yearOption": "Year {{year}}",
+    "semester": "Semester",
+    "firstSemester": "1st",
+    "secondSemester": "2nd",
+    "academicYear": "Academic year",
+    "classes": "Classes",
+    "classesPlaceholder": "Add a class",
+    "teachersHint": "Teachers · at least one",
+    "noTeachers": "No teachers are registered yet. A subject needs at least one teacher.",
+    "loadFailed": "The form couldn't load its data. Check your connection and try again.",
+    "addTeacher": "Add a teacher",
+    "chooseTeacher": "Choose a teacher",
+    "removeTeacher": "Remove {{name}}",
+    "codeExistsTitle": "{{code}} is already registered",
+    "codeExistsBody": "{{name}} exists. You can add an edition for this year instead.",
+    "createEdition": "Create the {{year}} edition"
+  },
   "rooms": {
     "title": "StudyRooms",
     "join": "Join",
@@ -412,7 +462,12 @@
     "studentSets": "Student set",
     "studentSet": "{{degree}} · year {{curricularYear}} · {{classSection}}",
     "noTeacher": "No teacher",
-    "weekOf": "Week of {{name}}"
+    "weekOf": "Week of {{name}}",
+    "publish": "Publish",
+    "publishTitle": "Publish this timetable?",
+    "publishBody": "The semester's lessons are created from it, and the teachers and students are notified.",
+    "publishReplaceBody": "It replaces the published timetable. Only upcoming lessons without attendance change, and the teachers and students of the classes that moved are notified.",
+    "published": "Timetable published."
   },
   "tutoring": {
     "heading": "Become a tutor",
@@ -1432,6 +1487,31 @@
     "none": "No sessions yet",
     "noneBody": "Add one with its date, time, rooms and students."
   },
+  "presentations": {
+    "generate": "Generate presentations",
+    "periods": "Periods",
+    "periodsHint": "Each period is cut into slots of the length below, one group per slot, in group number order.",
+    "addPeriod": "Add period",
+    "removePeriod": "Remove period {{number}}",
+    "room": "Room",
+    "pickRoom": "Pick a room",
+    "minutes": "Minutes per group",
+    "preview": "Preview",
+    "slots": "Presentation slots",
+    "reorderHint": "Drag a group to another slot, or swap two, to change the order.",
+    "swapWith": "Swap with",
+    "swapWithOf": "Swap group {{number}} with another group",
+    "leftOver_one": "{{count}} group doesn't fit in these periods: group {{groups}}. Add another period or shorten the slots.",
+    "leftOver_other": "{{count}} groups don't fit in these periods: groups {{groups}}. Add another period or shorten the slots.",
+    "skipped_one": "{{count}} slot was skipped because something else is in the room then.",
+    "skipped_other": "{{count}} slots were skipped because something else is in the room then.",
+    "nothingLeft": "Every group already has a session.",
+    "back": "Back",
+    "save_one": "Save {{count}} session",
+    "save_other": "Save {{count}} sessions",
+    "saved_one": "{{count}} presentation saved. Its students are told.",
+    "saved_other": "{{count}} presentations saved. Their students are told."
+  },
   "editGroups": {
     "edit": "Edit groups",
     "intro": "Move students between groups, add or remove a group. Nothing changes until you save, and shared languages are checked again then.",
@@ -1847,6 +1927,14 @@
       "CLASS_MOVE_REJECTED": {
         "title": "{{subject}} stays where it is",
         "body": "Staff kept class {{classSection}} of {{subject}} on {{day}} at {{start}}."
+      },
+      "ATTENDANCE_WARNING": {
+        "title": "Your attendance in {{subject}} is low",
+        "body": "You've attended {{attendance}}% of the lessons in {{subject}}. The minimum is {{minimum}}%."
+      },
+      "ATTENDANCE_BELOW_MINIMUM": {
+        "title": "Your attendance in {{subject}} is below the minimum",
+        "body": "You've attended {{attendance}}% of the lessons in {{subject}}, below the minimum of {{minimum}}%."
       }
     }
   },

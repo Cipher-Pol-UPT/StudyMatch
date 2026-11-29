@@ -1,4 +1,6 @@
-import type { AssignmentSessionsData, EvaluationSessionData, LessonOverlapData, SessionRequest } from '../types/sessions';
+import type {
+  AssignmentSessionsData, EvaluationSessionData, LessonOverlapData, PresentationPlanData, PresentationPlanRequest, PresentationsRequest, SessionRequest,
+} from '../types/sessions';
 import { request } from './client';
 
 const sessionsOf = (editionId: number, assignmentId: number) => `/subject-editions/${editionId}/assignments/${assignmentId}/sessions`;
@@ -15,3 +17,9 @@ export const createSessions = (editionId: number, assignmentId: number, session:
 // to another session, or a first one for a student without; answers every session again
 export const moveToSession = (editionId: number, assignmentId: number, studentNumber: number, sessionId: number) =>
   request<AssignmentSessionsData>('PUT', `${sessionsOf(editionId, assignmentId)}/students/${studentNumber}`, { sessionId });
+// generate presentations (#355): the preview, a slot per group in number order; nothing is saved
+export const planPresentations = (editionId: number, assignmentId: number, plan: PresentationPlanRequest) =>
+  request<PresentationPlanData>('POST', `${sessionsOf(editionId, assignmentId)}/presentations/plan`, plan);
+// a session per slot as the teacher left them; one that fails saves none
+export const createPresentations = (editionId: number, assignmentId: number, presentations: PresentationsRequest) =>
+  request<EvaluationSessionData[]>('POST', `${sessionsOf(editionId, assignmentId)}/presentations`, presentations);

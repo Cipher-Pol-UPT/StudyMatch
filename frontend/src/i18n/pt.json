@@ -77,6 +77,20 @@
     "loadFailed": "Não foi possível carregar as StudyRooms por avaliar.",
     "unavailable": "Esta StudyRoom já não está disponível para avaliação."
   },
+  "tutorApplications": {
+    "noSubjects": "Não leciona nenhuma unidade curricular neste ano letivo.",
+    "empty": "Não há candidaturas a tutor pendentes",
+    "motivation": "Motivação",
+    "previousRatings": "Avaliações anteriores como tutor",
+    "noRatings": "Sem avaliações anteriores",
+    "approve": "Aprovar",
+    "reject": "Rejeitar",
+    "rejectTitle": "Rejeitar candidatura a tutor?",
+    "rejectDescription": "{{name}} pode voltar a candidatar-se enquanto reunir os requisitos. Se indicar um motivo, este será enviado ao estudante.",
+    "reason": "Motivo (opcional)",
+    "approved": "Candidatura a tutor aprovada.",
+    "rejected": "Candidatura a tutor rejeitada."
+  },
   "directory": {
     "number": "Número",
     "name": "Nome",
@@ -320,6 +334,42 @@
     "noDegrees": "Ainda não existem cursos",
     "noDegreesBody": "Registe o primeiro para poder inscrever estudantes nele."
   },
+  "subjects": {
+    "intro": "Registe uma unidade curricular e a sua primeira edição.",
+    "newSubject": "Nova unidade curricular",
+    "newSubjectDescription": "Cria a unidade curricular e a sua primeira edição. O ano letivo atual está selecionado por predefinição.",
+    "registerSubject": "Registar unidade curricular",
+    "subjectRegistered": "Unidade curricular {{name}} registada.",
+    "noSubjects": "Ainda não existem unidades curriculares",
+    "noSubjectsBody": "Registe a primeira para a poder escolher nas salas de estudo e edições.",
+    "code": "Código",
+    "ects": "ECTS",
+    "category": "Categoria",
+    "chooseCategory": "Escolha uma categoria",
+    "degrees": "Cursos",
+    "degreesHint": "Pelo menos um. Cada um com o seu ano e semestre.",
+    "addDegree": "Adicionar curso",
+    "removeDegree": "Remover curso {{number}}",
+    "degree": "Curso",
+    "chooseDegree": "Escolha um curso",
+    "year": "Ano",
+    "yearOption": "{{year}}.º ano",
+    "semester": "Semestre",
+    "firstSemester": "1.º",
+    "secondSemester": "2.º",
+    "academicYear": "Ano letivo",
+    "classes": "Turmas",
+    "classesPlaceholder": "Adicionar uma turma",
+    "teachersHint": "Docentes · pelo menos um",
+    "noTeachers": "Ainda não há docentes registados. Uma unidade curricular precisa de pelo menos um docente.",
+    "loadFailed": "O formulário não conseguiu carregar os dados. Verifique a ligação e tente novamente.",
+    "addTeacher": "Adicionar docente",
+    "chooseTeacher": "Escolha um docente",
+    "removeTeacher": "Remover {{name}}",
+    "codeExistsTitle": "{{code}} já está registado",
+    "codeExistsBody": "{{name}} já existe. Pode adicionar uma edição para este ano.",
+    "createEdition": "Criar a edição de {{year}}"
+  },
   "rooms": {
     "title": "Salas de estudo",
     "join": "Participar",
@@ -412,7 +462,12 @@
     "studentSets": "Grupo de estudantes",
     "studentSet": "{{degree}} · {{curricularYear}}.º ano · {{classSection}}",
     "noTeacher": "Sem docente",
-    "weekOf": "Semana de {{name}}"
+    "weekOf": "Semana de {{name}}",
+    "publish": "Publicar",
+    "publishTitle": "Publicar este horário?",
+    "publishBody": "As aulas do semestre são criadas a partir dele e os docentes e estudantes são notificados.",
+    "publishReplaceBody": "Substitui o horário publicado. Só mudam as próximas aulas sem presenças, e os docentes e estudantes das turmas que mudaram são notificados.",
+    "published": "Horário publicado."
   },
   "tutoring": {
     "heading": "Ser tutor",
@@ -1432,6 +1487,31 @@
     "none": "Ainda sem sessões",
     "noneBody": "Adicione uma com a data, a hora, as salas e os estudantes."
   },
+  "presentations": {
+    "generate": "Gerar apresentações",
+    "periods": "Períodos",
+    "periodsHint": "Cada período é dividido em vagas com a duração abaixo, um grupo por vaga, pela ordem dos números dos grupos.",
+    "addPeriod": "Adicionar período",
+    "removePeriod": "Remover o período {{number}}",
+    "room": "Sala",
+    "pickRoom": "Escolha uma sala",
+    "minutes": "Minutos por grupo",
+    "preview": "Pré-visualizar",
+    "slots": "Vagas das apresentações",
+    "reorderHint": "Arraste um grupo para outra vaga, ou troque dois, para mudar a ordem.",
+    "swapWith": "Trocar com",
+    "swapWithOf": "Trocar o grupo {{number}} com outro grupo",
+    "leftOver_one": "{{count}} grupo não cabe nestes períodos: grupo {{groups}}. Adicione outro período ou encurte as vagas.",
+    "leftOver_other": "{{count}} grupos não cabem nestes períodos: grupos {{groups}}. Adicione outro período ou encurte as vagas.",
+    "skipped_one": "{{count}} vaga foi ignorada porque a sala está ocupada nessa altura.",
+    "skipped_other": "{{count}} vagas foram ignoradas porque a sala está ocupada nessas alturas.",
+    "nothingLeft": "Todos os grupos já têm uma sessão.",
+    "back": "Voltar",
+    "save_one": "Guardar {{count}} sessão",
+    "save_other": "Guardar {{count}} sessões",
+    "saved_one": "{{count}} apresentação guardada. Os estudantes são notificados.",
+    "saved_other": "{{count}} apresentações guardadas. Os estudantes são notificados."
+  },
   "editGroups": {
     "edit": "Editar grupos",
     "intro": "Mova estudantes entre grupos, adicione ou remova um grupo. Nada muda até guardar, e as línguas em comum são verificadas de novo nessa altura.",
@@ -1847,6 +1927,14 @@
       "CLASS_MOVE_REJECTED": {
         "title": "{{subject}} mantém o horário",
         "body": "Um funcionário manteve a turma {{classSection}} de {{subject}} à {{day}} às {{start}}."
+      },
+      "ATTENDANCE_WARNING": {
+        "title": "A sua assiduidade em {{subject}} está baixa",
+        "body": "Assistiu a {{attendance}}% das aulas de {{subject}}. O mínimo é {{minimum}}%."
+      },
+      "ATTENDANCE_BELOW_MINIMUM": {
+        "title": "A sua assiduidade em {{subject}} está abaixo do mínimo",
+        "body": "Assistiu a {{attendance}}% das aulas de {{subject}}, abaixo do mínimo de {{minimum}}%."
       }
     }
   },
