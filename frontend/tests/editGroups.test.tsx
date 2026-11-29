@@ -106,6 +106,21 @@ describe('edit groups, the rules', () => {
     ]);
     expect(warningsOf(mixed, { ...rule, sameClass: false })).toEqual([{ code: 'NO_SHARED_LANGUAGE' }]);
   });
+
+  it('a pair to keep apart with a blocked student in it does not warn, like on the backend', () => {
+    // Arrange
+    const zoe = member(50005, 'Test Zoe', 'T1', true);
+    const together = { key: 'g', id: 1, sharedLanguages: ['ENGLISH' as const], members: [ana, zoe, rui] };
+    const apart = { ...rule, separations: [{ firstStudent: ana.number, secondStudent: zoe.number }, { firstStudent: zoe.number, secondStudent: rui.number }] };
+
+    // Act
+    const warnings = warningsOf(together, apart);
+
+    // Assert
+    expect(warnings).toEqual([]);
+    expect(warningsOf(together, { ...rule, separations: [{ firstStudent: ana.number, secondStudent: rui.number }] }))
+      .toEqual([{ code: 'KEEP_APART', first: 'Test Ana', second: 'Test Rui' }]);
+  });
 });
 
 const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1'] };

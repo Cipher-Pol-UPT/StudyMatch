@@ -69,11 +69,12 @@ export function warningsOf(group: EditableGroup, rule: GroupingData): GroupWarni
   if (size > rule.maxSize) warnings.push({ code: 'TOO_BIG', size, limit: rule.maxSize });
   const classes = [...new Set(group.members.map(member => member.classSection))].sort((a, b) => a.localeCompare(b));
   if (rule.sameClass && classes.length > 1) warnings.push({ code: 'MIXED_CLASSES', classes });
-  const names = new Map(group.members.map(member => [member.number, member.name]));
+  const members = new Map(group.members.map(member => [member.number, member]));
   for (const { firstStudent, secondStudent } of rule.separations) {
-    const first = names.get(firstStudent);
-    const second = names.get(secondStudent);
-    if (first && second) warnings.push({ code: 'KEEP_APART', first, second });
+    const first = members.get(firstStudent);
+    const second = members.get(secondStudent);
+    // a pair with a blocked student no longer matters, the backend drops it too
+    if (first && second && !first.blocked && !second.blocked) warnings.push({ code: 'KEEP_APART', first: first.name, second: second.name });
   }
   if (group.sharedLanguages?.length === 0) warnings.push({ code: 'NO_SHARED_LANGUAGE' });
   return warnings;
