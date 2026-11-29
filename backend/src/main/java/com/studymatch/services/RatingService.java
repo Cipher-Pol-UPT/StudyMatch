@@ -1,5 +1,6 @@
 package com.studymatch.services;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.OptionalDouble;
 
@@ -8,6 +9,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.studymatch.dtos.PendingTutorRatingDTO;
 import com.studymatch.dtos.RateTutorRequestDTO;
 import com.studymatch.dtos.RatingDTO;
 import com.studymatch.enums.Achievement.SubjectRating;
@@ -31,6 +33,12 @@ public class RatingService {
     this.ratingRepository = ratingRepository;
     this.participationService = participationService;
     this.eventPublisher = eventPublisher;
+  }
+
+  @Transactional(readOnly = true)
+  public List<PendingTutorRatingDTO> listPendingRatings(Long studentNumber) {
+    LocalDateTime now = LocalDateTime.now();
+    return ratingRepository.findPendingRatings(studentNumber, now.minusDays(Rating.RATING_WINDOW_DAYS), now);
   }
 
   // the model checks the attendance was confirmed and it's within 7 days of the end

@@ -79,7 +79,8 @@ export function itemOf(notification: NotificationData, t: TFunction, language: s
 // groups, where the student's groups go; a teacher's tutor application opens their applications
 export function pathOf(notification: NotificationData, role: Role): string | null {
   switch (notification.target) {
-    case 'STUDYROOM': return '/study-rooms';
+    case 'STUDYROOM': return role === 'STUDENT' && notification.type === 'STUDYROOM_RATING_OPEN' && notification.targetId !== null
+      ? `/study-rooms?rate=${notification.targetId}` : '/study-rooms';
     case 'ASSIGNMENT': return '/groups';
     case 'TUTOR_APPLICATION': {
       if (role !== 'TEACHER') return '/study-rooms';

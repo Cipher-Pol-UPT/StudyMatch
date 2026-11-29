@@ -215,6 +215,8 @@ On the Sessions page, Generate presentations sits next to Add session when the a
 
 ## Tutors and StudyRooms
 
+The StudyRooms page shows a **Rate tutor** banner for each room returned by `GET /ratings/pending` (#60). A rating notification opens that room's dialog from the same list. Choose 1 to 5 stars and optionally add a public comment. **Not now** closes the dialog and leaves the banner until the rating window ends. A successful rating removes the banner and refreshes the open room details. If the backend says attendance is unconfirmed, the window has closed, or the room has already been rated, the page shows a toast and removes the stale banner.
+
 In the teacher area, **Tutor applications** lists pending applications for subjects the teacher teaches in the current academic year (#80). A new application notification opens the page with the relevant subject selected. Each card shows the applicant's final grade, class position, motivation, and previous tutor ratings.
 
 **Approve** records the decision immediately. **Reject** opens a confirmation dialog with an optional reason of up to 500 characters. The student receives the reason if the teacher provides one. Both decisions show a toast and remove the card. If another teacher has already decided the application, the page shows a warning and removes the stale card.
