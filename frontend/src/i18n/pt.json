@@ -1609,6 +1609,23 @@
     "semester2Start": "Início do semestre 2",
     "semester2End": "Fim do semestre 2"
   },
+  "startYear": {
+    "title": "Próximo ano letivo",
+    "body": "Iniciar {{year}} termina {{current}} como ano atual.",
+    "first": "{{year}} vai ser o primeiro ano letivo.",
+    "start": "Iniciar {{year}}",
+    "hint": "Defina as datas dos semestres, todas entre {{from}} e {{to}}.",
+    "cantUndo": "Isto não pode ser desfeito",
+    "whatHappens": "{{year}} passa a ser o ano atual e todos os estudantes têm de voltar a fazer o teste de personalidade antes de usar o StudyMatch.",
+    "unfinished_one": "{{count}} inscrição sem nota final",
+    "unfinished_other": "{{count}} inscrições sem nota final",
+    "unfinishedHint": "Ficam em {{current}} tal como estão. Pode iniciar o ano na mesma.",
+    "allFinished": "Todas as inscrições de {{current}} têm nota final.",
+    "student": "Estudante",
+    "subject": "Unidade curricular",
+    "classSection": "Turma",
+    "started": "{{year}} iniciado. Os estudantes voltam a fazer o teste de personalidade quando entrarem."
+  },
   "campusRooms": {
     "intro": "As salas da universidade por edifício e piso, com o tipo, a capacidade e o lugar no piso.",
     "new": "Nova sala",
