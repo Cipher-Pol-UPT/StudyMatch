@@ -5,29 +5,34 @@ import { Avatar, Banner, Card, StatusPill } from '../../studymatch-ui';
 import type { GroupMemberData, GroupStatus } from '../../types/groups';
 import './groupCard.css';
 
-interface GroupCardProps {
+interface GroupCardProps<M extends GroupMemberData> {
   number: number;
-  members: GroupMemberData[];
+  members: M[];
   status?: GroupStatus;
   // why it was formed, under the members
   explanation?: ReactNode;
   // something the teacher should look at, above the members
   warning?: ReactNode;
+  // editing (#62): buttons next to the status, and one per member
+  actions?: ReactNode;
+  memberAction?: (member: M) => ReactNode;
 }
 
 // one group: shared by generate, view, edit and import groups
-export function GroupCard({ number, members, status, explanation, warning }: GroupCardProps) {
+export function GroupCard<M extends GroupMemberData>({ number, members, status, explanation, warning, actions, memberAction }: GroupCardProps<M>) {
   const { t } = useTranslation();
+  const pill = status && <StatusPill size="sm" tone={status === 'DRAFT' ? 'warning' : 'success'}>{t(`groupStatuses.${status}`)}</StatusPill>;
   return (
     <Card title={t('groups.groupNumber', { number })} description={t('groups.size', { count: members.length })}
-      action={status && <StatusPill size="sm" tone={status === 'DRAFT' ? 'warning' : 'success'}>{t(`groupStatuses.${status}`)}</StatusPill>}>
+      action={actions ? <div className="group-card__actions">{pill}{actions}</div> : pill}>
       <div className="group-card">
         {warning && <Banner tone="warning">{warning}</Banner>}
         <ul className="group-card__members">
           {members.map(member => (
             <li key={member.number}>
               <Avatar name={member.name} size={28} />
-              <span>{member.name} <span className="sm-caption">· {member.classSection}</span></span>
+              <span className="group-card__name">{member.name} <span className="sm-caption">· {member.classSection}</span></span>
+              {memberAction?.(member)}
             </li>
           ))}
         </ul>
