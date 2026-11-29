@@ -4,6 +4,7 @@
 .sm-account-form__domain { padding-right: 8px; font-size: 17px; color: var(--sm-text-2); white-space: nowrap; }
 .sm-account-form__row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
 .sm-account-form > .sm-btn { align-self: flex-start; margin-top: 4px; }
+.sm-account-form__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 @media (max-width: 600px) {
   .sm-account-form__row { grid-template-columns: minmax(0, 1fr); }
   .sm-account-form > .sm-btn { align-self: stretch; }

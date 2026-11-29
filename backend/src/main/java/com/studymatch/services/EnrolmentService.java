@@ -20,10 +20,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.studymatch.dtos.AttendanceRequestDTO;
 import com.studymatch.dtos.AttendanceSheetDTO;
 import com.studymatch.dtos.CategoryLevelDTO;
+import com.studymatch.dtos.ClassmateDTO;
 import com.studymatch.dtos.EditionStudentDTO;
 import com.studymatch.dtos.EnrolmentRecordDTO;
 import com.studymatch.dtos.EnrolmentResultDTO;
 import com.studymatch.dtos.EnrolmentResultDTO.Result;
+import com.studymatch.dtos.HeldLessonDTO;
+import com.studymatch.dtos.MyRecordDTO;
 import com.studymatch.dtos.PersonalityProfileDTO;
 import com.studymatch.dtos.TutorRankingDTO;
 import com.studymatch.dtos.UnfinishedEnrolmentDTO;
@@ -154,6 +157,20 @@ public class EnrolmentService {
     return enrolmentRepository.findBySubjectEdition_AcademicYear(academicYear);
   }
 
+  // generate schedule: students in each class of the year by section id, a class nobody is in isn't there
+  @Transactional(readOnly = true)
+  public Map<Long, Integer> countByClassSection(AcademicYear academicYear) {
+    return enrolmentRepository.countByClassSection(academicYear).stream()
+        .collect(Collectors.toMap(EnrolmentRepository.SectionCount::getSectionId, c -> (int) c.getStudents()));
+  }
+
+  // publish schedule: everyone in these classes, once each
+  public Set<Student> studentsOf(Collection<ClassSection> classSections) {
+    return enrolmentRepository.findWithStudentByClassSectionIn(classSections).stream()
+        .map(Enrolment::getStudent)
+        .collect(Collectors.toSet());
+  }
+
   public Double getAttendanceRate(Student student) {
     return attendanceRate(enrolmentRepository.findByStudent(student));
   }
@@ -218,6 +235,14 @@ public class EnrolmentService {
     return attendanceSheet(classSection, start, lessonService.findLesson(classSection, start));
   }
 
+  // attendance from the schedule (#351): the class's lessons that started, published and extra ones
+  @Transactional(readOnly = true)
+  public List<HeldLessonDTO> listHeldLessons(Long subjectEditionId, String classSectionCode) {
+    ClassSection classSection = subjectEditionService.getEdition(subjectEditionId)
+        .getClassSection(classSectionCode.trim());
+    return lessonService.listHeldLessons(classSection).stream().map(HeldLessonDTO::from).toList();
+  }
+
   // register attendance: the first record and a correction are the same call
   @Transactional
   public AttendanceSheetDTO registerAttendance(Long subjectEditionId, AttendanceRequestDTO request) {
@@ -239,7 +264,9 @@ public class EnrolmentService {
       absent.put(enrolment, student.justified());
     }
 
+    // a published lesson is reused here, an extra one is created without a room
     Lesson lesson = lessonService.getOrCreateLesson(classSection, start);
+    lesson.registerAttendance();
     absenceService.registerAbsences(lesson, enrolments, absent);
     return attendanceSheet(classSection, start, Optional.of(lesson));
   }
@@ -251,7 +278,12 @@ public class EnrolmentService {
         .getClassSection(classSectionCode.trim());
     Lesson lesson = lessonService.getLesson(classSection, lessonService.lessonStart(startsAt));
     absenceService.deleteAbsences(lesson);
-    lessonService.deleteLesson(lesson);
+    // a published lesson is part of the timetable, only its record goes
+    if (lesson.isPublished()) {
+      lesson.clearAttendance();
+    } else {
+      lessonService.deleteLesson(lesson);
+    }
   }
 
   private AttendanceSheetDTO attendanceSheet(ClassSection classSection, LocalDateTime startsAt,
@@ -262,7 +294,8 @@ public class EnrolmentService {
         .map(enrolment -> AttendanceSheetDTO.Row.from(enrolment, absences.get(enrolment),
             attendanceUnlessStatute(enrolment)))
         .toList();
-    return new AttendanceSheetDTO(classSection.getCode(), startsAt, lesson.isPresent(), rows);
+    return new AttendanceSheetDTO(classSection.getCode(), startsAt,
+        lesson.map(Lesson::isAttendanceRegistered).orElse(false), rows);
   }
 
   // by name like the other lists
@@ -275,6 +308,37 @@ public class EnrolmentService {
 
   public List<Enrolment> getEnrolments(Student student) {
     return enrolmentRepository.findByStudent(student);
+  }
+
+  // list my subjects: every edition the student was ever enrolled in, finished or not, newest year first
+  @Transactional(readOnly = true)
+  public List<EnrolmentRecordDTO> listMySubjects(Long studentNumber) {
+    return listMyEnrolments(studentNumber).stream()
+        .map(EnrolmentRecordDTO::from)
+        .sorted(EnrolmentRecordDTO.NEWEST_FIRST)
+        .toList();
+  }
+
+  // with the subject, year and class loaded, for my subjects and my grades
+  public List<Enrolment> listMyEnrolments(Long studentNumber) {
+    return enrolmentRepository.findByStudent_Number(studentNumber);
+  }
+
+  // one of the student's own editions; one they were never in is NOT_FOUND, like list classmates
+  public Enrolment getMyEnrolment(Long subjectEditionId, Long studentNumber) {
+    return enrolmentRepository.findBySubjectEditionIdAndStudent_Number(subjectEditionId, studentNumber)
+        .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
+  }
+
+  // student information: the same average and category levels staff see, plus every final grade, newest first
+  @Transactional(readOnly = true)
+  public MyRecordDTO getMyRecord(Long studentNumber) {
+    List<Enrolment> finished = listMyEnrolments(studentNumber).stream().filter(Enrolment::isFinished).toList();
+    List<EnrolmentRecordDTO> history = finished.stream()
+        .map(EnrolmentRecordDTO::from)
+        .sorted(EnrolmentRecordDTO.NEWEST_FIRST)
+        .toList();
+    return new MyRecordDTO(weightedAverage(finished), categoryLevels(finished), history);
   }
 
   // apply for tutoring (#41): the subjects the student already passed, one enrolment per subject
@@ -355,6 +419,21 @@ public class EnrolmentService {
         .toList();
   }
 
+  // list classmates: you included, so the page can open your own profile. Not enrolled is NOT_FOUND, as if the
+  // edition didn't exist, and blocked accounts are left out
+  @Transactional(readOnly = true)
+  public List<ClassmateDTO> listClassmates(Long subjectEditionId, Long studentNumber) {
+    List<Enrolment> enrolments = enrolmentRepository.findWithStudentBySubjectEditionId(subjectEditionId);
+    if (enrolments.stream().noneMatch(enrolment -> enrolment.getStudent().getNumber().equals(studentNumber))) {
+      throw new StudyMatchException(ErrorCode.NOT_FOUND);
+    }
+    return enrolments.stream()
+        .filter(enrolment -> !enrolment.getStudent().isBlocked())
+        .map(ClassmateDTO::from)
+        .sorted(Comparator.comparing(ClassmateDTO::name).thenComparing(ClassmateDTO::number))
+        .toList();
+  }
+
   // part of the name (any capitals) or the exact number
   private static boolean matchesSearch(Student student, String search) {
     return student.getName().toLowerCase().contains(search.toLowerCase())
@@ -399,7 +478,11 @@ public class EnrolmentService {
 
   // one level per category the student has finished something in, sorted by category name
   public List<CategoryLevelDTO> getCategoryLevels(Student student) {
-    Map<Long, List<Enrolment>> byCategory = finishedEnrolments(student).stream()
+    return categoryLevels(finishedEnrolments(student));
+  }
+
+  private static List<CategoryLevelDTO> categoryLevels(List<Enrolment> finished) {
+    Map<Long, List<Enrolment>> byCategory = finished.stream()
         .collect(Collectors.groupingBy(enrolment -> categoryOf(enrolment).getId()));
 
     return byCategory.values().stream()

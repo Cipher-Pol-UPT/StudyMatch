@@ -1,14 +1,23 @@
 import { Route } from 'react-router-dom';
 import { RoleLayout } from '../../components/layout/RoleLayout';
 import type { CurrentUser } from '../../types/currentUser';
+import { HelpdeskPage } from '../help/HelpdeskPage';
+import { HelpdeskTicketPage } from '../help/HelpdeskTicketPage';
+import { MyTicketsPage } from '../help/MyTicketsPage';
+import { TicketPage } from '../help/TicketPage';
 import { RegisterStudentPage } from '../registration/RegisterStudentPage';
 import { STAFF_SECTIONS } from './sections';
+import { StaffAcademicYearPage } from './StaffAcademicYearPage';
 import { StaffAnalyticsPage } from './StaffAnalyticsPage';
 import { StaffAttendancePage } from './StaffAttendancePage';
 import { StaffCategoriesPage } from './StaffCategoriesPage';
+import { StaffDegreesPage } from './StaffDegreesPage';
 import { StaffEnrolmentsPage } from './StaffEnrolmentsPage';
+import { StaffRoomsPage } from './StaffRoomsPage';
+import { StaffSchedulePage } from './StaffSchedulePage';
 import { StaffStudentsPage } from './StaffStudentsPage';
 import { StaffStudentDetailsPage } from './StaffStudentDetailsPage';
+import { StaffTimetablesPage } from './StaffTimetablesPage';
 import { StaffSubjectsPage } from './StaffSubjectsPage';
 
 interface StaffAreaProps {
@@ -24,9 +33,18 @@ export function StaffArea({ currentUser, onLoggedOut }: StaffAreaProps) {
       <Route path="/students/:number" element={<StaffStudentDetailsPage />} />
       <Route path="/enrolments" element={<StaffEnrolmentsPage />} />
       <Route path="/attendance" element={<StaffAttendancePage />} />
+      <Route path="/degrees" element={<StaffDegreesPage />} />
       <Route path="/categories" element={<StaffCategoriesPage />} />
+      <Route path="/academic-year" element={<StaffAcademicYearPage />} />
+      <Route path="/rooms" element={<StaffRoomsPage />} />
+      <Route path="/schedule" element={<StaffSchedulePage />} />
+      <Route path="/timetables" element={<StaffTimetablesPage />} />
       <Route path="/subjects" element={<StaffSubjectsPage />} />
       <Route path="/analytics" element={<StaffAnalyticsPage />} />
+      <Route path="/helpdesk" element={<HelpdeskPage role="STAFF" />} />
+      <Route path="/helpdesk/:ticketId" element={<HelpdeskTicketPage me={currentUser.number} myName={currentUser.name} />} />
+      <Route path="/help" element={<MyTicketsPage />} />
+      <Route path="/help/:ticketId" element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
     </RoleLayout>
   );
 }

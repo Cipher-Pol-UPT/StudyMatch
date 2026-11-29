@@ -1,0 +1,19 @@
+import type { ScheduleData, ScheduleGenerationData, ScheduleProblemData } from '../types/schedules';
+import type { ScheduleStatus } from '../types/enums';
+import { request } from './client';
+
+const base = (startYear: number, semester: number) => `/academic-years/${startYear}/semesters/${semester}/schedule`;
+
+// what's missing before Generate can start, empty when nothing is
+export const getScheduleCheck = (startYear: number, semester: number) =>
+  request<ScheduleProblemData[]>('GET', `${base(startYear, semester)}/check`);
+// starts the solver in the background; without seconds the server's default limit
+export const generateSchedule = (startYear: number, semester: number, seconds?: number) =>
+  request<ScheduleGenerationData>('POST', `${base(startYear, semester)}/generations${seconds ? `?seconds=${seconds}` : ''}`);
+export const getGeneration = (startYear: number, semester: number, id: string) =>
+  request<ScheduleGenerationData>('GET', `${base(startYear, semester)}/generations/${id}`);
+// the semester's latest run, so a run keeps going after leaving the page; NOT_FOUND when there's none
+export const getLatestGeneration = (startYear: number, semester: number) =>
+  request<ScheduleGenerationData>('GET', `${base(startYear, semester)}/generations/latest`);
+export const getSchedule = (startYear: number, semester: number, status: ScheduleStatus) =>
+  request<ScheduleData>('GET', `${base(startYear, semester)}?status=${status}`);

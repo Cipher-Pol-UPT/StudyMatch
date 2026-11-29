@@ -7,12 +7,16 @@ import { TeacherArea } from '../src/pages/teacher/TeacherArea';
 import { StudyMatchProvider } from '../src/studymatch-ui';
 import type { ChatContactData, ChatEvent, MessageData } from '../src/types/chat';
 
-// the live connection, faked: the test pushes events to whoever listens
-const live = vi.hoisted(() => ({ listeners: new Map<string, (event: unknown) => void>() }));
-vi.mock('../src/api/chatSocket', () => ({
+// every listener of a destination gets what the test pushes: the open chat, the chat list and the side menu all listen
+const live = vi.hoisted(() => ({ listeners: new Map<string, Set<(event: unknown) => void>>() }));
+vi.mock('../src/api/chatSocket', () => ({ onChatSocketReconnect: () => () => undefined,
+  // the connection is down, so nobody shows as online
+  isChatSocketConnected: () => false, onChatSocketConnection: () => () => undefined, sendTyping: vi.fn(),
   subscribeToChatEvents: (destination: string, onEvent: (event: unknown) => void) => {
-    live.listeners.set(destination, onEvent);
-    return () => live.listeners.delete(destination);
+    const set = live.listeners.get(destination) ?? new Set();
+    set.add(onEvent);
+    live.listeners.set(destination, set);
+    return () => set.delete(onEvent);
   },
 }));
 
@@ -37,6 +41,9 @@ function backend(pages: (before: string | null) => Response) {
     if (url.pathname === `/api/chats/direct/${ana.number}`) return reply({ chatId: CHAT, contact: ana });
     if (url.pathname === `/api/chats/${CHAT}/messages`) return pages(url.searchParams.get('before'));
     if (url.pathname === `/api/chats/${CHAT}/read`) return new Response(null, { status: 204 });
+    // the chat list and the side menu's count, both empty here
+    if (url.pathname === '/api/chats/') return new Response('[]', { status: 200 });
+    if (url.pathname === '/api/chats/unread-count') return new Response('0', { status: 200 });
     throw new Error(`Unexpected request: ${url.pathname}`);
   }));
   return calls;
@@ -47,11 +54,17 @@ function open() {
 }
 
 const log = async () => within(await screen.findByRole('log', { name: 'Messages' }));
-const push = (event: ChatEvent) => live.listeners.get(`/topic/chats/${CHAT}`)?.(event);
+const listening = (destination: string) => (live.listeners.get(destination)?.size ?? 0) > 0;
+const push = (event: ChatEvent) => live.listeners.get(`/topic/chats/${CHAT}`)?.forEach(listener => listener(event));
+// the chat list's queue, once something listens to it: on a slow machine the page can show before it subscribes
+async function pushToList(event: unknown) {
+  await waitFor(() => expect(listening('/user/queue/chats')).toBe(true));
+  live.listeners.get('/user/queue/chats')?.forEach(listener => listener(event));
+}
 const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 50)));
 
 beforeEach(async () => { await i18n.changeLanguage('en'); });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); forgetConversations(); live.listeners.clear(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); forgetConversations(); live.listeners.clear(); });
 
 describe('open a chat', () => {
   it('shows the newest messages oldest first, one name per run, and marks the chat as read', async () => {
@@ -91,6 +104,17 @@ describe('open a chat', () => {
 
     fireEvent.scroll(document.querySelector('.sm-chat__scroll')!);
     expect(calls.filter(call => call.startsWith(`GET /api/chats/${CHAT}/messages`))).toHaveLength(2);
+  });
+
+  it('loads the older ones by itself when the first page is too short to scroll', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300);
+    const calls = backend(before => before === null
+      ? reply({ hasMore: true, messages: [message(60, ana, 'The newest one', '2026-11-21T09:00:00')] })
+      : reply({ hasMore: false, messages: [message(10, ana, 'The very first one', '2026-11-19T09:00:00')] }));
+    open();
+
+    expect(await screen.findByText('The very first one', {}, { timeout: 1500 })).toBeTruthy();
+    expect(calls).toContain(`GET /api/chats/${CHAT}/messages?before=60`);
   });
 
   it('with no messages yet, says so in the middle', async () => {
@@ -133,11 +157,11 @@ describe('open a chat', () => {
     backend(() => reply({ hasMore: false, messages: [] }));
     open();
     await screen.findByText(/say hi/);
-    expect(live.listeners.has(`/topic/chats/${CHAT}`)).toBe(true);
+    expect(listening(`/topic/chats/${CHAT}`)).toBe(true);
 
     cleanup();
 
-    expect(live.listeners.has(`/topic/chats/${CHAT}`)).toBe(false);
+    expect(listening(`/topic/chats/${CHAT}`)).toBe(false);
   });
 
   it("shows the backend's error with a way back to the list", async () => {
@@ -163,6 +187,9 @@ function backendWithChanges(change: (method: string, id: number, body: unknown) 
     if (url.pathname === `/api/chats/${CHAT}/read`) return new Response(null, { status: 204 });
     const own = url.pathname.match(new RegExp(`^/api/chats/${CHAT}/messages/(\\d+)$`));
     if (own) return change(method, Number(own[1]), init?.body ? JSON.parse(String(init.body)) : undefined);
+    // the chat list and the side menu's count, both empty here
+    if (url.pathname === '/api/chats/') return new Response('[]', { status: 200 });
+    if (url.pathname === '/api/chats/unread-count') return new Response('0', { status: 200 });
     throw new Error(`Unexpected request: ${method} ${url.pathname}`);
   }));
   return calls;
@@ -298,6 +325,9 @@ function liveBackend({ chatId = (() => CHAT) as () => number | null, history = [
     if (url.pathname === `/api/chats/${CHAT}/messages`) return reply({ hasMore: url.searchParams.has('before') ? false : history.length > 1, messages: url.searchParams.has('before') ? [] : history });
     if (url.pathname === `/api/chats/${CHAT}/read`) return new Response(null, { status: 204 });
     if (url.pathname.startsWith(`/api/chats/${CHAT}/messages/`)) return edit();
+    // the chat list and the side menu's count, both empty here
+    if (url.pathname === '/api/chats/') return new Response('[]', { status: 200 });
+    if (url.pathname === '/api/chats/unread-count') return new Response('0', { status: 200 });
     throw new Error(`Unexpected request: ${method} ${url.pathname}`);
   }));
   return calls;
@@ -329,7 +359,7 @@ describe('while a chat is open', () => {
     await screen.findByText(/say hi/);
 
     dm = CHAT;
-    live.listeners.get('/user/queue/chats')?.({ type: 'CHAT_UPDATED', payload: message(1, ana, 'Hi there', '2026-11-21T09:00:00') });
+    await pushToList({ type: 'CHAT_UPDATED', payload: message(1, ana, 'Hi there', '2026-11-21T09:00:00') });
 
     expect(await (await log()).findByText('Hi there')).toBeTruthy();
   });
@@ -405,7 +435,7 @@ describe('while a chat is open', () => {
     open();
     await screen.findByText(/say hi/);
 
-    live.listeners.get('/user/queue/chats')?.({ type: 'CHAT_UPDATED', payload: { ...message(1, ana, 'Hi group', '2026-11-21T09:00:00'), chatId: 99 } });
+    await pushToList({ type: 'CHAT_UPDATED', payload: { ...message(1, ana, 'Hi group', '2026-11-21T09:00:00'), chatId: 99 } });
     await settle();
 
     expect(calls.some(call => call.includes('/api/chats/99'))).toBe(false);
@@ -471,7 +501,7 @@ describe('while a chat is open', () => {
     const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
 
     dm = CHAT;
-    live.listeners.get('/user/queue/chats')?.({ type: 'CHAT_UPDATED', payload: message(1, ana, 'Hi there', '2026-11-21T09:00:00') });
+    await pushToList({ type: 'CHAT_UPDATED', payload: message(1, ana, 'Hi there', '2026-11-21T09:00:00') });
     expect(await (await log()).findByText('Hi there')).toBeTruthy();
     await settle();
     expect(reads(calls)).toBe(0);

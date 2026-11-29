@@ -1,0 +1,12 @@
+/* Student information (#428) */
+.student-information__average { margin: 0 0 4px; font-size: 32px; font-weight: 500; letter-spacing: -0.02em; }
+.student-information__levels { display: grid; gap: 16px; }
+.student-information__note { margin: 12px 0 0; }
+.student-information__history { overflow: hidden; }
+.student-information__history .sm-card__head { margin: 0; padding: 20px 24px 12px; }
+/* on a phone the year and the credits go, so the status and the grade stay in view */
+@media (max-width: 640px) {
+  .student-information__history .sm-table :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; }
+  .student-information__history .sm-table :is(th, td) { padding-left: 12px; padding-right: 12px; }
+}
+.student-information__empty { margin: 0; padding: 20px 24px; }

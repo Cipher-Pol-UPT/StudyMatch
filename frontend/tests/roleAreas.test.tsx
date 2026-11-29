@@ -7,12 +7,14 @@ import type { CurrentUser } from '../src/types/currentUser';
 import type { Role } from '../src/types/enums';
 import { connectChatSocket, disconnectChatSocket } from '../src/api/chatSocket';
 
-vi.mock('../src/api/chatSocket', () => ({ connectChatSocket: vi.fn(), disconnectChatSocket: vi.fn(async () => {}) }));
+vi.mock('../src/api/chatSocket', () => ({ onChatSocketReconnect: () => () => undefined,
+  // the connection is down, so nobody shows as online
+  isChatSocketConnected: () => false, onChatSocketConnection: () => () => undefined, sendTyping: vi.fn(), connectChatSocket: vi.fn(), disconnectChatSocket: vi.fn(async () => {}), subscribeToChatEvents: vi.fn(() => () => undefined) }));
 
 const base: CurrentUser = { number: 50001, name: 'Alex Silva', institutionalEmail: 'alex@school.pt', role: 'STUDENT', mustChangePassword: false, personalityTestRequired: false };
 const profile = { number: 50001, name: 'Alex Silva', banner: null, pfp: null, aboutMe: null, skills: [], interests: [], languages: [], tutorBadges: [], achievements: [], privateProfile: null };
 const workspaces = [
-  { role: 'ADMIN' as const, title: 'Administrator workspace', links: ['Create account', 'Block account', 'Unblock account'] },
+  { role: 'ADMIN' as const, title: 'Administrator workspace', links: ['Create account', 'Accounts'] },
   { role: 'STAFF' as const, title: 'Staff workspace', links: ['Students', 'Register student', 'Enrolments', 'Analytics'] },
   { role: 'TEACHER' as const, title: 'Teacher workspace', links: ['Students', 'My subjects', 'Assignments', 'Assignment groups', 'Grades', 'Tutor applications'] },
 ];
@@ -69,7 +71,7 @@ describe('role areas', () => {
     start();
     await screen.findByText('Staff workspace', { selector: 'p' });
     expect(screen.getByText('Coming soon')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Degrees' }).classList.contains('sm-nav-item--muted')).toBe(true);
+    expect(screen.getByRole('link', { name: 'Student classes' }).classList.contains('sm-nav-item--muted')).toBe(true);
     expect(screen.getByRole('link', { name: 'Students' }).classList.contains('sm-nav-item--muted')).toBe(false);
   });
 
@@ -77,9 +79,8 @@ describe('role areas', () => {
     backend({ ...base, role: 'STAFF' });
     start();
     await screen.findByText('Staff workspace', { selector: 'p' });
-    expect(screen.queryByRole('link', { name: /Register and rename degree programmes/ })).toBeNull();
-    fireEvent.click(screen.getByRole('link', { name: 'Degrees' }));
-    expect(await screen.findByRole('heading', { name: 'Degrees' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: 'Student classes' }));
+    expect(await screen.findByRole('heading', { name: 'Student classes' })).toBeTruthy();
     expect(screen.getByText(i18n.t('placeholder.comingSoon'))).toBeTruthy();
   });
 

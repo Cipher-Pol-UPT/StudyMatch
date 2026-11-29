@@ -14,12 +14,15 @@ const LIKERT_VALUES = [1, 2, 3, 4, 5];
 export interface PersonalityQuestion { id: string; text: string }
 export interface PersonalityTestProps extends FormFeedbackProps {
   questions: PersonalityQuestion[]; onSubmit: (answers: Record<string, number>) => Promise<void>;
+  // answers given before, like ones kept while the student went to Help (#363), and each change to them
+  initialAnswers?: Record<string, number>;
+  onAnswersChange?: (answers: Record<string, number>) => void;
 }
 
-export function PersonalityTest({ questions, onSubmit, fieldErrors }: PersonalityTestProps) {
+export function PersonalityTest({ questions, onSubmit, fieldErrors, initialAnswers, onAnswersChange }: PersonalityTestProps) {
   const { t } = useTranslation();
   const feedback = useFormFeedback(fieldErrors);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [answers, setAnswers] = useState<Record<string, number>>(initialAnswers ?? {});
   const answeredCount = questions.filter(question => answers[question.id] !== undefined).length;
 
   return (
@@ -45,7 +48,7 @@ export function PersonalityTest({ questions, onSubmit, fieldErrors }: Personalit
                     {LIKERT_VALUES.map(value => (
                       <label key={value} className="sm-pt__opt" data-v={value}>
                         <input type="radio" className="sm-visually-hidden" name={question.id} checked={answers[question.id] === value}
-                          onChange={() => setAnswers(current => ({ ...current, [question.id]: value }))} />
+                          onChange={() => { const next = { ...answers, [question.id]: value }; setAnswers(next); onAnswersChange?.(next); }} />
                         <span className="sm-pt__dot" aria-hidden />
                         {t(`likert.${value}`)}
                       </label>

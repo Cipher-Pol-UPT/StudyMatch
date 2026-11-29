@@ -22,6 +22,8 @@ function backend(editions: SubjectEditionData[], answer: Answer) {
     const url = new URL(String(input), 'https://test.invalid');
     const method = init?.method ?? 'GET';
     if (url.pathname === '/api/subject-editions/current') return reply(editions);
+    // the Open tickets on the side menu's Helpdesk item (#365)
+    if (url.pathname === '/api/helpdesk/tickets/') return reply({ openCount: 0, tickets: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 } });
     if (url.pathname === '/api/students/') {
       const search = (url.searchParams.get('search') ?? '').toLowerCase();
       const rows = [ana, rui].filter(row => !search || row.name.toLowerCase().includes(search));

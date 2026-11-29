@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { useEffect,useRef,type KeyboardEvent,type ReactElement,type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../i18n';
@@ -14,6 +15,8 @@ export type MenuEntry =
       danger?: boolean;
       disabled?: boolean;
       shortcut?: string;
+      // one of a set to pick from, ticked when it's the current one, like a chat's notifications (#238)
+      checked?: boolean;
     }
   | { type: 'separator' }
   | { type: 'label'; label: ReactNode };
@@ -36,12 +39,12 @@ export function Menu({ trigger, items, align = 'end', side = 'bottom', label = i
 
   useEffect(() => {
     if (!isOpen) return;
-    const raf = requestAnimationFrame(() => list.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus());
+    const raf = requestAnimationFrame(() => list.current?.querySelector<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)')?.focus());
     return () => cancelAnimationFrame(raf);
   }, [isOpen]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const els = Array.from(list.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? []);
+    const els = Array.from(list.current?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)') ?? []);
     const i = els.indexOf(document.activeElement as HTMLButtonElement);
     let next = -1;
     if (e.key === 'ArrowDown') next = (i + 1) % els.length;
@@ -67,7 +70,8 @@ export function Menu({ trigger, items, align = 'end', side = 'bottom', label = i
               <button
                 key={i}
                 type="button"
-                role="menuitem"
+                role={it.checked === undefined ? 'menuitem' : 'menuitemradio'}
+                aria-checked={it.checked}
                 tabIndex={-1}
                 className={cx('sm-menu__item', it.danger && 'sm-menu__item--danger')}
                 disabled={it.disabled}
@@ -79,6 +83,7 @@ export function Menu({ trigger, items, align = 'end', side = 'bottom', label = i
                 {Icon && <Icon size={17} strokeWidth={2} aria-hidden />}
                 {it.label}
                 {it.shortcut && <span className="sm-menu__shortcut">{it.shortcut}</span>}
+                {it.checked && <Check className="sm-menu__check" size={16} strokeWidth={2.4} aria-hidden />}
               </button>
             );
           })}

@@ -1,0 +1,79 @@
+/* WeekTimetable: a week by half hour, Monday to Friday and the weekend when it has something (#360) */
+.sm-timetable { --sm-timetable-slot: 26px; display: grid; gap: 12px; }
+.sm-timetable__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.sm-timetable__range { font-weight: 600; color: var(--sm-text); }
+.sm-timetable__nav { display: flex; align-items: center; gap: 4px; }
+
+.sm-timetable__grid {
+  display: grid;
+  grid-template-columns: 56px repeat(var(--sm-timetable-days, 5), minmax(120px, 1fr));
+  grid-template-rows: auto repeat(var(--sm-timetable-slots), var(--sm-timetable-slot));
+  overflow-x: auto;
+  border-radius: var(--sm-r-lg);
+  background: var(--sm-surface);
+  box-shadow: inset 0 0 0 1px var(--sm-border);
+}
+.sm-timetable__corner { grid-column: 1; grid-row: 1; border-bottom: 1px solid var(--sm-border); }
+.sm-timetable__day {
+  grid-row: 1;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--sm-border);
+  border-left: 1px solid var(--sm-border);
+  font-size: 13px;
+  color: var(--sm-text-2);
+}
+.sm-timetable__day b { font-weight: 600; color: var(--sm-text); text-transform: capitalize; }
+.sm-timetable__day.is-today b { color: var(--sm-violet-ink); }
+.sm-timetable__hour {
+  grid-column: 1;
+  padding: 2px 8px 0 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--sm-text-3);
+}
+/* each day's lessons, placed by their start and end; the lines are the hours */
+.sm-timetable__column {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--sm-border);
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(2 * var(--sm-timetable-slot) - 1px),
+    var(--sm-border) calc(2 * var(--sm-timetable-slot) - 1px), var(--sm-border) calc(2 * var(--sm-timetable-slot)));
+}
+.sm-timetable__column.is-today { background-color: var(--sm-violet-a12); }
+
+.sm-timetable__item {
+  --sm-timetable-color: var(--sm-violet);
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 2px;
+  padding: 6px 8px 6px 10px;
+  overflow: hidden;
+  border-radius: var(--sm-r-xs);
+  background: color-mix(in srgb, var(--sm-timetable-color) 14%, var(--sm-surface));
+  box-shadow: inset 3px 0 0 var(--sm-timetable-color);
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--sm-text);
+}
+/* an evaluation session: striped, so it reads apart from the lessons in colour too */
+.sm-timetable__item--evaluation {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--sm-timetable-color) 18%, var(--sm-surface)) 0 8px,
+    color-mix(in srgb, var(--sm-timetable-color) 8%, var(--sm-surface)) 8px 16px);
+  box-shadow: inset 0 0 0 1px var(--sm-timetable-color);
+}
+.sm-timetable__time { font-variant-numeric: tabular-nums; color: var(--sm-text-2); }
+.sm-timetable__head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sm-timetable__item--short { padding-block: 4px; }
+.sm-timetable__item--short .sm-timetable__head { flex-direction: row; align-items: baseline; gap: 6px; }
+.sm-timetable__item--short .sm-timetable__time { flex: none; }
+/* one line each, so a short lesson still shows its teacher and room */
+.sm-timetable__title, .sm-timetable__detail { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sm-timetable__title { font-size: 13px; font-weight: 600; }
+.sm-timetable__detail { color: var(--sm-text-2); }
+
+.sm-timetable__empty { border-radius: var(--sm-r-lg); background: var(--sm-surface); box-shadow: inset 0 0 0 1px var(--sm-border); }

@@ -7,6 +7,9 @@ export type Achievement = typeof Achievement[number];
 export const AssignmentType = ["PROJECT", "EXAM", "PRACTICAL_EXAM"] as const;
 export type AssignmentType = typeof AssignmentType[number];
 
+export const CalendarEventType = ["LESSON", "ASSIGNMENT", "STUDY_ROOM", "EVALUATION_SESSION"] as const;
+export type CalendarEventType = typeof CalendarEventType[number];
+
 export const EnrolmentStatus = ["IN_PROGRESS", "PASSED", "FAILED"] as const;
 export type EnrolmentStatus = typeof EnrolmentStatus[number];
 
@@ -15,6 +18,9 @@ export type ExportFormat = typeof ExportFormat[number];
 
 export const GroupStatus = ["DRAFT", "PUBLISHED"] as const;
 export type GroupStatus = typeof GroupStatus[number];
+
+export const MoveRequestStatus = ["OPEN", "ACCEPTED", "REJECTED", "OUTDATED"] as const;
+export type MoveRequestStatus = typeof MoveRequestStatus[number];
 
 export const Language = ["PORTUGUESE", "ENGLISH", "SPANISH", "FRENCH", "GERMAN", "ITALIAN", "DUTCH", "RUSSIAN", "UKRAINIAN", "ARABIC", "HINDI", "MANDARIN", "JAPANESE", "KOREAN"] as const;
 export type Language = typeof Language[number];
@@ -36,3 +42,30 @@ export type ChatEventType = typeof ChatEventType[number];
 
 export const NotificationLevel = ["ALL", "MENTIONS", "NONE"] as const;
 export type NotificationLevel = typeof NotificationLevel[number];
+
+export const NotificationType = ["ACCOUNT_UNBLOCKED", "TUTOR_APPLICATION_SUBMITTED", "TUTOR_APPLICATION_APPROVED", "TUTOR_APPLICATION_REJECTED", "STUDYROOM_LEFT", "STUDYROOM_UPDATED", "STUDYROOM_CANCELLED", "STUDYROOM_RATING_OPEN", "ACHIEVEMENT_EARNED", "GROUP_PUBLISHED", "GROUP_UPDATED", "TICKET_ANSWERED", "TICKET_RESOLVED", "CHAT_MESSAGES", "GRADE_GIVEN", "GRADE_CHANGED", "FINAL_GRADE_SET", "SCHEDULE_PUBLISHED", "EVALUATION_SESSION_SCHEDULED", "EVALUATION_SESSION_CHANGED", "EVALUATION_SESSION_CANCELLED", "CLASS_MOVED", "CLASS_MOVE_REJECTED"] as const;
+export type NotificationType = typeof NotificationType[number];
+
+export const NotificationTarget = ["STUDYROOM", "ASSIGNMENT", "TUTOR_APPLICATION", "ACHIEVEMENT", "TICKET", "CHAT", "SUBJECT_EDITION"] as const;
+export type NotificationTarget = typeof NotificationTarget[number];
+
+export const NoteColour = ["YELLOW", "PINK", "BLUE", "GREEN"] as const;
+export type NoteColour = typeof NoteColour[number];
+
+export const RoomType = ["CLASSROOM", "LAB", "AUDITORIUM"] as const;
+export type RoomType = typeof RoomType[number];
+
+export const TicketCategory = ["ACCOUNT", "GRADES_AND_ENROLMENT", "TECHNICAL", "OTHER"] as const;
+export type TicketCategory = typeof TicketCategory[number];
+
+export const TicketStatus = ["OPEN", "IN_PROGRESS", "RESOLVED"] as const;
+export type TicketStatus = typeof TicketStatus[number];
+
+export const ScheduleStatus = ["DRAFT", "PUBLISHED"] as const;
+export type ScheduleStatus = typeof ScheduleStatus[number];
+
+export const GenerationStatus = ["RUNNING", "DONE", "FAILED"] as const;
+export type GenerationStatus = typeof GenerationStatus[number];
+
+export const Sticker = ["HELLO", "THANK_YOU", "ON_IT", "COFFEE_BREAK", "EXAM_PANIC", "ALL_NIGHTER", "PASSED", "GRADUATED", "SANTA", "SNOWMAN", "GIFT", "REINDEER", "BUNNY", "HATCHING", "EGG_HUNT", "CHOCOLATE", "GHOST", "PUMPKIN", "WITCH", "VAMPIRE", "SUNGLASSES", "ICE_CREAM", "POOL_FLOAT", "SARDINE", "LAUGHING", "MIND_BLOWN", "PARTY", "LOVE"] as const;
+export type Sticker = typeof Sticker[number];
