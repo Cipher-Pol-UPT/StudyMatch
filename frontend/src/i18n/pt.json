@@ -399,7 +399,12 @@
     "studentSets": "Grupo de estudantes",
     "studentSet": "{{degree}} · {{curricularYear}}.º ano · {{classSection}}",
     "noTeacher": "Sem docente",
-    "weekOf": "Semana de {{name}}"
+    "weekOf": "Semana de {{name}}",
+    "publish": "Publicar",
+    "publishTitle": "Publicar este horário?",
+    "publishBody": "As aulas do semestre são criadas a partir dele e os docentes e estudantes são notificados.",
+    "publishReplaceBody": "Substitui o horário publicado. Só mudam as próximas aulas sem presenças, e os docentes e estudantes das turmas que mudaram são notificados.",
+    "published": "Horário publicado."
   },
   "tutoring": {
     "heading": "Ser tutor",

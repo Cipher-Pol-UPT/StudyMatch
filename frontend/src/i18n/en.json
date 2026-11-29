@@ -399,7 +399,12 @@
     "studentSets": "Student set",
     "studentSet": "{{degree}} · year {{curricularYear}} · {{classSection}}",
     "noTeacher": "No teacher",
-    "weekOf": "Week of {{name}}"
+    "weekOf": "Week of {{name}}",
+    "publish": "Publish",
+    "publishTitle": "Publish this timetable?",
+    "publishBody": "The semester's lessons are created from it, and the teachers and students are notified.",
+    "publishReplaceBody": "It replaces the published timetable. Only upcoming lessons without attendance change, and the teachers and students of the classes that moved are notified.",
+    "published": "Timetable published."
   },
   "tutoring": {
     "heading": "Become a tutor",
