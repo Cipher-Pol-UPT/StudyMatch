@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -31,6 +32,10 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
 
   Optional<Lesson> findByClassSectionAndStartsAt(ClassSection classSection, LocalDateTime startsAt);
 
+  @EntityGraph(attributePaths = "room")
+  List<Lesson> findByClassSectionAndStartsAtLessThanEqualOrderByStartsAtDesc(ClassSection classSection,
+      LocalDateTime now);
+
   // the year's lessons starting from..to, one delete. a lesson with absences stays
   @Modifying
   @Query("delete from Lesson l where l.startsAt >= :from and l.startsAt < :to"
@@ -41,6 +46,8 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
   // only published lessons have an end and a room, the ones made for attendance never clash
   boolean existsByRoomAndStartsAtLessThanAndEndsAtGreaterThan(Room room, LocalDateTime endsAt,
       LocalDateTime startsAt);
+
+  List<Lesson> findByRoomAndStartsAtLessThanAndEndsAtGreaterThan(Room room, LocalDateTime to, LocalDateTime from);
 
   // the students' lessons between startsAt and endsAt, in any subject they're enrolled in
   @Query("select new com.studymatch.dtos.LessonOverlapDTO(st.number, st.name, sub.name, cs.code, l.startsAt, l.endsAt)"

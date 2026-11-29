@@ -50,6 +50,12 @@ public class LessonService {
     return lessonRepository.findByClassSectionInAndStartsAtLessThanEqual(classSections, LocalDateTime.now());
   }
 
+  // attendance from the schedule (#351): what Staff picks from, newest first
+  public List<Lesson> listHeldLessons(ClassSection classSection) {
+    return lessonRepository.findByClassSectionAndStartsAtLessThanEqualOrderByStartsAtDesc(classSection,
+        LocalDateTime.now());
+  }
+
   // publishing a schedule (#347)
   public void createLessons(List<Lesson> lessons) {
     lessonRepository.saveAll(lessons);
@@ -95,6 +101,11 @@ public class LessonService {
   // GR14: a room with a lesson then can't hold an evaluation session
   public boolean isRoomTaken(Room room, LocalDateTime startsAt, LocalDateTime endsAt) {
     return lessonRepository.existsByRoomAndStartsAtLessThanAndEndsAtGreaterThan(room, endsAt, startsAt);
+  }
+
+  // presentation sessions: everything in the room over the periods, read once
+  public List<Lesson> listRoomLessons(Room room, LocalDateTime from, LocalDateTime to) {
+    return lessonRepository.findByRoomAndStartsAtLessThanAndEndsAtGreaterThan(room, to, from);
   }
 
   // GR14: only a warning, an exam often replaces a lesson

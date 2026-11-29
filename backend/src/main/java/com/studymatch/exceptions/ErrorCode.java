@@ -163,6 +163,7 @@ public enum ErrorCode {
   ROOM_TAKEN(HttpStatus.CONFLICT),
   ROOM_TOO_SMALL(HttpStatus.CONFLICT),
   STUDENT_IN_TWO_SESSIONS(HttpStatus.CONFLICT),
+  GROUP_IN_TWO_SLOTS(HttpStatus.BAD_REQUEST),
   CALENDAR_PERIOD_INVALID(HttpStatus.BAD_REQUEST);
 
   private final HttpStatus status;
