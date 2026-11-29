@@ -91,6 +91,7 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | GET | `/subject-editions/{id}/students` | Teacher of the edition | its students, with personality, category level and attendance |
 | GET | `/subject-editions/{id}/classmates` | Student enrolled in it | its students, you included, with only number, name and class; blocked accounts left out, `NOT_FOUND` if you're not enrolled |
 | POST | `/subject-editions/{id}/assignments` | Teacher of the edition | add an assignment, with group sizes and separations for group work |
+| GET | `/subject-editions/{id}/assignments/{assignmentId}` | Teacher of the edition | one assignment in the same shape as adding it, so with group work its sizes, `sameClass` and separations. The edit groups page warns with them |
 | GET | `/subject-editions/{id}/grades` | Teacher of the edition | the grade sheet; each assignment says whether it's group work (`groupWork`, it has a grouping rule) |
 | PUT | `/subject-editions/{id}/assignments/{assignmentId}/grades/{studentNumber}` | Teacher of the edition | give or change a grade; sets the final grade once everything's graded |
 | GET | `/subject-editions/{id}/assignments/{assignmentId}/groups` | Teacher of the edition | a group assignment's groups, `draft` and `published` apart (both exist until a regeneration is confirmed, empty when there are none), each with its members by name, their class, `attendanceApplicable` (false with a statute, never its type) and `blocked`, and the languages the group shares |

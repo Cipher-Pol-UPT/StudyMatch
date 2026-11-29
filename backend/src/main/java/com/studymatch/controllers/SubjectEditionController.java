@@ -225,6 +225,18 @@ public class SubjectEditionController {
     return ResponseEntity.status(HttpStatus.CREATED).body(assignmentService.createAssignment(id, request));
   }
 
+  // edit groups: the grouping rule, which the grade sheet doesn't have
+  @GetMapping("{id}/assignments/{assignmentId}")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "One assignment, for group work with its group sizes and separations")
+  @ErrorCodes(ErrorCode.NOT_FOUND)
+  public ResponseEntity<AssignmentResponseDTO> getAssignment(@PathVariable Long id, @PathVariable Long assignmentId,
+      Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    return ResponseEntity.ok(assignmentService.viewAssignment(id, assignmentId));
+  }
+
   // grade student: the sheet the teacher picks from
   @GetMapping("{id}/grades")
   @PreAuthorize("hasRole('TEACHER')")
