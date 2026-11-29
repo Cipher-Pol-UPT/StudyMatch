@@ -18,10 +18,13 @@ public record CalendarQueryDTO(LocalDate from, LocalDate to, Set<CalendarEventTy
   // six weeks fits any month the page shows
   public static final int MAX_DAYS = 42;
 
-  public CalendarQueryDTO {
+  // the page's period, the feed (#454) makes its own longer one without this
+  public static CalendarQueryDTO of(LocalDate from, LocalDate to, Set<CalendarEventType> types,
+      Long subjectEditionId) {
     if (to.isBefore(from) || ChronoUnit.DAYS.between(from, to) >= MAX_DAYS) {
       throw new StudyMatchException(ErrorCode.CALENDAR_PERIOD_INVALID, Map.of("max", MAX_DAYS));
     }
+    return new CalendarQueryDTO(from, to, types, subjectEditionId);
   }
 
   public boolean wants(CalendarEventType type) {
