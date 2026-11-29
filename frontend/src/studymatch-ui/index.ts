@@ -98,7 +98,7 @@ export { StickerArt,type StickerArtProps } from './stickers/StickerArt';
 export { ANIMATED_STICKERS,orderedPacks,packInSeason,STICKER_PACKS,type StickerId,type StickerPackId } from './stickers/catalog';
 
 // Blocks
-export { BlockAccountDialog,CreateAccountForm,RegisterStudentForm,type BlockAccountDialogProps,type CreateAccountFormProps,type RegisterStudentFormProps } from './blocks/accounts/AccountForms';
+export { BlockAccountDialog,CreateAccountForm,EditStudentForm,RegisterStudentForm,type BlockAccountDialogProps,type CreateAccountFormProps,type EditStudentFormProps,type RegisterStudentFormProps } from './blocks/accounts/AccountForms';
 export { ActivateAccount,type ActivateAccountProps } from './blocks/auth/ActivateAccount';
 export { AuthHeader,AuthLayout,type AuthHeaderProps,type AuthLayoutProps } from './blocks/auth/AuthLayout';
 export { LoadingScreen } from './blocks/auth/LoadingScreen';
