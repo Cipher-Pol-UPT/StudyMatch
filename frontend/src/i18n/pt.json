@@ -286,7 +286,19 @@
     "renameCategoryOf": "Mudar o nome de {{name}}",
     "categoryRenamed": "Categoria renomeada para {{name}}.",
     "noCategories": "Ainda não existem categorias",
-    "noCategoriesBody": "Registe a primeira para a poder escolher nas unidades curriculares."
+    "noCategoriesBody": "Registe a primeira para a poder escolher nas unidades curriculares.",
+    "degreesIntro": "Os cursos em que os estudantes estão inscritos, com quantos anos curriculares tem cada um.",
+    "newDegree": "Novo curso",
+    "registerDegree": "Registar curso",
+    "degreeRegistered": "Curso {{name}} registado.",
+    "renameDegree": "Mudar o nome do curso",
+    "renameDegreeOf": "Mudar o nome de {{name}}",
+    "degreeRenamed": "Curso renomeado para {{name}}.",
+    "curricularYears": "Anos curriculares",
+    "yearsHint": "De {{min}} a {{max}}. Não pode ser alterado depois.",
+    "yearsLocked": "Definido quando o curso foi registado, não pode ser alterado.",
+    "noDegrees": "Ainda não existem cursos",
+    "noDegreesBody": "Registe o primeiro para poder inscrever estudantes nele."
   },
   "rooms": {
     "title": "Salas de estudo",

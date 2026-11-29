@@ -31,6 +31,8 @@ The diagram shows the entities and how they relate. This page covers what it can
 | Notification | Something the System told one user: a type and its params, not text, the page it opens if any, when it was made and whether it was read. Never deleted. |
 | Chat, Message, Chat settings | A DM between two users, a group chat someone made, with its owner and members in the order they joined, or a published assignment group's chat, whose members are the group's, the messages in it, and each member's own settings for it: when they last read it and their notification level. |
 
+In the app, Degrees is in Staff's side menu (#106), with every programme by name and its curricular years. New degree asks for a name and the years (1 to 6, starting at 3). Rename opens the same dialog, but the years can't be touched there: renaming only changes the name, so the students and subjects already linked to the programme keep it. A taken name shows `DEGREE_ALREADY_EXISTS` under the field.
+
 ## The student profile
 
 Anyone logged in can open a student's profile (`GET /students/{number}/profile`), but what they see depends on who they are.

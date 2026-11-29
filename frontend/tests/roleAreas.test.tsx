@@ -71,7 +71,7 @@ describe('role areas', () => {
     start();
     await screen.findByText('Staff workspace', { selector: 'p' });
     expect(screen.getByText('Coming soon')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Degrees' }).classList.contains('sm-nav-item--muted')).toBe(true);
+    expect(screen.getByRole('link', { name: 'Student classes' }).classList.contains('sm-nav-item--muted')).toBe(true);
     expect(screen.getByRole('link', { name: 'Students' }).classList.contains('sm-nav-item--muted')).toBe(false);
   });
 
@@ -79,9 +79,8 @@ describe('role areas', () => {
     backend({ ...base, role: 'STAFF' });
     start();
     await screen.findByText('Staff workspace', { selector: 'p' });
-    expect(screen.queryByRole('link', { name: /Register and rename degree programmes/ })).toBeNull();
-    fireEvent.click(screen.getByRole('link', { name: 'Degrees' }));
-    expect(await screen.findByRole('heading', { name: 'Degrees' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: 'Student classes' }));
+    expect(await screen.findByRole('heading', { name: 'Student classes' })).toBeTruthy();
     expect(screen.getByText(i18n.t('placeholder.comingSoon'))).toBeTruthy();
   });
 

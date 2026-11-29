@@ -286,7 +286,19 @@
     "renameCategoryOf": "Rename {{name}}",
     "categoryRenamed": "Category renamed to {{name}}.",
     "noCategories": "No categories yet",
-    "noCategoriesBody": "Register the first one so it can be chosen for subjects."
+    "noCategoriesBody": "Register the first one so it can be chosen for subjects.",
+    "degreesIntro": "The degree programmes students are registered in, with how many curricular years each one has.",
+    "newDegree": "New degree programme",
+    "registerDegree": "Register degree programme",
+    "degreeRegistered": "Degree programme {{name}} registered.",
+    "renameDegree": "Rename degree programme",
+    "renameDegreeOf": "Rename {{name}}",
+    "degreeRenamed": "Degree programme renamed to {{name}}.",
+    "curricularYears": "Curricular years",
+    "yearsHint": "From {{min}} to {{max}}. It can't be changed later.",
+    "yearsLocked": "Set when the programme was registered, it can't be changed.",
+    "noDegrees": "No degree programmes yet",
+    "noDegreesBody": "Register the first one so students can be registered in it."
   },
   "rooms": {
     "title": "StudyRooms",
