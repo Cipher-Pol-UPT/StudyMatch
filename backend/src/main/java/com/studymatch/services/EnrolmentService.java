@@ -152,6 +152,13 @@ public class EnrolmentService {
         .orElse(false);
   }
 
+  // StudyRoom suggestions (#449): the subjects isEnrolledInCurrentEdition and not hasPassed, in one query
+  public List<Subject> listStudyRoomSubjects(Long studentNumber) {
+    return academicYearService.findCurrent()
+        .map(year -> enrolmentRepository.findStudyRoomSubjects(studentNumber, year, EnrolmentStatus.PASSED))
+        .orElse(List.of());
+  }
+
   public boolean hasPassed(Long studentNumber, Subject subject) {
     return enrolmentRepository.existsByStudent_NumberAndSubjectEdition_SubjectAndStatus(studentNumber, subject,
         EnrolmentStatus.PASSED);
