@@ -105,6 +105,7 @@ export { LoadingScreen } from './blocks/auth/LoadingScreen';
 export { LoginForm,type LoginFormProps } from './blocks/auth/LoginForm';
 export { ChangePasswordForm,ForgotPasswordForm,ResetPasswordForm,type ChangePasswordFormProps,type ForgotPasswordFormProps,type ResetPasswordFormProps } from './blocks/auth/PasswordForms';
 export { AuthStatus,BlockedNotice,CheckEmail,VerifyEmail,type AuthStatusProps,type BlockedNoticeProps,type CheckEmailProps,type VerifyEmailProps } from './blocks/auth/StatusScreens';
+export { WeekTimetable,type TimetableItem,type WeekTimetableProps } from './blocks/schedule/WeekTimetable';
 export { CategoryDialog,DegreeDialog,type CategoryDialogProps,type DegreeDialogProps } from './blocks/catalogue/CatalogueForms';
 export { ChatComposer,ChatMention,ChatMentionList,type ChatMentionOption,type ChatMentionListProps,ChatDay,ChatPersonRow,ChatReplyBar,ChatTyping,ChatResult,ChatSheet,type ChatQuote,type ChatReaction,type ChatResultProps,type ChatSheetProps,type ChatReplyBarProps,ChatHead,ChatJump,ChatLayout,ChatListPane,ChatMessage,ChatMessageEditor,ChatMessages,ChatOlder,ChatPeople,ChatPerson,ChatPicture,ChatRow,ChatRows,ChatStart,ChatThread,type ChatComposerProps,type ChatHeadProps,type ChatLayoutProps,type ChatListPaneProps,type ChatMessageEditorProps,type ChatMessageProps,type ChatMessagesProps,type ChatPersonProps,type ChatPictureProps,type ChatRowProps,type ChatStartProps,type ChatThreadProps } from './blocks/chat/ChatLayout';
 export { flashMessage } from './blocks/chat/flash';

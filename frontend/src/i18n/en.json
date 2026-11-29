@@ -30,6 +30,7 @@
       "chats": "Chats",
       "tutorApplications": "Tutor applications",
       "rooms": "Rooms",
+      "timetables": "Timetables",
       "help": "Help",
       "helpdesk": "Helpdesk",
       "availability": "Availability"
@@ -55,6 +56,7 @@
       "chats": "Message your students and colleagues.",
       "tutorApplications": "Review and decide tutor applications for your subjects.",
       "rooms": "Register rooms and place them on their floor.",
+      "timetables": "See the week of a class section, a teacher or a room.",
       "help": "Ask the helpdesk and follow the answers.",
       "helpdesk": "Answer the tickets in your queue.",
       "availability": "Mark the half hours of the week when you can't teach."
@@ -353,6 +355,24 @@
     "leaveTitle": "Leave this StudyRoom?",
     "leaveBody": "{{room}}. Your place goes back to the other students.",
     "stay": "Stay"
+  },
+  "timetables": {
+    "intro": "The published lessons of a class section, a teacher or a room, week by week.",
+    "show": "Show",
+    "classSection": "Class section",
+    "teacher": "Teacher",
+    "room": "Room",
+    "ofClassSection": "Timetable of {{subject}} {{classSection}}",
+    "ofTeacher": "Timetable of {{name}}",
+    "ofRoom": "Timetable of room {{code}}",
+    "evaluationSession": "Evaluation session",
+    "nothing": "Nothing scheduled this week",
+    "nothingBody": "There are no published lessons in this week.",
+    "nothingToPick": {
+      "classSection": "There are no subject editions this year yet.",
+      "teacher": "There are no teachers yet.",
+      "room": "There are no active rooms yet."
+    }
   },
   "tutoring": {
     "heading": "Become a tutor",
@@ -913,7 +933,10 @@
     "rejected": "Rejected",
     "studymatch": "StudyMatch",
     "previous_month": "Previous month",
+    "previous_week": "Previous week",
     "next_month": "Next month",
+    "this_week": "This week",
+    "next_week": "Next week",
     "type_and_press_enter": "Type and press Enter",
     "suggestions": "Suggestions",
     "keypad": "Keypad",
