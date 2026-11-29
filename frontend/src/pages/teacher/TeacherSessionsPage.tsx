@@ -1,4 +1,4 @@
-import { CalendarClock, Plus } from 'lucide-react';
+import { CalendarClock, Plus, Presentation } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOutletContext, useParams } from 'react-router-dom';
@@ -13,6 +13,7 @@ import { useStudentFormatting } from '../../hooks/useStudentFormatting';
 import { Banner, Button, Card, Dialog, EmptyState, Select, StatusPill, Table, useToast, type TableColumn } from '../../studymatch-ui';
 import type { AssignmentSessionsData, EvaluationSessionData, SessionStudentData } from '../../types/sessions';
 import type { SubjectEditionData } from '../../types/studentDirectory';
+import { PresentationsForm } from './PresentationsForm';
 import { SessionForm } from './SessionForm';
 import './assignments.css';
 import './sessions.css';
@@ -39,6 +40,8 @@ export function TeacherSessionsPage() {
   // what changed on this page since loading
   const [changed, setChanged] = useState<AssignmentSessionsData>();
   const [adding, setAdding] = useState(false);
+  // generate presentations (#356)
+  const [presenting, setPresenting] = useState(false);
   const [openId, setOpenId] = useState<number>();
   const [moving, setMoving] = useState<number>();
   const [error, setError] = useState<string>();
@@ -48,9 +51,10 @@ export function TeacherSessionsPage() {
   const when = (session: EvaluationSessionData) =>
     t('sessions.when', { date: format.date(session.startsAt.slice(0, 10)), start: time(session.startsAt), end: time(session.endsAt) });
 
-  async function saved() {
+  async function saved(text = t('sessions.saved')) {
     setAdding(false);
-    toast.success(t('sessions.saved'));
+    setPresenting(false);
+    toast.success(text);
     try {
       setChanged(await getSessions(edition.id, id));
     } catch (caught) {
@@ -115,7 +119,12 @@ export function TeacherSessionsPage() {
           <h2 className="sm-title">{t('sessions.title', { name: assignment.name })}</h2>
           <p className="sm-caption">{t('sessions.intro')}</p>
         </div>
-        <Button icon={Plus} onClick={() => setAdding(true)}>{t('sessions.add')}</Button>
+        <div className="sessions__head-actions">
+          {groups.length > 0 && (
+            <Button variant="secondary" icon={Presentation} onClick={() => setPresenting(true)}>{t('presentations.generate')}</Button>
+          )}
+          <Button icon={Plus} onClick={() => setAdding(true)}>{t('sessions.add')}</Button>
+        </div>
       </div>
       {error && <Banner tone="danger">{error}</Banner>}
       {withoutSession.length > 0 && (
@@ -140,6 +149,12 @@ export function TeacherSessionsPage() {
         {adding && (
           <SessionForm editionId={edition.id} assignmentId={id} classSections={edition.classSections} groups={groups}
             withoutSession={withoutSession} rooms={rooms} onSaved={() => void saved()} onCancel={() => setAdding(false)} />
+        )}
+      </Dialog>
+      <Dialog open={presenting} onClose={() => setPresenting(false)} size="xl" title={t('presentations.generate')} description={assignment.name}>
+        {presenting && (
+          <PresentationsForm editionId={edition.id} assignmentId={id} rooms={rooms}
+            onSaved={created => void saved(t('presentations.saved', { count: created.length }))} onCancel={() => setPresenting(false)} />
         )}
       </Dialog>
       <Dialog open={open !== undefined} onClose={() => setOpenId(undefined)} title={open ? when(open) : ''}
