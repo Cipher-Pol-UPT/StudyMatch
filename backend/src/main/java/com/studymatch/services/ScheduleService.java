@@ -255,7 +255,8 @@ public class ScheduleService {
       for (ScheduleEntry entry : byDay.getOrDefault(date.getDayOfWeek(), List.of())) {
         LocalDateTime startsAt = date.atTime(entry.getStart());
         if (!startsAt.isBefore(now)) {
-          lessons.add(new Lesson(entry.getClassSection(), startsAt, date.atTime(entry.getEnd()), entry.getRoom()));
+          lessons.add(new Lesson(entry.getClassSection(), startsAt, date.atTime(entry.getEnd()), entry.getRoom(),
+              entry.getSession()));
         }
       }
     }

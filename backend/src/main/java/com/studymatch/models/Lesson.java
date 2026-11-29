@@ -40,6 +40,10 @@ public class Lesson {
   private Room room;
 
   // a published lesson exists before anyone takes its attendance, so existing isn't enough
+  // the class's weekly session it's for, its index in the subject's plan (#338). null for one made for attendance,
+  // so moving one session (#349) only touches that session's lessons
+  private Integer session;
+
   @Column(name = "attendance_registered", nullable = false, columnDefinition = "boolean default false")
   private boolean attendanceRegistered;
 
@@ -51,10 +55,11 @@ public class Lesson {
     this.startsAt = startsAt;
   }
 
-  public Lesson(ClassSection classSection, LocalDateTime startsAt, LocalDateTime endsAt, Room room) {
+  public Lesson(ClassSection classSection, LocalDateTime startsAt, LocalDateTime endsAt, Room room, int session) {
     this(classSection, startsAt);
     this.endsAt = endsAt;
     this.room = room;
+    this.session = session;
   }
 
   public Long getId() {
@@ -75,6 +80,10 @@ public class Lesson {
 
   public Room getRoom() {
     return room;
+  }
+
+  public Integer getSession() {
+    return session;
   }
 
   // from the timetable (#347), an extra lesson has no end

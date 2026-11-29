@@ -155,7 +155,8 @@ public class MoveRequestService {
     entry.moveTo(room, option.day(), option.start(), option.end());
     AcademicYear year = request.getAcademicYear();
     lessonService.moveUpcoming(request.getClassSection(), oldDay, oldStart, entry,
-        year.semesterEnd(request.getSemester()), dayOffService.datesWithoutClasses(year));
+        year.semesterStart(request.getSemester()), year.semesterEnd(request.getSemester()),
+        dayOffService.datesWithoutClasses(year));
     request.accept();
 
     Set<User> recipients = new HashSet<>(enrolmentService.studentsOf(List.of(request.getClassSection())));

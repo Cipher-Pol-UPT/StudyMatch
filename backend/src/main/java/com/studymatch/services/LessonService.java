@@ -6,10 +6,12 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -76,24 +78,52 @@ public class LessonService {
     lessonRepository.deleteOfYearBetween(year, from.isAfter(now) ? from : now, to);
   }
 
-  // Move a Class (#349): upcoming lessons at the old day and time go to the new day of their week, or are dropped
+  // Move a Class (#349): the session's upcoming lessons go, and the new day gets one every week from first to last
+  // like publishing does, skipping days off. a week that still has a lesson of this session (it already started or
+  // has absences, wherever the session was then) doesn't get a second one
   public void moveUpcoming(ClassSection classSection, DayOfWeek oldDay, LocalTime oldStart, ScheduleEntry entry,
-      LocalDate last, Set<LocalDate> daysOff) {
+      LocalDate first, LocalDate last, Set<LocalDate> daysOff) {
     LocalDateTime now = LocalDateTime.now();
     List<Lesson> old = lessonRepository
         .findWithoutAbsencesBetween(classSection, now, last.plusDays(1).atStartOfDay()).stream()
-        .filter(l -> l.getStartsAt().getDayOfWeek().equals(oldDay) && l.getStartsAt().toLocalTime().equals(oldStart))
+        .filter(l -> ofSession(l, entry.getSession(), oldDay, oldStart))
         .toList();
     lessonRepository.deleteAll(old);
     lessonRepository.flush();
-    lessonRepository.saveAll(old.stream()
-        .map(l -> l.getStartsAt().toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-            .with(TemporalAdjusters.nextOrSame(entry.getDay())))
-        .distinct()
-        .filter(date -> !date.isAfter(last) && !daysOff.contains(date) && date.atTime(entry.getStart()).isAfter(now))
-        .map(date -> new Lesson(classSection, date.atTime(entry.getStart()), date.atTime(entry.getEnd()),
-            entry.getRoom()))
-        .toList());
+
+    Set<LocalDate> kept = lessonRepository
+        .findByClassSectionAndStartsAtLessThanEqualOrderByStartsAtDesc(classSection, last.plusDays(1).atStartOfDay())
+        .stream()
+        .filter(l -> !l.getStartsAt().toLocalDate().isBefore(first)
+            && ofSession(l, entry.getSession(), oldDay, oldStart))
+        .map(l -> mondayOf(l.getStartsAt().toLocalDate()))
+        .collect(Collectors.toSet());
+    List<Lesson> moved = new ArrayList<>();
+    for (LocalDate date = first.with(TemporalAdjusters.nextOrSame(entry.getDay())); !date.isAfter(last);
+        date = date.plusWeeks(1)) {
+      LocalDateTime startsAt = date.atTime(entry.getStart());
+      if (startsAt.isAfter(now) && !daysOff.contains(date) && !kept.contains(mondayOf(date))) {
+        moved.add(new Lesson(classSection, startsAt, date.atTime(entry.getEnd()), entry.getRoom(), entry.getSession()));
+      }
+    }
+    lessonRepository.saveAll(moved);
+  }
+
+  // the lesson's own session; one from before lessons had it (#456) is told by the old slot. a
+  // lesson made for attendance has no room and belongs to no session
+  private static boolean ofSession(Lesson lesson, int session, DayOfWeek oldDay, LocalTime oldStart) {
+    if (lesson.getSession() != null) {
+      return lesson.getSession() == session;
+    }
+    return lesson.getRoom() != null && atSlot(lesson, oldDay, oldStart);
+  }
+
+  private static boolean atSlot(Lesson lesson, DayOfWeek day, LocalTime start) {
+    return lesson.getStartsAt().getDayOfWeek().equals(day) && lesson.getStartsAt().toLocalTime().equals(start);
+  }
+
+  private static LocalDate mondayOf(LocalDate date) {
+    return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
   }
 
   // seconds dropped so 9:00 and 9:00:30 are the same lesson, and a future one would count as held
