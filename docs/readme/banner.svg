@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="title desc">
+<title id="title">StudyMatch</title>
+<desc id="desc">StudyMatch, balanced student groups, peer tutoring and campus life for students, teachers, staff and admins.</desc>
+
+<style>
+  text { font-family: Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .bg { fill: #ffffff; } .card { fill: #fafaf9; stroke: #e6e6e3; } .card2 { fill: #ffffff; stroke: #e6e6e3; }
+  .t { fill: #0d0b24; } .t2 { fill: #5a5a55; } .t3 { fill: #70706b; } .on { fill: #ffffff; }
+  .v { fill: #4a3df5; } .vs { stroke: #4a3df5; } .vt { fill: #f0eeff; } .vi { fill: #2c22b8; }
+  .line { stroke: #c9c9c3; } .soft { fill: #f4f4f2; } .hair { stroke: #e6e6e3; }
+  .ok { fill: #00a650; }
+  .tint-lead { fill: #efecff; } .fill-lead { fill: #5b4fe0; } .stroke-lead { stroke: #5b4fe0; } .tint-tech { fill: #e4f3ff; } .fill-tech { fill: #2a9fd6; } .stroke-tech { stroke: #2a9fd6; } .tint-creative { fill: #ffeee4; } .fill-creative { fill: #eb6834; } .stroke-creative { stroke: #eb6834; } .tint-exec { fill: #e1f8ee; } .fill-exec { fill: #1baf7a; } .stroke-exec { stroke: #1baf7a; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #0d1117; } .card { fill: #161b22; stroke: #30363d; } .card2 { fill: #0d1117; stroke: #30363d; }
+    .t { fill: #e6edf3; } .t2 { fill: #9198a1; } .t3 { fill: #7d8590; }
+    .v { fill: #8b80ff; } .vs { stroke: #8b80ff; } .vt { fill: #221d4d; } .vi { fill: #b8b1ff; }
+    .line { stroke: #484f58; } .soft { fill: #21262d; } .hair { stroke: #30363d; }
+    .ok { fill: #3fb950; }
+    .tint-lead { fill: #25204d; } .tint-tech { fill: #10293a; } .tint-creative { fill: #3a2116; } .tint-exec { fill: #0f2e24; }
+  }
+</style>
+
+<rect class="bg" width="960" height="300" rx="24"/>
+<defs><linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3df5" stop-opacity="0.16"/><stop offset="0.6" stop-color="#4a3df5" stop-opacity="0.03"/><stop offset="1" stop-color="#2a9fd6" stop-opacity="0.10"/></linearGradient></defs>
+<rect width="960" height="300" rx="24" fill="url(#glow)"/>
+<rect x="0.5" y="0.5" width="959" height="299" rx="24" fill="none" class="hair"/>
+<g transform="translate(56 60) scale(1.6)"><rect width="40" height="40" rx="11.2" fill="#000000"/><circle cx="13.5" cy="13.5" r="4.7" fill="#7a70ff"/><circle cx="26.5" cy="13.5" r="4.7" fill="#2a9fd6"/><circle cx="13.5" cy="26.5" r="4.7" fill="#eb6834"/><circle cx="26.5" cy="26.5" r="4.7" fill="#1baf7a"/></g>
+<text x="56" y="166" class="t" font-size="46" font-weight="700" text-anchor="start" letter-spacing="-1.4">StudyMatch</text>
+<text x="58" y="200" class="t2" font-size="17" font-weight="400" text-anchor="start">Balanced student groups, peer tutoring and campus life,</text>
+<text x="58" y="224" class="t2" font-size="17" font-weight="400" text-anchor="start">in one platform for a university course.</text>
+<text x="136" y="86" class="vi" font-size="12" font-weight="600" text-anchor="start" letter-spacing="1.4">UNIVERSIDADE PORTUCALENSE</text>
+<text x="136" y="106" class="t3" font-size="13" font-weight="400" text-anchor="start">Software Quality · 2026</text>
+<rect x="58" y="244" width="104" height="30" rx="15" class="tint-lead"/><circle cx="74" cy="259" r="5" class="fill-lead"/><text x="86" y="264" class="t" font-size="13" font-weight="600" text-anchor="start">Students</text>
+<rect x="172" y="244" width="106" height="30" rx="15" class="tint-tech"/><circle cx="188" cy="259" r="5" class="fill-tech"/><text x="200" y="264" class="t" font-size="13" font-weight="600" text-anchor="start">Teachers</text>
+<rect x="288" y="244" width="80" height="30" rx="15" class="tint-creative"/><circle cx="304" cy="259" r="5" class="fill-creative"/><text x="316" y="264" class="t" font-size="13" font-weight="600" text-anchor="start">Staff</text>
+<rect x="378" y="244" width="96" height="30" rx="15" class="tint-exec"/><circle cx="394" cy="259" r="5" class="fill-exec"/><text x="406" y="264" class="t" font-size="13" font-weight="600" text-anchor="start">Admins</text>
+<circle cx="770" cy="150" r="104" class="card" stroke-width="1"/>
+<circle cx="770" cy="150" r="64" fill="none" class="hair" stroke-width="1" stroke-dasharray="3 5"/>
+<line x1="770" y1="150" x2="706" y2="110" class="line" stroke-width="1.5"/>
+<line x1="770" y1="150" x2="834" y2="110" class="line" stroke-width="1.5"/>
+<line x1="770" y1="150" x2="706" y2="194" class="line" stroke-width="1.5"/>
+<line x1="770" y1="150" x2="834" y2="194" class="line" stroke-width="1.5"/>
+<circle cx="770" cy="150" r="26" class="v"/>
+<path d="M760 150 l7 7 l13 -14" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="706" cy="110" r="23" class="fill-lead"/>
+<text x="706" y="115" class="on" font-size="13" font-weight="700" text-anchor="middle">AS</text>
+<circle cx="834" cy="110" r="23" class="fill-tech"/>
+<text x="834" y="115" class="on" font-size="13" font-weight="700" text-anchor="middle">JP</text>
+<circle cx="706" cy="194" r="23" class="fill-creative"/>
+<text x="706" y="199" class="on" font-size="13" font-weight="700" text-anchor="middle">BL</text>
+<circle cx="834" cy="194" r="23" class="fill-exec"/>
+<text x="834" y="199" class="on" font-size="13" font-weight="700" text-anchor="middle">MS</text>
+<text x="770" y="282" class="t3" font-size="12" font-weight="500" text-anchor="middle">One balanced, explained group</text>
+</svg>
