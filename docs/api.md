@@ -226,6 +226,12 @@ Staff only. `{semester}` is 1 or 2, anything else is `NOT_FOUND`. Checking and g
 | GET | `/academic-years/{startYear}/semesters/{semester}/schedule?status=DRAFT` | Staff | the semester's `DRAFT` (the default) or `PUBLISHED` timetable: `days` and `gaps` (its penalty), `seconds`, `generatedAt` and `entries` by day and time, each with the class (`subjectEditionId`, `subject`, `classSection`, `session`), `teacherNumber` and `teacher`, its `studentSets`, `roomId`, `room`, `day`, `start` and `end` like `"08:30"`. `NOT_FOUND` if there's none |
 | POST | `/academic-years/{startYear}/semesters/{semester}/schedule/publish` | Staff | the draft replaces the published timetable, 204. The semester's upcoming lessons are made again from it, every week between the semester dates and skipping days off, and the teachers and students of the classes that changed get `SCHEDULE_PUBLISHED` with `startYear` and `semester`. `NO_DRAFT_SCHEDULE` without a draft, `ACADEMIC_YEAR_NOT_CURRENT` on an older year |
 
+## Calendar
+
+| Method | Path | Who | What it does |
+| --- | --- | --- | --- |
+| GET | `/calendar?from=&to=&type=&subjectEditionId=` | Student, Teacher | your events from `from` to `to`, both included: each with its `type` (`LESSON`, `ASSIGNMENT`, `EVALUATION_SESSION` or `STUDY_ROOM`), `id` (what it opens: the lesson, the assignment, the session's assignment or the StudyRoom), `title`, `subjectEditionId`, `subjectCode`, `subject`, `allDay`, `date`, `startsAt`, `endsAt`, `classSection` and `room`, by day with the all-day ones first. Students get their classes' lessons, their subjects' assignment dates, their own evaluation sessions and the StudyRooms they joined or host; teachers the lessons of the classes they teach and the assignment dates and evaluation sessions of every edition they're a teacher of. Lessons from published schedules and the ones Staff made by hand, which have no `endsAt` or `room`. An assignment is all day, with only `date`. `type` (repeatable) and `subjectEditionId` filter it, the subject keeping that subject's StudyRooms. `CALENDAR_PERIOD_INVALID` (with `max`, 42) if `to` is before `from` or the period is longer, `NOT_FOUND` for an edition that doesn't exist |
+
 ## Tickets
 
 These work before the personality test too (GR1). Admin answers tickets and doesn't open them, so it gets `ACCESS_DENIED` here.
