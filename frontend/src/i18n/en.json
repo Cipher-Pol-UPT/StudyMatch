@@ -1335,6 +1335,43 @@
     "publishedStay": "Students still see the published groups until you confirm this draft.",
     "attendanceNotApplicable": "Attendance not applicable"
   },
+  "groupImport": {
+    "import": "Import",
+    "title": "Import groups",
+    "format": "A CSV file (UTF-8, up to 1 MB) with one row per student and the columns groupNumber and studentNumber, the same as the export. Names and emails in the file are ignored. Nothing is saved until you check the preview.",
+    "template": "Download template",
+    "hint": "CSV, comma or semicolon separated",
+    "replaceDraft": "Importing replaces the current draft.",
+    "replacePublished": "Students may have already seen their groups. The imported groups replace them and any manual edits when you confirm.",
+    "invalidLabel": "Rows to fix",
+    "line": "Line",
+    "studentNumber": "Student number",
+    "reason": "Reason",
+    "reasons": {
+      "INVALID": "Missing or invalid group or student number",
+      "UNKNOWN_STUDENT": "No student with this number",
+      "IN_TWO_GROUPS": "Student in more than one group",
+      "NOT_ENROLLED": "Not enrolled in this subject",
+      "BLOCKED": "Blocked"
+    },
+    "previewTitle": "Check the imported groups",
+    "summary": "{{imported}} imported, {{skipped}} skipped, {{leftover}} in leftover groups. Students don't see them until you confirm.",
+    "skipped_one": "{{count}} row skipped",
+    "skipped_other": "{{count}} rows skipped",
+    "skippedLabel": "Skipped rows",
+    "imported": "Imported from the file.",
+    "leftover": "Leftover group: enrolled students the file left out.",
+    "placed": "Added from the leftovers",
+    "cancel": "Cancel import",
+    "cancelled": "Import cancelled. Nothing was published."
+  },
+  "groupExport": {
+    "export": "Export",
+    "title": "Export groups",
+    "body": "Download the published groups. The CSV has the columns Import reads, so you can edit it and import it here or in another subject. Neither file includes special statutes.",
+    "csv": "CSV",
+    "pdf": "PDF"
+  },
   "sessions": {
     "of": "Sessions of {{name}}",
     "title": "Sessions · {{name}}",
