@@ -1834,6 +1834,14 @@
       "CLASS_MOVE_REJECTED": {
         "title": "{{subject}} mantém o horário",
         "body": "Um funcionário manteve a turma {{classSection}} de {{subject}} à {{day}} às {{start}}."
+      },
+      "ATTENDANCE_WARNING": {
+        "title": "A sua assiduidade em {{subject}} está baixa",
+        "body": "Assistiu a {{attendance}}% das aulas de {{subject}}. O mínimo é {{minimum}}%."
+      },
+      "ATTENDANCE_BELOW_MINIMUM": {
+        "title": "A sua assiduidade em {{subject}} está abaixo do mínimo",
+        "body": "Assistiu a {{attendance}}% das aulas de {{subject}}, abaixo do mínimo de {{minimum}}%."
       }
     }
   },
