@@ -131,6 +131,7 @@ const GROUPS = '/api/subject-editions/7/assignments/1/groups';
 // generating gives the preview, Edit loads the saved groups and the rule, PUT answers the test's groups
 function backend(saveReply: (body: unknown) => Response) {
   const saves: { path: string; body: unknown }[] = [];
+  let loads = 0;
   vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (input, init) => {
     const url = new URL(String(input), 'https://test.invalid');
     const method = init?.method ?? 'GET';
@@ -141,7 +142,10 @@ function backend(saveReply: (body: unknown) => Response) {
     if (path === `${GROUPS}/generation`) return reply({ students: 4, groups: 2, optimalSize: 2, searchMillis: 0 });
     if (method === 'POST' && path === GROUPS) return reply(draft, 201);
     if (method === 'POST' && path === `${GROUPS}/publish`) return reply(null, 204);
-    if (method === 'GET' && path === GROUPS) return reply({ draft, published: draft.map(item => ({ ...item, status: 'PUBLISHED' })) });
+    // the page opens without groups (#58), so each test generates first; Edit then loads the saved ones
+    if (method === 'GET' && path === GROUPS) {
+      return reply(loads++ === 0 ? { draft: [], published: [] } : { draft, published: draft.map(item => ({ ...item, status: 'PUBLISHED' })) });
+    }
     if (path === '/api/subject-editions/7/assignments/1') {
       return reply({ id: 1, name: 'Test Project', type: 'PROJECT', date: '2026-12-01', weight: 60, grouping: rule });
     }
