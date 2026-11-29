@@ -1,4 +1,4 @@
-import { Check, Pencil, RefreshCw, Sparkles, Trash2, Users } from 'lucide-react';
+import { Check, Download, Pencil, RefreshCw, Sparkles, Trash2, Upload, Users } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOutletContext, useParams } from 'react-router-dom';
@@ -15,6 +15,8 @@ import type { GroupingData } from '../../types/assignments';
 import type { GroupData, GroupGenerationData, GroupMemberData, GroupPreviewData, GroupStatus } from '../../types/groups';
 import type { SubjectEditionData } from '../../types/studentDirectory';
 import { EditGroups } from './EditGroups';
+import { ExportGroupsDialog } from './ExportGroupsDialog';
+import { ImportGroupsDialog } from './ImportGroupsDialog';
 import './assignments.css';
 
 type Busy = 'generating' | 'publishing' | 'discarding' | 'opening';
@@ -52,6 +54,7 @@ export function TeacherGroupsPage() {
   const [generated, setGenerated] = useState<GroupPreviewData[]>();
   // editing (#62): the saved groups with their ids and the rule the warnings follow
   const [editing, setEditing] = useState<{ groups: GroupData[]; rule: GroupingData }>();
+  const [transfer, setTransfer] = useState<'import' | 'export'>();
   const run = useRef(0);
 
   const message = (caught: unknown) => isBackendError(caught) ? t(`errors.${caught.code}`, caught.params ?? {}) : t('common.unexpectedError');
@@ -107,6 +110,19 @@ export function TeacherGroupsPage() {
     toast.success(t(status === 'DRAFT' ? 'editGroups.saved' : 'editGroups.savedPublished'));
   }
 
+  // import groups (#73): confirming published the file's groups, cancelling dropped every draft
+  function imported(groups: GroupData[]) {
+    setChanged({ draft: [], published: groups });
+    setTransfer(undefined);
+    toast.success(t('groups.published'));
+  }
+
+  function importCancelled() {
+    setChanged({ draft: [], published: saved?.published ?? [] });
+    setTransfer(undefined);
+    toast.success(t('groupImport.cancelled'));
+  }
+
   async function act(action: Exclude<Busy, 'generating' | 'opening'>) {
     setBusy(action);
     setError(undefined);
@@ -153,11 +169,19 @@ export function TeacherGroupsPage() {
             {!groups ? t('groups.intro') : draft ? t('groups.draftIntro') : t('groups.count', { count: groups.length, students })}
           </p>
         </div>
-        {groups && !editing && (
+        {!editing && (
           <div className="groups__actions">
-            <Button variant="secondary" icon={RefreshCw} disabled={busy !== undefined} onClick={() => generate()}>{t('groups.regenerate')}</Button>
-            <Button variant="secondary" icon={Pencil} disabled={busy !== undefined} loading={busy === 'opening'}
-              onClick={() => void openEdit()}>{t('editGroups.edit')}</Button>
+            <Button variant="secondary" icon={Upload} disabled={busy !== undefined} onClick={() => setTransfer('import')}>{t('groupImport.import')}</Button>
+            {/* only the published groups go out, a draft can still change */}
+            <Button variant="secondary" icon={Download} disabled={busy !== undefined || !saved?.published.length}
+              onClick={() => setTransfer('export')}>{t('groupExport.export')}</Button>
+            {groups && (
+              <>
+                <Button variant="secondary" icon={RefreshCw} disabled={busy !== undefined} onClick={() => generate()}>{t('groups.regenerate')}</Button>
+                <Button variant="secondary" icon={Pencil} disabled={busy !== undefined} loading={busy === 'opening'}
+                  onClick={() => void openEdit()}>{t('editGroups.edit')}</Button>
+              </>
+            )}
             {draft && (
               <>
                 <Button variant="secondary" icon={Trash2} disabled={busy !== undefined} loading={busy === 'discarding'}
@@ -200,6 +224,11 @@ export function TeacherGroupsPage() {
         )}>
         <Banner tone="warning">{t('groups.replaceWarning')}</Banner>
       </Dialog>
+      <ImportGroupsDialog open={transfer === 'import'} editionId={edition.id} assignmentId={id} name={name}
+        hasDraft={Boolean(saved?.draft.length)} hasPublished={Boolean(saved?.published.length)}
+        onPublished={imported} onDiscarded={importCancelled} onClose={() => setTransfer(undefined)} />
+      <ExportGroupsDialog open={transfer === 'export'} editionId={edition.id} assignmentId={id} name={name}
+        onClose={() => setTransfer(undefined)} />
     </>
   );
 }

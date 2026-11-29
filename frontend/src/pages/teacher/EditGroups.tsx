@@ -7,7 +7,7 @@ import { Avatar, Banner, Button, Card, StatusPill, useFormFeedback } from '../..
 import type { GroupingData } from '../../types/assignments';
 import type { GroupData, GroupStatus, SavedGroupMemberData } from '../../types/groups';
 import {
-  addGroup, canSave, moveStudent, removeGroup, startEdit, takeOut, toRequest, warningsOf, type EditableGroup, type GroupWarning,
+  addGroup, canSave, moveStudent, removeGroup, startEdit, takeOut, toRequest, warningsOf, warningText, type EditableGroup,
 } from './groupEdit';
 import { MoveStudentDialog } from './MoveStudentDialog';
 
@@ -34,18 +34,9 @@ export function EditGroups({ editionId, assignmentId, status, groups, rule, onSa
     onSaved(await editGroups(editionId, assignmentId, status, toRequest(edit)));
   });
 
-  const warningText = (warning: GroupWarning) => {
-    switch (warning.code) {
-      case 'TOO_SMALL': return t('editGroups.tooSmall', { limit: warning.limit });
-      case 'TOO_BIG': return t('editGroups.tooBig', { limit: warning.limit });
-      case 'MIXED_CLASSES': return t('editGroups.mixedClasses', { classes: warning.classes.join(', ') });
-      case 'KEEP_APART': return t('editGroups.keepApart', { first: warning.first, second: warning.second });
-      case 'NO_SHARED_LANGUAGE': return t('groups.noSharedLanguage');
-    }
-  };
   const warningOf = (group: EditableGroup) => {
     if (group.members.length === 0) return t('editGroups.empty');
-    const warnings = warningsOf(group, rule).map(warningText);
+    const warnings = warningsOf(group, rule).map(warning => warningText(t, warning));
     if (warnings.length < 2) return warnings[0];
     return <ul className="edit-groups__warnings">{warnings.map(text => <li key={text}>{text}</li>)}</ul>;
   };
