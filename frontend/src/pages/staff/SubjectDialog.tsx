@@ -9,8 +9,9 @@ import { getSubject, registerEdition, registerSubject } from '../../api/subjects
 import { getTeachers } from '../../api/timetables';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { Banner, Button, Dialog, IconButton, NumberStepper, Segmented, Select, TagInput, TextField, useFormFeedback } from '../../studymatch-ui';
-import type { SubjectData, SubjectRequest } from '../../types/subjects';
+import type { SubjectData, SubjectRequest, WeeklySession } from '../../types/subjects';
 import { SubjectTeachers } from './SubjectTeachers';
+import { SubjectWeeklyPlan } from './SubjectWeeklyPlan';
 import '../../styles/subjects.css';
 
 interface DegreeRow { degreeId: string; year: number; semester: number }
@@ -34,6 +35,8 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
     SUBJECT_ALREADY_IN_DEGREE: 'degrees',
     AT_LEAST_ONE_TEACHER_REQUIRED: 'teachers',
     CURRICULAR_YEAR_OUT_OF_RANGE: 'degrees',
+    INVALID_SESSION_LENGTH: 'weeklySessions',
+    TOO_MANY_WEEKLY_SESSIONS: 'weeklySessions',
   });
 
   const [code, setCode] = useState('');
@@ -43,6 +46,7 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
   const [degreeRows, setDegreeRows] = useState<DegreeRow[]>([{ degreeId: '', year: 1, semester: 1 }]);
   const [classes, setClasses] = useState<string[]>([]);
   const [teacherNumbers, setTeacherNumbers] = useState<number[]>([]);
+  const [weeklySessions, setWeeklySessions] = useState<WeeklySession[]>([]);
   const [academicYear, setAcademicYear] = useState<number | null>(null);
   // set once the user tried to submit, so an empty degree shows "required" on its own row
   const [attempted, setAttempted] = useState(false);
@@ -77,6 +81,7 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
     categoryId: categoryId === '' ? null : Number(categoryId),
     degrees: degreeRows.map((row) => ({ degreeId: Number(row.degreeId), curricularYear: row.year, semester: row.semester })),
     edition: edition(),
+    weeklySessions,
   });
 
   const submitSubject = () => {
@@ -174,6 +179,9 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
           <TagInput label={t('subjects.classes')} value={classes} onValueChange={setClasses}
             placeholder={t('subjects.classesPlaceholder')} />
         </div>
+
+        <SubjectWeeklyPlan value={weeklySessions} onChange={setWeeklySessions} error={feedback.fieldError('weeklySessions')}
+          disabled={feedback.busy} />
 
         <SubjectTeachers label={t('subjects.teachersHint')} teachers={teachers.data} value={teacherNumbers}
           onChange={setTeacherNumbers} error={feedback.fieldError('teachers')} disabled={feedback.busy} />
