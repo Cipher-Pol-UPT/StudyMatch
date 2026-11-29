@@ -37,6 +37,8 @@ In the app, Subjects is in Staff's side menu (#20), with every subject from `GET
 
 Each subject's row has Edit (#26), which opens the subject with its name, ECTS and this year's teachers from `GET /subjects/{id}/editions/current`. Code and category are shown but locked, because they define the students' category levels. Save sends `PUT /subjects/{id}` and the row shows the new name. Removing the last teacher says "Keep at least one teacher in this edition." under the teachers and doesn't save. `TEACHER_STILL_TEACHES_SECTION` shows under the teachers too, naming the classes, and validation errors under their fields. A subject with no edition this year changes only its name and ECTS, and the dialog says so. Registering and editing share the same teacher picker.
 
+Both dialogs have a Weekly plan section (#339) with the subject's sessions, each a length (1h to 3h in steps of 30 minutes) and a room type, Add session and a remove button on each, and the hours they add up to each week. Add session stops at five, the most a subject can have, and says so. With no sessions the section says the subject can't be scheduled yet, which is allowed. Registering sends the plan, and Save in Edit subject sends the whole plan, so removing every session clears it. `INVALID_SESSION_LENGTH` and `TOO_MANY_WEEKLY_SESSIONS` show in the section.
+
 ## The student profile
 
 Anyone logged in can open a student's profile (`GET /students/{number}/profile`), but what they see depends on who they are.
