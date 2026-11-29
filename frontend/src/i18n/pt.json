@@ -1827,7 +1827,8 @@
     "classmatesCount_other": "Mais {{count}} estudantes",
     "classOf": "Turma {{classSection}}",
     "alone": "Ainda não há mais ninguém",
-    "aloneBody": "Por agora, é o único estudante nesta unidade curricular."
+    "aloneBody": "Por agora, é o único estudante nesta unidade curricular.",
+    "grades": "Classificações"
   },
   "help": {
     "title": "Ajuda",

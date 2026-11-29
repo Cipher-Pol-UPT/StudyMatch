@@ -8,11 +8,12 @@ import { useRemoteData } from '../../../hooks/useRemoteData';
 import { useStudentFormatting } from '../../../hooks/useStudentFormatting';
 import { Banner, Breadcrumbs, DomainStatus } from '../../../studymatch-ui';
 import { SubjectClassmates } from './SubjectClassmates';
+import { SubjectGrades } from './SubjectGrades';
 import { yearLabel } from './yearLabel';
 import './mySubjects.css';
 
 // a subject from My subjects (#425): what you're enrolled in, from the same list, since there's no call for one
-// edition, and its students (#299)
+// edition, its grades (#426) and its students (#299)
 export function StudentSubjectPage({ me, profilePath }: { me: number; profilePath: string }) {
   const { t } = useTranslation();
   const format = useStudentFormatting();
@@ -49,6 +50,7 @@ export function StudentSubjectPage({ me, profilePath }: { me: number; profilePat
               <span>{subject.data.status === 'IN_PROGRESS' ? t('mySubjects.noFinalGrade') : format.grade(subject.data.finalGrade)}</span>
             </div>
           </header>
+          <SubjectGrades editionId={id} />
           <SubjectClassmates editionId={id} me={me} profilePath={profilePath} />
         </>
       )}

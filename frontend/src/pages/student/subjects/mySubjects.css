@@ -6,3 +6,5 @@
 .my-subjects__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .my-subjects__head h1 { margin: 6px 0 12px; }
 .my-subjects__skeleton { display: grid; gap: 8px; }
+.my-subjects__grades { display: grid; gap: 12px; }
+.my-subjects__grades h2 { margin: 0; }

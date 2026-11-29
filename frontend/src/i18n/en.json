@@ -1827,7 +1827,8 @@
     "classmatesCount_other": "{{count}} other students",
     "classOf": "Class {{classSection}}",
     "alone": "Nobody else yet",
-    "aloneBody": "You're the only student in this subject so far."
+    "aloneBody": "You're the only student in this subject so far.",
+    "grades": "Grades"
   },
   "help": {
     "title": "Help",
