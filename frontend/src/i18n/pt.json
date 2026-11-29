@@ -376,7 +376,15 @@
     "editionTeachers": "Docentes em {{year}} · pelo menos um",
     "keepOneTeacher": "Mantenha pelo menos um docente nesta edição.",
     "noEditionThisYear": "Esta unidade curricular não tem edição este ano, por isso só o nome e os ECTS podem mudar aqui.",
-    "subjectSaved": "Unidade curricular {{name}} guardada."
+    "subjectSaved": "Unidade curricular {{name}} guardada.",
+    "sections": {
+      "title": "Turmas e os seus docentes",
+      "hint": "Cada turma precisa de um dos docentes já guardados deste ano para o horário poder ser gerado. A escolha é guardada logo.",
+      "none": "Esta edição ainda não tem turmas.",
+      "missing": "Sem docente",
+      "teacherOf": "Docente de {{classSection}}",
+      "saved": "{{classSection}} passa a ser lecionada por {{name}}."
+    }
   },
   "rooms": {
     "title": "Salas de estudo",

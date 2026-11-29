@@ -376,7 +376,15 @@
     "editionTeachers": "Teachers in {{year}} · at least one",
     "keepOneTeacher": "Keep at least one teacher in this edition.",
     "noEditionThisYear": "This subject has no edition this year, so only its name and ECTS can change here.",
-    "subjectSaved": "Subject {{name}} saved."
+    "subjectSaved": "Subject {{name}} saved.",
+    "sections": {
+      "title": "Classes and their teachers",
+      "hint": "Each class needs one of this year's saved teachers before the timetable can be generated. A pick is saved straight away.",
+      "none": "This edition has no classes yet.",
+      "missing": "No teacher",
+      "teacherOf": "Teacher of {{classSection}}",
+      "saved": "{{classSection}} is now taught by {{name}}."
+    }
   },
   "rooms": {
     "title": "StudyRooms",
