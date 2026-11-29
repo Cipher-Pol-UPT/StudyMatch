@@ -1,0 +1,10 @@
+/* Admin → Accounts (#28): the search wider than the status */
+.accounts-filters { grid-template-columns: minmax(0, 2fr) minmax(160px, 1fr); }
+.accounts-table .sm-table { min-width: 760px; }
+.accounts-block { display: grid; gap: 16px; }
+.accounts-block__loading { display: grid; place-items: center; min-height: 96px; }
+.accounts-block__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.accounts-impact p { margin: 0 0 6px; font-weight: 600; }
+.accounts-impact ul, .accounts-impact__editions { display: grid; gap: 4px; margin: 0; padding-left: 20px; }
+.accounts-impact__editions + p { margin: 8px 0 0; }
+@media (max-width: 560px) { .accounts-filters { grid-template-columns: minmax(0, 1fr); } }

@@ -242,6 +242,8 @@ Before confirming, the Admin sees what blocking would cancel (`GET /users/{numbe
 
 Unblocking (`PUT /users/{number}/unblock`) makes the account active again and clears the reason, and it can log in straight away. Nothing the block cancelled comes back: the StudyRooms and tutor applications stay cancelled. The user is placed in groups generated after that, like any other active account. Unblocking an account that isn't blocked gives `ACCOUNT_NOT_BLOCKED`. The user is notified that they were unblocked, and sees it with whatever else they were sent while blocked.
 
+In the app it's one Accounts page in the Admin menu (#28). It lists every account from `GET /users/`, searched by name, number or email and filtered by status, both kept in the address, and each row has its status and Block or Unblock (an Admin's row has neither). Block loads the impact first, then shows it before asking for the reason: that the account can't log in, how many upcoming StudyRooms and pending tutor applications get cancelled, and for a teacher their subjects this year. Those subjects are only a warning. A missing reason shows under the field without sending. Unblock asks for confirmation and says that what the block cancelled stays cancelled. Either way the row changes in place, with no reload.
+
 ## Notifications
 
 Notifications are in-app only. Each one is a `NotificationType` with its params, which the frontend translates the same way it does error codes, and a `NotificationTarget` with an id when there's a page to open. They're made in the same transaction as the use case, so one that fails notifies nobody. The other services call `NotificationService.notify` or `notifyAll`, which depends on no other service.
