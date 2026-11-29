@@ -25,6 +25,8 @@ function backend(onGet: () => Response, onPut: () => Response = () => reply({}))
     if (url.pathname === '/api/subject-editions/current') return reply([edition]);
     // the Open tickets on the side menu's Helpdesk item (#365)
     if (url.pathname === '/api/helpdesk/tickets/') return reply({ openCount: 0, tickets: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 } });
+    // no scheduled lessons, so the date and time are typed (#351 has its own tests)
+    if (url.pathname === '/api/subject-editions/7/attendance/lessons') return reply([]);
     sent.push({ path: url.pathname + url.search, method, body: init?.body ? JSON.parse(String(init.body)) : null });
     if (url.pathname === '/api/subject-editions/7/attendance') return method === 'PUT' ? onPut() : onGet();
     throw new Error(`Unexpected request: ${url.pathname}`);
@@ -35,7 +37,7 @@ function backend(onGet: () => Response, onPut: () => Response = () => reply({}))
 async function openLesson() {
   render(<StudyMatchProvider><MemoryRouter initialEntries={['/attendance']}><StaffArea currentUser={{ number: 9, name: 'Test Staff', institutionalEmail: 'staff@school.pt', role: 'STAFF', mustChangePassword: false, personalityTestRequired: false }} onLoggedOut={vi.fn()} /></MemoryRouter></StudyMatchProvider>);
   fireEvent.change(await screen.findByLabelText(i18n.t('directory.class')), { target: { value: 'B' } });
-  fireEvent.change(screen.getByLabelText(i18n.t('rooms.date')), { target: { value: '2026-11-19' } });
+  fireEvent.change(await screen.findByLabelText(i18n.t('rooms.date')), { target: { value: '2026-11-19' } });
   fireEvent.change(screen.getByLabelText(i18n.t('rooms.start')), { target: { value: '09:00' } });
 }
 
