@@ -7,6 +7,7 @@ import { ERROR_CODES, isBackendError } from '../src/api/errors';
 import * as enums from '../src/types/enums';
 import en from '../src/i18n/en.json';
 import pt from '../src/i18n/pt.json';
+import { SECTIONS } from '../src/pages/student/sections';
 
 const backend = new URL('../../backend/src/main/java/com/studymatch/', import.meta.url);
 const enumNamespaces: Record<string, keyof typeof en> = {
@@ -51,6 +52,15 @@ describe('backend contracts', () => {
       else for (const [key, value] of Object.entries(a as Record<string, unknown>)) compare(value, (b as Record<string, unknown>)[key]);
     };
     compare(en,pt);
+  });
+
+  it('has the name and quick action text of every ready student section', () => {
+    for (const { key } of SECTIONS.filter(section => section.ready)) {
+      for (const language of [en, pt]) {
+        expect((language.nav as Record<string, string>)[key]).toBeTruthy();
+        expect((language.home.actions as Record<string, string>)[key]).toBeTruthy();
+      }
+    }
   });
 
   it('accepts omitted params and rejects malformed error bodies', () => {

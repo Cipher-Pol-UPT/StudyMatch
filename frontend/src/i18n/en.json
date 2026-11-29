@@ -748,7 +748,8 @@
       "subjects": "Explore your enrolled classes and dive into each subject.",
       "groups": "Check your matches and meet your study group.",
       "assignments": "See what is due and keep track of your deliveries.",
-      "grades": "Every grade you have, by subject."
+      "grades": "Every grade you have, by subject.",
+      "help": "Ask the helpdesk and follow the answers."
     },
     "nextAchievement": "Next achievement",
     "seeAchievements": "See achievements",
