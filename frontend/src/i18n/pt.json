@@ -469,6 +469,28 @@
     "publishReplaceBody": "Substitui o horário publicado. Só mudam as próximas aulas sem presenças, e os docentes e estudantes das turmas que mudaram são notificados.",
     "published": "Horário publicado."
   },
+  "moveRequests": {
+    "title": "Pedidos de mudança",
+    "none": "Sem pedidos de mudança",
+    "noneBody": "Quando um docente deixar de poder dar uma aula no seu horário, o pedido aparece aqui.",
+    "teacher": "Docente",
+    "class": "Turma",
+    "time": "Horário atual",
+    "open": "Abrir",
+    "dialogTitle": "Mudar {{subject}} · {{classSection}}",
+    "dialogBody": "{{teacher}} deixou de poder dar esta aula à {{day}} às {{start}}.",
+    "option": "Opção {{number}}",
+    "penalty": "Penalização {{penalty}}",
+    "pick": "Mudar para aqui",
+    "grid": "Para onde a aula pode mudar",
+    "noOptions": "Nada encaixa sem mudar outra aula. Rejeite o pedido para manter a aula onde está.",
+    "reject": "Rejeitar",
+    "confirmTitle": "Mudar esta aula?",
+    "confirmBody": "{{subject}} · {{classSection}} passa para {{when}} na sala {{room}}. As próximas aulas sem presenças também mudam, e o docente e os estudantes são notificados.",
+    "confirm": "Mudar",
+    "moved": "Aula mudada.",
+    "rejected": "Pedido rejeitado. A aula fica onde está."
+  },
   "tutoring": {
     "heading": "Ser tutor",
     "hint": "As unidades curriculares em que obteve aprovação. Pode candidatar-se a tutor quando a sua nota final está nos 5% melhores da turma.",

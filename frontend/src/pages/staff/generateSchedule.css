@@ -12,3 +12,11 @@
 .schedule__draft-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .schedule__pickers { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
 .schedule__pickers .sm-field { min-width: 240px; }
+
+/* move requests (#350) */
+.schedule__moves { display: grid; gap: 16px; min-width: 0; }
+.schedule__moves h2 { margin: 0; }
+.schedule__options { display: grid; gap: 16px; min-width: 0; }
+.schedule__option-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.schedule__option-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--sm-border); }
+.schedule__option-list li > span:first-child { flex: 1; min-width: 200px; }

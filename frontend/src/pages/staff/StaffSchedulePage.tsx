@@ -10,6 +10,7 @@ import { useRemoteData } from '../../hooks/useRemoteData';
 import { Banner, Button, Card, ConfirmDialog, DOMAIN_STATUS, EmptyState, Segmented, Select, Spinner, StatusPill, WeekTimetable, useToast, type TimetableItem } from '../../studymatch-ui';
 import type { ScheduleData, ScheduleEntryData, ScheduleGenerationData, ScheduleProblemData } from '../../types/schedules';
 import { subjectColor } from '../studyRooms/subjectColor';
+import { MoveRequests } from './MoveRequests';
 import './generateSchedule.css';
 
 type View = 'studentSet' | 'teacher' | 'room';
@@ -38,7 +39,8 @@ async function loadSchedule(startYear: number, semester: number): Promise<{ sche
   return published && { schedule: published, replacing: false };
 }
 
-// Staff → Schedule (#346): check what's missing, generate a semester's timetable, look at the draft and publish it (#348)
+// Staff → Schedule (#346): check what's missing, generate a semester's timetable, look at the draft and publish it (#348).
+// the teachers' move requests are under it (#350)
 export function StaffSchedulePage() {
   const { t } = useTranslation();
   const toast = useToast();
@@ -212,6 +214,9 @@ export function StaffSchedulePage() {
           <ConfirmDialog open={publishing} onClose={() => setPublishing(false)} icon={Send}
             title={t('schedule.publishTitle')} confirmLabel={t('schedule.publish')}
             description={t(replacing ? 'schedule.publishReplaceBody' : 'schedule.publishBody')} onConfirm={publish} />
+
+          <MoveRequests key={`${year.startYear}|${semester}`} startYear={year.startYear} semester={semester}
+            onMoved={() => setVersion(value => value + 1)} />
         </>
       )}
     </div>

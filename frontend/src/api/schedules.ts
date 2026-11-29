@@ -1,4 +1,4 @@
-import type { ScheduleData, ScheduleGenerationData, ScheduleProblemData } from '../types/schedules';
+import type { MoveDecisionRequest, MoveOptionData, MoveRequestData, ScheduleData, ScheduleGenerationData, ScheduleProblemData } from '../types/schedules';
 import type { ScheduleStatus } from '../types/enums';
 import { request } from './client';
 
@@ -20,3 +20,14 @@ export const getSchedule = (startYear: number, semester: number, status: Schedul
 // the draft replaces the published timetable, its upcoming lessons are made again (#347)
 export const publishSchedule = (startYear: number, semester: number) =>
   request<void>('POST', `${base(startYear, semester)}/publish`);
+
+// move a class (#349): the open requests, oldest first
+export const getMoveRequests = (startYear: number, semester: number) =>
+  request<MoveRequestData[]>('GET', `${base(startYear, semester)}/move-requests`);
+// up to three places, the lowest penalty first; empty when nothing fits
+export const getMoveOptions = (startYear: number, semester: number, id: number) =>
+  request<MoveOptionData[]>('GET', `${base(startYear, semester)}/move-requests/${id}/options`);
+export const acceptMoveRequest = (startYear: number, semester: number, id: number, decision: MoveDecisionRequest) =>
+  request<MoveRequestData>('POST', `${base(startYear, semester)}/move-requests/${id}/accept`, decision);
+export const rejectMoveRequest = (startYear: number, semester: number, id: number) =>
+  request<MoveRequestData>('POST', `${base(startYear, semester)}/move-requests/${id}/reject`);
