@@ -1,17 +1,18 @@
-import { ArrowLeftRight, Plus } from 'lucide-react';
+import { ArrowLeftRight, Pencil, Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { changeClass, getCurrentEditions } from '../../api/enrolments';
 import { isBackendError } from '../../api/errors';
-import { getStudentRecord, removeStatute, setStatute } from '../../api/studentDirectory';
+import { editStudent, getStudentRecord, removeStatute, setStatute } from '../../api/studentDirectory';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { useStudentFormatting } from '../../hooks/useStudentFormatting';
 import { Breadcrumbs, Button, Card, ConfirmDialog, Dialog, IconButton, ProfileView, StatusPill, Table, useToast, type TableColumn } from '../../studymatch-ui';
-import type { EnrolmentRecordData, StatuteRequest, StudentRecordData } from '../../types/studentDirectory';
+import type { EditStudentRequest, EnrolmentRecordData, StatuteRequest, StudentRecordData } from '../../types/studentDirectory';
 import { toProfileView } from '../profile/toProfileView';
 import { ChangeClassForm } from './ChangeClassForm';
+import { EditStudent } from './EditStudent';
 import { StatuteForm } from './StatuteForm';
 import '../../styles/studentDirectory.css';
 
@@ -55,6 +56,14 @@ export function StaffStudentDetailsPage() {
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [ending, setEnding] = useState(false);
+  const [editingStudent, setEditingStudent] = useState(false);
+
+  // the answer is the whole record, so the profile and the card both show the new values
+  async function saveStudent(changes: EditStudentRequest) {
+    setChanged(await editStudent(id, changes));
+    setEditingStudent(false);
+    toast.success(t('directory.studentSaved'));
+  }
 
   async function saveStatute(statute: StatuteRequest) {
     setChanged(await setStatute(id, statute));
@@ -94,7 +103,10 @@ export function StaffStudentDetailsPage() {
         <>
           <ProfileView profile={toProfileView(data.profile)} viewer={{ showPrivate: data.profile.privateProfile !== null, canEdit: false }} />
           <div className="role-grid directory-record-grid">
-            <Card title={t('directory.staffRecord')}>
+            <Card
+              title={t('directory.staffRecord')}
+              action={<Button size="sm" variant="secondary" icon={Pencil} onClick={() => setEditingStudent(true)}>{t('directory.editStudent')}</Button>}
+            >
               <dl className="directory-details">
                 <div><dt>{t('directory.personalEmail')}</dt><dd>{data.personalEmail}</dd></div>
                 <div>
@@ -143,6 +155,10 @@ export function StaffStudentDetailsPage() {
             title={t(data.statuteType === null ? 'directory.addStatute' : 'directory.replaceStatute')}
             description={t('directory.statuteStartsToday')}>
             <StatuteForm onSubmit={saveStatute} onCancel={() => setEditing(false)} />
+          </Dialog>
+          <Dialog open={editingStudent} onClose={() => setEditingStudent(false)} title={t('directory.editStudent')}
+            description={t('directory.editStudentDescription')}>
+            {editingStudent && <EditStudent record={data} onSubmit={saveStudent} onCancel={() => setEditingStudent(false)} />}
           </Dialog>
           <ConfirmDialog open={ending} onClose={() => setEnding(false)} onConfirm={endStatute} tone="danger"
             title={t('directory.endStatuteTitle')} description={t('directory.endStatuteDescription')}
