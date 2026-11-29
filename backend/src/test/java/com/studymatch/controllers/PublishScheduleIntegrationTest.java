@@ -163,8 +163,8 @@ class PublishScheduleIntegrationTest {
     enrolmentRepository.save(new Enrolment(ana, section("T1")));
     enrolmentRepository.save(new Enrolment(eva, section("T2")));
 
-    classroom = roomRepository.save(new Room("IT-PS-C1", "ITPS", 0, RoomType.CLASSROOM, 40, 0, 0, 2, 2));
-    lab = roomRepository.save(new Room("IT-PS-L1", "ITPS", 0, RoomType.LAB, 30, 4, 0, 2, 2));
+    classroom = roomRepository.save(new Room("IT-PS-C1", "ITPS", 0, RoomType.CLASSROOM, 40, "IT-PS-C1"));
+    lab = roomRepository.save(new Room("IT-PS-L1", "ITPS", 0, RoomType.LAB, 30, "IT-PS-L1"));
 
     Staff member = new Staff("it.pubschedule.staff@example.com", "it.pubschedule.staff@studymatch.com",
         "Publish Staff", passwordEncoder.encode(PASSWORD));
