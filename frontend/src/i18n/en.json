@@ -64,6 +64,19 @@
       "availability": "Mark the half hours of the week when you can't teach."
     }
   },
+  "tutorRatings": {
+    "rate": "Rate tutor",
+    "bannerTitle": "Rate {{tutor}}",
+    "bannerBody": "{{subject}} StudyRoom ended {{ended}}. Rate by {{deadline}}.",
+    "dialogTitle": "Rate {{tutor}}",
+    "comment": "Comment",
+    "commentHint": "Your comment is public and shown without your name.",
+    "notNow": "Not now",
+    "submit": "Submit rating",
+    "saved": "Your rating was submitted.",
+    "loadFailed": "Could not load StudyRooms to rate.",
+    "unavailable": "This StudyRoom is no longer available to rate."
+  },
   "directory": {
     "number": "Number",
     "name": "Name",

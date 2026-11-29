@@ -64,6 +64,19 @@
       "availability": "Marque as meias horas da semana em que não pode dar aulas."
     }
   },
+  "tutorRatings": {
+    "rate": "Avaliar tutor",
+    "bannerTitle": "Avaliar {{tutor}}",
+    "bannerBody": "A StudyRoom de {{subject}} terminou em {{ended}}. Avalie até {{deadline}}.",
+    "dialogTitle": "Avaliar {{tutor}}",
+    "comment": "Comentário",
+    "commentHint": "O seu comentário é público e é apresentado sem o seu nome.",
+    "notNow": "Agora não",
+    "submit": "Enviar avaliação",
+    "saved": "A sua avaliação foi enviada.",
+    "loadFailed": "Não foi possível carregar as StudyRooms por avaliar.",
+    "unavailable": "Esta StudyRoom já não está disponível para avaliação."
+  },
   "directory": {
     "number": "Número",
     "name": "Nome",
