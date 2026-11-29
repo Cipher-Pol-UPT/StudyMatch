@@ -32,9 +32,11 @@ public class ClassSectionService {
     return classSectionRepository.findBySubjectEdition_AcademicYear(academicYear);
   }
 
+  // NOT_FOUND for an edition that doesn't exist or doesn't have that code
   @Transactional(readOnly = true)
-  public ClassSection getClassSection(Long id) {
-    return classSectionRepository.findById(id).orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
+  public ClassSection getClassSection(Long subjectEditionId, String code) {
+    return classSectionRepository.findBySubjectEdition_IdAndCode(subjectEditionId, code)
+        .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
   }
 
 }
