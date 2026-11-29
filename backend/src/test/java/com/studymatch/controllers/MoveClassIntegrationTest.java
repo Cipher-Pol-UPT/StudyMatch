@@ -3,6 +3,7 @@ package com.studymatch.controllers;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -385,6 +386,120 @@ class MoveClassIntegrationTest {
     lessonRepository.flush();
     assertEquals(FIRST.plusDays(2).atTime(14, 0), lessonsOf("T1").get(0).getStartsAt());
     assertEquals(c2.getId(), lessonsOf("T1").get(0).getRoom().getId());
+  }
+
+  @Test
+  @DisplayName("moving to an earlier day of the week never puts a lesson before the semester starts")
+  void moveNeverBeforeSemesterStart() throws Exception {
+    // Arrange: the semester starts on a Wednesday and T1 is on Wednesdays
+    LocalDate wednesday = FIRST.plusDays(2);
+    mockMvc.perform(put("/academic-years/" + YEAR + "/semesters").with(csrf()).session(staff)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"semester1Start\":\"" + wednesday + "\",\"semester1End\":\"" + LAST
+            + "\",\"semester2Start\":\"" + LocalDate.of(YEAR + 1, 2, 15) + "\",\"semester2End\":\""
+            + LocalDate.of(YEAR + 1, 6, 30) + "\"}"))
+        .andExpect(status().isOk());
+    publish(DayOfWeek.WEDNESDAY, LocalTime.of(9, 0));
+    markUnavailable("WEDNESDAY 10:00");
+    long id = openRequest();
+
+    // Act
+    accept(id, "MONDAY", "10:30", c1.getId()).andExpect(status().isOk());
+    lessonRepository.flush();
+
+    // Assert: the first Monday is the one after the semester starts, every Monday after it has its lesson
+    List<Lesson> lessons = lessonsOf("T1");
+    assertEquals(FIRST.plusWeeks(1).atTime(10, 30), lessons.get(0).getStartsAt());
+    assertEquals(19, lessons.size());
+    assertTrue(lessons.stream().noneMatch(l -> l.getStartsAt().toLocalDate().isBefore(wednesday)));
+  }
+
+  @Test
+  @DisplayName("a week whose old day was a day off still gets the class on the new day")
+  void moveFillsWeeksWithADayOffOnTheOldDay() throws Exception {
+    // Arrange: the second Monday is a day off, so T1 has no lesson that week
+    LocalDate holiday = FIRST.plusWeeks(1);
+    mockMvc.perform(post("/academic-years/" + YEAR + "/days-off").with(csrf()).session(staff)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"firstDay\":\"" + holiday + "\",\"reason\":\"Holiday\"}"))
+        .andExpect(status().isCreated());
+    markUnavailable("MONDAY 10:00");
+    long id = openRequest();
+
+    // Act
+    accept(id, "WEDNESDAY", "14:00", c2.getId()).andExpect(status().isOk());
+    lessonRepository.flush();
+
+    // Assert: every Wednesday of the semester has the class, the holiday's week too
+    List<Lesson> lessons = lessonsOf("T1");
+    assertEquals(20, lessons.size());
+    assertTrue(lessons.stream().anyMatch(l -> l.getStartsAt().equals(holiday.plusDays(2).atTime(14, 0))));
+    assertTrue(lessons.stream().allMatch(l -> l.getStartsAt().getDayOfWeek() == DayOfWeek.WEDNESDAY));
+  }
+
+  @Test
+  @DisplayName("a class moved twice still has one lesson in a week that kept the one before the first move")
+  void movedTwiceKeepsOneLessonAWeek() throws Exception {
+    // Arrange: the fourth Monday has absences, so it stays when T1 moves to Wednesday and that week gets no Wednesday
+    Lesson withAbsence = lessonsOf("T1").get(3);
+    absenceRepository.save(new Absence(withAbsence, anaEnrolment, false));
+    markUnavailable("MONDAY 10:00");
+    accept(openRequest(), "WEDNESDAY", "14:00", c2.getId()).andExpect(status().isOk());
+    lessonRepository.flush();
+    markUnavailable("MONDAY 10:00", "WEDNESDAY 14:30");
+    long second = openRequest();
+
+    // Act
+    accept(second, "FRIDAY", "14:00", c2.getId()).andExpect(status().isOk());
+    lessonRepository.flush();
+
+    // Assert: that week still has only its Monday, every other week its Friday
+    List<Lesson> lessons = lessonsOf("T1");
+    assertEquals(20, lessons.size());
+    LocalDate keptWeek = withAbsence.getStartsAt().toLocalDate();
+    assertEquals(List.of(withAbsence.getId()), lessons.stream()
+        .filter(l -> !l.getStartsAt().toLocalDate().isBefore(keptWeek)
+            && l.getStartsAt().toLocalDate().isBefore(keptWeek.plusWeeks(1)))
+        .map(Lesson::getId).toList());
+    assertEquals(19, lessons.stream().filter(l -> l.getStartsAt().getDayOfWeek() == DayOfWeek.FRIDAY).count());
+  }
+
+  @Test
+  @DisplayName("moving both sessions of a class in the same week only looks at each session's own lessons")
+  void twoSessionsMovedTheSameWeek() throws Exception {
+    // Arrange: T1 has Mondays (session 0) and Thursdays (session 1) at 9:00, and the third Monday has absences
+    Subject subject = edition.getSubject();
+    subject.setWeeklySessions(List.of(new WeeklySession(120, RoomType.CLASSROOM),
+        new WeeklySession(120, RoomType.CLASSROOM)));
+    subjectRepository.save(subject);
+    scheduleRepository.save(new Schedule(year, 1, 0, 0, 10, LocalDateTime.of(YEAR, 9, 1, 12, 0), List.of(
+        new ScheduleEntry(section("T1"), 0, c1, DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(11, 0)),
+        new ScheduleEntry(section("T1"), 1, c1, DayOfWeek.THURSDAY, LocalTime.of(9, 0), LocalTime.of(11, 0)),
+        new ScheduleEntry(section("T2"), 0, c2, DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(11, 0)))));
+    mockMvc.perform(post(SCHEDULE + "/publish").with(csrf()).session(staff)).andExpect(status().isNoContent());
+    scheduleRepository.flush();
+    Lesson held = lessonsOf("T1").stream().filter(l -> l.getStartsAt().getDayOfWeek() == DayOfWeek.MONDAY)
+        .toList().get(2);
+    absenceRepository.save(new Absence(held, anaEnrolment, false));
+    markUnavailable("MONDAY 10:00");
+    accept(openRequest(), "TUESDAY", "09:00", c1.getId()).andExpect(status().isOk());
+    lessonRepository.flush();
+    markUnavailable("MONDAY 10:00", "THURSDAY 10:00");
+    long thursday = openRequest();
+
+    // Act
+    accept(thursday, "FRIDAY", "09:00", c1.getId()).andExpect(status().isOk());
+    lessonRepository.flush();
+
+    // Assert: the held week keeps its Monday and no Tuesday, and still gets its Friday
+    LocalDate week = held.getStartsAt().toLocalDate();
+    List<DayOfWeek> days = lessonsOf("T1").stream()
+        .filter(l -> !l.getStartsAt().toLocalDate().isBefore(week)
+            && l.getStartsAt().toLocalDate().isBefore(week.plusWeeks(1)))
+        .map(l -> l.getStartsAt().getDayOfWeek())
+        .toList();
+    assertEquals(List.of(DayOfWeek.MONDAY, DayOfWeek.FRIDAY), days);
+    assertEquals(40, lessonsOf("T1").size());
   }
 
   @Test

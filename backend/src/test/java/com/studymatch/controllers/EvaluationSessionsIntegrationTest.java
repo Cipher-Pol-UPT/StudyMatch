@@ -330,7 +330,7 @@ class EvaluationSessionsIntegrationTest {
   @DisplayName("a room with a published lesson then is taken, a lesson made for attendance never is")
   void roomTakenByLesson() throws Exception {
     // Arrange
-    lessonRepository.save(new Lesson(other.getClassSection("T2"), DAY.atTime(9, 0), DAY.atTime(11, 0), big));
+    lessonRepository.save(new Lesson(other.getClassSection("T2"), DAY.atTime(9, 0), DAY.atTime(11, 0), big, 0));
     lessonRepository.save(new Lesson(other.getClassSection("T2"), DAY.atTime(14, 0)));
 
     // Act + Assert
@@ -395,8 +395,8 @@ class EvaluationSessionsIntegrationTest {
   @DisplayName("the check lists the students whose lessons it overlaps, saves nothing, and saving anyway works")
   void warnsAboutLessons() throws Exception {
     // Arrange
-    lessonRepository.save(new Lesson(other.getClassSection("T1"), DAY.atTime(10, 0), DAY.atTime(12, 0), spare));
-    lessonRepository.save(new Lesson(other.getClassSection("T1"), DAY.atTime(11, 0), DAY.atTime(13, 0), spare));
+    lessonRepository.save(new Lesson(other.getClassSection("T1"), DAY.atTime(10, 0), DAY.atTime(12, 0), spare, 0));
+    lessonRepository.save(new Lesson(other.getClassSection("T1"), DAY.atTime(11, 0), DAY.atTime(13, 0), spare, 0));
     String request = body(DAY, "09:00", "11:00", List.of(big), numbers(ana, rui));
 
     // Act + Assert

@@ -272,7 +272,7 @@ class PresentationSessionsIntegrationTest {
   @DisplayName("a slot with a lesson or another session in the room is skipped, the next one takes the group")
   void roomClashSkipped() throws Exception {
     // Arrange
-    lessonRepository.save(new Lesson(other.getClassSection("T1"), DAY.atTime(9, 0), DAY.atTime(9, 20), hall));
+    lessonRepository.save(new Lesson(other.getClassSection("T1"), DAY.atTime(9, 0), DAY.atTime(9, 20), hall, 0));
     evaluationSessionRepository.save(new EvaluationSession(otherExam, DAY.atTime(9, 40), DAY.atTime(10, 0), hall,
         List.of(ana)));
 
@@ -289,7 +289,7 @@ class PresentationSessionsIntegrationTest {
   @DisplayName("a lesson ending as the period starts doesn't take its first slot")
   void touchingLessonNoClash() throws Exception {
     // Arrange
-    lessonRepository.save(new Lesson(other.getClassSection("T1"), DAY.atTime(8, 0), DAY.atTime(9, 0), hall));
+    lessonRepository.save(new Lesson(other.getClassSection("T1"), DAY.atTime(8, 0), DAY.atTime(9, 0), hall, 0));
 
     // Act + Assert
     plan(planBody(hall, 20, period(DAY, "09:00", "10:00")))
@@ -453,7 +453,7 @@ class PresentationSessionsIntegrationTest {
   @DisplayName("a slot with a lesson in the room can't be saved")
   void saveLessonClash() throws Exception {
     // Arrange
-    lessonRepository.save(new Lesson(other.getClassSection("T1"), DAY.atTime(9, 20), DAY.atTime(10, 0), hall));
+    lessonRepository.save(new Lesson(other.getClassSection("T1"), DAY.atTime(9, 20), DAY.atTime(10, 0), hall, 0));
 
     // Act + Assert
     save(saveBody(hall, slot(first, "09:20", "09:40")))
