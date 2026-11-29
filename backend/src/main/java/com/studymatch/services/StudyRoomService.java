@@ -15,6 +15,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.studymatch.dtos.CalendarEventDTO;
+import com.studymatch.dtos.CalendarQueryDTO;
 import com.studymatch.dtos.CreateStudyRoomRequestDTO;
 import com.studymatch.dtos.ParticipantDTO;
 import com.studymatch.dtos.StudyRoomDTO;
@@ -320,6 +322,14 @@ public class StudyRoomService {
       throw new StudyMatchException(ErrorCode.ACCESS_DENIED);
     }
     return room;
+  }
+
+  // the calendar: the rooms the student joined or hosts in the period, not cancelled ones
+  @Transactional(readOnly = true)
+  public List<CalendarEventDTO> calendarOf(Long studentNumber, CalendarQueryDTO query) {
+    return studyRoomRepository.findOfStudentBetween(studentNumber, query.start(), query.end()).stream()
+        .map(CalendarEventDTO::from)
+        .toList();
   }
 
 }

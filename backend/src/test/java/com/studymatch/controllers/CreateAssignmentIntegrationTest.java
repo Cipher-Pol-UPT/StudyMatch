@@ -3,6 +3,7 @@ package com.studymatch.controllers;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -291,6 +292,54 @@ class CreateAssignmentIntegrationTest {
   @DisplayName("An edition that doesn't exist is 404")
   void unknownEdition() throws Exception {
     create(TEACHER, 99999999L, individual("EXAM", 30)).andExpect(status().isNotFound());
+  }
+
+  // one assignment, for edit groups (#62)
+
+  private ResultActions view(String email, Long assignmentId) throws Exception {
+    return mockMvc.perform(get("/subject-editions/" + edition.getId() + "/assignments/" + assignmentId)
+        .session(loginAs(email)));
+  }
+
+  @Test
+  @DisplayName("The edition's teacher gets a group project with its sizes and separations, an exam with none")
+  void teacherViewsAssignment() throws Exception {
+    // Arrange
+    create(groupWork("PROJECT", 2, 3, 4, ana.getNumber(), rui.getNumber())).andExpect(status().isCreated());
+    create(individual("EXAM", 30)).andExpect(status().isCreated());
+    Long project = savedAssignments().stream().filter(a -> a.getName().equals("Project")).findFirst().orElseThrow()
+        .getId();
+    Long exam = savedAssignments().stream().filter(a -> a.getName().equals("EXAM 30")).findFirst().orElseThrow()
+        .getId();
+
+    // Act + Assert
+    view(TEACHER, project)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.name").value("Project"))
+        .andExpect(jsonPath("$.grouping.minSize").value(2))
+        .andExpect(jsonPath("$.grouping.maxSize").value(4))
+        .andExpect(jsonPath("$.grouping.sameClass").value(true))
+        .andExpect(jsonPath("$.grouping.separations[0].firstStudent").value(ana.getNumber()))
+        .andExpect(jsonPath("$.grouping.separations[0].secondStudent").value(rui.getNumber()));
+    view(TEACHER, exam)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.grouping").isEmpty());
+  }
+
+  @Test
+  @DisplayName("Another teacher gets 403, an assignment that doesn't exist is 404")
+  void viewAssignmentDenied() throws Exception {
+    // Arrange
+    create(individual("EXAM", 30)).andExpect(status().isCreated());
+    Long exam = savedAssignments().getFirst().getId();
+
+    // Act + Assert
+    view("it.assign.other@studymatch.com", exam)
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
+    view(TEACHER, 99999999L)
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value("NOT_FOUND"));
   }
 
   @Test

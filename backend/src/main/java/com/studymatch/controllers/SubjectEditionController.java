@@ -47,8 +47,12 @@ import com.studymatch.dtos.GradeSheetDTO;
 import com.studymatch.dtos.GroupDTO;
 import com.studymatch.dtos.GroupGenerationDTO;
 import com.studymatch.dtos.GroupImportDTO;
+import com.studymatch.dtos.HeldLessonDTO;
 import com.studymatch.dtos.LessonOverlapDTO;
 import com.studymatch.dtos.MoveStudentRequestDTO;
+import com.studymatch.dtos.PresentationPlanDTO;
+import com.studymatch.dtos.PresentationPlanRequestDTO;
+import com.studymatch.dtos.PresentationsRequestDTO;
 import com.studymatch.dtos.SectionTeacherRequestDTO;
 import com.studymatch.dtos.SessionRequestDTO;
 import com.studymatch.dtos.SubjectEditionResponseDTO;
@@ -219,6 +223,18 @@ public class SubjectEditionController {
     User teacher = userService.getByInstitutionalEmail(authentication.getName());
     subjectEditionService.checkTaughtBy(id, teacher.getNumber());
     return ResponseEntity.status(HttpStatus.CREATED).body(assignmentService.createAssignment(id, request));
+  }
+
+  // edit groups: the grouping rule, which the grade sheet doesn't have
+  @GetMapping("{id}/assignments/{assignmentId}")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "One assignment, for group work with its group sizes and separations")
+  @ErrorCodes(ErrorCode.NOT_FOUND)
+  public ResponseEntity<AssignmentResponseDTO> getAssignment(@PathVariable Long id, @PathVariable Long assignmentId,
+      Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    return ResponseEntity.ok(assignmentService.viewAssignment(id, assignmentId));
   }
 
   // grade student: the sheet the teacher picks from
@@ -442,6 +458,39 @@ public class SubjectEditionController {
         .body(evaluationSessionService.createSessions(id, assignmentId, request));
   }
 
+  // generate presentation sessions (#355), the preview
+  @PostMapping("{id}/assignments/{assignmentId}/sessions/presentations/plan")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "Cut the periods into slots and give each to a published group in group number order. A slot "
+      + "with something else in the room is skipped. Nothing is saved")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.VALIDATION_FAILED, ErrorCode.ASSIGNMENT_NOT_GROUP_WORK,
+      ErrorCode.NO_PUBLISHED_GROUPS, ErrorCode.SESSION_ENDS_BEFORE_START, ErrorCode.SESSION_IN_PAST,
+      ErrorCode.ROOM_INACTIVE, ErrorCode.ROOM_TOO_SMALL })
+  public ResponseEntity<PresentationPlanDTO> planPresentations(@PathVariable Long id, @PathVariable Long assignmentId,
+      @Valid @RequestBody PresentationPlanRequestDTO request, Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    return ResponseEntity.ok(evaluationSessionService.planPresentations(id, assignmentId, request));
+  }
+
+  // generate presentation sessions, save the preview
+  @PostMapping("{id}/assignments/{assignmentId}/sessions/presentations")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "Add a session per group in one room, at the times given. Every slot is checked like a "
+      + "session made by hand, and one that fails saves none. The students are notified")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.VALIDATION_FAILED, ErrorCode.ASSIGNMENT_NOT_GROUP_WORK,
+      ErrorCode.NO_PUBLISHED_GROUPS, ErrorCode.GROUP_IN_TWO_SLOTS, ErrorCode.SESSION_ENDS_BEFORE_START,
+      ErrorCode.SESSION_IN_PAST, ErrorCode.ROOM_INACTIVE, ErrorCode.ROOM_TOO_SMALL, ErrorCode.ROOM_TAKEN,
+      ErrorCode.STUDENT_IN_TWO_SESSIONS })
+  public ResponseEntity<List<EvaluationSessionDTO>> createPresentations(@PathVariable Long id,
+      @PathVariable Long assignmentId, @Valid @RequestBody PresentationsRequestDTO request,
+      Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(evaluationSessionService.createPresentations(id, assignmentId, request));
+  }
+
   // schedule evaluation sessions, change one
   @PutMapping("{id}/assignments/{assignmentId}/sessions/{sessionId}")
   @PreAuthorize("hasRole('TEACHER')")
@@ -498,6 +547,17 @@ public class SubjectEditionController {
     return ResponseEntity.ok(enrolmentService.getAttendanceSheet(id, classSection, startsAt));
   }
 
+  // attendance from the schedule: the lessons to pick from instead of typing the start
+  @GetMapping("{id}/attendance/lessons")
+  @PreAuthorize("hasRole('STAFF')")
+  @Operation(summary = "The class's lessons that already started, newest first: the published ones with their end "
+      + "and room, the extra ones without, and whether their attendance was registered")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.CLASS_SECTION_NOT_IN_SUBJECT_EDITION })
+  public ResponseEntity<List<HeldLessonDTO>> listHeldLessons(@PathVariable Long id,
+      @RequestParam String classSection) {
+    return ResponseEntity.ok(enrolmentService.listHeldLessons(id, classSection));
+  }
+
   // register attendance: PUT since saving the same lesson again replaces its record
   @PutMapping("{id}/attendance")
   @PreAuthorize("hasRole('STAFF')")
@@ -512,7 +572,8 @@ public class SubjectEditionController {
   // delete a lesson: same way of picking it as the sheet
   @DeleteMapping("{id}/attendance")
   @PreAuthorize("hasRole('STAFF')")
-  @Operation(summary = "Delete a lesson registered by mistake, with its absences, so it stops counting as held")
+  @Operation(summary = "Delete a lesson registered by mistake, with its absences, so it stops counting as held. "
+      + "A lesson of the published timetable stays, only its absences go and it shows as not registered")
   @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.SUBJECT_EDITION_NOT_CURRENT,
       ErrorCode.CLASS_SECTION_NOT_IN_SUBJECT_EDITION, ErrorCode.LESSON_IN_FUTURE })
   public ResponseEntity<Void> deleteLesson(@PathVariable Long id, @RequestParam String classSection,

@@ -14,7 +14,7 @@ vi.mock('../src/api/chatSocket', () => ({ onChatSocketReconnect: () => () => und
 const base: CurrentUser = { number: 50001, name: 'Alex Silva', institutionalEmail: 'alex@school.pt', role: 'STUDENT', mustChangePassword: false, personalityTestRequired: false };
 const profile = { number: 50001, name: 'Alex Silva', banner: null, pfp: null, aboutMe: null, skills: [], interests: [], languages: [], tutorBadges: [], achievements: [], privateProfile: null };
 const workspaces = [
-  { role: 'ADMIN' as const, title: 'Administrator workspace', links: ['Create account', 'Block account', 'Unblock account'] },
+  { role: 'ADMIN' as const, title: 'Administrator workspace', links: ['Create account', 'Accounts'] },
   { role: 'STAFF' as const, title: 'Staff workspace', links: ['Students', 'Register student', 'Enrolments', 'Analytics'] },
   { role: 'TEACHER' as const, title: 'Teacher workspace', links: ['Students', 'My subjects', 'Assignments', 'Assignment groups', 'Grades', 'Tutor applications'] },
 ];

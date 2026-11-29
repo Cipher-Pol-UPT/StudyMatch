@@ -72,4 +72,14 @@ public interface StudyRoomRepository extends JpaRepository<StudyRoom, Long>, Jpa
         and (select count(p) from Participation p where p.studyRoom = r and p.attended = true) >= :minAttendees""")
   long countWithAttendees(Long tutorNumber, long minAttendees);
 
+  // the calendar (#357): the rooms a student joined or hosts that share part of [from, to), cancelled ones left out
+  @Query("""
+      select r from StudyRoom r join fetch r.tutorRole t join fetch t.subject
+      where r.status <> com.studymatch.enums.StudyRoomStatus.CANCELLED
+        and r.startsAt < :to and r.endsAt > :from
+        and (t.student.number = :studentNumber
+          or exists (select p from Participation p where p.studyRoom = r and p.student.number = :studentNumber))
+      order by r.startsAt""")
+  List<StudyRoom> findOfStudentBetween(Long studentNumber, LocalDateTime from, LocalDateTime to);
+
 }
