@@ -571,6 +571,20 @@ public class GroupService {
     return members;
   }
 
+  // presentation sessions (#355): the published groups with their members, in number order
+  @Transactional(readOnly = true)
+  public List<Group> publishedGroupsOf(Assignment assignment) {
+    if (assignment.getGroupingRule() == null) {
+      throw new StudyMatchException(ErrorCode.ASSIGNMENT_NOT_GROUP_WORK);
+    }
+    List<Group> groups = groupRepository.findWithMembersByAssignmentAndStatusOrderByNumber(assignment,
+        GroupStatus.PUBLISHED);
+    if (groups.isEmpty()) {
+      throw new StudyMatchException(ErrorCode.NO_PUBLISHED_GROUPS);
+    }
+    return groups;
+  }
+
   // analytics: drafts can still change, so only the published groups are measured
   public List<Group> listPublishedGroups(AcademicYear academicYear) {
     return groupRepository.findByAssignment_SubjectEdition_AcademicYearAndStatus(academicYear, GroupStatus.PUBLISHED);

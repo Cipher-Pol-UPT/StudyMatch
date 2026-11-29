@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.studymatch.dtos.AssignmentResponseDTO;
+import com.studymatch.dtos.CalendarEventDTO;
+import com.studymatch.dtos.CalendarQueryDTO;
 import com.studymatch.dtos.CreateAssignmentRequestDTO;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
@@ -68,6 +70,12 @@ public class AssignmentService {
     return AssignmentResponseDTO.from(assignmentRepository.save(assignment));
   }
 
+  // edit groups (#62): the sizes and separations the page warns about, read here so the separations load
+  @Transactional(readOnly = true)
+  public AssignmentResponseDTO viewAssignment(Long subjectEditionId, Long assignmentId) {
+    return AssignmentResponseDTO.from(getAssignment(subjectEditionId, assignmentId));
+  }
+
   // one of another edition counts as not found
   public Assignment getAssignment(Long subjectEditionId, Long assignmentId) {
     return assignmentRepository.findByIdAndSubjectEditionId(assignmentId, subjectEditionId)
@@ -109,6 +117,17 @@ public class AssignmentService {
   // final grades only make sense once the weights add up to 100%
   public boolean hasFullWeight(SubjectEdition edition) {
     return assignmentRepository.sumWeightBySubjectEdition(edition).compareTo(BigDecimal.ONE) == 0;
+  }
+
+  // the calendar: the editions' assignments dated in the period, as all-day events
+  @Transactional(readOnly = true)
+  public List<CalendarEventDTO> calendarOf(Collection<SubjectEdition> editions, CalendarQueryDTO query) {
+    if (editions.isEmpty()) {
+      return List.of();
+    }
+    return assignmentRepository.findOfEditionsBetween(editions, query.from(), query.to()).stream()
+        .map(CalendarEventDTO::from)
+        .toList();
   }
 
 }

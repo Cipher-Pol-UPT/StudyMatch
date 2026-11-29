@@ -1,5 +1,6 @@
 package com.studymatch.services;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -8,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
@@ -16,12 +18,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.studymatch.dtos.AssignmentSessionsDTO;
+import com.studymatch.dtos.CalendarEventDTO;
+import com.studymatch.dtos.CalendarQueryDTO;
 import com.studymatch.dtos.EditSessionRequestDTO;
 import com.studymatch.dtos.EvaluationSessionDTO;
 import com.studymatch.dtos.EvaluationSessionDTO.SessionStudentDTO;
 import com.studymatch.dtos.LessonOverlapDTO;
 import com.studymatch.dtos.MoveStudentRequestDTO;
+import com.studymatch.dtos.PresentationPlanDTO;
+import com.studymatch.dtos.PresentationPlanRequestDTO;
+import com.studymatch.dtos.PresentationSlotDTO;
+import com.studymatch.dtos.PresentationsRequestDTO;
 import com.studymatch.dtos.SessionRequestDTO;
+import com.studymatch.dtos.TimetableEvaluationDTO;
 import com.studymatch.enums.NotificationTarget;
 import com.studymatch.enums.NotificationType;
 import com.studymatch.exceptions.ErrorCode;
@@ -30,8 +39,10 @@ import com.studymatch.models.Assignment;
 import com.studymatch.models.ClassSection;
 import com.studymatch.models.Enrolment;
 import com.studymatch.models.EvaluationSession;
+import com.studymatch.models.Group;
 import com.studymatch.models.Room;
 import com.studymatch.models.Student;
+import com.studymatch.models.SubjectEdition;
 import com.studymatch.repositories.EvaluationSessionRepository;
 
 // schedule evaluation sessions (#353), GR14. the controller checks the teacher teaches the edition
@@ -59,6 +70,25 @@ public class EvaluationSessionService {
     this.roomService = roomService;
     this.lessonService = lessonService;
     this.notificationService = notificationService;
+  }
+
+  // the calendar: a student's own sessions in the period
+  @Transactional(readOnly = true)
+  public List<CalendarEventDTO> calendarOfStudent(Long studentNumber, CalendarQueryDTO query) {
+    return evaluationSessionRepository.findOfStudentBetween(studentNumber, query.start(), query.end()).stream()
+        .map(CalendarEventDTO::from)
+        .toList();
+  }
+
+  // the calendar: every session of the editions' assignments in the period, for their teachers
+  @Transactional(readOnly = true)
+  public List<CalendarEventDTO> calendarOfEditions(Collection<SubjectEdition> editions, CalendarQueryDTO query) {
+    if (editions.isEmpty()) {
+      return List.of();
+    }
+    return evaluationSessionRepository.findOfEditionsBetween(editions, query.start(), query.end()).stream()
+        .map(CalendarEventDTO::from)
+        .toList();
   }
 
   // the sessions by time, then room, and the students still without one
@@ -91,9 +121,7 @@ public class EvaluationSessionService {
     Map<Long, Enrolment> enrolments = enrolmentsOf(subjectEditionId);
     List<Student> students = pickStudents(assignment, enrolments, request);
     List<Room> rooms = roomService.bookRooms(request.roomIds());
-    checkFits(rooms, students.size());
-    rooms.forEach(room -> checkRoomFree(room, startsAt, endsAt, NEW));
-    checkStudentsFree(assignment, students, startsAt, endsAt, NEW);
+    checkBooking(assignment, rooms, students, startsAt, endsAt);
 
     List<EvaluationSession> sessions = new ArrayList<>();
     int next = 0;
@@ -105,11 +133,142 @@ public class EvaluationSessionService {
       sessions.add(new EvaluationSession(assignment, startsAt, endsAt, room, students.subList(next, until)));
       next = until;
     }
-    List<EvaluationSession> saved = evaluationSessionRepository.saveAll(sessions);
-    saved.forEach(session -> notify(session.getStudents(), NotificationType.EVALUATION_SESSION_SCHEDULED, session));
-    Map<Long, String> classOf = classesOf(enrolments);
-    LocalDateTime now = LocalDateTime.now();
-    return saved.stream().map(session -> EvaluationSessionDTO.from(session, classOf, now)).toList();
+    return scheduled(evaluationSessionRepository.saveAll(sessions), enrolments);
+  }
+
+  // generate presentation sessions (#355): the periods cut into slots, one group each in group number order. a slot
+  // with something else in the room is skipped, and one the next group is busy for goes to the first group that
+  // isn't. groups with a session already are left out. nothing is saved
+  @Transactional(readOnly = true)
+  public PresentationPlanDTO planPresentations(Long subjectEditionId, Long assignmentId,
+      PresentationPlanRequestDTO request) {
+    Assignment assignment = assignmentService.getAssignment(subjectEditionId, assignmentId);
+    List<Group> groups = groupService.publishedGroupsOf(assignment);
+    Room room = roomService.getRoom(request.roomId());
+    if (!room.isActive()) {
+      throw new StudyMatchException(ErrorCode.ROOM_INACTIVE, Map.of("room", room.getCode()));
+    }
+    request.periods().forEach(period -> EvaluationSession.checkTimes(period.date().atTime(period.start()),
+        period.date().atTime(period.end())));
+    Set<Long> scheduled = sessionsOf(assignment).stream()
+        .flatMap(session -> session.getStudents().stream())
+        .map(Student::getNumber)
+        .collect(Collectors.toSet());
+    List<Group> waiting = new ArrayList<>(groups.stream()
+        .filter(group -> group.getMembers().stream().noneMatch(member -> scheduled.contains(member.getNumber())))
+        .toList());
+    checkFits(List.of(room), waiting.stream().mapToInt(group -> group.getMembers().size()).max().orElse(0));
+
+    List<Slot> slots = cutSlots(request.periods(), request.minutes());
+    if (slots.isEmpty() || waiting.isEmpty()) {
+      return new PresentationPlanDTO(List.of(), waiting.stream().map(Group::getNumber).toList(), 0);
+    }
+    // slots are in period order, so the first starts first but overlapping periods can end the last one early
+    LocalDateTime from = slots.getFirst().startsAt();
+    LocalDateTime to = slots.stream().map(Slot::endsAt).max(Comparator.naturalOrder()).orElseThrow();
+    List<EvaluationSession> clashing = evaluationSessionRepository.findClashing(room,
+        numbersOf(waiting.stream().flatMap(group -> group.getMembers().stream()).toList()), from, to);
+    List<Slot> busy = new ArrayList<>();
+    clashing.stream()
+        .filter(session -> session.getRoom().getId().equals(room.getId()))
+        .forEach(session -> busy.add(new Slot(session.getStartsAt(), session.getEndsAt())));
+    lessonService.listRoomLessons(room, from, to)
+        .forEach(lesson -> busy.add(new Slot(lesson.getStartsAt(), lesson.getEndsAt())));
+
+    Map<Long, String> classOf = classesOf(enrolmentsOf(subjectEditionId));
+    List<PresentationSlotDTO> planned = new ArrayList<>();
+    int skipped = 0;
+    for (Slot slot : slots) {
+      if (waiting.isEmpty()) {
+        break;
+      }
+      Optional<Group> group = busy.stream().anyMatch(slot::overlaps) ? Optional.empty()
+          : waiting.stream().filter(candidate -> isFree(candidate, slot, clashing)).findFirst();
+      if (group.isEmpty()) {
+        skipped++;
+        continue;
+      }
+      waiting.remove(group.get());
+      busy.add(slot);
+      planned.add(new PresentationSlotDTO(group.get().getId(), group.get().getNumber(), slot.startsAt(),
+          slot.endsAt(), group.get().getMembers().stream()
+              .sorted(Comparator.comparing(Student::getNumber))
+              .map(student -> SessionStudentDTO.from(student, classOf))
+              .toList()));
+    }
+    return new PresentationPlanDTO(planned, waiting.stream().map(Group::getNumber).toList(), skipped);
+  }
+
+  // save the preview as the teacher left it: a session per group in the room, each checked like one made by hand.
+  // one that fails saves none
+  @Transactional
+  public List<EvaluationSessionDTO> createPresentations(Long subjectEditionId, Long assignmentId,
+      PresentationsRequestDTO request) {
+    Assignment assignment = assignmentService.getLockedAssignment(subjectEditionId, assignmentId);
+    Map<Long, Group> groups = groupService.publishedGroupsOf(assignment).stream()
+        .collect(Collectors.toMap(Group::getId, group -> group));
+    Set<Long> seen = new HashSet<>();
+    for (PresentationsRequestDTO.Slot slot : request.slots()) {
+      Group group = groups.get(slot.groupId());
+      if (group == null) {
+        throw new StudyMatchException(ErrorCode.NOT_FOUND);
+      }
+      if (!seen.add(group.getId())) {
+        throw new StudyMatchException(ErrorCode.GROUP_IN_TWO_SLOTS, Map.of("group", group.getNumber()));
+      }
+    }
+    Room room = roomService.bookRooms(List.of(request.roomId())).getFirst();
+
+    List<EvaluationSession> saved = new ArrayList<>();
+    for (PresentationsRequestDTO.Slot slot : request.slots()) {
+      LocalDateTime startsAt = slot.date().atTime(slot.start());
+      LocalDateTime endsAt = slot.date().atTime(slot.end());
+      EvaluationSession.checkTimes(startsAt, endsAt);
+      List<Student> students = groups.get(slot.groupId()).getMembers().stream()
+          .sorted(Comparator.comparing(Student::getNumber))
+          .toList();
+      checkBooking(assignment, List.of(room), students, startsAt, endsAt);
+      // saved one by one so the next slot's checks see it
+      saved.add(evaluationSessionRepository.save(new EvaluationSession(assignment, startsAt, endsAt, room, students)));
+    }
+    saved.sort(Comparator.comparing(EvaluationSession::getStartsAt));
+    return scheduled(saved, enrolmentsOf(subjectEditionId));
+  }
+
+  // back to back slots of minutes in each period by time, a piece too short at the end is dropped
+  static List<Slot> cutSlots(List<PresentationPlanRequestDTO.Period> periods, int minutes) {
+    List<Slot> slots = new ArrayList<>();
+    periods.stream()
+        .sorted(Comparator.comparing(PresentationPlanRequestDTO.Period::date)
+            .thenComparing(PresentationPlanRequestDTO.Period::start))
+        .forEach(period -> {
+          LocalDateTime end = period.date().atTime(period.end());
+          LocalDateTime start = period.date().atTime(period.start());
+          while (!start.plusMinutes(minutes).isAfter(end)) {
+            slots.add(new Slot(start, start.plusMinutes(minutes)));
+            start = start.plusMinutes(minutes);
+          }
+        });
+    return slots;
+  }
+
+  // one presentation's time, or something already in the room
+  record Slot(LocalDateTime startsAt, LocalDateTime endsAt) {
+
+    // touching ends don't clash, like sessions
+    boolean overlaps(Slot other) {
+      return startsAt.isBefore(other.endsAt) && endsAt.isAfter(other.startsAt);
+    }
+
+  }
+
+  // none of its members is in another evaluation then
+  private static boolean isFree(Group group, Slot slot, List<EvaluationSession> clashing) {
+    Set<Long> members = group.getMembers().stream().map(Student::getNumber).collect(Collectors.toSet());
+    return clashing.stream()
+        .filter(session -> slot.overlaps(new Slot(session.getStartsAt(), session.getEndsAt())))
+        .flatMap(session -> session.getStudents().stream())
+        .noneMatch(student -> members.contains(student.getNumber()));
   }
 
   // a new time, room or students. who joins is told it's scheduled, who leaves that it's cancelled, and who stays
@@ -267,6 +426,22 @@ public class EvaluationSessionService {
     }
   }
 
+  // GR14 for a new session: the rooms hold everyone, nothing else is in them and nobody is busy then
+  private void checkBooking(Assignment assignment, List<Room> rooms, List<Student> students, LocalDateTime startsAt,
+      LocalDateTime endsAt) {
+    checkFits(rooms, students.size());
+    rooms.forEach(room -> checkRoomFree(room, startsAt, endsAt, NEW));
+    checkStudentsFree(assignment, students, startsAt, endsAt, NEW);
+  }
+
+  // new sessions: their students are told
+  private List<EvaluationSessionDTO> scheduled(List<EvaluationSession> saved, Map<Long, Enrolment> enrolments) {
+    saved.forEach(session -> notify(session.getStudents(), NotificationType.EVALUATION_SESSION_SCHEDULED, session));
+    Map<Long, String> classOf = classesOf(enrolments);
+    LocalDateTime now = LocalDateTime.now();
+    return saved.stream().map(session -> EvaluationSessionDTO.from(session, classOf, now)).toList();
+  }
+
   // GR14: the rooms hold every student
   private static void checkFits(List<Room> rooms, int students) {
     int capacity = rooms.stream().mapToInt(Room::getCapacity).sum();
@@ -316,6 +491,15 @@ public class EvaluationSessionService {
             "startsAt", session.getStartsAt().toString(),
             "endsAt", session.getEndsAt().toString(),
             "room", session.getRoom().getCode()));
+  }
+
+  // a room's week for View a Timetable, without the students
+  @Transactional(readOnly = true)
+  public List<TimetableEvaluationDTO> weekOfRoom(Room room, LocalDate monday) {
+    return evaluationSessionRepository.findOfRoomBetween(room, monday.atStartOfDay(),
+        monday.plusWeeks(1).atStartOfDay()).stream()
+        .map(TimetableEvaluationDTO::from)
+        .toList();
   }
 
   private static AssignmentSessionsDTO toDTO(List<EvaluationSession> sessions, Map<Long, Enrolment> enrolments) {

@@ -1,0 +1,6 @@
+/* Staff → Academic year → Start the next year (#67) */
+.start-year { display: grid; gap: 16px; }
+.start-year .sm-caption { margin: 0; }
+.start-year__confirm { display: grid; gap: 20px; }
+.start-year__unfinished { display: grid; gap: 8px; }
+.start-year__unfinished h3 { margin: 0; font-size: 16px; font-weight: 600; }

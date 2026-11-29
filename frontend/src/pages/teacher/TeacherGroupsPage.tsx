@@ -1,22 +1,25 @@
-import { Check, RefreshCw, Sparkles, Trash2, Users } from 'lucide-react';
+import { Check, Pencil, RefreshCw, Sparkles, Trash2, Users } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOutletContext, useParams } from 'react-router-dom';
+import { getAssignment } from '../../api/assignments';
 import { isBackendError } from '../../api/errors';
 import { getGradeSheet } from '../../api/grades';
-import { discardGroups, generateGroups, getGroupGeneration, publishGroups } from '../../api/groups';
+import { discardGroups, generateGroups, getGroupGeneration, getGroups, publishGroups } from '../../api/groups';
 import { GeneratingGroups } from '../../components/groups/GeneratingGroups';
 import { GroupCard } from '../../components/groups/GroupCard';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { Banner, Button, Dialog, EmptyState, useToast } from '../../studymatch-ui';
-import type { GroupGenerationData, GroupPreviewData, GroupStatus } from '../../types/groups';
+import type { GroupingData } from '../../types/assignments';
+import type { GroupData, GroupGenerationData, GroupPreviewData, GroupStatus } from '../../types/groups';
 import type { SubjectEditionData } from '../../types/studentDirectory';
+import { EditGroups } from './EditGroups';
 import './assignments.css';
 
-type Busy = 'generating' | 'publishing' | 'discarding';
+type Busy = 'generating' | 'publishing' | 'discarding' | 'opening';
 
-// generate groups: the draft only lives on this page until viewing groups (#58) can load it back
+// generate groups, and edit them (#62): the draft only lives on this page until viewing groups (#58) can load it back
 export function TeacherGroupsPage() {
   const edition = useOutletContext<SubjectEditionData>();
   const { assignmentId } = useParams();
@@ -38,6 +41,8 @@ export function TeacherGroupsPage() {
   // while generating: what the server plans, and the groups once back, kept until the loader has finished
   const [plan, setPlan] = useState<{ data: GroupGenerationData | null; expectedMs?: number }>();
   const [generated, setGenerated] = useState<GroupPreviewData[]>();
+  // editing (#62): the saved groups with their ids and the rule the warnings follow
+  const [editing, setEditing] = useState<{ groups: GroupData[]; rule: GroupingData }>();
   const run = useRef(0);
 
   const message = (caught: unknown) => isBackendError(caught) ? t(`errors.${caught.code}`, caught.params ?? {}) : t('common.unexpectedError');
@@ -73,7 +78,28 @@ export function TeacherGroupsPage() {
     setBusy(undefined);
   }, [generated]);
 
-  async function act(action: Exclude<Busy, 'generating'>) {
+  // the shown groups come without ids, so editing loads the saved ones of the same status, with the assignment's rule
+  async function openEdit() {
+    setBusy('opening');
+    setError(undefined);
+    try {
+      const [saved, assignmentData] = await Promise.all([getGroups(edition.id, id), getAssignment(edition.id, id)]);
+      if (!assignmentData.grouping) throw { code: 'ASSIGNMENT_NOT_GROUP_WORK' };
+      setEditing({ groups: status === 'DRAFT' ? saved.draft : saved.published, rule: assignmentData.grouping });
+    } catch (caught) {
+      setError(message(caught));
+    } finally {
+      setBusy(undefined);
+    }
+  }
+
+  function saved(edited: GroupData[]) {
+    setGroups(edited);
+    setEditing(undefined);
+    toast.success(t(status === 'DRAFT' ? 'editGroups.saved' : 'editGroups.savedPublished'));
+  }
+
+  async function act(action: Exclude<Busy, 'generating' | 'opening'>) {
     setBusy(action);
     setError(undefined);
     try {
@@ -110,9 +136,11 @@ export function TeacherGroupsPage() {
             {!groups ? t('groups.intro') : draft ? t('groups.draftIntro') : t('groups.count', { count: groups.length, students })}
           </p>
         </div>
-        {groups && (
+        {groups && !editing && (
           <div className="groups__actions">
             <Button variant="secondary" icon={RefreshCw} disabled={busy !== undefined} onClick={() => generate()}>{t('groups.regenerate')}</Button>
+            <Button variant="secondary" icon={Pencil} disabled={busy !== undefined} loading={busy === 'opening'}
+              onClick={() => void openEdit()}>{t('editGroups.edit')}</Button>
             {draft && (
               <>
                 <Button variant="secondary" icon={Trash2} disabled={busy !== undefined} loading={busy === 'discarding'}
@@ -125,7 +153,10 @@ export function TeacherGroupsPage() {
         )}
       </div>
       {error && <Banner tone="danger">{error}</Banner>}
-      {busy === 'generating' ? (
+      {editing ? (
+        <EditGroups editionId={edition.id} assignmentId={id} status={status} groups={editing.groups} rule={editing.rule}
+          onSaved={saved} onCancel={() => setEditing(undefined)} />
+      ) : busy === 'generating' ? (
         <GeneratingGroups plan={plan?.data} expectedMs={plan?.expectedMs} done={generated !== undefined} onFinished={showGenerated} />
       ) : !groups ? (
         <EmptyState icon={Users} title={t('groups.generate')} body={t('groups.generateBody')}
