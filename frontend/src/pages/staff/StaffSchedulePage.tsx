@@ -1,13 +1,13 @@
-import { CalendarCog, CircleCheck, RefreshCw, Sparkles, TriangleAlert } from 'lucide-react';
+import { CalendarCog, CircleCheck, RefreshCw, Send, Sparkles, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { getAcademicYears } from '../../api/academicYears';
 import { isBackendError } from '../../api/errors';
-import { generateSchedule, getGeneration, getLatestGeneration, getSchedule, getScheduleCheck } from '../../api/schedules';
+import { generateSchedule, getGeneration, getLatestGeneration, getSchedule, getScheduleCheck, publishSchedule } from '../../api/schedules';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
-import { Banner, Button, Card, DOMAIN_STATUS, EmptyState, Segmented, Select, Spinner, StatusPill, WeekTimetable, type TimetableItem } from '../../studymatch-ui';
+import { Banner, Button, Card, ConfirmDialog, DOMAIN_STATUS, EmptyState, Segmented, Select, Spinner, StatusPill, WeekTimetable, useToast, type TimetableItem } from '../../studymatch-ui';
 import type { ScheduleData, ScheduleEntryData, ScheduleGenerationData, ScheduleProblemData } from '../../types/schedules';
 import { subjectColor } from '../studyRooms/subjectColor';
 import './generateSchedule.css';
@@ -57,6 +57,7 @@ export function StaffSchedulePage() {
   const [now, setNow] = useState(() => Date.now());
   const [view, setView] = useState<View>('studentSet');
   const [shown, setShown] = useState('');
+  const [publishing, setPublishing] = useState(false);
 
   const startYear = year?.startYear;
   const loadCheck = useCallback(() => startYear ? getScheduleCheck(startYear, semester) : Promise.resolve([]), [startYear, semester]);
@@ -116,6 +117,19 @@ export function StaffSchedulePage() {
     }
   }
 
+  // the confirmation closes either way, a backend error shows in the banner
+  async function publish() {
+    if (!startYear) return;
+    setError(undefined);
+    try {
+      await publishSchedule(startYear, semester);
+      toast.success(t('schedule.published'));
+      setVersion(value => value + 1);
+    } catch (reason) {
+      setError(reason);
+    }
+  }
+
   const changeSemester = (next: Semester) => {
     setChosen(next);
     setRun(undefined);
@@ -165,10 +179,15 @@ export function StaffSchedulePage() {
                   <Spinner size={18} /> {t('schedule.running', { elapsed, seconds: run.seconds })}
                 </p>
               ) : (
-                <Button icon={draft ? RefreshCw : Sparkles} loading={busy} disabled={problems.length > 0 || check.loading}
-                  variant={draft?.status === 'DRAFT' ? 'secondary' : 'primary'} onClick={() => void generate()}>
-                  {t(draft ? 'schedule.generateAgain' : 'schedule.generate')}
-                </Button>
+                <>
+                  <Button icon={draft ? RefreshCw : Sparkles} loading={busy} disabled={problems.length > 0 || check.loading}
+                    variant={draft?.status === 'DRAFT' ? 'secondary' : 'primary'} onClick={() => void generate()}>
+                    {t(draft ? 'schedule.generateAgain' : 'schedule.generate')}
+                  </Button>
+                  {draft?.status === 'DRAFT' && (
+                    <Button icon={Send} disabled={busy} onClick={() => setPublishing(true)}>{t('schedule.publish')}</Button>
+                  )}
+                </>
               )}
             </div>
             {run?.status === 'FAILED' && (
@@ -189,6 +208,10 @@ export function StaffSchedulePage() {
           ) : (
             <Draft schedule={draft} view={view} setView={setView} shown={shown} setShown={setShown} />
           )}
+
+          <ConfirmDialog open={publishing} onClose={() => setPublishing(false)} icon={Send}
+            title={t('schedule.publishTitle')} confirmLabel={t('schedule.publish')}
+            description={t(replacing ? 'schedule.publishReplaceBody' : 'schedule.publishBody')} onConfirm={publish} />
         </>
       )}
     </div>
