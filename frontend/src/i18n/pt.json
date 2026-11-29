@@ -560,7 +560,8 @@
       "chats": "Envie mensagens aos seus colegas e professores.",
       "subjects": "Explore as suas unidades curriculares e aprofunde cada uma.",
       "groups": "Consulte os seus grupos e conheça a sua equipa.",
-      "assignments": "Veja o que está para entregar e acompanhe as suas entregas."
+      "assignments": "Veja o que está para entregar e acompanhe as suas entregas.",
+      "grades": "Todas as suas notas, por unidade curricular."
     },
     "nextAchievement": "Próxima conquista",
     "seeAchievements": "Ver conquistas",
@@ -974,7 +975,8 @@
     "logout": "Terminar sessão",
     "accountMenu": "Menu da conta",
     "comingSoon": "Brevemente",
-    "help": "Ajuda"
+    "help": "Ajuda",
+    "grades": "Notas"
   },
   "passwordRules": {
     "length": "Pelo menos 8 caracteres",
@@ -1113,6 +1115,29 @@
     "changeTitle": "Alterar a classificação de {{name}}?",
     "changeBody": "{{assignment}} · de {{from}} para {{to}}. A classificação final é recalculada.",
     "change": "Alterar classificação"
+  },
+  "myGrades": {
+    "assignment": "Avaliação",
+    "type": "Tipo",
+    "date": "Data",
+    "weight": "Peso",
+    "grade": "Nota",
+    "notGraded": "Ainda sem nota",
+    "ofSubject": "Notas em {{subject}}",
+    "noAssignments": "Ainda sem avaliações",
+    "noAssignmentsBody": "Os docentes ainda não adicionaram avaliações a esta unidade curricular.",
+    "weightsIncomplete": "Ainda sem nota final: os pesos das avaliações ainda não somam 100%.",
+    "notAllGraded": "A nota final aparece quando todas as avaliações tiverem nota."
+  },
+  "allGrades": {
+    "title": "Notas",
+    "intro": "Todas as suas notas, por unidade curricular, da mais recente para a mais antiga. As que estão a decorrer aparecem abertas.",
+    "status": "Estado",
+    "all": "Todas",
+    "none": "Ainda sem notas",
+    "noneBody": "Quando estiver inscrito numa unidade curricular, as avaliações e as notas aparecem aqui.",
+    "noMatches": "Nenhuma unidade curricular corresponde a estes filtros",
+    "noMatchesBody": "Experimente outro ano ou estado."
   },
   "attendance": {
     "intro": "Escolha a aula e depois marque quem faltou.",

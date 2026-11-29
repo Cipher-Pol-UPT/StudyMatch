@@ -73,6 +73,8 @@ When there's no data, there's no number. A category the student hasn't finished 
 
 Students see only their own grades (#424). There's no publish step, so a grade shows as soon as the teacher saves it. `GET /students/me/grades` has every edition they're or were in, newest year first like My subjects. Each one has its assignments in date order with the type, date, weight and the student's grade (null until it's graded), the final grade and status, and `weightsComplete` like the teacher's sheet. It takes three queries however many subjects there are: the enrolments, all their assignments and all the student's grades. `GET /students/me/subjects/{editionId}/grades` is one of those entries, and an edition they were never in is `NOT_FOUND`. `GET /students/me/record` has the average grade and the category levels, from the same calculation Staff see on the record, and the history: every final grade with its year and status. The student is told about each new grade and each change, and about the final grade when a grade sets it or changes it. Taking a final grade away tells nobody.
 
+A student's Grades, in the side menu, lists `GET /students/me/grades` in one page (#427): a collapsible section per subject, newest year first, with its code, year, status and final grade in the header and its assignments and grades inside, the same table as a subject's Grades tab. The subjects in progress start open. It filters by academic year and status, kept in the address as `?year=` and `?status=`.
+
 ## Cold start
 
 A first-year student has no grades and no attendance yet, so the personality test is what we know about them from day one. That's why it's mandatory before anything else (GR1).
