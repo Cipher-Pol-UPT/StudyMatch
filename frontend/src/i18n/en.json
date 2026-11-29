@@ -1834,6 +1834,14 @@
       "CLASS_MOVE_REJECTED": {
         "title": "{{subject}} stays where it is",
         "body": "Staff kept class {{classSection}} of {{subject}} on {{day}} at {{start}}."
+      },
+      "ATTENDANCE_WARNING": {
+        "title": "Your attendance in {{subject}} is low",
+        "body": "You've attended {{attendance}}% of the lessons in {{subject}}. The minimum is {{minimum}}%."
+      },
+      "ATTENDANCE_BELOW_MINIMUM": {
+        "title": "Your attendance in {{subject}} is below the minimum",
+        "body": "You've attended {{attendance}}% of the lessons in {{subject}}, below the minimum of {{minimum}}%."
       }
     }
   },
