@@ -15,6 +15,7 @@ vi.mock('../src/api/schedules', () => ({
   getGeneration: vi.fn(),
   getLatestGeneration: vi.fn(),
   getSchedule: vi.fn(),
+  publishSchedule: vi.fn(),
   getMoveRequests: vi.fn(),
   getMoveOptions: vi.fn(),
   acceptMoveRequest: vi.fn(),

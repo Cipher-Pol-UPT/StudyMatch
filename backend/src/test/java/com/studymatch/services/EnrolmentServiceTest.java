@@ -70,7 +70,7 @@ class EnrolmentServiceTest {
     subjectEditionService = mock(SubjectEditionService.class);
     academicYearService = mock(AcademicYearService.class);
     enrolmentService = new EnrolmentService(enrolmentRepository, lessonService, absenceService, subjectEditionService,
-        academicYearService);
+        academicYearService, mock(NotificationService.class));
 
     student = ModelTestData.student("Test Student");
   }

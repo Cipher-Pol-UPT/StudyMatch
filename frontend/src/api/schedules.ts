@@ -17,6 +17,9 @@ export const getLatestGeneration = (startYear: number, semester: number) =>
   request<ScheduleGenerationData>('GET', `${base(startYear, semester)}/generations/latest`);
 export const getSchedule = (startYear: number, semester: number, status: ScheduleStatus) =>
   request<ScheduleData>('GET', `${base(startYear, semester)}?status=${status}`);
+// the draft replaces the published timetable, its upcoming lessons are made again (#347)
+export const publishSchedule = (startYear: number, semester: number) =>
+  request<void>('POST', `${base(startYear, semester)}/publish`);
 
 // move a class (#349): the open requests, oldest first
 export const getMoveRequests = (startYear: number, semester: number) =>

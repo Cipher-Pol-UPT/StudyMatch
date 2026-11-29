@@ -6,7 +6,7 @@
 .schedule__problems li { display: flex; align-items: baseline; gap: 8px; color: var(--sm-text); }
 .schedule__problems svg { flex: none; align-self: center; color: var(--sm-warning-ink); }
 .schedule__problems a { margin-left: auto; font-weight: 600; white-space: nowrap; color: var(--sm-violet-ink); }
-.schedule__actions { display: flex; justify-content: flex-end; }
+.schedule__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .schedule__running { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--sm-text-2); font-variant-numeric: tabular-nums; }
 .schedule__draft { display: grid; gap: 16px; min-width: 0; }
 .schedule__draft-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

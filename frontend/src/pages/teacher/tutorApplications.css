@@ -1,0 +1,51 @@
+.tutor-applications__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.tutor-applications__card {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tutor-applications__card :is(h2, h3, p, dl, dd) {
+  margin: 0;
+}
+
+.tutor-applications__applicant,
+.tutor-applications__results,
+.tutor-applications__actions,
+.tutor-applications__ratings li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.tutor-applications__results {
+  gap: 24px;
+}
+
+.tutor-applications__results dd {
+  font-weight: 700;
+}
+
+.tutor-applications__motivation {
+  white-space: pre-wrap;
+}
+
+.tutor-applications__ratings {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+}
+
+.tutor-applications__actions {
+  justify-content: flex-end;
+}

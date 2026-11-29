@@ -6,3 +6,6 @@ export interface AttendanceSheetData { classSection: string; startsAt: string; r
 
 // anyone not in absences was present, so an empty list is fine
 export interface AttendanceRequest { classSection: string; startsAt: string; absences: { studentNumber: number; justified: boolean }[] }
+
+// a class's lesson that already started (#351): an extra lesson has no end and no room, recorded once its attendance is saved
+export interface HeldLessonData { startsAt: string; endsAt: string | null; room: string | null; recorded: boolean }

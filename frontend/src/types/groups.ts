@@ -29,4 +29,13 @@ export interface AssignmentGroupsData { draft: GroupData[]; published: GroupData
 // every group after the edit: one left out is removed, id null is a new one
 export interface EditedGroupRequest { id: number | null; members: number[] }
 
+// import groups (#73): row is the line in the spreadsheet (the header is line 1). The first three block the whole file,
+// the last two only skip the row
+export type ImportProblemReason = 'INVALID' | 'UNKNOWN_STUDENT' | 'IN_TWO_GROUPS' | 'NOT_ENROLLED' | 'BLOCKED';
+export interface ImportProblemData { row: number; number: number | null; reason: ImportProblemReason }
+export interface ImportedGroupData { origin: 'IMPORTED' | 'LEFTOVER'; group: GroupData }
+
+// the preview, already saved as drafts: placed are the leftover students who went into a group that needed members
+export interface GroupImportData { imported: number; skipped: ImportProblemData[]; leftover: number; placed: number[]; groups: ImportedGroupData[] }
+
 export type { GroupStatus };
