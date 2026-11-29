@@ -1,10 +1,10 @@
 import { ChevronRight, KeyRound, RefreshCw, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { getMyProfile } from '../../api/students';
+import { Link, useLocation } from 'react-router-dom';
+import { getMyAttendance, getMyProfile } from '../../api/students';
 import { Button, buttonClass, EmptyState, ProfileView, Spinner, useToast, type AchievementId } from '../../studymatch-ui';
-import type { StudentProfileData } from '../../types/studentProfile';
+import type { MyAttendanceData, StudentProfileData } from '../../types/studentProfile';
 import { ExportCertificateDialog } from '../achievements/ExportCertificateDialog';
 import { EditProfile } from './EditProfile';
 import { toProfileView } from './toProfileView';
@@ -17,7 +17,9 @@ export interface ProfilePageProps {
 export function ProfilePage({ onSaved }: ProfilePageProps) {
   const { t } = useTranslation();
   const toast = useToast();
+  const { hash } = useLocation();
   const [profile, setProfile] = useState<StudentProfileData | null>(null);
+  const [attendance, setAttendance] = useState<MyAttendanceData | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [isEditing, setIsEditing] = useState(false);
@@ -28,10 +30,21 @@ export function ProfilePage({ onSaved }: ProfilePageProps) {
     getMyProfile()
       .then(loaded => isCurrentAttempt && setProfile(loaded))
       .catch(() => isCurrentAttempt && setLoadFailed(true));
+    // without it the profile still shows, just with no subjects under Academic
+    getMyAttendance()
+      .then(loaded => isCurrentAttempt && setAttendance(loaded))
+      .catch(() => undefined);
     return () => {
       isCurrentAttempt = false;
     };
   }, [loadAttempt]);
+
+  // an attendance warning opens /profile#attendance-<edition>, the row is there once both have loaded
+  useEffect(() => {
+    if (profile && attendance && hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'center' });
+    }
+  }, [profile, attendance, hash]);
 
   function tryLoadingAgain() {
     setLoadFailed(false);
@@ -71,7 +84,7 @@ export function ProfilePage({ onSaved }: ProfilePageProps) {
         <EditProfile profile={profile} onSaved={showSavedProfile} onCancel={() => setIsEditing(false)} />
       ) : (
         <ProfileView
-          profile={toProfileView(profile)}
+          profile={toProfileView(profile, attendance)}
           onExportCertificate={setExporting}
           viewer={{ showPrivate: true, canEdit: true }}
           onEdit={() => setIsEditing(true)}
