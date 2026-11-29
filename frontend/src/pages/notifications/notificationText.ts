@@ -71,15 +71,20 @@ export function timeOf(createdAt: string, language: string, now = new Date()) {
   return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
 }
 
-export function itemOf(notification: NotificationData, t: TFunction, language: string): NotificationItem {
+export function itemOf(notification: NotificationData, t: TFunction, language: string, path: string | null): NotificationItem {
   const { title, body } = messageOf(notification, t, language);
   const look = LOOK[notification.type] ?? { icon: Award, tone: 'violet' };
-  return { id: String(notification.id), title, body, time: timeOf(notification.createdAt, language), read: notification.read, ...look };
+  return { id: String(notification.id), title, body, time: timeOf(notification.createdAt, language), read: notification.read, clickable: path !== null, ...look };
 }
 
 // the page a notification opens for this role, or null when it opens nothing. A group's notification opens Study
 // groups, where the student's groups go; a teacher's tutor application opens their applications
 export function pathOf(notification: NotificationData, role: Role): string | null {
+  // the published timetable is a whole-semester event with no single target: it opens the student's subjects or
+  // the availability the schedule came from
+  if (notification.type === 'SCHEDULE_PUBLISHED') {
+    return role === 'STUDENT' ? '/subjects' : role === 'TEACHER' ? '/availability' : null;
+  }
   switch (notification.target) {
     case 'STUDYROOM': return role === 'STUDENT' && notification.type === 'STUDYROOM_RATING_OPEN' && notification.targetId !== null
       ? `/study-rooms?rate=${notification.targetId}` : '/study-rooms';
@@ -92,8 +97,15 @@ export function pathOf(notification: NotificationData, role: Role): string | nul
     case 'ACHIEVEMENT': return '/achievements';
     case 'TICKET': return notification.targetId === null ? '/help' : `/help/${notification.targetId}`;
     case 'CHAT': return notification.targetId === null ? '/chats' : `/chats/open/${notification.targetId}`;
-    // grades and evaluation sessions point at a subject too, only the attendance warnings open something (#453)
-    case 'SUBJECT_EDITION': return ATTENDANCE.has(notification.type) ? `/profile#attendance-${notification.targetId}` : null;
+    // grades, evaluation sessions and class moves point at the subject edition; the attendance warnings open the
+    // student's profile instead
+    case 'SUBJECT_EDITION': {
+      if (notification.targetId === null) return null;
+      if (ATTENDANCE.has(notification.type)) return `/profile#attendance-${notification.targetId}`;
+      if (role === 'STUDENT') return `/subjects/${notification.targetId}`;
+      if (role === 'TEACHER') return '/availability';
+      return null;
+    }
     default: return null;
   }
 }

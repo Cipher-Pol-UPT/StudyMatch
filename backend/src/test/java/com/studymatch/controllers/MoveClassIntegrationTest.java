@@ -36,6 +36,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.jayway.jsonpath.JsonPath;
+import com.studymatch.enums.NotificationTarget;
 import com.studymatch.enums.NotificationType;
 import com.studymatch.enums.RoomType;
 import com.studymatch.models.Absence;
@@ -45,6 +46,7 @@ import com.studymatch.models.ClassSection;
 import com.studymatch.models.Degree;
 import com.studymatch.models.Enrolment;
 import com.studymatch.models.Lesson;
+import com.studymatch.models.Notification;
 import com.studymatch.models.Room;
 import com.studymatch.models.Schedule;
 import com.studymatch.models.ScheduleEntry;
@@ -258,6 +260,13 @@ class MoveClassIntegrationTest {
         .count();
   }
 
+  private Notification notificationOf(User user, NotificationType type) {
+    return notificationRepository.findByRecipientNumber(user.getNumber(), Pageable.unpaged()).stream()
+        .filter(n -> n.getType() == type)
+        .findFirst()
+        .orElseThrow();
+  }
+
   @Test
   @DisplayName("checking slots lists the published class they fall on, and saves nothing")
   void checkListsTheClass() throws Exception {
@@ -337,6 +346,7 @@ class MoveClassIntegrationTest {
     assertEquals(1, notified(teacherA, NotificationType.CLASS_MOVED));
     assertEquals(1, notified(ana, NotificationType.CLASS_MOVED));
     assertEquals(0, notified(eva, NotificationType.CLASS_MOVED));
+    assertEquals(NotificationTarget.SUBJECT_EDITION, notificationOf(ana, NotificationType.CLASS_MOVED).getTarget());
     mockMvc.perform(get(REQUESTS).session(staff)).andExpect(jsonPath("$", hasSize(0)));
 
     accept(id, "MONDAY", "08:00", c1.getId())
@@ -528,6 +538,7 @@ class MoveClassIntegrationTest {
 
     assertEquals(1, notified(teacherA, NotificationType.CLASS_MOVE_REJECTED));
     assertEquals(0, notified(ana, NotificationType.CLASS_MOVE_REJECTED));
+    assertEquals(NotificationTarget.SUBJECT_EDITION, notificationOf(teacherA, NotificationType.CLASS_MOVE_REJECTED).getTarget());
     assertEquals(FIRST.atTime(9, 0), lessonsOf("T1").get(0).getStartsAt());
     mockMvc.perform(get(REQUESTS).session(staff)).andExpect(jsonPath("$", hasSize(0)));
   }

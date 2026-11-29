@@ -21,6 +21,7 @@ import com.studymatch.dtos.MoveOptionDTO;
 import com.studymatch.dtos.MoveRequestDTO;
 import com.studymatch.dtos.UnavailableSlotDTO;
 import com.studymatch.enums.MoveRequestStatus;
+import com.studymatch.enums.NotificationTarget;
 import com.studymatch.enums.NotificationType;
 import com.studymatch.events.SchedulePublishedEvent;
 import com.studymatch.events.SlotsMarkedEvent;
@@ -161,7 +162,8 @@ public class MoveRequestService {
 
     Set<User> recipients = new HashSet<>(enrolmentService.studentsOf(List.of(request.getClassSection())));
     recipients.add(request.getTeacher());
-    notificationService.notifyAll(recipients, NotificationType.CLASS_MOVED, null, null, Map.of(
+    notificationService.notifyAll(recipients, NotificationType.CLASS_MOVED,
+        NotificationTarget.SUBJECT_EDITION, request.getClassSection().getSubjectEdition().getId(), Map.of(
         "subject", subjectOf(request), "classSection", request.getClassSection().getCode(),
         "day", option.day().name(), "start", option.start().toString(), "room", room.getCode()));
     return MoveRequestDTO.from(request);
@@ -171,7 +173,8 @@ public class MoveRequestService {
   public MoveRequestDTO reject(int startYear, int semester, Long requestId) {
     MoveRequest request = getOpen(startYear, semester, moveRequestRepository.findLockedById(requestId));
     request.reject();
-    notificationService.notify(request.getTeacher(), NotificationType.CLASS_MOVE_REJECTED, null, null, Map.of(
+    notificationService.notify(request.getTeacher(), NotificationType.CLASS_MOVE_REJECTED,
+        NotificationTarget.SUBJECT_EDITION, request.getClassSection().getSubjectEdition().getId(), Map.of(
         "subject", subjectOf(request), "classSection", request.getClassSection().getCode(),
         "day", request.getDay().name(), "start", request.getStart().toString()));
     return MoveRequestDTO.from(request);

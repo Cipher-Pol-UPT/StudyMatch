@@ -15,6 +15,8 @@ export interface NotificationItem {
   body?: ReactNode;
   time?: ReactNode;
   read?: boolean;
+  // false when there's nowhere to go: it's shown without a pointer and can't be picked
+  clickable?: boolean;
   icon?: IconComponent;
   tone?: 'violet' | 'success' | 'warning' | 'danger' | 'info';
 }
@@ -82,7 +84,7 @@ export function NotificationList({ items, onItemClick, onMarkAllRead, emptyText 
             );
             return (
               <li key={n.id} data-read={!!n.read}>
-                {onItemClick ? (
+                {onItemClick && n.clickable !== false ? (
                   <button type="button" className="sm-notifs__item" onClick={() => onItemClick(n)}>
                     {content}
                   </button>

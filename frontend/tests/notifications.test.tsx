@@ -7,6 +7,7 @@ import { NewAchievement } from '../src/pages/notifications/NewAchievement';
 import { NotificationsBell } from '../src/pages/notifications/NotificationsBell';
 import { NotificationsPage } from '../src/pages/notifications/NotificationsPage';
 import { NotificationsProvider } from '../src/pages/notifications/NotificationsProvider';
+import { pathOf } from '../src/pages/notifications/notificationText';
 import { StudyMatchProvider } from '../src/studymatch-ui';
 import type { Role } from '../src/types/enums';
 import type { NotificationData } from '../src/types/notifications';
@@ -29,7 +30,7 @@ const answered: NotificationData = { id: 6, type: 'TICKET_ANSWERED', params: { s
 const timetable: NotificationData = { id: 7, type: 'SCHEDULE_PUBLISHED', params: { startYear: 2026, semester: 1 }, target: null,
   targetId: null, createdAt: at(4), read: false };
 const moved: NotificationData = { id: 8, type: 'CLASS_MOVED', params: { subject: 'Databases', classSection: 'T1', day: 'WEDNESDAY',
-  start: '14:00', room: 'B-204' }, target: null, targetId: null, createdAt: at(5), read: false };
+  start: '14:00', room: 'B-204' }, target: 'SUBJECT_EDITION', targetId: 14, createdAt: at(5), read: false };
 const lowAttendance: NotificationData = { id: 9, type: 'ATTENDANCE_WARNING', params: { subject: 'Databases', attendance: 75, minimum: 70 },
   target: 'SUBJECT_EDITION', targetId: 14, createdAt: at(6), read: false };
 const belowMinimum: NotificationData = { id: 10, type: 'ATTENDANCE_BELOW_MINIMUM', params: { subject: 'Databases', attendance: 68, minimum: 70 },
@@ -41,6 +42,10 @@ function ProfileShown() {
 }
 function TicketShown() {
   return <p>Ticket {useParams().ticketId}</p>;
+}
+
+function SubjectShown() {
+  return <p>Subject {useParams().editionId}</p>;
 }
 
 function TutorApplicationsShown() {
@@ -69,6 +74,9 @@ function renderAt(path: string, role: Role = 'STUDENT') {
             <Route path="/achievements" element={<p>Achievements page</p>} />
             <Route path="/help/:ticketId" element={<TicketShown />} />
             <Route path="/profile" element={<ProfileShown />} />
+            <Route path="/subjects" element={<p>My subjects page</p>} />
+            <Route path="/subjects/:editionId" element={<SubjectShown />} />
+            <Route path="/availability" element={<p>Availability page</p>} />
             <Route path="/" element={<p>Home</p>} />
           </Routes>
           <NewAchievement />
@@ -267,11 +275,50 @@ describe('notifications', () => {
     expect(await screen.findByText('Profile #attendance-14')).toBeTruthy();
   });
 
-  it('a final grade points at the same subject but still opens nothing', async () => {
+  it("a final grade opens the student's grades of that subject", async () => {
     answer([graded]);
     renderAt('/notifications');
     fireEvent.click(await screen.findByRole('button', { name: new RegExp(i18n.t('notifications.types.FINAL_GRADE_SET.title', { subject: 'Databases' })) }));
-    await waitFor(() => expect(markNotificationRead).toHaveBeenCalledWith(11));
-    expect(screen.queryByText(/^Profile/)).toBeNull();
+    expect(await screen.findByText('Subject 14')).toBeTruthy();
+    expect(markNotificationRead).toHaveBeenCalledWith(11);
+  });
+
+  it('a notification with nowhere to go is shown without a click target', async () => {
+    answer([unblocked]);
+    renderAt('/notifications');
+    const title = await screen.findByText('Your account is active again');
+    expect(title.closest('button')).toBeNull();
+    expect(title.closest('div.sm-notifs__item')).toBeTruthy();
+  });
+});
+
+describe('pathOf', () => {
+  const notification = (type: NotificationData['type'], target: NotificationData['target'], targetId: number | null): NotificationData =>
+    ({ id: 1, type, params: {}, target, targetId, createdAt: at(1), read: false });
+
+  it.each([
+    ['GRADE_GIVEN', '/subjects/14'],
+    ['GRADE_CHANGED', '/subjects/14'],
+    ['FINAL_GRADE_SET', '/subjects/14'],
+    ['EVALUATION_SESSION_SCHEDULED', '/subjects/14'],
+    ['EVALUATION_SESSION_CHANGED', '/subjects/14'],
+    ['EVALUATION_SESSION_CANCELLED', '/subjects/14'],
+  ])('a student\'s %s opens the subject grades', (type, expected) => {
+    expect(pathOf(notification(type, 'SUBJECT_EDITION', 14), 'STUDENT')).toBe(expected);
+  });
+
+  it("a published timetable opens the student's subjects and the teacher's availability", () => {
+    expect(pathOf(notification('SCHEDULE_PUBLISHED', null, null), 'STUDENT')).toBe('/subjects');
+    expect(pathOf(notification('SCHEDULE_PUBLISHED', null, null), 'TEACHER')).toBe('/availability');
+    expect(pathOf(notification('SCHEDULE_PUBLISHED', null, null), 'STAFF')).toBeNull();
+  });
+
+  it.each(['CLASS_MOVED', 'CLASS_MOVE_REJECTED'])('a %s opens the subject for a student and availability for a teacher', (type) => {
+    expect(pathOf(notification(type, 'SUBJECT_EDITION', 14), 'STUDENT')).toBe('/subjects/14');
+    expect(pathOf(notification(type, 'SUBJECT_EDITION', 14), 'TEACHER')).toBe('/availability');
+  });
+
+  it('an attendance warning still opens the profile attendance', () => {
+    expect(pathOf(notification('ATTENDANCE_WARNING', 'SUBJECT_EDITION', 14), 'STUDENT')).toBe('/profile#attendance-14');
   });
 });
