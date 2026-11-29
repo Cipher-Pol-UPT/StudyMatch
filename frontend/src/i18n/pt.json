@@ -746,7 +746,15 @@
     "NOT_ENOUGH_ROOM_SLOTS": "As salas do tipo {{roomType}} são precisas durante {{neededMinutes}} minutos por semana, mas só têm {{freeMinutes}}.",
     "NO_SCHEDULE_IN_TIME": "Não foi encontrado nenhum horário dentro do limite de tempo.",
     "SCHEDULE_GENERATION_FAILED": "Ocorreu um erro ao gerar o horário.",
-    "NO_DRAFT_SCHEDULE": "Não há um horário em rascunho para publicar. Gere um primeiro."
+    "NO_DRAFT_SCHEDULE": "Não há um horário em rascunho para publicar. Gere um primeiro.",
+    "SESSION_ENDS_BEFORE_START": "A sessão tem de acabar depois de começar.",
+    "SESSION_IN_PAST": "A sessão não pode começar no passado.",
+    "SESSION_ALREADY_STARTED": "Esta sessão já começou e não pode ser alterada.",
+    "SESSION_WITHOUT_STUDENTS": "Escolha pelo menos um estudante para a sessão.",
+    "ROOM_INACTIVE": "A sala {{room}} está desativada.",
+    "ROOM_TAKEN": "A sala {{room}} já tem uma aula ou outra sessão a essa hora.",
+    "ROOM_TOO_SMALL": "As salas levam {{capacity}} estudantes, mas a sessão tem {{students}}.",
+    "STUDENT_IN_TWO_SESSIONS": "O estudante {{number}} já tem uma sessão nesta avaliação ou outra avaliação a essa hora."
   },
   "validation": {
     "NOT_BLANK": "Este campo é obrigatório.",
@@ -1591,6 +1599,18 @@
       "SCHEDULE_PUBLISHED": {
         "title": "Saiu o seu horário",
         "body": "Saiu o horário do {{semester}}.º semestre de {{year}}. Confirme as horas e salas das suas aulas."
+      },
+      "EVALUATION_SESSION_SCHEDULED": {
+        "title": "{{assignment}} marcado",
+        "body": "A sua sessão de {{assignment}} em {{subject}} é {{startsAt}} até às {{endsAt}}, na sala {{room}}."
+      },
+      "EVALUATION_SESSION_CHANGED": {
+        "title": "{{assignment}} alterado",
+        "body": "A sua sessão de {{assignment}} em {{subject}} passou para {{startsAt}} até às {{endsAt}}, na sala {{room}}."
+      },
+      "EVALUATION_SESSION_CANCELLED": {
+        "title": "Sessão de {{assignment}} cancelada",
+        "body": "A sua sessão de {{assignment}} em {{subject}} de {{startsAt}} foi cancelada. Será avisado quando tiver uma nova."
       }
     }
   },

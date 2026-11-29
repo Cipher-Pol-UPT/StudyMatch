@@ -164,4 +164,9 @@ public class Room {
     return "code|" + code.toLowerCase(Locale.ROOT);
   }
 
+  // two evaluation sessions booked in the same room at once wait for each other (GR14)
+  public static String bookingKey(Long id) {
+    return "booking|" + id;
+  }
+
 }

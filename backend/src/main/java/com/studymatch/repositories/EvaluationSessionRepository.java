@@ -1,0 +1,36 @@
+package com.studymatch.repositories;
+
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import com.studymatch.models.Assignment;
+import com.studymatch.models.EvaluationSession;
+import com.studymatch.models.Room;
+
+public interface EvaluationSessionRepository extends JpaRepository<EvaluationSession, Long> {
+
+  @EntityGraph(attributePaths = { "room", "students" })
+  List<EvaluationSession> findByAssignmentOrderByStartsAtAscRoom_CodeAsc(Assignment assignment);
+
+  Optional<EvaluationSession> findByIdAndAssignment(Long id, Assignment assignment);
+
+  // except is the session being changed or moved out of, 0 for a new one since ids start at 1
+  @Query("select count(s) > 0 from EvaluationSession s where s.room = :room and s.id <> :except"
+      + " and s.startsAt < :endsAt and s.endsAt > :startsAt")
+  boolean roomTaken(Room room, LocalDateTime startsAt, LocalDateTime endsAt, Long except);
+
+  // GR14: the students already in a session of this assignment, or in any evaluation at that time
+  @Query("select distinct st.number from EvaluationSession s join s.students st where st.number in :numbers"
+      + " and s.id <> :except"
+      + " and (s.assignment = :assignment or (s.startsAt < :endsAt and s.endsAt > :startsAt))"
+      + " order by st.number")
+  List<Long> findBusyStudents(Assignment assignment, LocalDateTime startsAt, LocalDateTime endsAt,
+      Collection<Long> numbers, Long except);
+
+}
