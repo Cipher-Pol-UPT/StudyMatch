@@ -1,10 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { ProfilePage } from '../src/pages/profile/ProfilePage';
 import { StudyMatchProvider } from '../src/studymatch-ui';
-import type { StudentProfileData } from '../src/types/studentProfile';
+import type { MyAttendanceData, StudentProfileData } from '../src/types/studentProfile';
 
 const BANNER = 'data:image/png;base64,iVBORw0KGgo=';
 
@@ -36,10 +36,23 @@ interface BackendReply {
   body: unknown;
 }
 
-function mockBackend(replies: { load?: BackendReply[]; save?: BackendReply }) {
+const attendance: MyAttendanceData = {
+  minimum: 70,
+  warning: 75,
+  attendanceApplicable: true,
+  subjects: [
+    { subjectEditionId: 11, subjectCode: 'DB', subjectName: 'Databases', attendance: 90 },
+    { subjectEditionId: 12, subjectCode: 'SQ', subjectName: 'Software Quality', attendance: 74.5 },
+    { subjectEditionId: 13, subjectCode: 'NET', subjectName: 'Networks', attendance: 69.9 },
+    { subjectEditionId: 14, subjectCode: 'AI', subjectName: 'Artificial Intelligence', attendance: null },
+  ],
+};
+
+function mockBackend(replies: { load?: BackendReply[]; save?: BackendReply; attendance?: BackendReply }) {
   const loads = [...(replies.load ?? [{ status: 200, body: profile }])];
-  const fetchMock = vi.fn<typeof fetch>(async (_url, init) => {
-    const reply = init?.method === 'PUT' ? replies.save! : loads.shift() ?? { status: 200, body: profile };
+  const fetchMock = vi.fn<typeof fetch>(async (url, init) => {
+    const reply = String(url).endsWith('/me/attendance') ? replies.attendance ?? { status: 200, body: attendance }
+      : init?.method === 'PUT' ? replies.save! : loads.shift() ?? { status: 200, body: profile };
     return new Response(JSON.stringify(reply.body), { status: reply.status });
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -88,10 +101,49 @@ describe('profile view', () => {
   it('says there is no academic history yet', async () => {
     mockBackend({
       load: [{ status: 200, body: { ...profile, privateProfile: { ...profile.privateProfile, attendance: null, hasAcademicHistory: false } } }],
+      attendance: { status: 200, body: { ...attendance, subjects: [] } },
     });
     renderProfilePage();
 
     expect(await screen.findByText('No academic history yet')).toBeTruthy();
+  });
+
+  it('colours a subject at the warning level and below the minimum, with the minimum under it', async () => {
+    mockBackend({});
+    renderProfilePage();
+
+    const subjects = within(await screen.findByRole('list', { name: 'Attendance by subject' }));
+    const row = (subject: string) => subjects.getByText(subject).closest('li')!;
+    expect(row('Databases').querySelector('.sm-status--neutral')!.textContent).toBe('90%');
+    expect(row('Software Quality').querySelector('.sm-status--warning')!.textContent).toBe('74%');
+    expect(row('Networks').querySelector('.sm-status--danger')!.textContent).toBe('69%');
+    expect(within(row('Software Quality')).getByText('Minimum 70%')).toBeTruthy();
+    expect(within(row('Networks')).getByText('Minimum 70%')).toBeTruthy();
+    expect(within(row('Databases')).queryByText('Minimum 70%')).toBeNull();
+    expect(within(row('Artificial Intelligence')).getByText('No lessons yet')).toBeTruthy();
+  });
+
+  it('colours nothing with a special statute', async () => {
+    const statute = { ...attendance, attendanceApplicable: false, subjects: attendance.subjects.map(subject => ({ ...subject, attendance: null })) };
+    const fetchMock = mockBackend({
+      load: [{ status: 200, body: { ...profile, privateProfile: { ...profile.privateProfile, attendance: null } } }],
+      attendance: { status: 200, body: statute },
+    });
+    renderProfilePage();
+
+    expect(await screen.findByRole('heading', { name: 'Test Student' })).toBeTruthy();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/students/me/attendance', expect.objectContaining({ method: 'GET' })));
+    expect(screen.queryByRole('list', { name: 'Attendance by subject' })).toBeNull();
+    expect(screen.queryByText('Minimum 70%')).toBeNull();
+  });
+
+  it('still shows the profile when the attendance cannot be loaded', async () => {
+    mockBackend({ attendance: { status: 500, body: {} } });
+    renderProfilePage();
+
+    expect(await screen.findByRole('heading', { name: 'Test Student' })).toBeTruthy();
+    expect(screen.getByText('75%')).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'Attendance by subject' })).toBeNull();
   });
 
   it('lets the student try again when the profile cannot be loaded', async () => {
