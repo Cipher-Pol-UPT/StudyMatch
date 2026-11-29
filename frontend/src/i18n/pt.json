@@ -1771,5 +1771,18 @@
     "resolvedNote": "Este pedido está resolvido. Ao responder, volta a ficar Em curso.",
     "guestNote": "Esta pessoa não tem sessão iniciada. A sua resposta vai para {{email}} com uma ligação para o pedido.",
     "replyPlaceholder": "Responda a quem fez o pedido"
+  },
+  "studentInformation": {
+    "title": "Informação do estudante",
+    "intro": "O seu curso, a sua média e como está em cada categoria, com todas as unidades curriculares que frequentou.",
+    "course": "O seu curso",
+    "yearOf": "{{year}}.º ano",
+    "averageNote": "Ponderada pelos créditos, nas unidades curriculares com nota final.",
+    "noAverage": "Ainda sem média. Aparece quando tiver a primeira nota final.",
+    "noLevels": "Ainda sem níveis. O nível de cada categoria vem das notas finais das suas unidades curriculares, por isso aparecem quando tiver a primeira.",
+    "status": "Estado",
+    "history": "Histórico académico",
+    "historyNote": "Todas as unidades curriculares que terminou, aprovado ou não, com a nota final.",
+    "noHistory": "Ainda não terminou nenhuma unidade curricular."
   }
 }
