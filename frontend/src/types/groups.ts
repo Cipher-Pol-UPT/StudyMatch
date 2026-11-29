@@ -8,6 +8,13 @@ export interface GroupPreviewData { number: number; size: number; sharedLanguage
 // what generating will do: groups is 0 when the class can't be split, searchMillis is how long the algorithm searches
 export interface GroupGenerationData { students: number; groups: number; optimalSize: number; searchMillis: number }
 
+// one of your published groups (#16); a blocked member still shows, marked (GR5)
+export interface MyGroupMemberData { number: number; name: string; institutionalEmail: string; blocked: boolean }
+export interface MyGroupData {
+  id: number; number: number; subjectCode: string; subjectName: string; assignmentId: number;
+  assignmentName: string; assignmentDate: string; members: MyGroupMemberData[];
+}
+
 // a saved member: attendanceApplicable is false with a statute (never its type, GR7), blocked can stay or go (GR5)
 export interface SavedGroupMemberData extends GroupMemberData { attendanceApplicable: boolean; blocked: boolean }
 

@@ -1804,6 +1804,15 @@
     "saved": "Availability saved.",
     "hint": "Click a half hour to mark it, or use the arrow keys and Space."
   },
+  "myGroups": {
+    "title": "My groups",
+    "intro": "The groups you're in once your teachers publish them. Open a member to see their profile.",
+    "groupOf": "{{assignment}}, {{subject}}",
+    "details": "{{code}} · {{subject}} · Group {{number}} · due {{date}}",
+    "blocked": "Account blocked",
+    "none": "No groups yet",
+    "noneBody": "Your groups show here once a teacher publishes them."
+  },
   "mySubjects": {
     "title": "My subjects",
     "intro": "The subjects you're enrolled in and the ones you took before, newest year first.",

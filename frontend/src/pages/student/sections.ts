@@ -17,7 +17,7 @@ export const SECTIONS: Section[] = [
   { key: 'grades', path: '/grades', icon: FilePenLine, color: 'var(--sm-exec)', bg: 'var(--sm-tint-mint)', ready: true },
   { key: 'help', path: '/help', icon: LifeBuoy, color: 'var(--sm-exec)', bg: 'var(--sm-tint-mint)', ready: true },
   { key: 'subjects', path: '/subjects', icon: FolderOpen, color: 'var(--sm-tech)', bg: 'var(--sm-tint-sky)', ready: true },
-  { key: 'groups', path: '/groups', icon: Users, color: 'var(--sm-creative)', bg: 'var(--sm-tint-peach)' },
+  { key: 'groups', path: '/groups', icon: Users, color: 'var(--sm-creative)', bg: 'var(--sm-tint-peach)', ready: true },
   { key: 'assignments', path: '/assignments', icon: ClipboardList, color: 'var(--sm-exec)', bg: 'var(--sm-tint-mint)' },
 ];
 

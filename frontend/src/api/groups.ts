@@ -1,5 +1,8 @@
-import type { AssignmentGroupsData, EditedGroupRequest, GroupData, GroupGenerationData, GroupPreviewData, GroupStatus } from '../types/groups';
+import type { AssignmentGroupsData, EditedGroupRequest, GroupData, GroupGenerationData, GroupPreviewData, GroupStatus, MyGroupData } from '../types/groups';
 import { request } from './client';
+
+// only the published ones, latest assignment first
+export const getMyGroups = () => request<MyGroupData[]>('GET', '/students/me/groups');
 
 const groupsOf = (editionId: number, assignmentId: number) => `/subject-editions/${editionId}/assignments/${assignmentId}/groups`;
 
