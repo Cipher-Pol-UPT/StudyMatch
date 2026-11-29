@@ -1706,6 +1706,15 @@
     "saved": "Disponibilidade guardada.",
     "hint": "Clique numa meia hora para a marcar, ou use as setas e a barra de espaços."
   },
+  "myGroups": {
+    "title": "Os meus grupos",
+    "intro": "Os grupos em que está, assim que os professores os publicam. Abra um membro para ver o perfil.",
+    "groupOf": "{{assignment}}, {{subject}}",
+    "details": "{{code}} · {{subject}} · Grupo {{number}} · entrega a {{date}}",
+    "blocked": "Conta bloqueada",
+    "none": "Ainda sem grupos",
+    "noneBody": "Os seus grupos aparecem aqui quando um professor os publicar."
+  },
   "mySubjects": {
     "title": "As minhas unidades curriculares",
     "intro": "As unidades curriculares em que está inscrito e as que já fez, da mais recente para a mais antiga.",
