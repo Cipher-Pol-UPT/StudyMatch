@@ -16,6 +16,11 @@ vi.mock('../src/api/schedules', () => ({
   getLatestGeneration: vi.fn(),
   getSchedule: vi.fn(),
   publishSchedule: vi.fn(),
+  // the move requests card under the timetable (#350), none here
+  getMoveRequests: vi.fn(async () => []),
+  getMoveOptions: vi.fn(),
+  acceptMoveRequest: vi.fn(),
+  rejectMoveRequest: vi.fn(),
 }));
 
 const YEAR = { startYear: 2026, semesters: { semester1Start: '2026-09-14', semester1End: '2027-01-30', semester2Start: '2099-02-15', semester2End: '2099-06-30' } };
