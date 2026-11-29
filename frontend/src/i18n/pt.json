@@ -64,6 +64,20 @@
       "availability": "Marque as meias horas da semana em que não pode dar aulas."
     }
   },
+  "tutorApplications": {
+    "noSubjects": "Não leciona nenhuma unidade curricular neste ano letivo.",
+    "empty": "Não há candidaturas a tutor pendentes",
+    "motivation": "Motivação",
+    "previousRatings": "Avaliações anteriores como tutor",
+    "noRatings": "Sem avaliações anteriores",
+    "approve": "Aprovar",
+    "reject": "Rejeitar",
+    "rejectTitle": "Rejeitar candidatura a tutor?",
+    "rejectDescription": "{{name}} pode voltar a candidatar-se enquanto reunir os requisitos. Se indicar um motivo, este será enviado ao estudante.",
+    "reason": "Motivo (opcional)",
+    "approved": "Candidatura a tutor aprovada.",
+    "rejected": "Candidatura a tutor rejeitada."
+  },
   "directory": {
     "number": "Número",
     "name": "Nome",

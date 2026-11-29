@@ -13,6 +13,7 @@ import { TeacherAssignmentsPage } from './TeacherAssignmentsPage';
 import { TeacherGradesPage } from './TeacherGradesPage';
 import { TeacherGroupsPage } from './TeacherGroupsPage';
 import { TeacherSessionsPage } from './TeacherSessionsPage';
+import { TeacherTutorApplicationsPage } from './TeacherTutorApplicationsPage';
 import { SUBJECT_TABS } from './subjectTabs';
 import { AvailabilityPage } from './availability/AvailabilityPage';
 
@@ -33,6 +34,7 @@ export function TeacherArea({ currentUser, onLoggedOut }: TeacherAreaProps) {
       <Route path="/chats/open/:openChatId" element={<ChatsPage me={currentUser.number} />} />
       <Route path="/chats/blocked" element={<ChatsPage me={currentUser.number} view="blocked" />} />
       <Route path="/availability" element={<AvailabilityPage />} />
+      <Route path="/tutor-applications" element={<TeacherTutorApplicationsPage />} />
       <Route path="/help" element={<MyTicketsPage />} />
       <Route path="/help/:ticketId" element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
       {SUBJECT_TABS.map(item => <Route key={item} path={`/${item}`} element={<TeacherSubjectsPage tab={item} />} />)}
