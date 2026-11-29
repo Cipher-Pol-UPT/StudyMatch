@@ -207,6 +207,10 @@ A project with published groups can have its presentations generated (#355), a h
 
 ## Tutors and StudyRooms
 
+In the teacher area, **Tutor applications** lists pending applications for subjects the teacher teaches in the current academic year (#80). A new application notification opens the page with the relevant subject selected. Each card shows the applicant's final grade, class position, motivation, and previous tutor ratings.
+
+**Approve** records the decision immediately. **Reject** opens a confirmation dialog with an optional reason of up to 500 characters. The student receives the reason if the teacher provides one. Both decisions show a toast and remove the card. If another teacher has already decided the application, the page shows a warning and removes the stale card.
+
 A student can apply to tutor a subject they passed if their final grade is in the top 5% of the edition they took it in, rounded up with at least one student, and everyone tied at the cut-off is eligible (no minimum grade). `GET /tutors/me/applicable-subjects` lists the subjects they passed with their grade, position and eligibility, and `POST /tutor-applications/` creates the Pending application. A Pending application (`TUTOR_APPLICATION_ALREADY_PENDING`) or an existing Tutor Role (`TUTOR_ROLE_ALREADY_EXISTS`) blocks a new one, but a Rejected application doesn't. A subject with no edition this year can't be applied to (`SUBJECT_NOT_TAUGHT_THIS_YEAR`).
 
 The teacher of the subject's current edition decides. `GET /tutor-applications/?subjectId=` lists the Pending applications with each applicant's final grade, position in their class, motivation and previous tutor ratings (if any). `POST /tutor-applications/{id}/approve` sets it to Approved and creates the Student's Tutor Role for the subject, so they can create StudyRooms; `POST /tutor-applications/{id}/reject` sets it to Rejected with an optional reason, and the student can apply again while still eligible. Only that teacher decides (`ACCESS_DENIED` otherwise), and a decided application can't be decided again (`APPLICATION_ALREADY_DECIDED`).
