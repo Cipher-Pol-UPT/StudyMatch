@@ -175,7 +175,7 @@ The app opens on **http://localhost:5173**.
 
 ### Configuration
 
-Everything has a default that matches `docker-compose.yml`, so nothing needs to be set to run it locally. Set these environment variables to point somewhere else:
+Everything has a default that matches `docker-compose.yml`, so nothing needs to be set to run it locally. Set these environment variables to point somewhere else, or put them in `backend/.env` as `NAME=value` lines (git ignores it, and the tests never read its Google or mail keys):
 
 | Variable | Default | Used for |
 | --- | --- | --- |
@@ -198,7 +198,7 @@ Without the three Google variables everything works, but tutors have to paste th
 1. In a Google Cloud project, enable the Google Meet REST API and create an OAuth client of type "Web application" with `https://developers.google.com/oauthplayground` as a redirect URI.
 2. On the OAuth consent screen, publish the app (Publishing status: In production). An app left in Testing gives refresh tokens that stop working after 7 days, and then every StudyRoom without a pasted link gets `MEET_LINK_UNAVAILABLE`. For the one StudyMatch account the app doesn't need Google's verification: that account just sees an "unverified app" screen once when authorising, and goes on with Advanced.
 3. In the [OAuth Playground](https://developers.google.com/oauthplayground), under the settings use your own client id and secret, authorise the `https://www.googleapis.com/auth/meetings.space.created` scope with the StudyMatch Google account and exchange the code for a refresh token.
-4. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN` on the server and restart it. Never commit any of them.
+4. Put `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN` in `backend/.env` and restart the backend. Never commit any of them.
 
 When a link can't be made, the backend log says why in Google's own words, without the secrets: `invalid_grant` means the refresh token expired or was revoked, so repeat step 3 (and check step 2) and set the new token; `invalid_client` means the client id or secret is wrong; `PERMISSION_DENIED` from the Meet space usually means the API isn't enabled or the token was made without the scope. A published app's token lasts until it's revoked, or until it goes 6 months without being used.
 
