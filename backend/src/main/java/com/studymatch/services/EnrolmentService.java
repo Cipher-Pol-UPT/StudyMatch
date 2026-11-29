@@ -26,11 +26,14 @@ import com.studymatch.dtos.EnrolmentRecordDTO;
 import com.studymatch.dtos.EnrolmentResultDTO;
 import com.studymatch.dtos.EnrolmentResultDTO.Result;
 import com.studymatch.dtos.HeldLessonDTO;
+import com.studymatch.dtos.MyAttendanceDTO;
 import com.studymatch.dtos.MyRecordDTO;
 import com.studymatch.dtos.PersonalityProfileDTO;
 import com.studymatch.dtos.TutorRankingDTO;
 import com.studymatch.dtos.UnfinishedEnrolmentDTO;
 import com.studymatch.enums.EnrolmentStatus;
+import com.studymatch.enums.NotificationTarget;
+import com.studymatch.enums.NotificationType;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.Absence;
@@ -53,15 +56,17 @@ public class EnrolmentService {
   private final AbsenceService absenceService;
   private final SubjectEditionService subjectEditionService;
   private final AcademicYearService academicYearService;
+  private final NotificationService notificationService;
 
   public EnrolmentService(EnrolmentRepository enrolmentRepository, LessonService lessonService,
       AbsenceService absenceService, SubjectEditionService subjectEditionService,
-      AcademicYearService academicYearService) {
+      AcademicYearService academicYearService, NotificationService notificationService) {
     this.enrolmentRepository = enrolmentRepository;
     this.lessonService = lessonService;
     this.absenceService = absenceService;
     this.subjectEditionService = subjectEditionService;
     this.academicYearService = academicYearService;
+    this.notificationService = notificationService;
   }
 
   // enrol students: the students come from the controller since StudentService already depends on this service
@@ -225,6 +230,29 @@ public class EnrolmentService {
     return enrolment.getStudent().hasActiveStatute() ? null : getSubjectAttendanceRate(enrolment);
   }
 
+  // attendance warning (#452): only when this save takes it past a line, so saving the same lesson again sends
+  // nothing and going back above warns again on the next drop. before the first lesson counts as full
+  private void warnAttendance(Enrolment enrolment, Double before) {
+    Double after = attendanceUnlessStatute(enrolment);
+    if (after == null) {
+      return;
+    }
+    double was = before != null ? before : 100;
+    NotificationType type;
+    if (after < Enrolment.MINIMUM_ATTENDANCE && was >= Enrolment.MINIMUM_ATTENDANCE) {
+      type = NotificationType.ATTENDANCE_BELOW_MINIMUM;
+    } else if (after <= Enrolment.ATTENDANCE_WARNING && was > Enrolment.ATTENDANCE_WARNING) {
+      type = NotificationType.ATTENDANCE_WARNING;
+    } else {
+      return;
+    }
+    SubjectEdition edition = enrolment.getSubjectEdition();
+    // rounded down, 69.6% below the minimum mustn't read as 70%
+    notificationService.notify(enrolment.getStudent(), type, NotificationTarget.SUBJECT_EDITION, edition.getId(),
+        Map.of("subject", edition.getSubject().getName(), "attendance", (int) Math.floor(after),
+            "minimum", Enrolment.MINIMUM_ATTENDANCE));
+  }
+
   // register attendance: the sheet Staff fills in, with the existing record if the lesson was registered before
   @Transactional(readOnly = true)
   public AttendanceSheetDTO getAttendanceSheet(Long subjectEditionId, String classSectionCode,
@@ -264,10 +292,14 @@ public class EnrolmentService {
       absent.put(enrolment, student.justified());
     }
 
+    // before anything changes, so a new lesson counts in the after only
+    Map<Enrolment, Double> before = new HashMap<>();
+    enrolments.forEach(enrolment -> before.put(enrolment, attendanceUnlessStatute(enrolment)));
     // a published lesson is reused here, an extra one is created without a room
     Lesson lesson = lessonService.getOrCreateLesson(classSection, start);
     lesson.registerAttendance();
     absenceService.registerAbsences(lesson, enrolments, absent);
+    enrolments.forEach(enrolment -> warnAttendance(enrolment, before.get(enrolment)));
     return attendanceSheet(classSection, start, Optional.of(lesson));
   }
 
@@ -339,6 +371,20 @@ public class EnrolmentService {
         .sorted(EnrolmentRecordDTO.NEWEST_FIRST)
         .toList();
     return new MyRecordDTO(weightedAverage(finished), categoryLevels(finished), history);
+  }
+
+  // attendance warning (#452): each subject of the current year by name, a student with a statute gets no figures
+  @Transactional(readOnly = true)
+  public MyAttendanceDTO getMyAttendance(Student student) {
+    List<MyAttendanceDTO.SubjectAttendance> subjects = academicYearService.findCurrent()
+        .map(year -> listMyEnrolments(student.getNumber()).stream()
+            .filter(enrolment -> enrolment.getSubjectEdition().getAcademicYear().getStartYear() == year.getStartYear())
+            .map(enrolment -> MyAttendanceDTO.SubjectAttendance.from(enrolment, attendanceUnlessStatute(enrolment)))
+            .sorted(Comparator.comparing(MyAttendanceDTO.SubjectAttendance::subjectName))
+            .toList())
+        .orElse(List.of());
+    return new MyAttendanceDTO(Enrolment.MINIMUM_ATTENDANCE, Enrolment.ATTENDANCE_WARNING,
+        !student.hasActiveStatute(), subjects);
   }
 
   // apply for tutoring (#41): the subjects the student already passed, one enrolment per subject

@@ -30,6 +30,7 @@ import com.studymatch.dtos.ImageFileDTO;
 import com.studymatch.dtos.ImportPreviewRowDTO;
 import com.studymatch.dtos.ImportResultRowDTO;
 import com.studymatch.dtos.ImportStudentsRequestDTO;
+import com.studymatch.dtos.MyAttendanceDTO;
 import com.studymatch.dtos.MyEditionGradesDTO;
 import com.studymatch.dtos.MyGroupDTO;
 import com.studymatch.dtos.MyRecordDTO;
@@ -48,6 +49,7 @@ import com.studymatch.dtos.UpdateProfileRequestDTO;
 import com.studymatch.enums.AccountStatus;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.ErrorCodes;
+import com.studymatch.models.Student;
 import com.studymatch.models.User;
 import com.studymatch.services.EnrolmentService;
 import com.studymatch.services.GradeService;
@@ -285,6 +287,16 @@ public class StudentController {
   public ResponseEntity<MyRecordDTO> getMyRecord(Authentication authentication) {
     User student = userService.getByInstitutionalEmail(authentication.getName());
     return ResponseEntity.ok(enrolmentService.getMyRecord(student.getNumber()));
+  }
+
+  // attendance warning (#452): what the profile colours each subject by
+  @GetMapping("me/attendance")
+  @PreAuthorize("hasRole('STUDENT')")
+  @Operation(summary = "Your attendance (%) in each subject of the current year, with the minimum and the warning "
+      + "level. With an active special statute every attendance is null and attendanceApplicable is false")
+  public ResponseEntity<MyAttendanceDTO> getMyAttendance(Authentication authentication) {
+    Student student = (Student) userService.getByInstitutionalEmail(authentication.getName());
+    return ResponseEntity.ok(enrolmentService.getMyAttendance(student));
   }
 
   @PostMapping("personality-test")
