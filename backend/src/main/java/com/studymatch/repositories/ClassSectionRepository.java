@@ -16,4 +16,7 @@ public interface ClassSectionRepository extends JpaRepository<ClassSection, Long
       "subjectEdition.subject.degreeSubjects.degree" })
   List<ClassSection> findBySubjectEdition_AcademicYear(AcademicYear academicYear);
 
+  // the calendar (#357): the classes a teacher teaches, in every year
+  List<ClassSection> findByTeacher_Number(Long teacherNumber);
+
 }

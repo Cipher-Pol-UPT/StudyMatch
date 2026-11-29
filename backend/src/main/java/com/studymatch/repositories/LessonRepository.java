@@ -19,6 +19,13 @@ import com.studymatch.models.Teacher;
 
 public interface LessonRepository extends JpaRepository<Lesson, Long> {
 
+  // the calendar (#357): the lessons of some class sections in a period, published or made by hand
+  @Query("select l from Lesson l join fetch l.classSection c join fetch c.subjectEdition e join fetch e.subject"
+      + " left join fetch l.room where c in :classSections"
+      + " and l.startsAt >= :from and l.startsAt < :to order by l.startsAt")
+  List<Lesson> findOfSectionsBetween(Collection<ClassSection> classSections, LocalDateTime from,
+      LocalDateTime to);
+
   long countByClassSectionAndStartsAtLessThanEqual(ClassSection classSection, LocalDateTime now);
 
   List<Lesson> findByClassSectionInAndStartsAtLessThanEqual(Collection<ClassSection> classSections,

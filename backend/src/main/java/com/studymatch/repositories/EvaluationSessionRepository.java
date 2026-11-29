@@ -12,8 +12,22 @@ import org.springframework.data.jpa.repository.Query;
 import com.studymatch.models.Assignment;
 import com.studymatch.models.EvaluationSession;
 import com.studymatch.models.Room;
+import com.studymatch.models.SubjectEdition;
 
 public interface EvaluationSessionRepository extends JpaRepository<EvaluationSession, Long> {
+
+  // the calendar (#357): a student's sessions that share part of [from, to)
+  @Query("select s from EvaluationSession s join fetch s.assignment a join fetch a.subjectEdition e"
+      + " join fetch e.subject join fetch s.room join s.students st where st.number = :studentNumber"
+      + " and s.startsAt < :to and s.endsAt > :from order by s.startsAt")
+  List<EvaluationSession> findOfStudentBetween(Long studentNumber, LocalDateTime from, LocalDateTime to);
+
+  // the calendar (#357): the sessions of some editions' assignments that share part of [from, to)
+  @Query("select s from EvaluationSession s join fetch s.assignment a join fetch a.subjectEdition e"
+      + " join fetch e.subject join fetch s.room where e in :editions"
+      + " and s.startsAt < :to and s.endsAt > :from order by s.startsAt")
+  List<EvaluationSession> findOfEditionsBetween(Collection<SubjectEdition> editions, LocalDateTime from,
+      LocalDateTime to);
 
   @EntityGraph(attributePaths = { "room", "students" })
   List<EvaluationSession> findByAssignmentOrderByStartsAtAscRoom_CodeAsc(Assignment assignment);

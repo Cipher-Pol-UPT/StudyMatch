@@ -232,6 +232,12 @@ Staff only. `{semester}` is 1 or 2, anything else is `NOT_FOUND`. Checking and g
 | GET | `/timetables/teachers/{number}?week=` | Staff | the same for the classes a teacher teaches. `NOT_FOUND` for a teacher that doesn't exist |
 | GET | `/timetables/rooms/{id}?week=` | Staff, Teacher, Student | the same for a room, for the campus map (#368) too, so `teacherNumber` and `teacher` are always null: it shows what's on, never who's in it. Also its `evaluationSessions` that week, each `{ sessionId, assignmentId, assignment, subjectEditionId, subjectCode, subject, startsAt, endsAt }` without the students. `NOT_FOUND` for a room that doesn't exist |
 
+## Calendar
+
+| Method | Path | Who | What it does |
+| --- | --- | --- | --- |
+| GET | `/calendar?from=&to=&type=&subjectEditionId=` | Student, Teacher | your events from `from` to `to`, both included: each with its `type` (`LESSON`, `ASSIGNMENT`, `EVALUATION_SESSION` or `STUDY_ROOM`), `id` (what it opens: the lesson, the assignment, the session's assignment or the StudyRoom), `title`, `subjectEditionId`, `subjectCode`, `subject`, `allDay`, `date`, `startsAt`, `endsAt`, `classSection` and `room`, by day with the all-day ones first. Students get their classes' lessons, their subjects' assignment dates, their own evaluation sessions and the StudyRooms they joined or host; teachers the lessons of the classes they teach and the assignment dates and evaluation sessions of every edition they're a teacher of. Lessons from published schedules and the ones Staff made by hand, which have no `endsAt` or `room`. An assignment is all day, with only `date`. `type` (repeatable) and `subjectEditionId` filter it, the subject keeping that subject's StudyRooms. `CALENDAR_PERIOD_INVALID` (with `max`, 42) if `to` is before `from` or the period is longer, `NOT_FOUND` for an edition that doesn't exist |
+
 ## Tickets
 
 These work before the personality test too (GR1). Admin answers tickets and doesn't open them, so it gets `ACCESS_DENIED` here.
