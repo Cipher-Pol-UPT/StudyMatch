@@ -32,6 +32,8 @@ const LOOK: Record<NotificationType, { icon: IconComponent; tone: NonNullable<No
   ATTENDANCE_BELOW_MINIMUM: { icon: CircleAlert, tone: 'danger' },
 };
 
+const ATTENDANCE = new Set<NotificationType>(['ATTENDANCE_WARNING', 'ATTENDANCE_BELOW_MINIMUM']);
+
 // the params the backend sends as dates, shown in the user's language
 const DATES = new Set(['startsAt', 'endsAt']);
 const WEEKDAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
@@ -85,6 +87,8 @@ export function pathOf(notification: NotificationData, role: Role): string | nul
     case 'ACHIEVEMENT': return '/achievements';
     case 'TICKET': return notification.targetId === null ? '/help' : `/help/${notification.targetId}`;
     case 'CHAT': return notification.targetId === null ? '/chats' : `/chats/open/${notification.targetId}`;
+    // grades and evaluation sessions point at a subject too, only the attendance warnings open something (#453)
+    case 'SUBJECT_EDITION': return ATTENDANCE.has(notification.type) ? `/profile#attendance-${notification.targetId}` : null;
     default: return null;
   }
 }
