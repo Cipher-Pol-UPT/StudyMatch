@@ -64,6 +64,20 @@
       "availability": "Mark the half hours of the week when you can't teach."
     }
   },
+  "tutorApplications": {
+    "noSubjects": "You don't teach any subjects this academic year.",
+    "empty": "No pending tutor applications",
+    "motivation": "Motivation",
+    "previousRatings": "Previous tutor ratings",
+    "noRatings": "No previous ratings",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectTitle": "Reject tutor application?",
+    "rejectDescription": "{{name}} can apply again while eligible. If you give a reason, the student will receive it.",
+    "reason": "Reason (optional)",
+    "approved": "Tutor application approved.",
+    "rejected": "Tutor application rejected."
+  },
   "directory": {
     "number": "Number",
     "name": "Name",
