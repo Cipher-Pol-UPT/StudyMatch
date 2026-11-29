@@ -33,6 +33,8 @@ The diagram shows the entities and how they relate. This page covers what it can
 
 In the app, Degrees is in Staff's side menu (#106), with every programme by name and its curricular years. New degree asks for a name and the years (1 to 6, starting at 3). Rename opens the same dialog, but the years can't be touched there: renaming only changes the name, so the students and subjects already linked to the programme keep it. A taken name shows `DEGREE_ALREADY_EXISTS` under the field.
 
+In the app, Subjects is in Staff's side menu (#20), with every subject from `GET /subjects/` by code, and New subject registers one with its first edition. The form asks for the code, name, ECTS and category, one or more degrees each with its curricular year (only the years that degree has) and semester, the academic year (the registered ones, the current first), the classes and the teachers. A degree can't be picked in two rows. Missing fields show under them, a degree row left empty included, and the dialog can't be closed while it saves. With no teachers yet the form says so and can't be sent, and it can't be sent without an academic year either. A code that's taken gives `SUBJECT_ALREADY_EXISTS` with the existing subject, and the form offers to add that subject's edition for the chosen year instead, under its real name. Changing the code drops that offer.
+
 ## The student profile
 
 Anyone logged in can open a student's profile (`GET /students/{number}/profile`), but what they see depends on who they are.
