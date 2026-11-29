@@ -17,8 +17,10 @@ const classmates: ClassmateData[] = [
 ];
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+// the page also asks for the subject's grades (#426), which this file doesn't look at
 function backend(answer: () => Response) {
-  const fetchMock = vi.fn<typeof fetch>(async input => String(input) === '/api/students/me/subjects' ? json([databases]) : answer());
+  const fetchMock = vi.fn<typeof fetch>(async input => String(input) === '/api/students/me/subjects' ? json([databases])
+    : String(input).endsWith('/grades') ? json({ subject: databases, assignments: [], weightsComplete: false }) : answer());
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }

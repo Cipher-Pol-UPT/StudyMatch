@@ -19,8 +19,12 @@ const subjects = [
   row(4, { subjectCode: 'MAT', subjectName: 'Calculus', academicYear: 2025, status: 'FAILED', finalGrade: 7 }),
 ];
 
+// a subject's page also asks for its grades, which this file doesn't look at
 function backend(answer: unknown) {
-  const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify(answer), { status: 200 }));
+  const fetchMock = vi.fn<typeof fetch>(async input => {
+    const grades = { subject: subjects[0], assignments: [], weightsComplete: false };
+    return new Response(JSON.stringify(String(input).endsWith('/grades') ? grades : answer), { status: 200 });
+  });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
