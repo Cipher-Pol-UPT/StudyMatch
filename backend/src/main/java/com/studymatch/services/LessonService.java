@@ -1,5 +1,6 @@
 package com.studymatch.services;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
@@ -7,14 +8,17 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.studymatch.dtos.LessonOverlapDTO;
+import com.studymatch.dtos.TimetableLessonDTO;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.AcademicYear;
 import com.studymatch.models.ClassSection;
 import com.studymatch.models.Lesson;
 import com.studymatch.models.Room;
+import com.studymatch.models.Teacher;
 import com.studymatch.repositories.LessonRepository;
 
 @Service
@@ -98,6 +102,30 @@ public class LessonService {
   public List<LessonOverlapDTO> findOverlaps(Collection<Long> studentNumbers, LocalDateTime startsAt,
       LocalDateTime endsAt) {
     return studentNumbers.isEmpty() ? List.of() : lessonRepository.findOverlaps(studentNumbers, startsAt, endsAt);
+  }
+
+  // the published lessons of the week starting on monday, for View a Timetable
+  @Transactional(readOnly = true)
+  public List<TimetableLessonDTO> weekOfClassSection(ClassSection classSection, LocalDate monday) {
+    return toTimetable(lessonRepository.findWeekOfClassSection(classSection, monday.atStartOfDay(),
+        monday.plusWeeks(1).atStartOfDay()), true);
+  }
+
+  @Transactional(readOnly = true)
+  public List<TimetableLessonDTO> weekOfTeacher(Teacher teacher, LocalDate monday) {
+    return toTimetable(lessonRepository.findWeekOfTeacher(teacher, monday.atStartOfDay(),
+        monday.plusWeeks(1).atStartOfDay()), true);
+  }
+
+  // a room's week never says who's teaching, it's also for the campus map
+  @Transactional(readOnly = true)
+  public List<TimetableLessonDTO> weekOfRoom(Room room, LocalDate monday) {
+    return toTimetable(lessonRepository.findWeekOfRoom(room, monday.atStartOfDay(),
+        monday.plusWeeks(1).atStartOfDay()), false);
+  }
+
+  private static List<TimetableLessonDTO> toTimetable(List<Lesson> lessons, boolean withTeacher) {
+    return lessons.stream().map(lesson -> TimetableLessonDTO.from(lesson, withTeacher)).toList();
   }
 
 }
