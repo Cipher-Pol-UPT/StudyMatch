@@ -12,4 +12,3 @@ export interface SubjectRequest {
   degrees: DegreePlacementRequest[];
   edition: { academicYear: number; teacherNumbers: number[]; classSections?: string[] };
 }
-export interface TeacherData { number: number; name: string; institutionalEmail: string }
