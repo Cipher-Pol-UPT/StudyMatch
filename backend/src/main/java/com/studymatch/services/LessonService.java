@@ -83,6 +83,11 @@ public class LessonService {
     return lessonRepository.existsByRoomAndStartsAtLessThanAndEndsAtGreaterThan(room, endsAt, startsAt);
   }
 
+  // presentation sessions: everything in the room over the periods, read once
+  public List<Lesson> listRoomLessons(Room room, LocalDateTime from, LocalDateTime to) {
+    return lessonRepository.findByRoomAndStartsAtLessThanAndEndsAtGreaterThan(room, to, from);
+  }
+
   // GR14: only a warning, an exam often replaces a lesson
   public List<LessonOverlapDTO> findOverlaps(Collection<Long> studentNumbers, LocalDateTime startsAt,
       LocalDateTime endsAt) {
