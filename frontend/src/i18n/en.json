@@ -769,7 +769,6 @@
     "thisWeek": "This week",
     "noTasksBody": "Nothing scheduled this week.",
     "calendar": {
-      "pageTitle": "Calendar",
       "seeAll": "See all",
       "loading": "Loading calendar events…",
       "loadFailed": "Could not load calendar events.",

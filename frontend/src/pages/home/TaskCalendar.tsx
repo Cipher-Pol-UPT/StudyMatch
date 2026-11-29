@@ -20,11 +20,10 @@ export interface TaskCalendarProps {
   onTaskClick?: (task: CalendarTask) => void;
   weekOffset?: number;
   onWeekOffsetChange?: (offset: number) => void;
-  maxVisible?: number;
 }
 
 export function TaskCalendar({ tasks, weeks = 4, showWeekends = false, locale, today = new Date(),
-  onTaskClick, weekOffset, onWeekOffsetChange, maxVisible = MAX_VISIBLE }: TaskCalendarProps) {
+  onTaskClick, weekOffset, onWeekOffsetChange }: TaskCalendarProps) {
   const { t, i18n } = useTranslation();
   const lang = locale ?? i18n.language;
   const [localOffset, setLocalOffset] = useState(0);
@@ -77,7 +76,7 @@ export function TaskCalendar({ tasks, weeks = 4, showWeekends = false, locale, t
                 {row.map((d) => {
                   const k = dayKey(d);
                   const list = byDay.get(k) ?? [];
-                  const extra = list.length - maxVisible;
+                  const extra = list.length - MAX_VISIBLE;
                   return (
                     <td key={k} className={k === todayKey ? 'is-today' : undefined}>
                       <span className="sm-visually-hidden">{fmt({ weekday: 'long', day: 'numeric', month: 'long' }, d)}</span>
@@ -85,7 +84,7 @@ export function TaskCalendar({ tasks, weeks = 4, showWeekends = false, locale, t
                         {d.getDate() === 1 ? `${d.getDate()} ${fmt({ month: 'short' }, d)}` : d.getDate()}
                       </span>
                       <div className="home-cal__tasks">
-                        {list.slice(0, maxVisible).map((task) => {
+                        {list.slice(0, MAX_VISIBLE).map((task) => {
                           const inner = (
                             <>
                               <i className="home-task__bar" style={{ background: task.color ?? 'var(--sm-violet)' }} aria-hidden />

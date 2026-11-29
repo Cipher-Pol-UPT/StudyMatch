@@ -18,7 +18,6 @@ import { ChatsPage } from '../chats/ChatsPage';
 import { ClassmateProfilePage } from './ClassmateProfilePage';
 import type { ChatContactData } from '../../types/chat';
 import { HomePage } from '../home/HomePage';
-import { StudentWeek } from '../home/StudentWeek';
 import { AccountPasswordPage } from '../password/AccountPasswordPage';
 import { ProfilePage } from '../profile/ProfilePage';
 import { StudyRoomsPage } from '../studyRooms/StudyRoomsPage';
@@ -72,7 +71,7 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
     <AppShell
       brand={<Logo size={28} />}
       nav={nav}
-      title={t(current ? `nav.${current.key}` : pathname === '/achievements' ? 'achievements.title' : pathname === '/calendar' ? 'home.calendar.pageTitle' : pathname.startsWith('/classmates/') ? 'classmate.title' : 'nav.home')}
+      title={t(current ? `nav.${current.key}` : pathname === '/achievements' ? 'achievements.title' : pathname.startsWith('/classmates/') ? 'classmate.title' : 'nav.home')}
       actions={<><NotificationsBell /><ThemeSwitcher /><ProfileMenu user={currentUser} avatarUrl={profile?.avatarUrl ?? undefined} onLoggedOut={onLoggedOut} /></>}
       linkAs={Link}
       className="app-shell"
@@ -80,7 +79,6 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
     >
       <Routes>
         <Route path="/" element={<HomePage currentUser={currentUser} profile={profile} failed={failed} />} />
-        <Route path="/calendar" element={<div className="home"><StudentWeek full /></div>} />
         <Route path={PROFILE_PATH} element={<ProfilePage onSaved={showSavedProfile} />} />
         <Route path="/study-rooms" element={<StudyRoomsRoute currentUser={currentUser} />} />
         <Route path="/chats" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />

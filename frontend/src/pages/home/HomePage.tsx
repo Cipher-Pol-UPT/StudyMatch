@@ -7,17 +7,14 @@ import { SECTIONS } from '../student/sections';
 import { GettingStartedCard, NextAchievementCard, TutoringCard } from './HomeCards';
 import './home.css';
 import { StudentWeek } from './StudentWeek';
-import type { CalendarTask } from './types';
 
 export interface HomePageProps {
   currentUser: CurrentUser;
   profile: StudentProfile | null;
   failed?: boolean;
-  tasks?: CalendarTask[];
-  onTaskClick?: (task: CalendarTask) => void;
 }
 
-export function HomePage({ currentUser, profile, failed, tasks, onTaskClick }: HomePageProps) {
+export function HomePage({ currentUser, profile, failed }: HomePageProps) {
   const { t } = useTranslation();
 
   return (
@@ -64,7 +61,7 @@ export function HomePage({ currentUser, profile, failed, tasks, onTaskClick }: H
         </div>
       </section>
 
-      <StudentWeek tasks={tasks} onTaskClick={onTaskClick} />
+      <StudentWeek />
 
       <StickyNotes />
     </div>

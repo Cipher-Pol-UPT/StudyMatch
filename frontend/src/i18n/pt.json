@@ -769,7 +769,6 @@
     "thisWeek": "Esta semana",
     "noTasksBody": "Não há eventos nesta semana.",
     "calendar": {
-      "pageTitle": "Calendário",
       "seeAll": "Ver tudo",
       "loading": "A carregar os eventos do calendário…",
       "loadFailed": "Não foi possível carregar os eventos do calendário.",

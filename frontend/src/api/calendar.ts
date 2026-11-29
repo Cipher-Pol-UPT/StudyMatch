@@ -1,14 +1,10 @@
+import type { CalendarEventData } from '../types/calendar';
+import type { CalendarEventType } from '../types/enums';
 import { request } from './client';
 
-export type CalendarEventType = 'LESSON' | 'ASSIGNMENT' | 'EVALUATION_SESSION' | 'STUDY_ROOM';
-
-export interface CalendarEventData {
-  type: CalendarEventType;
-  id: number;
-  title: string;
-  date: string;
-  startsAt: string | null;
-}
-
-export const getCalendarEvents = (from: string, to: string) =>
-  request<CalendarEventData[]>('GET', `/calendar?${new URLSearchParams({ from, to })}`);
+// your events from one day to another, both included, up to 42 days (#357)
+export const getCalendar = (from: string, to: string, types: CalendarEventType[] = []) => {
+  const query = new URLSearchParams({ from, to });
+  types.forEach(type => query.append('type', type));
+  return request<CalendarEventData[]>('GET', `/calendar?${query.toString()}`);
+};

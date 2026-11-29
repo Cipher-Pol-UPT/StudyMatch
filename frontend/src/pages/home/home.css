@@ -57,9 +57,6 @@ button.home-task:hover { background: var(--sm-fill); }
 .home-task__bar { flex: none; width: 4px; height: 12px; border-radius: 2px; }
 .home-task__label { overflow: hidden; text-overflow: ellipsis; }
 .home-task--more { color: var(--sm-text-2); }
-.home__calendar-page .home-cal__table { min-width: 600px; }
-.home__calendar-page .home-task { white-space: normal; }
-.home__calendar-page .home-task__label { overflow-wrap: anywhere; }
 
 @media (max-width: 600px) {
   .home { gap: var(--sm-s6); }

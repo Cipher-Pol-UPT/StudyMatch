@@ -1,11 +1,10 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CalendarEventData } from '../src/api/calendar';
 import i18n from '../src/i18n';
 import { HomePage } from '../src/pages/home/HomePage';
-import { StudentWeek } from '../src/pages/home/StudentWeek';
 import { StudyMatchProvider } from '../src/studymatch-ui';
+import type { CalendarEventData } from '../src/types/calendar';
 import type { CurrentUser } from '../src/types/currentUser';
 
 vi.mock('../src/api/notes', () => ({ getNotes: vi.fn(async () => []) }));
@@ -16,19 +15,18 @@ const student: CurrentUser = {
 };
 const thisWeek = '/api/calendar?from=2026-11-23&to=2026-11-29';
 const nextWeek = '/api/calendar?from=2026-11-30&to=2026-12-06';
+const eventDetails = { id: 7, subjectEditionId: 1, subjectCode: 'CS', subject: 'Computer Science',
+  allDay: false, endsAt: null, classSection: null, room: null };
 const events: CalendarEventData[] = [
-  { type: 'ASSIGNMENT', id: 7, title: 'Essay', date: '2026-11-23', startsAt: null },
-  { type: 'LESSON', id: 7, title: 'Algorithms', date: '2026-11-23', startsAt: '2026-11-23T10:00:00' },
-  { type: 'EVALUATION_SESSION', id: 7, title: 'Oral exam', date: '2026-11-25', startsAt: '2026-11-25T14:00:00' },
-  { type: 'STUDY_ROOM', id: 7, title: 'Calculus', date: '2026-11-29', startsAt: '2026-11-29T16:00:00' },
+  { ...eventDetails, type: 'ASSIGNMENT', title: 'Essay', date: '2026-11-23', startsAt: null, allDay: true },
+  { ...eventDetails, type: 'LESSON', title: 'Algorithms', date: '2026-11-23', startsAt: '2026-11-23T10:00:00' },
+  { ...eventDetails, type: 'EVALUATION_SESSION', title: 'Oral exam', date: '2026-11-25', startsAt: '2026-11-25T14:00:00' },
+  { ...eventDetails, type: 'STUDY_ROOM', title: 'Calculus', date: '2026-11-29', startsAt: '2026-11-29T16:00:00', subjectEditionId: null },
 ];
 
 function renderHome() {
   render(<StudyMatchProvider><MemoryRouter>
-    <Routes>
-      <Route path="/" element={<HomePage currentUser={student} profile={null} />} />
-      <Route path="/calendar" element={<StudentWeek full />} />
-    </Routes>
+    <HomePage currentUser={student} profile={null} />
   </MemoryRouter></StudyMatchProvider>);
 }
 
@@ -43,7 +41,7 @@ afterEach(() => {
 });
 
 describe('student home calendar', () => {
-  it('shows all four event types in the current week and links to the uncapped calendar', async () => {
+  it('shows all four event types in the current week and links to the calendar', async () => {
     const busyWeek = [...events,
       { ...events[1], id: 8, title: 'Programming' }, { ...events[1], id: 9, title: 'Last lesson' },
     ];
@@ -58,10 +56,7 @@ describe('student home calendar', () => {
     expect(screen.getByText(/Calculus.*StudyRoom/)).toBeTruthy();
     expect(within(monday).getByText('+1 more')).toBeTruthy();
     expect(fetchApi).toHaveBeenCalledWith(thisWeek, expect.objectContaining({ method: 'GET' }));
-    fireEvent.click(screen.getByRole('link', { name: 'See all' }));
-
-    expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeTruthy();
-    expect(await screen.findByText(/Last lesson/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'See all' }).getAttribute('href')).toBe('/calendar');
   });
 
   it('keeps the calendar grid visible when the week is empty', async () => {
