@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { GroupingData } from '../../types/assignments';
 import type { Language } from '../../types/enums';
 import type { EditedGroupRequest, GroupData, SavedGroupMemberData } from '../../types/groups';
@@ -78,6 +79,17 @@ export function warningsOf(group: EditableGroup, rule: GroupingData): GroupWarni
   }
   if (group.sharedLanguages?.length === 0) warnings.push({ code: 'NO_SHARED_LANGUAGE' });
   return warnings;
+}
+
+// shared with the import preview (#73)
+export function warningText(t: TFunction, warning: GroupWarning): string {
+  switch (warning.code) {
+    case 'TOO_SMALL': return t('editGroups.tooSmall', { limit: warning.limit });
+    case 'TOO_BIG': return t('editGroups.tooBig', { limit: warning.limit });
+    case 'MIXED_CLASSES': return t('editGroups.mixedClasses', { classes: warning.classes.join(', ') });
+    case 'KEEP_APART': return t('editGroups.keepApart', { first: warning.first, second: warning.second });
+    case 'NO_SHARED_LANGUAGE': return t('groups.noSharedLanguage');
+  }
 }
 
 export const canSave = (edit: GroupEdit) =>
