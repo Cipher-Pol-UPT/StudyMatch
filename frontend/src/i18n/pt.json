@@ -1275,7 +1275,9 @@
     "replaceDescription": "{{name}} já tem grupos publicados.",
     "replaceWarning": "Os estudantes podem já ter visto os seus grupos. Os novos grupos substituem-nos, bem como quaisquer alterações manuais, quando confirmar.",
     "keep": "Mantê-los",
-    "replace": "Gerar novos grupos"
+    "replace": "Gerar novos grupos",
+    "publishedStay": "Os estudantes continuam a ver os grupos publicados até confirmar este rascunho.",
+    "attendanceNotApplicable": "Assiduidade não aplicável"
   },
   "editGroups": {
     "edit": "Editar grupos",

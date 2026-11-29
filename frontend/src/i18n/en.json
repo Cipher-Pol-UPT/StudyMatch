@@ -1275,7 +1275,9 @@
     "replaceDescription": "{{name}} already has published groups.",
     "replaceWarning": "Students may have already seen their groups. New groups replace them and any manual edits when you confirm.",
     "keep": "Keep them",
-    "replace": "Generate new groups"
+    "replace": "Generate new groups",
+    "publishedStay": "Students still see the published groups until you confirm this draft.",
+    "attendanceNotApplicable": "Attendance not applicable"
   },
   "editGroups": {
     "edit": "Edit groups",
