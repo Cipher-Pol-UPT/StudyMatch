@@ -28,7 +28,7 @@ const NEXT_MONDAY = iso(new Date(monday.getFullYear(), monday.getMonth(), monday
 const WEDNESDAY = iso(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 2));
 const SATURDAY = iso(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 5));
 
-const subject = { id: 1, code: 'BD', name: 'Databases', ects: 6, category: { id: 1, name: 'Data' }, degrees: [] };
+const subject = { id: 1, code: 'BD', name: 'Databases', ects: 6, category: { id: 1, name: 'Data' }, degrees: [], weeklySessions: [] };
 const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject, teachers: [{ number: 5, name: 'Ana Costa' }], classSections: ['T1', 'T2'] };
 const lab: RoomData = { id: 3, code: 'A.101', building: 'Building A', floor: 1, type: 'LAB', capacity: 24, x: 0, y: 0, width: 20, depth: 15, active: true };
 const lesson = (classSection: string, startsAt: string, endsAt: string) => ({
