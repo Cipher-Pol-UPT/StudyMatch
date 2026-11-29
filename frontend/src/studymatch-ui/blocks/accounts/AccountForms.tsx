@@ -4,7 +4,7 @@ import type { EmployeeRole } from '../../../types/accounts';
 import type { AccountStatus } from '../../../types/enums';
 import type { CreateAccountInput,FormFeedbackProps } from '../../../types/forms';
 import type { StudentRegistration } from '../../../types/registration';
-import type { DegreeData } from '../../../types/studentDirectory';
+import type { DegreeData, EditStudentRequest } from '../../../types/studentDirectory';
 import { Button } from '../../components/button/Button';
 import { Select } from '../../components/field/Select';
 import { TextField } from '../../components/field/TextField';
@@ -73,6 +73,52 @@ export function RegisterStudentForm({ degrees, onSubmit, fieldErrors }: Register
         onChange={event => setCurricularYear(event.target.value)} />
     </div>
     <Button type="submit" size="lg" loading={feedback.busy}>{t('registration.submit')}</Button>
+  </form>;
+}
+// the record as it is now; the degree comes by name, the request sends its id
+export interface EditStudentFormProps extends FormFeedbackProps {
+  degrees: DegreeData[]; student: { name: string; personalEmail: string; degree: string | null; curricularYear: number | null };
+  onSubmit: (input: EditStudentRequest) => Promise<void>; onCancel: () => void;
+}
+export function EditStudentForm({ degrees, student, onSubmit, onCancel, fieldErrors }: EditStudentFormProps) {
+  const { t } = useTranslation();
+  const feedback = useFormFeedback(fieldErrors, {
+    PERSONAL_EMAIL_ALREADY_EXISTS: 'personalEmail', CURRICULAR_YEAR_NOT_IN_DEGREE: 'curricularYear',
+  });
+  const [name, setName] = useState(student.name);
+  const [personalEmail, setPersonalEmail] = useState(student.personalEmail);
+  const [degreeId, setDegreeId] = useState(String(degrees.find(degree => degree.name === student.degree)?.id ?? ''));
+  const [curricularYear, setCurricularYear] = useState(student.curricularYear ? String(student.curricularYear) : '');
+  const yearsOf = (id: string) => degrees.find(degree => String(degree.id) === id)?.curricularYears ?? 0;
+  const years = yearsOf(degreeId);
+  return <form className="sm-account-form" noValidate onSubmit={event => {
+    event.preventDefault();
+    void feedback.submit(() => onSubmit({ name: name.trim(), personalEmail: personalEmail.trim(),
+      degreeId: degreeId ? Number(degreeId) : null, curricularYear: curricularYear ? Number(curricularYear) : null }));
+  }}>
+    {feedback.message && <Banner tone="danger">{feedback.message}</Banner>}
+    <TextField label={t('fields.name')} autoComplete="off" value={name} disabled={feedback.busy}
+      error={feedback.fieldError('name')} onChange={event => setName(event.target.value)} />
+    <TextField label={t('fields.personalEmail')} type="email" autoComplete="off" value={personalEmail} disabled={feedback.busy}
+      error={feedback.fieldError('personalEmail')} onChange={event => setPersonalEmail(event.target.value)} />
+    <div className="sm-account-form__row">
+      <Select label={t('fields.degreeProgramme')} value={degreeId} placeholder={t('registration.chooseDegree')} disabled={feedback.busy}
+        error={feedback.fieldError('degreeId')} options={degrees.map(degree => ({ value: String(degree.id), label: degree.name }))}
+        onChange={event => {
+          const next = event.target.value;
+          setDegreeId(next);
+          // the year stays when the new programme has it too
+          if (Number(curricularYear) > yearsOf(next)) setCurricularYear('');
+        }} />
+      <Select label={t('fields.curricularYear')} value={curricularYear} placeholder={t('registration.chooseYear')} disabled={feedback.busy || years === 0}
+        error={feedback.fieldError('curricularYear')}
+        options={Array.from({ length: years }, (_, index) => ({ value: String(index + 1), label: t('registration.year', { year: index + 1 }) }))}
+        onChange={event => setCurricularYear(event.target.value)} />
+    </div>
+    <div className="sm-account-form__actions">
+      <Button variant="secondary" onClick={onCancel} disabled={feedback.busy}>{t('common.cancel')}</Button>
+      <Button type="submit" loading={feedback.busy}>{t('common.save')}</Button>
+    </div>
   </form>;
 }
 export interface BlockAccountDialogProps extends FormFeedbackProps {

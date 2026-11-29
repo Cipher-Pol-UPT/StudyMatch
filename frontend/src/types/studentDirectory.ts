@@ -20,6 +20,8 @@ export interface StudentRecordData {
 }
 // it starts today, so only the type and the last day are sent
 export interface StatuteRequest { type: StatuteType | null; endDate: string | null }
+// what Staff can change in a student's record, the degree by id since it's picked from the list
+export interface EditStudentRequest { name: string; personalEmail: string; degreeId: number | null; curricularYear: number | null }
 export interface EditionStudentData {
   number: number; name: string; classSection: string; personalityProfile: PersonalityProfileData | null;
   categoryLevel: number | null; attendance: number | null;
