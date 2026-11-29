@@ -494,6 +494,28 @@ class EvaluationSessionsIntegrationTest {
   }
 
   @Test
+  @DisplayName("moving a student who had no session gives them one, scheduled and not changed")
+  void movesStudentWithoutSession() throws Exception {
+    // Arrange
+    create(body(DAY, "09:00", "11:00", List.of(big), numbers(ana))).andExpect(status().isCreated());
+    Long target = evaluationSessionRepository.findByAssignmentOrderByStartsAtAscRoom_CodeAsc(exam).getFirst().getId();
+
+    // Act
+    mockMvc.perform(put(sessions(edition, exam) + "/students/" + eva.getNumber()).with(csrf())
+        .session(teacher)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"sessionId\":" + target + "}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.sessions", hasSize(1)))
+        .andExpect(jsonPath("$.sessions[0].students[*].number").value(contains(n(ana), n(eva))))
+        .andExpect(jsonPath("$.withoutSession[*].number").value(contains(n(rui), n(leo))));
+
+    // Assert
+    assertEquals(1, notificationsOf(eva, NotificationType.EVALUATION_SESSION_SCHEDULED).size());
+    assertTrue(notificationsOf(eva, NotificationType.EVALUATION_SESSION_CHANGED).isEmpty());
+  }
+
+  @Test
   @DisplayName("moving a student into a full room is ROOM_TOO_SMALL")
   void moveIntoFullRoom() throws Exception {
     // Arrange
