@@ -8,6 +8,7 @@ import { Banner, Button, Calendar, Card, Dialog, EmptyState, Table, useToast, ty
 import type { AcademicYearData, DayOffData, DayOffRequest, SemesterDatesData } from '../../types/academicYears';
 import { DayOffForm } from './DayOffForm';
 import { SemesterDatesForm } from './SemesterDatesForm';
+import { StartYear } from './StartYear';
 import { suggestedSemesters } from './semesterDates';
 import './daysOff.css';
 
@@ -26,8 +27,8 @@ function datesOf(days: DayOffData[]) {
   });
 }
 
-// Staff → Academic year: the current year with its semesters, and its days without classes (#337). Starting the
-// next year (#67) and editing the semester dates (#335) go on this page too
+// Staff → Academic year: starting the next year (#67), and the current one with its semesters (#335) and days
+// without classes (#337)
 export function StaffAcademicYearPage() {
   const { t } = useTranslation();
   const years = useRemoteData('academic-years', getAcademicYears);
@@ -42,6 +43,8 @@ export function StaffAcademicYearPage() {
         <h1 className="sm-h2">{t('workspace.sections.academicYear')}</h1>
         {current && <p className="sm-caption">{t('daysOff.year', { from: current.startYear, to: current.startYear + 1 })}</p>}
       </header>
+      {/* out of the load below, so reloading the years after starting one keeps its dialog */}
+      <StartYear onStarted={years.retry} />
       {years.loading || years.error !== undefined ? (
         <DataLoadState error={years.error} retry={years.retry} />
       ) : current ? (
