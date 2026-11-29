@@ -24,7 +24,7 @@ vi.mock('../src/api/subjects', () => ({
 }));
 vi.mock('../src/api/degrees', () => ({ getDegrees: vi.fn(() => Promise.resolve(mocks.degrees)) }));
 vi.mock('../src/api/categories', () => ({ getCategories: vi.fn(() => Promise.resolve(mocks.categories)) }));
-vi.mock('../src/api/teachers', () => ({ getTeachers: vi.fn(() => Promise.resolve(mocks.teachers)) }));
+vi.mock('../src/api/timetables', () => ({ getTeachers: vi.fn(() => Promise.resolve(mocks.teachers)) }));
 vi.mock('../src/api/academicYears', () => ({
   getAcademicYears: vi.fn(() => Promise.resolve([{ startYear: 2026 }, { startYear: 2025 }])),
 }));

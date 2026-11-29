@@ -6,7 +6,7 @@ import { getCategories } from '../../api/categories';
 import { getDegrees } from '../../api/degrees';
 import { isBackendError } from '../../api/errors';
 import { getSubject, registerEdition, registerSubject } from '../../api/subjects';
-import { getTeachers } from '../../api/teachers';
+import { getTeachers } from '../../api/timetables';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { Banner, Button, Chip, Dialog, IconButton, NumberStepper, Segmented, Select, TagInput, TextField, useFormFeedback } from '../../studymatch-ui';
 import type { SubjectData, SubjectRequest } from '../../types/subjects';
