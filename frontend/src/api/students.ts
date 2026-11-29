@@ -1,9 +1,13 @@
 import type { ImportPreviewRow, ImportResultRow, RegisteredStudent, StudentRegistration } from '../types/registration';
-import type { StudentProfileData, UpdateProfileRequest } from '../types/studentProfile';
+import type { MyAttendanceData, StudentProfileData, UpdateProfileRequest } from '../types/studentProfile';
 import { download, request, upload } from './client';
 
 export function getMyProfile(): Promise<StudentProfileData> {
   return request<StudentProfileData>('GET', '/students/me/profile');
+}
+
+export function getMyAttendance(): Promise<MyAttendanceData> {
+  return request<MyAttendanceData>('GET', '/students/me/attendance');
 }
 
 export function updateMyProfile(changes: UpdateProfileRequest): Promise<StudentProfileData> {

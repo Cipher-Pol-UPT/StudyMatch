@@ -35,6 +35,22 @@ export interface StudentProfileData {
   privateProfile: PrivateProfileData | null;
 }
 
+// attendance is null before the class's first lesson, and for every subject with a statute (attendanceApplicable false)
+export interface SubjectAttendanceData {
+  subjectEditionId: number;
+  subjectCode: string;
+  subjectName: string;
+  attendance: number | null;
+}
+
+// the student's attendance per subject this year, with the lines the profile colours by (#453)
+export interface MyAttendanceData {
+  minimum: number;
+  warning: number;
+  attendanceApplicable: boolean;
+  subjects: SubjectAttendanceData[];
+}
+
 export interface UpdateProfileRequest {
   banner: string | null;
   pfp: string | null;
