@@ -190,6 +190,11 @@ class ViewTimetableIntegrationTest {
     return (MockHttpSession) result.getRequest().getSession(false);
   }
 
+  // T1 by its edition and code, the way the frontend knows it
+  private String t1Path() {
+    return "subject-editions/" + edition.getId() + "/class-sections/T1";
+  }
+
   private ResultActions timetable(MockHttpSession as, String path, LocalDate week) throws Exception {
     return mockMvc.perform(get("/timetables/" + path).param("week", week.toString()).session(as));
   }
@@ -197,7 +202,7 @@ class ViewTimetableIntegrationTest {
   @Test
   @DisplayName("a class section's week: its published lessons in order, with subject, teacher and room")
   void classSectionWeek() throws Exception {
-    timetable(staff, "class-sections/" + t1.getId(), MONDAY)
+    timetable(staff, t1Path(), MONDAY)
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.weekStart").value(MONDAY.toString()))
         .andExpect(jsonPath("$.lessons", hasSize(2)))
@@ -217,10 +222,10 @@ class ViewTimetableIntegrationTest {
   @Test
   @DisplayName("any day of the week gives the same week, from its Monday")
   void anyDayOfTheWeek() throws Exception {
-    timetable(staff, "class-sections/" + t1.getId(), MONDAY.plusDays(6))
+    timetable(staff, t1Path(), MONDAY.plusDays(6))
         .andExpect(jsonPath("$.weekStart").value(MONDAY.toString()))
         .andExpect(jsonPath("$.lessons", hasSize(2)));
-    timetable(staff, "class-sections/" + t1.getId(), MONDAY.plusWeeks(1))
+    timetable(staff, t1Path(), MONDAY.plusWeeks(1))
         .andExpect(jsonPath("$.lessons", hasSize(1)));
   }
 
@@ -264,7 +269,7 @@ class ViewTimetableIntegrationTest {
     timetable(student, "rooms/" + classroom.getId(), MONDAY).andExpect(jsonPath("$.evaluationSessions", hasSize(0)));
     timetable(student, "rooms/" + lab.getId(), MONDAY.plusWeeks(1))
         .andExpect(jsonPath("$.evaluationSessions", hasSize(0)));
-    timetable(staff, "class-sections/" + t1.getId(), MONDAY).andExpect(jsonPath("$.evaluationSessions", hasSize(0)));
+    timetable(staff, t1Path(), MONDAY).andExpect(jsonPath("$.evaluationSessions", hasSize(0)));
   }
 
   @Test
@@ -280,16 +285,18 @@ class ViewTimetableIntegrationTest {
   @DisplayName("without a week it's this week")
   void thisWeekByDefault() throws Exception {
     LocalDate monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-    mockMvc.perform(get("/timetables/class-sections/" + t1.getId()).session(staff))
+    mockMvc.perform(get("/timetables/" + t1Path()).session(staff))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.weekStart").value(monday.toString()));
   }
 
   @Test
-  @DisplayName("a class section or teacher that doesn't exist is NOT_FOUND")
+  @DisplayName("an edition, a class code it doesn't have or a teacher that doesn't exist is NOT_FOUND")
   void notFound() throws Exception {
-    timetable(staff, "class-sections/-1", MONDAY).andExpect(status().isNotFound())
+    timetable(staff, "subject-editions/-1/class-sections/T1", MONDAY).andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+    timetable(staff, "subject-editions/" + edition.getId() + "/class-sections/T9", MONDAY)
+        .andExpect(status().isNotFound());
     timetable(staff, "teachers/-1", MONDAY).andExpect(status().isNotFound());
     timetable(student, "rooms/-1", MONDAY).andExpect(status().isNotFound());
   }
@@ -297,10 +304,10 @@ class ViewTimetableIntegrationTest {
   @Test
   @DisplayName("only Staff sees a class section's or a teacher's timetable")
   void studentsOnlySeeRooms() throws Exception {
-    timetable(student, "class-sections/" + t1.getId(), MONDAY).andExpect(status().isForbidden());
+    timetable(student, t1Path(), MONDAY).andExpect(status().isForbidden());
     timetable(student, "teachers/" + teacherA.getNumber(), MONDAY).andExpect(status().isForbidden());
     MockHttpSession teacher = loginAs("it.timetable.a@studymatch.com");
-    timetable(teacher, "class-sections/" + t1.getId(), MONDAY).andExpect(status().isForbidden());
+    timetable(teacher, t1Path(), MONDAY).andExpect(status().isForbidden());
     timetable(teacher, "rooms/" + classroom.getId(), MONDAY).andExpect(status().isOk());
   }
 
