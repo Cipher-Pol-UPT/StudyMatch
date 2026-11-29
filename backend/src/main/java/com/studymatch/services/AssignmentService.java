@@ -68,6 +68,12 @@ public class AssignmentService {
     return AssignmentResponseDTO.from(assignmentRepository.save(assignment));
   }
 
+  // edit groups (#62): the sizes and separations the page warns about, read here so the separations load
+  @Transactional(readOnly = true)
+  public AssignmentResponseDTO viewAssignment(Long subjectEditionId, Long assignmentId) {
+    return AssignmentResponseDTO.from(getAssignment(subjectEditionId, assignmentId));
+  }
+
   // one of another edition counts as not found
   public Assignment getAssignment(Long subjectEditionId, Long assignmentId) {
     return assignmentRepository.findByIdAndSubjectEditionId(assignmentId, subjectEditionId)
