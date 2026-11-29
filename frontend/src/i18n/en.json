@@ -401,6 +401,28 @@
     "noTeacher": "No teacher",
     "weekOf": "Week of {{name}}"
   },
+  "moveRequests": {
+    "title": "Move requests",
+    "none": "No move requests",
+    "noneBody": "When a teacher can no longer give a class at its time, the request shows here.",
+    "teacher": "Teacher",
+    "class": "Class",
+    "time": "Now at",
+    "open": "Open",
+    "dialogTitle": "Move {{subject}} · {{classSection}}",
+    "dialogBody": "{{teacher}} can no longer give it on {{day}} at {{start}}.",
+    "option": "Option {{number}}",
+    "penalty": "Penalty {{penalty}}",
+    "pick": "Move here",
+    "grid": "Where the class can move to",
+    "noOptions": "Nothing fits without moving another class. Reject the request to keep the class where it is.",
+    "reject": "Reject",
+    "confirmTitle": "Move this class?",
+    "confirmBody": "{{subject}} · {{classSection}} moves to {{when}} in {{room}}. Its upcoming lessons without attendance move too, and the teacher and the students are notified.",
+    "confirm": "Move",
+    "moved": "Class moved.",
+    "rejected": "Request rejected. The class stays where it is."
+  },
   "tutoring": {
     "heading": "Become a tutor",
     "hint": "The subjects you passed. You can apply to tutor one where your final grade is in the top 5% of your class.",
