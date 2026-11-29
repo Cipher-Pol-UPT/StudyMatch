@@ -18,7 +18,9 @@ Everything is under `com.studymatch`:
 | `enums` | enums shared by models and DTOs |
 | `exceptions` | `ErrorCode`, `StudyMatchException`, `GlobalExceptionHandler`, `@ErrorCodes` |
 | `security` | Spring Security setup and the account state filter |
-| `config` | other Spring configuration (Swagger) |
+| `config` | other Spring configuration (Swagger, which algorithm forms groups and which solver builds the timetable) |
+| `matching` | the group matching algorithms, plain numbers in and out, no entities ([group-matching.md](group-matching.md)) |
+| `scheduling` | the timetable solver, the same way, plus the mapper from the entities to its problem ([scheduling.md](scheduling.md)) |
 | `utils` | helpers that don't belong to an entity: CSV readers, `EmailSender` |
 
 ### One repository, service and controller per entity

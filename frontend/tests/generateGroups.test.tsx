@@ -30,6 +30,10 @@ function backend(answers: Record<string, (url: URL) => Response> = {}) {
     if (url.pathname === '/api/subject-editions/7/grades') return reply({ assignments: [project, exam], students: [], weightsComplete: true });
     // what generating will do comes with every generate, answered unless the test says otherwise
     if (url.pathname.endsWith('/groups/generation') && !answers[`GET ${url.pathname}`]) return reply(smallClass);
+    // the saved groups the page opens with (#58), none unless the test says otherwise
+    if (method === 'GET' && url.pathname.endsWith('/groups') && !answers[`GET ${url.pathname}`]) return reply({ draft: [], published: [] });
+    // the side menu's unread count, none here
+    if (url.pathname === '/api/chats/unread-count') return reply(0);
     const key = `${method} ${url.pathname}`;
     calls.push(`${key}${url.search}`);
     const answer = answers[key];
@@ -44,6 +48,11 @@ function open(path = '/subject-editions/7/assignments/1/groups') {
 }
 
 const GENERATE = 'POST /api/subject-editions/7/assignments/1/groups';
+const SAVED = 'GET /api/subject-editions/7/assignments/1/groups';
+// the draft once published, as the backend keeps it
+const published = draft.map((group, index) => ({
+  ...group, id: 11 + index, status: 'PUBLISHED', members: group.members.map(member => ({ ...member, attendanceApplicable: true, blocked: false })),
+}));
 const button = (name: string) => screen.findByRole('button', { name });
 
 beforeEach(async () => { await i18n.changeLanguage('en'); });
@@ -141,28 +150,31 @@ describe('generate groups (teacher)', () => {
 
   it('with published groups it warns first, and only replaces them when the teacher agrees', async () => {
     const calls = backend({
+      [SAVED]: () => reply({ draft: [], published }),
       [GENERATE]: url => url.searchParams.get('replacePublished') === 'true' ? reply(draft, 201) : reply({ code: 'GROUPS_ALREADY_PUBLISHED' }, 409),
     });
     open();
-    fireEvent.click(await button('Generate groups'));
+    fireEvent.click(await button('Regenerate'));
 
     const dialog = within(await screen.findByRole('dialog'));
     expect(dialog.getByText('Generate new groups?')).toBeTruthy();
     fireEvent.click(dialog.getByRole('button', { name: 'Generate new groups' }));
 
-    expect(await screen.findByText('Group 1')).toBeTruthy();
-    expect(calls).toEqual([GENERATE, `${GENERATE}?replacePublished=true`]);
+    expect(await screen.findByText('Students still see the published groups until you confirm this draft.')).toBeTruthy();
+    expect(screen.getAllByText('Draft')).toHaveLength(2);
+    expect(calls).toEqual([SAVED, GENERATE, `${GENERATE}?replacePublished=true`]);
   });
 
   it('keeping the published groups sends nothing else', async () => {
-    const calls = backend({ [GENERATE]: () => reply({ code: 'GROUPS_ALREADY_PUBLISHED' }, 409) });
+    const calls = backend({ [SAVED]: () => reply({ draft: [], published }), [GENERATE]: () => reply({ code: 'GROUPS_ALREADY_PUBLISHED' }, 409) });
     open();
-    fireEvent.click(await button('Generate groups'));
+    fireEvent.click(await button('Regenerate'));
 
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Keep them' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(calls).toEqual([GENERATE]);
+    expect(calls).toEqual([SAVED, GENERATE]);
+    expect(screen.getAllByText('Published')).toHaveLength(2);
   });
 
   it('shows the other errors in a banner', async () => {

@@ -2,10 +2,12 @@ package com.studymatch.services;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -26,6 +28,8 @@ import com.studymatch.dtos.ReactionDTO;
 import com.studymatch.dtos.SendAttachmentsRequestDTO;
 import com.studymatch.dtos.SendMessageRequestDTO;
 import com.studymatch.enums.ChatEventType;
+import com.studymatch.enums.NotificationLevel;
+import com.studymatch.enums.Sticker;
 import com.studymatch.events.ChatEvent;
 import com.studymatch.events.MemberChatEvent;
 import com.studymatch.events.UserChatEvent;
@@ -34,7 +38,10 @@ import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.Chat;
 import com.studymatch.models.CustomChat;
 import com.studymatch.models.DirectChat;
+import com.studymatch.models.Group;
+import com.studymatch.models.GroupChat;
 import com.studymatch.models.Message;
+import com.studymatch.models.Student;
 import com.studymatch.models.User;
 import com.studymatch.repositories.MessageRepository;
 import com.studymatch.repositories.MessageRepository.ChatActivity;
@@ -54,10 +61,13 @@ public class MessageService {
   private final UserBlockService userBlockService;
   private final ReactionService reactionService;
   private final AttachmentService attachmentService;
+  private final ChatSettingsService chatSettingsService;
+  private final NotificationService notificationService;
   private final ApplicationEventPublisher eventPublisher;
 
   public MessageService(MessageRepository messageRepository, ChatService chatService, UserService userService,
       UserBlockService userBlockService, ReactionService reactionService, AttachmentService attachmentService,
+      ChatSettingsService chatSettingsService, NotificationService notificationService,
       ApplicationEventPublisher eventPublisher) {
     this.messageRepository = messageRepository;
     this.chatService = chatService;
@@ -65,30 +75,38 @@ public class MessageService {
     this.userBlockService = userBlockService;
     this.reactionService = reactionService;
     this.attachmentService = attachmentService;
+    this.chatSettingsService = chatSettingsService;
+    this.notificationService = notificationService;
     this.eventPublisher = eventPublisher;
   }
 
-  // send a message to a chat you're in (GR8)
+  // send a message, a text, a GIF or a sticker, to a chat you're in (GR8)
   @Transactional
   public MessageDTO send(Long chatId, User user, SendMessageRequestDTO request) {
-    return send(chatService.getChatFor(chatId, user), user, request.text(), request.replyToId(), List.of());
+    requireOneContent(request);
+    return send(chatService.getChatFor(chatId, user), user, request.text(), request.gifId(), request.sticker(),
+        request.replyToId(), List.of(), request.mentions());
   }
 
   // the same with files, the text is optional then (GR10)
   @Transactional
   public MessageDTO sendAttachments(Long chatId, User user, SendAttachmentsRequestDTO request) {
-    return send(chatService.getChatFor(chatId, user), user, request.text(), request.replyToId(), request.files());
+    return send(chatService.getChatFor(chatId, user), user, request.text(), null, null, request.replyToId(),
+        request.files(), request.mentions());
   }
 
   // the first message of a DM creates it, or goes into it if it's already there
   @Transactional
   public MessageDTO sendDirect(Long number, User user, SendMessageRequestDTO request) {
-    return send(getOrCreateDirectChat(number, user), user, request.text(), request.replyToId(), List.of());
+    requireOneContent(request);
+    return send(getOrCreateDirectChat(number, user), user, request.text(), request.gifId(), request.sticker(),
+        request.replyToId(), List.of(), request.mentions());
   }
 
   @Transactional
   public MessageDTO sendDirectAttachments(Long number, User user, SendAttachmentsRequestDTO request) {
-    return send(getOrCreateDirectChat(number, user), user, request.text(), request.replyToId(), request.files());
+    return send(getOrCreateDirectChat(number, user), user, request.text(), null, null, request.replyToId(),
+        request.files(), request.mentions());
   }
 
   // only the author edits, only the text, and without attachments it can't be left empty. the open chat swaps it, the chat list swaps the preview if it's the latest
@@ -100,6 +118,10 @@ public class MessageService {
     // before the message is loaded, or an original deleted meanwhile would still be quoted in what's sent (#218)
     messageRepository.lockOriginalOf(messageId, chat.getId());
     Message message = getOwnMessage(chat, messageId, user);
+    // it has no text to change (GR10)
+    if (message.isGif() || message.isSticker()) {
+      throw new StudyMatchException(ErrorCode.MESSAGE_NOT_EDITABLE);
+    }
     if (text.isEmpty() && message.getAttachments().isEmpty()) {
       throw new StudyMatchException(ErrorCode.MESSAGE_EMPTY);
     }
@@ -225,7 +247,7 @@ public class MessageService {
     Map<Long, ChatActivity> activities = messageRepository.findActivity(chats, user.getNumber()).stream()
         .collect(Collectors.toMap(activity -> activity.getLastMessage().getChat().getId(), Function.identity()));
     return chats.stream()
-        .filter(chat -> chat instanceof CustomChat || activities.containsKey(chat.getId()))
+        .filter(chat -> !(chat instanceof DirectChat) || activities.containsKey(chat.getId()))
         .sorted(Comparator.comparing((Chat chat) -> lastActivity(chat, activities.get(chat.getId())))
             .thenComparing(chat -> lastMessageId(activities.get(chat.getId())))
             .thenComparing(Chat::getId)
@@ -263,6 +285,42 @@ public class MessageService {
     }
   }
 
+  // the teacher removed published groups, their chats go with the messages and attachments (#236).
+  // here because of the messages, before the groups, the chat points at them
+  @Transactional
+  public void deleteGroupChats(Collection<Group> groups) {
+    List<GroupChat> chats = chatService.getGroupChatsFor(groups);
+    if (chats.isEmpty()) {
+      return;
+    }
+    messageRepository.deleteByChatIn(chats);
+    chatService.deleteGroupChats(chats);
+  }
+
+  // the teacher edited published groups, before is who each one had. whoever left loses the chat, whoever joined
+  // gets it with the whole history, here for their row's last message like addMembers (#236)
+  @Transactional
+  public void groupMembersChanged(Map<Group, List<Student>> before) {
+    for (GroupChat chat : chatService.getGroupChatsFor(before.keySet())) {
+      List<Student> was = before.get(chat.getGroup());
+      List<User> left = was.stream().filter(student -> !chat.hasMember(student)).map(User.class::cast).toList();
+      List<User> joined = chat.getMembers().stream()
+          .filter(member -> was.stream().noneMatch(student -> student.getNumber().equals(member.getNumber())))
+          .toList();
+      chatService.groupMembersChanged(chat, left, joined);
+      if (joined.isEmpty()) {
+        continue;
+      }
+      Optional<Message> lastMessage = messageRepository.findActivity(List.of(chat), joined.getFirst().getNumber())
+          .stream().findFirst().map(ChatActivity::getLastMessage);
+      for (User member : joined) {
+        eventPublisher.publishEvent(new UserChatEvent(member, ChatEventType.CHAT_ADDED,
+            ChatSummaryDTO.from(chat, member, lastMessage.map(message -> MessageDTO.from(message, member))
+                .orElse(null), 0)));
+      }
+    }
+  }
+
   // an empty group chat counts from when it was made
   private static LocalDateTime lastActivity(Chat chat, ChatActivity activity) {
     return activity == null ? chat.getCreatedAt() : activity.getLastMessage().getSentAt();
@@ -297,11 +355,22 @@ public class MessageService {
     return chatService.getOrCreateDirectChat(user, contact);
   }
 
+  // a text, a GIF or a sticker (GR10), before the first message of a DM creates it
+  private static void requireOneContent(SendMessageRequestDTO request) {
+    if (!request.hasOneContent()) {
+      throw new StudyMatchException(ErrorCode.VALIDATION_FAILED);
+    }
+  }
+
   // the open chat gets the message, every member's chat list moves it to the top.
   // to someone who blocked the sender it goes through for the sender but never reaches them (GR9)
-  private MessageDTO send(Chat chat, User user, String text, Long replyToId, List<MultipartFile> files) {
+  private MessageDTO send(Chat chat, User user, String text, String gifId, Sticker sticker, Long replyToId,
+      List<MultipartFile> files, List<Long> mentions) {
+    chatService.lockForMessage(chat);
     Message original = replyToId == null ? null : getOriginal(chat, replyToId, user);
-    Message saved = new Message(chat, user, text, original);
+    Message saved = sticker == null ? new Message(chat, user, text, original, gifId)
+        : new Message(chat, user, original, sticker);
+    saved.mention(mentionable(chat, user, mentions));
     if (chat instanceof DirectChat direct && userBlockService.hasBlocked(direct.getOtherUser(user), user)) {
       saved.hideFrom(direct.getOtherUser(user));
     }
@@ -314,7 +383,41 @@ public class MessageService {
             MessageDTO.from(saved, member)));
       }
     }
+    notifyMembers(saved);
     return MessageDTO.from(saved, user);
+  }
+
+  // the other members of a group chat out of the numbers picked. someone who isn't in it is left out and the text
+  // is still sent, a DM has no mentions (#239). by name like @OrderBy, or the send and its event come in join order
+  private static List<User> mentionable(Chat chat, User author, List<Long> numbers) {
+    if (chat instanceof DirectChat) {
+      return List.of();
+    }
+    return chat.getMembers().stream()
+        .filter(member -> numbers.contains(member.getNumber()))
+        .filter(member -> !member.getNumber().equals(author.getNumber()))
+        .sorted(Comparator.comparing(User::getName, String.CASE_INSENSITIVE_ORDER))
+        .toList();
+  }
+
+  // everyone else it reaches, as far as their level lets it: ALL every message, MENTIONS the ones that mention them,
+  // NONE never. someone who blocked the author isn't told, it doesn't count as unread for them either (GR9, GR11)
+  private void notifyMembers(Message message) {
+    Chat chat = message.getChat();
+    User author = message.getAuthor();
+    Map<Long, NotificationLevel> levels = chatSettingsService.getLevels(chat);
+    Set<Long> blockers = userBlockService.getBlockerNumbers(author);
+    for (User member : chat.getMembers()) {
+      if (member.getNumber().equals(author.getNumber()) || message.isHiddenFrom(member)
+          || blockers.contains(member.getNumber())) {
+        continue;
+      }
+      boolean mentioned = message.mentions(member);
+      NotificationLevel level = levels.getOrDefault(member.getNumber(), NotificationLevel.ALL);
+      if (level == NotificationLevel.ALL || level == NotificationLevel.MENTIONS && mentioned) {
+        notificationService.countChatMessage(member, chat.getId(), chat.getNameFor(member), mentioned);
+      }
+    }
   }
 
   // the message being replied to, in this chat and one the user can see. its own code, NOT_FOUND is the chat (#218)

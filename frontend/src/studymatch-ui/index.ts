@@ -94,17 +94,25 @@ type AchievementGridProps,type AchievementTileProps,type AchievementUnlockedProp
 } from './achievements/Achievement';
 export { AchievementArt,type AchievementArtProps } from './achievements/AchievementArt';
 export { ACHIEVEMENT_ART,type AchievementId,type AchievementState } from './achievements/catalog';
+export { StickerArt,type StickerArtProps } from './stickers/StickerArt';
+export { ANIMATED_STICKERS,orderedPacks,packInSeason,STICKER_PACKS,type StickerId,type StickerPackId } from './stickers/catalog';
 
 // Blocks
-export { BlockAccountDialog,CreateAccountForm,RegisterStudentForm,type BlockAccountDialogProps,type CreateAccountFormProps,type RegisterStudentFormProps } from './blocks/accounts/AccountForms';
+export { BlockAccountDialog,CreateAccountForm,EditStudentForm,RegisterStudentForm,type BlockAccountDialogProps,type CreateAccountFormProps,type EditStudentFormProps,type RegisterStudentFormProps } from './blocks/accounts/AccountForms';
 export { ActivateAccount,type ActivateAccountProps } from './blocks/auth/ActivateAccount';
 export { AuthHeader,AuthLayout,type AuthHeaderProps,type AuthLayoutProps } from './blocks/auth/AuthLayout';
 export { LoadingScreen } from './blocks/auth/LoadingScreen';
 export { LoginForm,type LoginFormProps } from './blocks/auth/LoginForm';
 export { ChangePasswordForm,ForgotPasswordForm,ResetPasswordForm,type ChangePasswordFormProps,type ForgotPasswordFormProps,type ResetPasswordFormProps } from './blocks/auth/PasswordForms';
 export { AuthStatus,BlockedNotice,CheckEmail,VerifyEmail,type AuthStatusProps,type BlockedNoticeProps,type CheckEmailProps,type VerifyEmailProps } from './blocks/auth/StatusScreens';
-export { CategoryDialog,type CategoryDialogProps } from './blocks/catalogue/CatalogueForms';
-export { ChatComposer,ChatDay,ChatHead,ChatJump,ChatLayout,ChatListPane,ChatMessage,ChatMessageEditor,ChatMessages,ChatOlder,ChatPeople,ChatPerson,ChatStart,ChatThread,type ChatComposerProps,type ChatHeadProps,type ChatLayoutProps,type ChatListPaneProps,type ChatMessageEditorProps,type ChatMessageProps,type ChatMessagesProps,type ChatPersonProps,type ChatStartProps,type ChatThreadProps } from './blocks/chat/ChatLayout';
+export { WeekTimetable,type TimetableItem,type WeekTimetableProps } from './blocks/schedule/WeekTimetable';
+export { CategoryDialog,DegreeDialog,type CategoryDialogProps,type DegreeDialogProps } from './blocks/catalogue/CatalogueForms';
+export { ChatComposer,ChatMention,ChatMentionList,type ChatMentionOption,type ChatMentionListProps,ChatDay,ChatPersonRow,ChatReplyBar,ChatTyping,ChatResult,ChatSheet,type ChatQuote,type ChatReaction,type ChatResultProps,type ChatSheetProps,type ChatReplyBarProps,ChatHead,ChatJump,ChatLayout,ChatListPane,ChatMessage,ChatMessageEditor,ChatMessages,ChatOlder,ChatPeople,ChatPerson,ChatPicture,ChatRow,ChatRows,ChatStart,ChatThread,type ChatComposerProps,type ChatHeadProps,type ChatLayoutProps,type ChatListPaneProps,type ChatMessageEditorProps,type ChatMessageProps,type ChatMessagesProps,type ChatPersonProps,type ChatPictureProps,type ChatRowProps,type ChatStartProps,type ChatThreadProps } from './blocks/chat/ChatLayout';
+export { flashMessage } from './blocks/chat/flash';
+export { ChatEmojiPicker,type ChatEmojiPickerProps } from './blocks/chat/ChatEmojiPicker';
+export { ChatGif,ChatGifButton,ChatGifPicker,type ChatGifButtonProps,type ChatGifItem,type ChatGifPickerProps,type ChatGifProps,type ChatGifResults } from './blocks/chat/ChatGifPicker';
+export { ChatStickerButton,ChatStickerPicker,type ChatStickerButtonProps,type ChatStickerItem,type ChatStickerPack,type ChatStickerPickerProps } from './blocks/chat/ChatStickerPicker';
+export { EMOJI_CATEGORIES } from './blocks/chat/emojiCategories';
 export { PersonalityTest,type PersonalityQuestion,type PersonalityTestProps } from './blocks/personality/PersonalityTest';
 export { EditProfileForm,type EditProfileFormProps,type ProfileEdits } from './blocks/profile/EditProfileForm';
 export { ImageCropper,type CroppedImage,type ImageCropperProps } from './blocks/profile/ImageCropper';
@@ -124,3 +132,6 @@ type StudyRoomDetailsProps,
 type StudyRoomDraft
 } from './blocks/studyroom/StudyRoomBoard';
 export { MeetButton,StudyRoomCard,StudyRoomStatusPill,type MeetButtonProps,type StudyRoomCardProps } from './blocks/studyroom/StudyRoomCard';
+export { ChatFile,ChatFilePaper,ChatFiles,ChatImage,ChatUpload,ChatUploads,type ChatFileProps,type ChatImageProps,type ChatUploadProps } from './blocks/chat/ChatFiles';
+export { chatFileKind,chatFileTag,type ChatFileKind } from './blocks/chat/fileKinds';
+export type { ChatDropProps } from './blocks/chat/useChatDrop';

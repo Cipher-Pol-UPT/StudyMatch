@@ -1,0 +1,14 @@
+/* Staff → Schedule (#346) */
+.schedule__check { display: grid; gap: 16px; }
+.schedule__check h2, .schedule__draft h2 { margin: 0; }
+.schedule__ready { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--sm-success-ink); }
+.schedule__problems { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.schedule__problems li { display: flex; align-items: baseline; gap: 8px; color: var(--sm-text); }
+.schedule__problems svg { flex: none; align-self: center; color: var(--sm-warning-ink); }
+.schedule__problems a { margin-left: auto; font-weight: 600; white-space: nowrap; color: var(--sm-violet-ink); }
+.schedule__actions { display: flex; justify-content: flex-end; }
+.schedule__running { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--sm-text-2); font-variant-numeric: tabular-nums; }
+.schedule__draft { display: grid; gap: 16px; min-width: 0; }
+.schedule__draft-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.schedule__pickers { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+.schedule__pickers .sm-field { min-width: 240px; }

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -37,11 +38,11 @@ class LessonServiceTest {
   }
 
   @Test
-  @DisplayName("Counts the lessons of a class section")
+  @DisplayName("Counts the lessons of a class section that started")
   void countsLessonsOfAClassSection() {
     // Arrange
     ClassSection classSection = ModelTestData.enrolment(ModelTestData.student("Test Student")).getClassSection();
-    when(lessonRepository.countByClassSection(classSection)).thenReturn(12L);
+    when(lessonRepository.countByClassSectionAndStartsAtLessThanEqual(eq(classSection), any())).thenReturn(12L);
 
     // Act
     long lessons = lessonService.countLessons(classSection);

@@ -1,14 +1,18 @@
 package com.studymatch.services;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.studymatch.dtos.AssignmentResponseDTO;
+import com.studymatch.dtos.CalendarEventDTO;
+import com.studymatch.dtos.CalendarQueryDTO;
 import com.studymatch.dtos.CreateAssignmentRequestDTO;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
@@ -19,6 +23,10 @@ import com.studymatch.repositories.AssignmentRepository;
 
 @Service
 public class AssignmentService {
+
+  // in the order they happen
+  private static final Comparator<Assignment> IN_ORDER = Comparator.comparing(Assignment::getDate)
+      .thenComparing(Assignment::getName);
 
   private final AssignmentRepository assignmentRepository;
   private final SubjectEditionService subjectEditionService;
@@ -62,6 +70,12 @@ public class AssignmentService {
     return AssignmentResponseDTO.from(assignmentRepository.save(assignment));
   }
 
+  // edit groups (#62): the sizes and separations the page warns about, read here so the separations load
+  @Transactional(readOnly = true)
+  public AssignmentResponseDTO viewAssignment(Long subjectEditionId, Long assignmentId) {
+    return AssignmentResponseDTO.from(getAssignment(subjectEditionId, assignmentId));
+  }
+
   // one of another edition counts as not found
   public Assignment getAssignment(Long subjectEditionId, Long assignmentId) {
     return assignmentRepository.findByIdAndSubjectEditionId(assignmentId, subjectEditionId)
@@ -76,14 +90,44 @@ public class AssignmentService {
 
   // in the order they happen, the grade sheet's columns
   public List<Assignment> listAssignments(SubjectEdition edition) {
-    return assignmentRepository.findBySubjectEdition(edition).stream()
-        .sorted(Comparator.comparing(Assignment::getDate).thenComparing(Assignment::getName))
-        .toList();
+    return assignmentRepository.findBySubjectEdition(edition).stream().sorted(IN_ORDER).toList();
+  }
+
+  // my grades: each edition's assignments by edition id, in the same order, editions without any left out
+  public Map<Long, List<Assignment>> listAssignments(Collection<SubjectEdition> editions) {
+    if (editions.isEmpty()) {
+      return Map.of();
+    }
+    return assignmentRepository.findBySubjectEditionIn(editions).stream()
+        .sorted(IN_ORDER)
+        .collect(Collectors.groupingBy(assignment -> assignment.getSubjectEdition().getId()));
+  }
+
+  // hasFullWeight for assignments already loaded
+  public static boolean hasFullWeight(List<Assignment> assignments) {
+    return assignments.stream().map(Assignment::getWeight).reduce(BigDecimal.ZERO, BigDecimal::add)
+        .compareTo(BigDecimal.ONE) == 0;
+  }
+
+  // just how many, without loading them
+  public long countAssignments(SubjectEdition edition) {
+    return assignmentRepository.countBySubjectEdition(edition);
   }
 
   // final grades only make sense once the weights add up to 100%
   public boolean hasFullWeight(SubjectEdition edition) {
     return assignmentRepository.sumWeightBySubjectEdition(edition).compareTo(BigDecimal.ONE) == 0;
+  }
+
+  // the calendar: the editions' assignments dated in the period, as all-day events
+  @Transactional(readOnly = true)
+  public List<CalendarEventDTO> calendarOf(Collection<SubjectEdition> editions, CalendarQueryDTO query) {
+    if (editions.isEmpty()) {
+      return List.of();
+    }
+    return assignmentRepository.findOfEditionsBetween(editions, query.from(), query.to()).stream()
+        .map(CalendarEventDTO::from)
+        .toList();
   }
 
 }

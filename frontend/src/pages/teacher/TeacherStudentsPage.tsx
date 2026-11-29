@@ -45,13 +45,14 @@ export function TeacherStudentsPage() {
     },
     { key: 'classSection', header: t('directory.class') },
     { key: 'personalityProfile', header: t('directory.personality'), render: row => <PersonalitySummary profile={row.personalityProfile} /> },
-    { key: 'categoryLevel', header: t('directory.categoryLevel'), render: row => format.grade(row.categoryLevel) },
+    { key: 'categoryLevel', header: t('directory.categoryLevel'), render: row => row.categoryLevel === null ? format.grade(null) : <span className="directory-value">{format.grade(row.categoryLevel)}</span> },
     { key: 'attendance', header: t('directory.subjectAttendance'), render: row => format.attendance(row.attendance) },
   ];
 
   return (
     <>
-      <h2 className="sm-title">{t('directory.viewStudents')}</h2>
+      {/* the selected tab above says it already, screen readers still get the heading */}
+      <h2 className="sm-visually-hidden">{t('directory.viewStudents')}</h2>
       <form
         key={query}
         className="directory-filters directory-teacher-filters"

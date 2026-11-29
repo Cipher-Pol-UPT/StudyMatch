@@ -51,6 +51,7 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  sessionStorage.clear();
 });
 
 describe('personality test', () => {
@@ -83,6 +84,18 @@ describe('personality test', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': 'test-csrf-token' },
     }));
+  });
+
+  it('keeps the answers in the tab until the test is sent (#363)', async () => {
+    mockBackend();
+    render(<StudyMatchProvider><PersonalityTestPage me={50001} onCompleted={vi.fn()} /></StudyMatchProvider>);
+    answer(2, 'Very accurate');
+    expect(JSON.parse(sessionStorage.getItem('studymatch.personality.50001')!)).toEqual({ q3: 5 });
+
+    answerAll('Moderately accurate');
+    submit();
+    expect(await screen.findByRole('heading', { name: 'Your profile' })).toBeTruthy();
+    expect(sessionStorage.getItem('studymatch.personality.50001')).toBeNull();
   });
 
   it('highlights the questions the backend says are unanswered', async () => {

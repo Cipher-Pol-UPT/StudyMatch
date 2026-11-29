@@ -2,3 +2,6 @@
 .group-card__members { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .group-card__members li { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .group-card__why { display: flex; align-items: center; gap: 8px; margin: 0; }
+/* editing (#62): the member's button at the end of the row, the card's next to its status */
+.group-card__name { flex: 1; min-width: 0; }
+.group-card__actions { display: flex; align-items: center; gap: 8px; }

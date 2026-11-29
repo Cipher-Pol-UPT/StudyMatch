@@ -5,6 +5,15 @@ import { useSignOut } from '../../components/navigation/useSignOut';
 import { AppShell, Avatar, EmptyState, Logo, Menu, ThemeSwitcher, type MenuEntry, type NavItem, type NavSection } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
 import { AchievementsPage } from '../achievements/AchievementsPage';
+import { AllGradesPage } from './grades/AllGradesPage';
+import { MyGroupsPage } from './groups/MyGroupsPage';
+import { MyTicketsPage } from '../help/MyTicketsPage';
+import { TicketPage } from '../help/TicketPage';
+import { NewAchievement } from '../notifications/NewAchievement';
+import { NotificationsBell } from '../notifications/NotificationsBell';
+import { NotificationsPage } from '../notifications/NotificationsPage';
+import { NotificationsProvider } from '../notifications/NotificationsProvider';
+import { StudentInformationPage } from './information/StudentInformationPage';
 import { ChatsPage } from '../chats/ChatsPage';
 import { ClassmateProfilePage } from './ClassmateProfilePage';
 import type { ChatContactData } from '../../types/chat';
@@ -12,10 +21,13 @@ import { HomePage } from '../home/HomePage';
 import { AccountPasswordPage } from '../password/AccountPasswordPage';
 import { ProfilePage } from '../profile/ProfilePage';
 import { StudyRoomsPage } from '../studyRooms/StudyRoomsPage';
+import { MySubjectsPage } from './subjects/MySubjectsPage';
+import { StudentSubjectPage } from './subjects/StudentSubjectPage';
 import { ACCOUNT, SECTIONS, type Section } from './sections';
 import '../../styles/appShell.css';
 import './student.css';
 import { useMyProfile } from './useMyProfile';
+import { useUnreadChats } from '../../hooks/useUnreadChats';
 
 const PROFILE_PATH = '/profile';
 const CHANGE_PASSWORD_PATH = '/change-password';
@@ -34,7 +46,11 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
   const pages = [...SECTIONS, ...ACCOUNT];
   // a section's own pages count too, like an open chat under /chats
   const current = pages.find((p) => pathname === p.path || pathname.startsWith(`${p.path}/`));
-  const toItem = (s: Section): NavItem => ({ label: t(`nav.${s.key}`), icon: s.icon, href: s.path, active: pathname.startsWith(s.path) });
+  // the unread messages show on the Chats item (#201)
+  const unread = useUnreadChats(true);
+  const toItem = (s: Section): NavItem => ({
+    label: t(`nav.${s.key}`), icon: s.icon, href: s.path, active: pathname.startsWith(s.path), badge: s.key === 'chats' ? unread : undefined,
+  });
   const comingSoon = SECTIONS.filter((s) => !s.ready);
   const nav: NavSection[] = [
     { items: [{ label: t('nav.home'), icon: House, href: '/', active: pathname === '/' }, ...SECTIONS.filter((s) => s.ready).map(toItem)] },
@@ -42,11 +58,12 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
   ];
 
   return (
+    <NotificationsProvider role={currentUser.role}>
     <AppShell
       brand={<Logo size={28} />}
       nav={nav}
       title={t(current ? `nav.${current.key}` : pathname === '/achievements' ? 'achievements.title' : pathname.startsWith('/classmates/') ? 'classmate.title' : 'nav.home')}
-      actions={<><ThemeSwitcher /><ProfileMenu user={currentUser} avatarUrl={profile?.avatarUrl ?? undefined} onLoggedOut={onLoggedOut} /></>}
+      actions={<><NotificationsBell /><ThemeSwitcher /><ProfileMenu user={currentUser} avatarUrl={profile?.avatarUrl ?? undefined} onLoggedOut={onLoggedOut} /></>}
       linkAs={Link}
       className="app-shell"
       routeKey={pathname}
@@ -55,17 +72,30 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
         <Route path="/" element={<HomePage currentUser={currentUser} profile={profile} failed={failed} />} />
         <Route path={PROFILE_PATH} element={<ProfilePage onSaved={showSavedProfile} />} />
         <Route path="/study-rooms" element={<StudyRoomsPage currentUser={currentUser} />} />
-        <Route path="/chats" element={<ChatsPage profilePath={classmatePath} />} />
-        <Route path="/chats/direct/:number" element={<ChatsPage profilePath={classmatePath} />} />
+        <Route path="/chats" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
+        <Route path="/chats/direct/:number" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
+        <Route path="/chats/group/:chatId" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
+        <Route path="/chats/open/:openChatId" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
+        <Route path="/chats/blocked" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} view="blocked" />} />
         <Route path="/classmates/:number" element={<ClassmateProfilePage myNumber={currentUser.number} profilePath={PROFILE_PATH} />} />
+        <Route path="/student-information" element={<StudentInformationPage />} />
         <Route path={CHANGE_PASSWORD_PATH} element={<AccountPasswordPage />} />
         <Route path="/achievements" element={<AchievementsPage profile={profile} failed={failed} />} />
-        {pages.filter((p) => ![PROFILE_PATH, '/study-rooms', '/chats', CHANGE_PASSWORD_PATH].includes(p.path)).map((p) => (
+        <Route path="/notifications" element={<NotificationsPage />} />
+        <Route path="/subjects" element={<MySubjectsPage />} />
+        <Route path="/subjects/:editionId" element={<StudentSubjectPage me={currentUser.number} profilePath={PROFILE_PATH} />} />
+        <Route path="/help" element={<MyTicketsPage />} />
+        <Route path="/help/:ticketId" element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
+        <Route path="/grades" element={<AllGradesPage />} />
+        <Route path="/groups" element={<MyGroupsPage me={currentUser.number} profilePath={PROFILE_PATH} />} />
+        {pages.filter((p) => ![PROFILE_PATH, '/study-rooms', '/chats', '/subjects', '/grades', '/groups', '/student-information', '/help', CHANGE_PASSWORD_PATH, '/notifications'].includes(p.path)).map((p) => (
           <Route key={p.path} path={p.path} element={<EmptyState icon={p.icon} title={t(`nav.${p.key}`)} body={t('placeholder.comingSoon')} />} />
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <NewAchievement />
     </AppShell>
+    </NotificationsProvider>
   );
 }
 

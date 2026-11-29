@@ -582,6 +582,7 @@ class EnrolmentServiceTest {
     Enrolment ana = enrolmentIn(classSection, "Ana", 1001L);
     Enrolment bruno = enrolmentIn(classSection, "Bruno", 1002L);
     Lesson lesson = new Lesson(classSection, LESSON_START);
+    lesson.registerAttendance();
     when(enrolmentRepository.findByClassSection(classSection)).thenReturn(List.of(ana, bruno));
     when(lessonService.findLesson(classSection, LESSON_START)).thenReturn(Optional.of(lesson));
     when(absenceService.listAbsences(lesson)).thenReturn(List.of(new Absence(lesson, ana, true)));

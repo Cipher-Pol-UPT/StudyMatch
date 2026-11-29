@@ -55,6 +55,15 @@ public interface StudyRoomRepository extends JpaRepository<StudyRoom, Long>, Jpa
         and r.startsAt > :now""")
   List<StudyRoom> findUpcoming(Long tutorNumber, LocalDateTime now);
 
+  // blocking a tutor: the same rooms with who joined them, so telling them is one select and not one per room
+  @Query("""
+      select distinct r from StudyRoom r
+        left join fetch r.participations p left join fetch p.student
+      where r.tutorRole.student.number = :tutorNumber
+        and r.status = com.studymatch.enums.StudyRoomStatus.SCHEDULED
+        and r.startsAt > :now""")
+  List<StudyRoom> findUpcomingWithParticipants(Long tutorNumber, LocalDateTime now);
+
   // achievements: the tutor's rooms where at least minAttendees were confirmed as attending; cancelled rooms never count
   @Query("""
       select count(r) from StudyRoom r
@@ -62,5 +71,15 @@ public interface StudyRoomRepository extends JpaRepository<StudyRoom, Long>, Jpa
         and r.status <> com.studymatch.enums.StudyRoomStatus.CANCELLED
         and (select count(p) from Participation p where p.studyRoom = r and p.attended = true) >= :minAttendees""")
   long countWithAttendees(Long tutorNumber, long minAttendees);
+
+  // the calendar (#357): the rooms a student joined or hosts that share part of [from, to), cancelled ones left out
+  @Query("""
+      select r from StudyRoom r join fetch r.tutorRole t join fetch t.subject
+      where r.status <> com.studymatch.enums.StudyRoomStatus.CANCELLED
+        and r.startsAt < :to and r.endsAt > :from
+        and (t.student.number = :studentNumber
+          or exists (select p from Participation p where p.studyRoom = r and p.student.number = :studentNumber))
+      order by r.startsAt""")
+  List<StudyRoom> findOfStudentBetween(Long studentNumber, LocalDateTime from, LocalDateTime to);
 
 }

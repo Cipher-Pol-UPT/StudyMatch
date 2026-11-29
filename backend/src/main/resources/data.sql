@@ -29,6 +29,15 @@
 -- trips it halfway (#228)
 ALTER TABLE IF EXISTS custom_chat_member DROP CONSTRAINT IF EXISTS uk6mbv7ca5nfft2nn86dslucu6l;
 
+-- guest tickets have no author, #397 made the column not null (#366)
+ALTER TABLE IF EXISTS ticket ALTER COLUMN author_number DROP NOT NULL;
+ALTER TABLE IF EXISTS ticket_reply ALTER COLUMN author_number DROP NOT NULL;
+
+-- the enum checks only list the values from when the table was made, so a new type would fail. the java enum
+-- already says what goes in (#364)
+ALTER TABLE IF EXISTS notification DROP CONSTRAINT IF EXISTS notification_type_check;
+ALTER TABLE IF EXISTS notification DROP CONSTRAINT IF EXISTS notification_target_check;
+
 -- degrees and categories
 
 INSERT INTO degree (name, curricular_years) VALUES
@@ -44,6 +53,19 @@ INSERT INTO category (name) VALUES
   ('Project Management'),
   ('Design')
 ON CONFLICT (name) DO NOTHING;
+
+-- rooms: every type on two buildings, positions on each floor's 100 x 100 grid. B.102 is inactive
+INSERT INTO room (code, building, floor, type, capacity, x, y, width, depth, active) VALUES
+  ('A.001', 'Building A', 0, 'AUDITORIUM', 120, 0, 0, 40, 30, true),
+  ('A.002', 'Building A', 0, 'CLASSROOM', 30, 40, 0, 20, 20, true),
+  ('A.101', 'Building A', 1, 'CLASSROOM', 30, 0, 0, 20, 20, true),
+  ('A.102', 'Building A', 1, 'CLASSROOM', 30, 20, 0, 20, 20, true),
+  ('A.103', 'Building A', 1, 'LAB', 24, 40, 0, 25, 20, true),
+  ('B.001', 'Building B', 0, 'LAB', 20, 0, 0, 20, 20, true),
+  ('B.002', 'Building B', 0, 'CLASSROOM', 40, 20, 0, 25, 20, true),
+  ('B.101', 'Building B', 1, 'LAB', 20, 0, 0, 20, 20, true),
+  ('B.102', 'Building B', 1, 'CLASSROOM', 25, 20, 0, 20, 20, false)
+ON CONFLICT (code) DO NOTHING;
 
 -- subjects and where they are in each degree
 
@@ -83,6 +105,29 @@ FROM (VALUES
 JOIN degree d ON d.name = v.degree
 JOIN subject s ON s.code = v.code
 ON CONFLICT (degree_id, subject_id) DO NOTHING;
+
+-- weekly plans (GR13), UX has none so Generate Schedule has something missing to show
+INSERT INTO weekly_session (subject_id, position, minutes, room_type)
+SELECT s.id, v.position, v.minutes, v.room_type
+FROM (VALUES
+  ('PROG1', 0, 120, 'CLASSROOM'),
+  ('PROG1', 1, 120, 'LAB'),
+  ('PROG2', 0, 90, 'CLASSROOM'),
+  ('PROG2', 1, 180, 'LAB'),
+  ('DB', 0, 120, 'CLASSROOM'),
+  ('DB', 1, 120, 'LAB'),
+  ('MATH1', 0, 90, 'AUDITORIUM'),
+  ('MATH1', 1, 90, 'CLASSROOM'),
+  ('STAT', 0, 120, 'CLASSROOM'),
+  ('STAT', 1, 60, 'LAB'),
+  ('SE', 0, 150, 'CLASSROOM'),
+  ('SQ', 0, 120, 'CLASSROOM'),
+  ('SQ', 1, 90, 'LAB'),
+  ('PM', 0, 90, 'CLASSROOM')
+) AS v(code, position, minutes, room_type)
+JOIN subject s ON s.code = v.code
+-- only subjects without a plan, so a plan Staff changed doesn't get the old sessions mixed back in
+WHERE NOT EXISTS (SELECT 1 FROM weekly_session w WHERE w.subject_id = s.id);
 
 -- accounts (students get their institutional email from their number further down)
 
@@ -223,6 +268,16 @@ WHERE s.number = p.number;
 INSERT INTO academic_year (start_year) VALUES (2025), (2026)
 ON CONFLICT (start_year) DO NOTHING;
 
+-- semester dates (#334): an update so a database that already has the years gets them too, and dates Staff
+-- changed stay
+UPDATE academic_year y
+SET semester1_start = v.s1_start, semester1_end = v.s1_end, semester2_start = v.s2_start, semester2_end = v.s2_end
+FROM (VALUES
+  (2025, DATE '2025-09-15', DATE '2026-01-31', DATE '2026-02-16', DATE '2026-06-30'),
+  (2026, DATE '2026-09-14', DATE '2027-01-30', DATE '2027-02-15', DATE '2027-06-30')
+) AS v(start_year, s1_start, s1_end, s2_start, s2_end)
+WHERE y.start_year = v.start_year AND y.semester1_start IS NULL;
+
 INSERT INTO subject_edition (subject_id, academic_year)
 SELECT s.id, v.academic_year
 FROM (VALUES
@@ -286,6 +341,45 @@ JOIN subject s ON s.code = v.code
 JOIN subject_edition e ON e.subject_id = s.id AND e.academic_year = v.academic_year
 ON CONFLICT (subject_edition_id, code) DO NOTHING;
 
+-- teachers of this year's classes, only where Staff hasn't picked one yet
+UPDATE class_section cs
+SET teacher_number = u.number
+FROM (VALUES
+  ('PROG1', 'T1', 'tiago.teacher@example.com'),
+  ('PROG1', 'T2', 'tiago.teacher@example.com'),
+  ('MATH1', 'T1', 'marta.teacher@example.com'),
+  ('DB', 'T1', 'tiago.teacher@example.com'),
+  ('DB', 'T2', 'tiago.teacher@example.com'),
+  ('STAT', 'T1', 'marta.teacher@example.com'),
+  ('SE', 'T1', 'rui.teacher@example.com'),
+  ('SQ', 'T1', 'tiago.teacher@example.com'),
+  ('UX', 'T1', 'rui.teacher@example.com'),
+  ('PM', 'T1', 'marta.teacher@example.com')
+) AS v(code, section, teacher_email)
+JOIN subject s ON s.code = v.code
+JOIN subject_edition e ON e.subject_id = s.id AND e.academic_year = 2026
+JOIN users u ON u.personal_email = v.teacher_email
+WHERE cs.subject_edition_id = e.id AND cs.code = v.section AND cs.teacher_number IS NULL;
+
+-- slots this year's teachers can't teach (GR13), only for a teacher who hasn't marked any. Rui has none, so he's
+-- available all week
+INSERT INTO unavailable_slot (teacher_number, academic_year, day, start_time)
+SELECT u.number, 2026, v.day, v.start_time::time
+FROM (VALUES
+  ('tiago.teacher@example.com', 'MONDAY', '08:00'),
+  ('tiago.teacher@example.com', 'MONDAY', '08:30'),
+  ('tiago.teacher@example.com', 'MONDAY', '09:00'),
+  ('tiago.teacher@example.com', 'MONDAY', '09:30'),
+  ('marta.teacher@example.com', 'WEDNESDAY', '18:00'),
+  ('marta.teacher@example.com', 'WEDNESDAY', '18:30'),
+  ('marta.teacher@example.com', 'WEDNESDAY', '19:00'),
+  ('marta.teacher@example.com', 'WEDNESDAY', '19:30')
+) AS v(teacher_email, day, start_time)
+JOIN users u ON u.personal_email = v.teacher_email
+WHERE NOT EXISTS (
+  SELECT 1 FROM unavailable_slot x WHERE x.teacher_number = u.number AND x.academic_year = 2026
+);
+
 -- enrolments: the 2025 ones are finished with a final grade, the 2026 ones are in progress
 
 INSERT INTO enrolment (student_id, subject_edition_id, class_section_id, status, final_grade)
@@ -325,13 +419,22 @@ ON CONFLICT (student_id, subject_edition_id) DO NOTHING;
 
 -- lessons: 4 weekly lessons per 2026 class, all already given (the weekday depends on the class)
 
-INSERT INTO lesson (class_section_id, starts_at)
-SELECT cs.id, TIMESTAMP '2026-09-21 09:00' + (cs.id % 5) * INTERVAL '1 day' + week * INTERVAL '7 days'
+INSERT INTO lesson (class_section_id, starts_at, attendance_registered)
+SELECT cs.id, TIMESTAMP '2026-09-21 09:00' + (cs.id % 5) * INTERVAL '1 day' + week * INTERVAL '7 days', true
 FROM class_section cs
 JOIN subject_edition e ON e.id = cs.subject_edition_id
 CROSS JOIN generate_series(0, 3) AS week
 WHERE e.academic_year = 2026
 ON CONFLICT (class_section_id, starts_at) DO NOTHING;
+
+-- a lesson without an end only exists because its attendance was saved, fixes DBs from before the column
+UPDATE lesson SET attendance_registered = true WHERE ends_at IS NULL AND NOT attendance_registered;
+-- a published lesson from before lessons had their weekly session (#456) gets the one published at its day and time
+UPDATE lesson l SET session = e.session
+FROM schedule_entry e JOIN schedule s ON s.id = e.schedule_id
+WHERE l.session IS NULL AND l.ends_at IS NOT NULL AND s.status = 'PUBLISHED'
+  AND e.class_section_id = l.class_section_id AND e.day = trim(to_char(l.starts_at, 'FMDAY'))
+  AND e.start_time = CAST(l.starts_at AS time);
 
 -- absences: the student misses the first <lessons> lessons of that subject
 
