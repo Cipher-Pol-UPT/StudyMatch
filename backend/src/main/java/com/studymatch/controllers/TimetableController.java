@@ -48,15 +48,15 @@ public class TimetableController {
     this.roomService = roomService;
   }
 
-  @GetMapping("/class-sections/{id}")
+  @GetMapping("/subject-editions/{id}/class-sections/{classSection}")
   @PreAuthorize("hasRole('STAFF')")
   @Operation(summary = "A class section's week: each lesson with its subject, teacher, room, start and end")
   @ErrorCodes(ErrorCode.NOT_FOUND)
-  public ResponseEntity<TimetableDTO> ofClassSection(@PathVariable Long id,
+  public ResponseEntity<TimetableDTO> ofClassSection(@PathVariable Long id, @PathVariable String classSection,
       @Parameter(description = WEEK) @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate week) {
     LocalDate monday = TimetableDTO.mondayOf(week);
     return ResponseEntity.ok(new TimetableDTO(monday,
-        lessonService.weekOfClassSection(classSectionService.getClassSection(id), monday), List.of()));
+        lessonService.weekOfClassSection(classSectionService.getClassSection(id, classSection), monday), List.of()));
   }
 
   @GetMapping("/teachers/{number}")

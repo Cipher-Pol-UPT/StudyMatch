@@ -1,6 +1,7 @@
 package com.studymatch.repositories;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,5 +19,8 @@ public interface ClassSectionRepository extends JpaRepository<ClassSection, Long
 
   // the calendar (#357): the classes a teacher teaches, in every year
   List<ClassSection> findByTeacher_Number(Long teacherNumber);
+
+  // a class by its edition and code, the way the frontend knows it
+  Optional<ClassSection> findBySubjectEdition_IdAndCode(Long subjectEditionId, String code);
 
 }
