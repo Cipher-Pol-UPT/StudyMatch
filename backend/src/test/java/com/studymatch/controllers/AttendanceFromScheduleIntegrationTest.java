@@ -126,7 +126,7 @@ class AttendanceFromScheduleIntegrationTest {
 
   // what publishing the timetable makes (#347): an end and a room
   private Lesson published(ClassSection classSection, LocalDateTime startsAt) {
-    return lessonRepository.save(new Lesson(classSection, startsAt, startsAt.plusHours(2), room));
+    return lessonRepository.save(new Lesson(classSection, startsAt, startsAt.plusHours(2), room, 0));
   }
 
   private MockHttpSession login() throws Exception {

@@ -248,7 +248,7 @@ class ViewCalendarIntegrationTest {
   }
 
   private Lesson lesson(ClassSection section, LocalDateTime start, Room room) {
-    return lessonRepository.save(new Lesson(section, start, start.plusHours(2), room));
+    return lessonRepository.save(new Lesson(section, start, start.plusHours(2), room, 0));
   }
 
   private TutorRole tutorRole(Student student, Subject subject, Teacher approver) {

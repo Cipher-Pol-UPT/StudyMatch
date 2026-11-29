@@ -178,7 +178,7 @@ class ViewTimetableIntegrationTest {
   }
 
   private void lesson(ClassSection section, LocalDateTime start, int minutes, Room room) {
-    lessonRepository.save(new Lesson(section, start, start.plusMinutes(minutes), room));
+    lessonRepository.save(new Lesson(section, start, start.plusMinutes(minutes), room, 0));
   }
 
   private MockHttpSession loginAs(String email) throws Exception {

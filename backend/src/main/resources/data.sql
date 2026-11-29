@@ -429,6 +429,12 @@ ON CONFLICT (class_section_id, starts_at) DO NOTHING;
 
 -- a lesson without an end only exists because its attendance was saved, fixes DBs from before the column
 UPDATE lesson SET attendance_registered = true WHERE ends_at IS NULL AND NOT attendance_registered;
+-- a published lesson from before lessons had their weekly session (#456) gets the one published at its day and time
+UPDATE lesson l SET session = e.session
+FROM schedule_entry e JOIN schedule s ON s.id = e.schedule_id
+WHERE l.session IS NULL AND l.ends_at IS NOT NULL AND s.status = 'PUBLISHED'
+  AND e.class_section_id = l.class_section_id AND e.day = trim(to_char(l.starts_at, 'FMDAY'))
+  AND e.start_time = CAST(l.starts_at AS time);
 
 -- absences: the student misses the first <lessons> lessons of that subject
 
