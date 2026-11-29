@@ -12,6 +12,7 @@ import { TeacherStudentProfilePage } from './TeacherStudentProfilePage';
 import { TeacherAssignmentsPage } from './TeacherAssignmentsPage';
 import { TeacherGradesPage } from './TeacherGradesPage';
 import { TeacherGroupsPage } from './TeacherGroupsPage';
+import { TeacherSessionsPage } from './TeacherSessionsPage';
 import { SUBJECT_TABS } from './subjectTabs';
 import { AvailabilityPage } from './availability/AvailabilityPage';
 
@@ -40,6 +41,7 @@ export function TeacherArea({ currentUser, onLoggedOut }: TeacherAreaProps) {
         <Route path="students/:number" element={<TeacherStudentProfilePage />} />
         <Route path="assignments" element={<TeacherAssignmentsPage />} />
         <Route path="assignments/:assignmentId/groups" element={<TeacherGroupsPage />} />
+        <Route path="assignments/:assignmentId/sessions" element={<TeacherSessionsPage />} />
         <Route path="grades" element={<TeacherGradesPage />} />
       </Route>
     </RoleLayout>

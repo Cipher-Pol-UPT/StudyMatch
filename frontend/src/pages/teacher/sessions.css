@@ -1,0 +1,19 @@
+/* evaluation sessions (#354) */
+/* like the edit groups card of students without a group */
+.sessions__without { margin-bottom: 16px; box-shadow: inset 0 0 0 1px var(--sm-warning); }
+.sessions__students { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sessions__students li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.sessions__move { min-width: 220px; }
+.sessions__row-actions { display: inline-flex; align-items: center; gap: 8px; }
+.sessions__form { display: grid; gap: 16px; }
+.sessions__times { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+.sessions__choices { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.sessions__choices legend { margin-bottom: 4px; font-weight: 500; }
+.sessions__choices p { margin: 0; }
+.sessions__overlaps { margin: 8px 0 0; padding-left: 18px; }
+.sessions__actions { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 640px) {
+  .sessions__times { grid-template-columns: 1fr 1fr; }
+  .sessions__times > :first-child { grid-column: 1 / -1; }
+  .sessions__move { min-width: 0; width: 100%; }
+}
