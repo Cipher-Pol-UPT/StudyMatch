@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getNotifications, getUnreadNotifications, markAllNotificationsRead, markNotificationRead } from '../src/api/notifications';
 import i18n from '../src/i18n';
@@ -30,6 +30,15 @@ const timetable: NotificationData = { id: 7, type: 'SCHEDULE_PUBLISHED', params:
   targetId: null, createdAt: at(4), read: false };
 const moved: NotificationData = { id: 8, type: 'CLASS_MOVED', params: { subject: 'Databases', classSection: 'T1', day: 'WEDNESDAY',
   start: '14:00', room: 'B-204' }, target: null, targetId: null, createdAt: at(5), read: false };
+const lowAttendance: NotificationData = { id: 9, type: 'ATTENDANCE_WARNING', params: { subject: 'Databases', attendance: 75, minimum: 70 },
+  target: 'SUBJECT_EDITION', targetId: 14, createdAt: at(6), read: false };
+const belowMinimum: NotificationData = { id: 10, type: 'ATTENDANCE_BELOW_MINIMUM', params: { subject: 'Databases', attendance: 68, minimum: 70 },
+  target: 'SUBJECT_EDITION', targetId: 14, createdAt: at(7), read: false };
+const graded: NotificationData = { id: 11, type: 'FINAL_GRADE_SET', params: { subject: 'Databases', finalGrade: 15 },
+  target: 'SUBJECT_EDITION', targetId: 14, createdAt: at(8), read: false };
+function ProfileShown() {
+  return <p>Profile {useLocation().hash}</p>;
+}
 function TicketShown() {
   return <p>Ticket {useParams().ticketId}</p>;
 }
@@ -54,6 +63,7 @@ function renderAt(path: string, role: Role = 'STUDENT') {
             <Route path="/tutor-applications" element={<p>Tutor applications page</p>} />
             <Route path="/achievements" element={<p>Achievements page</p>} />
             <Route path="/help/:ticketId" element={<TicketShown />} />
+            <Route path="/profile" element={<ProfileShown />} />
             <Route path="/" element={<p>Home</p>} />
           </Routes>
           <NewAchievement />
@@ -222,5 +232,41 @@ describe('notifications', () => {
     await i18n.changeLanguage('pt');
     renderAt('/notifications');
     expect(await screen.findByText('A turma T1 de Databases passa a ser à quarta-feira às 14:00, na sala B-204, a partir desta semana.')).toBeTruthy();
+  });
+
+  it('both attendance warnings say the attendance and the minimum, in both languages', async () => {
+    answer([lowAttendance, belowMinimum]);
+    renderAt('/notifications');
+    expect(await screen.findByText('Your attendance in Databases is low')).toBeTruthy();
+    expect(screen.getByText("You've attended 75% of the lessons in Databases. The minimum is 70%.")).toBeTruthy();
+    expect(screen.getByText('Your attendance in Databases is below the minimum')).toBeTruthy();
+    expect(screen.getByText("You've attended 68% of the lessons in Databases, below the minimum of 70%.")).toBeTruthy();
+    cleanup();
+
+    await i18n.changeLanguage('pt');
+    renderAt('/notifications');
+    expect(await screen.findByText('Assistiu a 75% das aulas de Databases. O mínimo é 70%.')).toBeTruthy();
+    expect(screen.getByText('Assistiu a 68% das aulas de Databases, abaixo do mínimo de 70%.')).toBeTruthy();
+  });
+
+  it("an attendance warning opens that subject's attendance on the profile", async () => {
+    answer([lowAttendance]);
+    renderAt('/notifications');
+    fireEvent.click(await screen.findByRole('button', { name: /Your attendance in Databases is low/ }));
+    expect(await screen.findByText('Profile #attendance-14')).toBeTruthy();
+    cleanup();
+
+    answer([belowMinimum]);
+    renderAt('/notifications');
+    fireEvent.click(await screen.findByRole('button', { name: /below the minimum/ }));
+    expect(await screen.findByText('Profile #attendance-14')).toBeTruthy();
+  });
+
+  it('a final grade points at the same subject but still opens nothing', async () => {
+    answer([graded]);
+    renderAt('/notifications');
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(i18n.t('notifications.types.FINAL_GRADE_SET.title', { subject: 'Databases' })) }));
+    await waitFor(() => expect(markNotificationRead).toHaveBeenCalledWith(11));
+    expect(screen.queryByText(/^Profile/)).toBeNull();
   });
 });
