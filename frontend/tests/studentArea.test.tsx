@@ -18,6 +18,7 @@ vi.mock('../src/api/students', () => ({
       attendance: 90, hasAcademicHistory: true,
     },
   })),
+  getMyAttendance: vi.fn(async () => ({ minimum: 70, warning: 75, attendanceApplicable: true, subjects: [] })),
 }));
 
 const user: CurrentUser = { number: 1, name: 'Ana Silva', institutionalEmail: 'ana@school.pt', role: 'STUDENT', mustChangePassword: false, personalityTestRequired: false };
