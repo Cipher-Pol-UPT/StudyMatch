@@ -49,6 +49,8 @@ In the app a student's Subjects lists `GET /students/me/subjects` grouped by aca
 
 Staff's student record (`GET /students/{number}`) adds the average grade, the category levels, every enrolment, and the special statute.
 
+In the app, Staff edits a student from the Edit button on the record card (#36). It changes the name, personal email, degree and curricular year; grades and the student's own profile aren't there. The year list only has the years of the chosen programme, and switching to a programme that doesn't have the chosen year clears it. A personal email someone else has shows `PERSONAL_EMAIL_ALREADY_EXISTS` under that field, and a year outside the programme `CURRICULAR_YEAR_NOT_IN_DEGREE`. The record updates in place after saving.
+
 The self-declared fields (about me, skills, interests, banner) are only for display and never used to form groups. Languages are the exception, since every group must share one (GR4).
 
 ## Personality test
