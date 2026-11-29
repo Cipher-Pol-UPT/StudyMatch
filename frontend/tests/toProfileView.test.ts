@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toProfileView } from '../src/pages/profile/toProfileView';
-import type { StudentProfileData } from '../src/types/studentProfile';
+import type { MyAttendanceData, StudentProfileData } from '../src/types/studentProfile';
 
 const profile: StudentProfileData = {
   number: 50001,
@@ -70,5 +70,33 @@ describe('profile view mapping', () => {
     expect(view.personality).toBeUndefined();
     expect(view.attendance).toBeUndefined();
     expect(view.institutionalEmail).toBe('');
+  });
+});
+
+describe('attendance per subject', () => {
+  const subject = (subjectEditionId: number, attendance: number | null) =>
+    ({ subjectEditionId, subjectCode: `S${subjectEditionId}`, subjectName: `Subject ${subjectEditionId}`, attendance });
+  const myAttendance = (attendanceApplicable: boolean, ...subjects: ReturnType<typeof subject>[]): MyAttendanceData =>
+    ({ minimum: 70, warning: 75, attendanceApplicable, subjects });
+  const tones = (data: MyAttendanceData) => toProfileView(profile, data).subjectAttendance?.map(row => row.tone);
+
+  it('colours at the warning level and under it, the warning level itself included', () => {
+    expect(tones(myAttendance(true, subject(1, 75.1), subject(2, 75), subject(3, 70)))).toEqual([undefined, 'warning', 'warning']);
+  });
+
+  it('colours below the minimum as danger, and floors it so 69.9 never reads 70', () => {
+    const view = toProfileView(profile, myAttendance(true, subject(1, 69.9)));
+
+    expect(view.subjectAttendance).toEqual([{ id: '1', subject: 'Subject 1', attendance: 69, tone: 'danger' }]);
+    expect(view.attendanceMinimum).toBe(70);
+  });
+
+  it('leaves a subject with no lessons yet uncoloured', () => {
+    expect(tones(myAttendance(true, subject(1, null)))).toEqual([undefined]);
+  });
+
+  it('shows no subjects with a statute, or before the attendance loads', () => {
+    expect(toProfileView(profile, myAttendance(false, subject(1, null))).subjectAttendance).toBeUndefined();
+    expect(toProfileView(profile).subjectAttendance).toBeUndefined();
   });
 });
