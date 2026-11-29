@@ -153,3 +153,14 @@ td[data-today='true'] .study-rooms-calendar__day { background: var(--sm-violet);
 .study-room-preview-wrap { display: grid; gap: 12px; min-width: 0; align-content: start; }
 .study-room-preview__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .study-rooms__personal > .sm-banner { margin-bottom: 15px; }
+.study-rooms__rating-form {
+  display: grid;
+  gap: 16px;
+}
+
+.study-rooms__rating-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

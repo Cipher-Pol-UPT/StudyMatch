@@ -6,9 +6,17 @@
 .schedule__problems li { display: flex; align-items: baseline; gap: 8px; color: var(--sm-text); }
 .schedule__problems svg { flex: none; align-self: center; color: var(--sm-warning-ink); }
 .schedule__problems a { margin-left: auto; font-weight: 600; white-space: nowrap; color: var(--sm-violet-ink); }
-.schedule__actions { display: flex; justify-content: flex-end; }
+.schedule__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .schedule__running { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--sm-text-2); font-variant-numeric: tabular-nums; }
 .schedule__draft { display: grid; gap: 16px; min-width: 0; }
 .schedule__draft-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .schedule__pickers { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
 .schedule__pickers .sm-field { min-width: 240px; }
+
+/* move requests (#350) */
+.schedule__moves { display: grid; gap: 16px; min-width: 0; }
+.schedule__moves h2 { margin: 0; }
+.schedule__options { display: grid; gap: 16px; min-width: 0; }
+.schedule__option-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.schedule__option-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--sm-border); }
+.schedule__option-list li > span:first-child { flex: 1; min-width: 200px; }

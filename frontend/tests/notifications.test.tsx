@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getNotifications, getUnreadNotifications, markAllNotificationsRead, markNotificationRead } from '../src/api/notifications';
 import i18n from '../src/i18n';
@@ -43,6 +43,11 @@ function TicketShown() {
   return <p>Ticket {useParams().ticketId}</p>;
 }
 
+function TutorApplicationsShown() {
+  const [params] = useSearchParams();
+  return <p>Tutor applications for subject {params.get('subjectId')}</p>;
+}
+
 const page = (content: NotificationData[], totalPages = 1, number = 0) => ({ content, page: number, size: 20, totalElements: content.length, totalPages });
 
 function answer(first: NotificationData[], unread = first.filter(item => !item.read).length, older?: NotificationData[]) {
@@ -60,7 +65,7 @@ function renderAt(path: string, role: Role = 'STUDENT') {
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/study-rooms" element={<p>StudyRooms page</p>} />
             <Route path="/groups" element={<p>Study groups page</p>} />
-            <Route path="/tutor-applications" element={<p>Tutor applications page</p>} />
+            <Route path="/tutor-applications" element={<TutorApplicationsShown />} />
             <Route path="/achievements" element={<p>Achievements page</p>} />
             <Route path="/help/:ticketId" element={<TicketShown />} />
             <Route path="/profile" element={<ProfileShown />} />
@@ -146,7 +151,7 @@ describe('notifications', () => {
     fireEvent.click(await screen.findByRole('button', { name: /New tutor application/ }));
 
     // a teacher's tutor application opens their applications
-    expect(await screen.findByText('Tutor applications page')).toBeTruthy();
+    expect(await screen.findByText('Tutor applications for subject 2')).toBeTruthy();
     expect(markNotificationRead).toHaveBeenCalledWith(5);
     // the bell closes once one is picked
     await waitFor(() => expect(screen.queryByRole('button', { name: /New tutor application/ })).toBeNull());

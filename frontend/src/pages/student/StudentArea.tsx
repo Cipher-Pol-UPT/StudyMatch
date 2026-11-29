@@ -1,6 +1,6 @@
 import { House, LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSignOut } from '../../components/navigation/useSignOut';
 import { AppShell, Avatar, EmptyState, Logo, Menu, ThemeSwitcher, type MenuEntry, type NavItem, type NavSection } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
@@ -39,6 +39,15 @@ export interface StudentAreaProps {
   onLoggedOut: () => void;
 }
 
+function StudyRoomsRoute({ currentUser }: { currentUser: CurrentUser }) {
+  const [params, setParams] = useSearchParams();
+  return <StudyRoomsPage currentUser={currentUser} ratingRoom={params.get('rate')} onCloseRatingLink={() => {
+    const next = new URLSearchParams(params);
+    next.delete('rate');
+    setParams(next, { replace: true });
+  }} />;
+}
+
 export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -71,7 +80,7 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
       <Routes>
         <Route path="/" element={<HomePage currentUser={currentUser} profile={profile} failed={failed} />} />
         <Route path={PROFILE_PATH} element={<ProfilePage onSaved={showSavedProfile} />} />
-        <Route path="/study-rooms" element={<StudyRoomsPage currentUser={currentUser} />} />
+        <Route path="/study-rooms" element={<StudyRoomsRoute currentUser={currentUser} />} />
         <Route path="/chats" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
         <Route path="/chats/direct/:number" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
         <Route path="/chats/group/:chatId" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />

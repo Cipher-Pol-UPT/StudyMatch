@@ -12,6 +12,7 @@ import { dateKey, monthStart } from './calendar';
 import { roomTopic, roomWhen } from './roomTime';
 import { StudyRoomCalendar, StudyRoomMiniCalendar } from './StudyRoomCalendar';
 import { StudyRoomPreview } from './StudyRoomPreview';
+import { TutorRatings } from './TutorRatings';
 import { subjectColor } from './subjectColor';
 import { useTutorSubjects } from './useTutorSubjects';
 import './studyRoom.css';
@@ -19,11 +20,13 @@ import './studyRoom.css';
 interface StudyRoomsPageProps {
   currentUser: CurrentUser;
   initialDate?: Date;
+  ratingRoom?: string | null;
+  onCloseRatingLink?: () => void;
 }
 
 type StudyRoomsView = 'calendar' | 'inscriptions' | 'created' | 'tutor';
 
-export function StudyRoomsPage({ currentUser, initialDate }: StudyRoomsPageProps) {
+export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRatingLink }: StudyRoomsPageProps) {
   const { t, i18n } = useTranslation();
   const [today] = useState(() => initialDate ?? new Date());
   const [rooms, setRooms] = useState<StudyRoomData[]>([]);
@@ -34,6 +37,8 @@ export function StudyRoomsPage({ currentUser, initialDate }: StudyRoomsPageProps
   const [subjectId, setSubjectId] = useState<number | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [detail, setDetail] = useState<StudyRoomDetailData | null>(null);
+  const [ratingRevision, setRatingRevision] = useState(0);
+  const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<Date | null>(null);
   // a joined room waiting for Leave to be confirmed, and the room a join clashed with (#44)
   const [leaving, setLeaving] = useState<StudyRoomData | null>(null);
@@ -86,7 +91,7 @@ export function StudyRoomsPage({ currentUser, initialDate }: StudyRoomsPageProps
     return () => {
       alive = false;
     };
-  }, [selectedId]);
+  }, [selectedId, ratingRevision]);
 
   const studentNumber = currentUser.number;
   // the list's link is null unless the student hosts the room or already joined it
@@ -307,6 +312,10 @@ export function StudyRoomsPage({ currentUser, initialDate }: StudyRoomsPageProps
           )}
       </header>
 
+      <TutorRatings now={now} notificationRoom={ratingRoom} onCloseNotification={onCloseRatingLink}
+        onRatingDialogChange={setRatingDialogOpen}
+        onRated={() => setRatingRevision(revision => revision + 1)} />
+
       <Dialog open={creating} onClose={() => setCreating(false)} title={t('rooms.newRoom')} description={t('rooms.newRoomDescription')} size="lg">
         <CreateStudyRoomForm
           subjects={tutorSubjects.map((subject) => ({ id: subject.subjectId, name: subject.subjectName }))}
@@ -353,7 +362,7 @@ export function StudyRoomsPage({ currentUser, initialDate }: StudyRoomsPageProps
         />
       )}
 
-      <Dialog open={view === 'calendar' && !!selectedRoom} onClose={() => openRoom(null)} title={t('studyRooms.selectedRoom')} className="study-rooms-dialog">
+      <Dialog open={view === 'calendar' && !!selectedRoom && !ratingDialogOpen} onClose={() => openRoom(null)} title={t('studyRooms.selectedRoom')} className="study-rooms-dialog">
         {selectedRoom && (
           preview(detail ?? selectedRoom, { rating: detail?.tutorAverageRating, ratingCount: detail?.tutorRatingCount, actions: manage(selectedRoom) })
         )}

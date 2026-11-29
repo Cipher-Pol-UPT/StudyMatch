@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAcademicYears } from '../src/api/academicYears';
-import { generateSchedule, getGeneration, getLatestGeneration, getSchedule, getScheduleCheck } from '../src/api/schedules';
+import { generateSchedule, getGeneration, getLatestGeneration, getMoveRequests, getSchedule, getScheduleCheck } from '../src/api/schedules';
 import i18n from '../src/i18n';
 import { StaffSchedulePage } from '../src/pages/staff/StaffSchedulePage';
 import { StudyMatchProvider } from '../src/studymatch-ui';
@@ -15,6 +15,11 @@ vi.mock('../src/api/schedules', () => ({
   getGeneration: vi.fn(),
   getLatestGeneration: vi.fn(),
   getSchedule: vi.fn(),
+  publishSchedule: vi.fn(),
+  getMoveRequests: vi.fn(),
+  getMoveOptions: vi.fn(),
+  acceptMoveRequest: vi.fn(),
+  rejectMoveRequest: vi.fn(),
 }));
 
 const YEAR = { startYear: 2026, semesters: { semester1Start: '2026-09-14', semester1End: '2027-01-30', semester2Start: '2099-02-15', semester2End: '2099-06-30' } };
@@ -40,6 +45,7 @@ beforeEach(async () => {
   vi.mocked(getScheduleCheck).mockResolvedValue([]);
   vi.mocked(getLatestGeneration).mockRejectedValue(notFound);
   vi.mocked(getSchedule).mockRejectedValue(notFound);
+  vi.mocked(getMoveRequests).mockResolvedValue([]);
 });
 afterEach(() => {
   cleanup();

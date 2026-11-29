@@ -169,6 +169,31 @@ class RateTutorIntegrationTest {
   }
 
   @Test
+  @DisplayName("Pending ratings include only the viewer's attended, unrated rooms within the window")
+  void listsPendingRatings() throws Exception {
+    StudyRoom alreadyRated = endedRoom(LocalDateTime.now().minusDays(2), Set.of(ana.getNumber()), ana);
+    saveRating(alreadyRated, ana, 5);
+    endedRoom(LocalDateTime.now().minusDays(8), Set.of(ana.getNumber()), ana);
+    endedRoom(LocalDateTime.now().minusHours(3), Set.of(bruno.getNumber()), ana, bruno);
+    StudyRoom earlier = endedRoom(LocalDateTime.now().minusHours(2), Set.of(ana.getNumber()), ana);
+
+    mockMvc.perform(get("/ratings/pending").session(session))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(2))
+        .andExpect(jsonPath("$[0].roomId").value(earlier.getId()))
+        .andExpect(jsonPath("$[1].roomId").value(room.getId()))
+        .andExpect(jsonPath("$[1].subjectName").value("Test Maths"))
+        .andExpect(jsonPath("$[1].tutorName").value("Tutor Test"))
+        .andExpect(jsonPath("$[1].closesAt").isNotEmpty());
+
+    rate(room, "{\"stars\": 4}").andExpect(status().isCreated());
+    mockMvc.perform(get("/ratings/pending").session(session))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(1))
+        .andExpect(jsonPath("$[0].roomId").value(earlier.getId()));
+  }
+
+  @Test
   @DisplayName("Ana rates the tutor, and anyone sees the comment on the tutor's ratings without her name")
   void attendeeRatesTheTutor() throws Exception {
     // Act
