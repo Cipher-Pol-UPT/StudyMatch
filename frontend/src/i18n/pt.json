@@ -754,7 +754,8 @@
     "ROOM_INACTIVE": "A sala {{room}} está desativada.",
     "ROOM_TAKEN": "A sala {{room}} já tem uma aula ou outra sessão a essa hora.",
     "ROOM_TOO_SMALL": "As salas levam {{capacity}} estudantes, mas a sessão tem {{students}}.",
-    "STUDENT_IN_TWO_SESSIONS": "O estudante {{number}} já tem uma sessão nesta avaliação ou outra avaliação a essa hora."
+    "STUDENT_IN_TWO_SESSIONS": "O estudante {{number}} já tem uma sessão nesta avaliação ou outra avaliação a essa hora.",
+    "GROUP_IN_TWO_SLOTS": "O grupo {{group}} está em dois horários, cada grupo apresenta uma vez."
   },
   "validation": {
     "NOT_BLANK": "Este campo é obrigatório.",

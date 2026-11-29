@@ -40,6 +40,8 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
   boolean existsByRoomAndStartsAtLessThanAndEndsAtGreaterThan(Room room, LocalDateTime endsAt,
       LocalDateTime startsAt);
 
+  List<Lesson> findByRoomAndStartsAtLessThanAndEndsAtGreaterThan(Room room, LocalDateTime to, LocalDateTime from);
+
   // the students' lessons between startsAt and endsAt, in any subject they're enrolled in
   @Query("select new com.studymatch.dtos.LessonOverlapDTO(st.number, st.name, sub.name, cs.code, l.startsAt, l.endsAt)"
       + " from Lesson l join l.classSection cs join cs.subjectEdition se join se.subject sub,"

@@ -25,6 +25,12 @@ public interface EvaluationSessionRepository extends JpaRepository<EvaluationSes
       + " and s.startsAt < :endsAt and s.endsAt > :startsAt")
   boolean roomTaken(Room room, LocalDateTime startsAt, LocalDateTime endsAt, Long except);
 
+  // presentation sessions: what could clash with a slot from..to, in the room or with one of these students
+  @EntityGraph(attributePaths = { "room", "students" })
+  @Query("select s from EvaluationSession s where s.startsAt < :to and s.endsAt > :from and (s.room = :room"
+      + " or exists (select 1 from EvaluationSession o join o.students st where o = s and st.number in :numbers))")
+  List<EvaluationSession> findClashing(Room room, Collection<Long> numbers, LocalDateTime from, LocalDateTime to);
+
   // GR14: the students already in a session of this assignment, or in any evaluation at that time
   @Query("select distinct st.number from EvaluationSession s join s.students st where st.number in :numbers"
       + " and s.id <> :except"

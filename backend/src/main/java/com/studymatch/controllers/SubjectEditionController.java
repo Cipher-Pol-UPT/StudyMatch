@@ -50,6 +50,9 @@ import com.studymatch.dtos.GroupImportDTO;
 import com.studymatch.dtos.HeldLessonDTO;
 import com.studymatch.dtos.LessonOverlapDTO;
 import com.studymatch.dtos.MoveStudentRequestDTO;
+import com.studymatch.dtos.PresentationPlanDTO;
+import com.studymatch.dtos.PresentationPlanRequestDTO;
+import com.studymatch.dtos.PresentationsRequestDTO;
 import com.studymatch.dtos.SectionTeacherRequestDTO;
 import com.studymatch.dtos.SessionRequestDTO;
 import com.studymatch.dtos.SubjectEditionResponseDTO;
@@ -441,6 +444,39 @@ public class SubjectEditionController {
     subjectEditionService.checkTaughtBy(id, teacher.getNumber());
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(evaluationSessionService.createSessions(id, assignmentId, request));
+  }
+
+  // generate presentation sessions (#355), the preview
+  @PostMapping("{id}/assignments/{assignmentId}/sessions/presentations/plan")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "Cut the periods into slots and give each to a published group in group number order. A slot "
+      + "with something else in the room is skipped. Nothing is saved")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.VALIDATION_FAILED, ErrorCode.ASSIGNMENT_NOT_GROUP_WORK,
+      ErrorCode.NO_PUBLISHED_GROUPS, ErrorCode.SESSION_ENDS_BEFORE_START, ErrorCode.SESSION_IN_PAST,
+      ErrorCode.ROOM_INACTIVE, ErrorCode.ROOM_TOO_SMALL })
+  public ResponseEntity<PresentationPlanDTO> planPresentations(@PathVariable Long id, @PathVariable Long assignmentId,
+      @Valid @RequestBody PresentationPlanRequestDTO request, Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    return ResponseEntity.ok(evaluationSessionService.planPresentations(id, assignmentId, request));
+  }
+
+  // generate presentation sessions, save the preview
+  @PostMapping("{id}/assignments/{assignmentId}/sessions/presentations")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "Add a session per group in one room, at the times given. Every slot is checked like a "
+      + "session made by hand, and one that fails saves none. The students are notified")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.VALIDATION_FAILED, ErrorCode.ASSIGNMENT_NOT_GROUP_WORK,
+      ErrorCode.NO_PUBLISHED_GROUPS, ErrorCode.GROUP_IN_TWO_SLOTS, ErrorCode.SESSION_ENDS_BEFORE_START,
+      ErrorCode.SESSION_IN_PAST, ErrorCode.ROOM_INACTIVE, ErrorCode.ROOM_TOO_SMALL, ErrorCode.ROOM_TAKEN,
+      ErrorCode.STUDENT_IN_TWO_SESSIONS })
+  public ResponseEntity<List<EvaluationSessionDTO>> createPresentations(@PathVariable Long id,
+      @PathVariable Long assignmentId, @Valid @RequestBody PresentationsRequestDTO request,
+      Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(evaluationSessionService.createPresentations(id, assignmentId, request));
   }
 
   // schedule evaluation sessions, change one
