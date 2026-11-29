@@ -335,7 +335,7 @@
     "noDegreesBody": "Registe o primeiro para poder inscrever estudantes nele."
   },
   "subjects": {
-    "intro": "Registe uma unidade curricular e a sua primeira edição.",
+    "intro": "Registe unidades curriculares e a sua primeira edição, e edite o nome, os ECTS e os docentes deste ano.",
     "newSubject": "Nova unidade curricular",
     "newSubjectDescription": "Cria a unidade curricular e a sua primeira edição. O ano letivo atual está selecionado por predefinição.",
     "registerSubject": "Registar unidade curricular",
@@ -368,7 +368,15 @@
     "removeTeacher": "Remover {{name}}",
     "codeExistsTitle": "{{code}} já está registado",
     "codeExistsBody": "{{name}} já existe. Pode adicionar uma edição para este ano.",
-    "createEdition": "Criar a edição de {{year}}"
+    "createEdition": "Criar a edição de {{year}}",
+    "edit": "Editar",
+    "editSubject": "Editar unidade curricular",
+    "editSubjectOf": "Editar {{name}}",
+    "editSubjectDescription": "O nome e os ECTS podem mudar. O código e a categoria mantêm-se, porque definem os níveis de categoria dos estudantes.",
+    "editionTeachers": "Docentes em {{year}} · pelo menos um",
+    "keepOneTeacher": "Mantenha pelo menos um docente nesta edição.",
+    "noEditionThisYear": "Esta unidade curricular não tem edição este ano, por isso só o nome e os ECTS podem mudar aqui.",
+    "subjectSaved": "Unidade curricular {{name}} guardada."
   },
   "rooms": {
     "title": "Salas de estudo",

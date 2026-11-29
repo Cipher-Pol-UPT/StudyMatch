@@ -12,3 +12,5 @@ export interface SubjectRequest {
   degrees: DegreePlacementRequest[];
   edition: { academicYear: number; teacherNumbers: number[]; classSections?: string[] };
 }
+// edit subject (#26): code and category can't change. Leaving teacherNumbers out keeps this year's teachers
+export interface UpdateSubjectRequest { name: string; ects: number; teacherNumbers?: number[] }

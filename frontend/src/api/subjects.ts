@@ -1,5 +1,5 @@
 import type { SubjectEditionData } from '../types/studentDirectory';
-import type { SubjectData, SubjectRequest } from '../types/subjects';
+import type { SubjectData, SubjectRequest, UpdateSubjectRequest } from '../types/subjects';
 import { request } from './client';
 
 export const getSubjects = () => request<SubjectData[]>('GET', '/subjects/');
@@ -11,3 +11,9 @@ export const registerSubject = (subject: SubjectRequest) => request<SubjectEditi
 // a subject's code is already taken, so Staff can add this year's edition of the existing subject instead
 export const registerEdition = (subjectId: number, edition: SubjectRequest['edition']) =>
   request<SubjectEditionData>('POST', `/subjects/${subjectId}/editions`, edition);
+
+// edit subject (#26): this year's edition with its teachers, NOT_FOUND when the subject has none
+export const getCurrentEdition = (subjectId: number) =>
+  request<SubjectEditionData>('GET', `/subjects/${subjectId}/editions/current`);
+
+export const updateSubject = (id: number, subject: UpdateSubjectRequest) => request<SubjectData>('PUT', `/subjects/${id}`, subject);
