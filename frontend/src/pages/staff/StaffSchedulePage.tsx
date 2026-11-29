@@ -24,21 +24,24 @@ const notFound = (error: unknown) => isBackendError(error) && error.code === 'NO
 const setKey = (entry: ScheduleEntryData, index: number) =>
   `${entry.studentSets[index].degreeId}|${entry.studentSets[index].curricularYear}|${entry.studentSets[index].classSection}`;
 
-// the draft if there is one, otherwise the published timetable, or null when the semester has neither
-async function loadSchedule(startYear: number, semester: number): Promise<ScheduleData | null> {
-  for (const status of ['DRAFT', 'PUBLISHED'] as const) {
-    try {
-      return await getSchedule(startYear, semester, status);
-    } catch (error) {
-      if (!notFound(error)) throw error;
-    }
-  }
-  return null;
+const scheduleOrNull = (startYear: number, semester: number, status: 'DRAFT' | 'PUBLISHED') =>
+  getSchedule(startYear, semester, status).catch((error: unknown) => {
+    if (notFound(error)) return null;
+    throw error;
+  });
+
+// the draft if there is one, otherwise the published timetable, or null when the semester has neither.
+// replacing says if publishing the draft would replace a published one (#348)
+async function loadSchedule(startYear: number, semester: number): Promise<{ schedule: ScheduleData; replacing: boolean } | null> {
+  const [draft, published] = await Promise.all([scheduleOrNull(startYear, semester, 'DRAFT'), scheduleOrNull(startYear, semester, 'PUBLISHED')]);
+  if (draft) return { schedule: draft, replacing: published !== null };
+  return published && { schedule: published, replacing: false };
 }
 
-// Staff → Schedule (#346): check what's missing, generate a semester's timetable and look at the draft; Publish is #348
+// Staff → Schedule (#346): check what's missing, generate a semester's timetable, look at the draft and publish it (#348)
 export function StaffSchedulePage() {
   const { t } = useTranslation();
+  const toast = useToast();
   const years = useRemoteData('academic-years', getAcademicYears);
   const year = years.data?.[0];
   const navigate = useNavigate();
@@ -123,7 +126,8 @@ export function StaffSchedulePage() {
   if (years.loading || years.error !== undefined) return <div className="role-page"><DataLoadState error={years.error} retry={years.retry} /></div>;
 
   const problems = check.data ?? [];
-  const draft = schedule.data;
+  const draft = schedule.data?.schedule;
+  const replacing = schedule.data?.replacing ?? false;
   const elapsed = run ? Math.max(0, Math.round((now - new Date(run.startedAt).getTime()) / 1000)) : 0;
   const errorText = (reason: unknown) => isBackendError(reason) ? t(`errors.${reason.code}`, reason.params ?? {}) : t('common.unexpectedError');
 
