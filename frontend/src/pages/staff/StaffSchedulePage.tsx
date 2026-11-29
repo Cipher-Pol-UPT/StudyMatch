@@ -1,13 +1,13 @@
-import { CalendarCog, CircleCheck, RefreshCw, Sparkles, TriangleAlert } from 'lucide-react';
+import { CalendarCog, CircleCheck, RefreshCw, Send, Sparkles, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { getAcademicYears } from '../../api/academicYears';
 import { isBackendError } from '../../api/errors';
-import { generateSchedule, getGeneration, getLatestGeneration, getSchedule, getScheduleCheck } from '../../api/schedules';
+import { generateSchedule, getGeneration, getLatestGeneration, getSchedule, getScheduleCheck, publishSchedule } from '../../api/schedules';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
-import { Banner, Button, Card, DOMAIN_STATUS, EmptyState, Segmented, Select, Spinner, StatusPill, WeekTimetable, type TimetableItem } from '../../studymatch-ui';
+import { Banner, Button, Card, ConfirmDialog, DOMAIN_STATUS, EmptyState, Segmented, Select, Spinner, StatusPill, WeekTimetable, useToast, type TimetableItem } from '../../studymatch-ui';
 import type { ScheduleData, ScheduleEntryData, ScheduleGenerationData, ScheduleProblemData } from '../../types/schedules';
 import { subjectColor } from '../studyRooms/subjectColor';
 import './generateSchedule.css';
@@ -24,21 +24,24 @@ const notFound = (error: unknown) => isBackendError(error) && error.code === 'NO
 const setKey = (entry: ScheduleEntryData, index: number) =>
   `${entry.studentSets[index].degreeId}|${entry.studentSets[index].curricularYear}|${entry.studentSets[index].classSection}`;
 
-// the draft if there is one, otherwise the published timetable, or null when the semester has neither
-async function loadSchedule(startYear: number, semester: number): Promise<ScheduleData | null> {
-  for (const status of ['DRAFT', 'PUBLISHED'] as const) {
-    try {
-      return await getSchedule(startYear, semester, status);
-    } catch (error) {
-      if (!notFound(error)) throw error;
-    }
-  }
-  return null;
+const scheduleOrNull = (startYear: number, semester: number, status: 'DRAFT' | 'PUBLISHED') =>
+  getSchedule(startYear, semester, status).catch((error: unknown) => {
+    if (notFound(error)) return null;
+    throw error;
+  });
+
+// the draft if there is one, otherwise the published timetable, or null when the semester has neither.
+// replacing says if publishing the draft would replace a published one (#348)
+async function loadSchedule(startYear: number, semester: number): Promise<{ schedule: ScheduleData; replacing: boolean } | null> {
+  const [draft, published] = await Promise.all([scheduleOrNull(startYear, semester, 'DRAFT'), scheduleOrNull(startYear, semester, 'PUBLISHED')]);
+  if (draft) return { schedule: draft, replacing: published !== null };
+  return published && { schedule: published, replacing: false };
 }
 
-// Staff → Schedule (#346): check what's missing, generate a semester's timetable and look at the draft; Publish is #348
+// Staff → Schedule (#346): check what's missing, generate a semester's timetable, look at the draft and publish it (#348)
 export function StaffSchedulePage() {
   const { t } = useTranslation();
+  const toast = useToast();
   const years = useRemoteData('academic-years', getAcademicYears);
   const year = years.data?.[0];
   const navigate = useNavigate();
@@ -54,6 +57,7 @@ export function StaffSchedulePage() {
   const [now, setNow] = useState(() => Date.now());
   const [view, setView] = useState<View>('studentSet');
   const [shown, setShown] = useState('');
+  const [publishing, setPublishing] = useState(false);
 
   const startYear = year?.startYear;
   const loadCheck = useCallback(() => startYear ? getScheduleCheck(startYear, semester) : Promise.resolve([]), [startYear, semester]);
@@ -113,6 +117,19 @@ export function StaffSchedulePage() {
     }
   }
 
+  // the confirmation closes either way, a backend error shows in the banner
+  async function publish() {
+    if (!startYear) return;
+    setError(undefined);
+    try {
+      await publishSchedule(startYear, semester);
+      toast.success(t('schedule.published'));
+      setVersion(value => value + 1);
+    } catch (reason) {
+      setError(reason);
+    }
+  }
+
   const changeSemester = (next: Semester) => {
     setChosen(next);
     setRun(undefined);
@@ -123,7 +140,8 @@ export function StaffSchedulePage() {
   if (years.loading || years.error !== undefined) return <div className="role-page"><DataLoadState error={years.error} retry={years.retry} /></div>;
 
   const problems = check.data ?? [];
-  const draft = schedule.data;
+  const draft = schedule.data?.schedule;
+  const replacing = schedule.data?.replacing ?? false;
   const elapsed = run ? Math.max(0, Math.round((now - new Date(run.startedAt).getTime()) / 1000)) : 0;
   const errorText = (reason: unknown) => isBackendError(reason) ? t(`errors.${reason.code}`, reason.params ?? {}) : t('common.unexpectedError');
 
@@ -161,10 +179,15 @@ export function StaffSchedulePage() {
                   <Spinner size={18} /> {t('schedule.running', { elapsed, seconds: run.seconds })}
                 </p>
               ) : (
-                <Button icon={draft ? RefreshCw : Sparkles} loading={busy} disabled={problems.length > 0 || check.loading}
-                  variant={draft?.status === 'DRAFT' ? 'secondary' : 'primary'} onClick={() => void generate()}>
-                  {t(draft ? 'schedule.generateAgain' : 'schedule.generate')}
-                </Button>
+                <>
+                  <Button icon={draft ? RefreshCw : Sparkles} loading={busy} disabled={problems.length > 0 || check.loading}
+                    variant={draft?.status === 'DRAFT' ? 'secondary' : 'primary'} onClick={() => void generate()}>
+                    {t(draft ? 'schedule.generateAgain' : 'schedule.generate')}
+                  </Button>
+                  {draft?.status === 'DRAFT' && (
+                    <Button icon={Send} disabled={busy} onClick={() => setPublishing(true)}>{t('schedule.publish')}</Button>
+                  )}
+                </>
               )}
             </div>
             {run?.status === 'FAILED' && (
@@ -185,6 +208,10 @@ export function StaffSchedulePage() {
           ) : (
             <Draft schedule={draft} view={view} setView={setView} shown={shown} setShown={setShown} />
           )}
+
+          <ConfirmDialog open={publishing} onClose={() => setPublishing(false)} icon={Send}
+            title={t('schedule.publishTitle')} confirmLabel={t('schedule.publish')}
+            description={t(replacing ? 'schedule.publishReplaceBody' : 'schedule.publishBody')} onConfirm={publish} />
         </>
       )}
     </div>
