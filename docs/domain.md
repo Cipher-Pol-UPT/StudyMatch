@@ -39,9 +39,11 @@ Everyone sees the public part: name, banner, photo, about me, skills, interests,
 
 The student themselves, Staff, and the teachers of any edition the student is enrolled in also see the private part: institutional email, degree, curricular year, personality profile, attendance, and whether the student has any academic history yet.
 
-On the frontend a student opens a classmate's profile at `/classmates/{number}`, from the head of a DM with them: the public part, with a Message button to that DM. Their own number opens My profile instead. Teachers in Chats have no profile, so their name isn't a link (#286). Opening it from a subject's students is #299.
+On the frontend a student opens a classmate's profile at `/classmates/{number}`, from the head of a DM with them: the public part, with a Message button to that DM. Their own number opens My profile instead. Teachers in Chats have no profile, so their name isn't a link (#286). It also opens from a subject's students (#299).
 
 A student lists the students of an edition they're enrolled in with `GET /subject-editions/{id}/classmates`, any edition they have an enrolment in, finished or not. Each row has only the public part: number, name and class, with the photo from `/students/{number}/pfp`. They're in the list themselves so the page can link their own row to My profile. Accounts blocked by an admin aren't listed. Blocking someone's DMs doesn't hide them here, it only affects chat. A student who isn't enrolled gets `NOT_FOUND`, the same as for an edition that doesn't exist, so the call doesn't reveal which editions exist (#298).
+
+In the app the list is on the subject's page from My subjects (#299): each student's picture, name and class, nothing more. A row opens their profile at `/classmates/{number}`, whose Back returns to the subject, and your own row (marked You) opens My profile. While it loads it shows a skeleton; when you're the only student, a message says there's nobody else yet. `NOT_FOUND` shows a banner back to My subjects.
 
 In the app a student's Subjects lists `GET /students/me/subjects` grouped by academic year, newest first, past years included (#425). Each card has the code, name, ECTS, class, status and the final grade, or that there's none yet while in progress. A card opens `/subjects/{subjectEditionId}`, found in the same list since there's no call for one edition; one that isn't in it shows a banner back to the list.
 
@@ -71,6 +73,8 @@ When there's no data, there's no number. A category the student hasn't finished 
 
 Students see only their own grades (#424). There's no publish step, so a grade shows as soon as the teacher saves it. `GET /students/me/grades` has every edition they're or were in, newest year first like My subjects. Each one has its assignments in date order with the type, date, weight and the student's grade (null until it's graded), the final grade and status, and `weightsComplete` like the teacher's sheet. It takes three queries however many subjects there are: the enrolments, all their assignments and all the student's grades. `GET /students/me/subjects/{editionId}/grades` is one of those entries, and an edition they were never in is `NOT_FOUND`. `GET /students/me/record` has the average grade and the category levels, from the same calculation Staff see on the record, and the history: every final grade with its year and status. The student is told about each new grade and each change, and about the final grade when a grade sets it or changes it. Taking a final grade away tells nobody.
 
+A student's Grades, in the side menu, lists `GET /students/me/grades` in one page (#427): a collapsible section per subject, newest year first, with its code, year, status and final grade in the header and its assignments and grades inside, the same table as a subject's Grades tab. The subjects in progress start open. It filters by academic year and status, kept in the address as `?year=` and `?status=`.
+
 ## Cold start
 
 A first-year student has no grades and no attendance yet, so the personality test is what we know about them from day one. That's why it's mandatory before anything else (GR1).
@@ -82,6 +86,8 @@ Generating groups (#57) will use the best evidence each student has, in this ord
 3. if there are none either, the personality profile only
 
 So the personality test carries the whole decision for a new student. It counts less as their grades and attendance build up, because those take its place. On the profile, `hasAcademicHistory` turns true with the student's first enrolment, while the category levels and the average stay empty until a subject is finished. The full matching strategy is in [group-matching.md](group-matching.md).
+
+A student's own Student information, in the account menu (#428), shows their degree, curricular year and attendance from their profile, and from `GET /students/me/record` their average grade, one bar per category level (out of 20) and their academic history: every finished subject with its year, credits, status and final grade. Before the first final grade the average and the levels are empty and say why.
 
 ## Attendance
 
@@ -128,6 +134,8 @@ A teacher marks the slots of the week when they can't teach (#342). A slot is 30
 The page saves the whole grid at once. The new slots replace the old ones, an empty list clears them, and the same slot sent twice is stored once. Every slot is checked before the old ones are deleted, so one bad slot leaves them as they were. With no academic year registered there's nothing to save them in (`NO_CURRENT_ACADEMIC_YEAR`). Saving locks the teacher, so two tabs saving at once go one after the other and the second one wins, instead of both inserting and hitting the unique constraint.
 
 New slots are used the next time the schedule is generated (#344, #345). The issue also wants a teacher who marks a slot where they already teach a published class to be told which class it is, and Staff to be asked to move it. There are no published schedules yet, so that check belongs to Move a Class (#349). The demo data marks Monday 8:00 to 10:00 for Tiago and Wednesday 18:00 to 20:00 for Marta. Rui has nothing marked.
+
+In the app it's Availability in the teacher's side menu (#343): the week grid, Monday to Friday by the 24 half hours, where clicking a slot marks or unmarks it. Save and Cancel show only while something changed, and saving sends the whole grid. It works without a mouse: the grid is one Tab stop, the arrows, Home and End move inside it, and Space or Enter marks the slot. Each slot is read out with its day and time. Errors like `NO_CURRENT_ACADEMIC_YEAR` show in a banner and keep the marks. Showing which class a slot already has, and the confirmation that Staff will be asked to move it, wait for published schedules (#349).
 
 ## Weekly plan
 

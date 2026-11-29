@@ -32,7 +32,8 @@
       "tutorApplications": "Tutor applications",
       "rooms": "Rooms",
       "help": "Help",
-      "helpdesk": "Helpdesk"
+      "helpdesk": "Helpdesk",
+      "availability": "Availability"
     },
     "descriptions": {
       "createAccount": "Create staff and teacher accounts.",
@@ -57,7 +58,8 @@
       "tutorApplications": "Review and decide tutor applications for your subjects.",
       "rooms": "Register rooms and place them on their floor.",
       "help": "Ask the helpdesk and follow the answers.",
-      "helpdesk": "Answer the tickets in your queue."
+      "helpdesk": "Answer the tickets in your queue.",
+      "availability": "Mark the half hours of the week when you can't teach."
     }
   },
   "directory": {
@@ -558,7 +560,8 @@
       "chats": "Message your classmates and teachers.",
       "subjects": "Explore your enrolled classes and dive into each subject.",
       "groups": "Check your matches and meet your study group.",
-      "assignments": "See what is due and keep track of your deliveries."
+      "assignments": "See what is due and keep track of your deliveries.",
+      "grades": "Every grade you have, by subject."
     },
     "nextAchievement": "Next achievement",
     "seeAchievements": "See achievements",
@@ -981,7 +984,8 @@
     "logout": "Log out",
     "accountMenu": "Account menu",
     "comingSoon": "Coming soon",
-    "help": "Help"
+    "help": "Help",
+    "grades": "Grades"
   },
   "passwordRules": {
     "length": "At least 8 characters",
@@ -1120,6 +1124,29 @@
     "changeTitle": "Change {{name}}'s grade?",
     "changeBody": "{{assignment}} · from {{from}} to {{to}}. The final grade is recalculated.",
     "change": "Change grade"
+  },
+  "myGrades": {
+    "assignment": "Assignment",
+    "type": "Type",
+    "date": "Date",
+    "weight": "Weight",
+    "grade": "Grade",
+    "notGraded": "Not graded yet",
+    "ofSubject": "Grades in {{subject}}",
+    "noAssignments": "No assignments yet",
+    "noAssignmentsBody": "Your teachers haven't added any assignments to this subject.",
+    "weightsIncomplete": "No final grade yet: the assignments' weights don't add up to 100% yet.",
+    "notAllGraded": "The final grade shows once every assignment is graded."
+  },
+  "allGrades": {
+    "title": "Grades",
+    "intro": "Every grade you have, by subject, newest year first. The subjects in progress start open.",
+    "status": "Status",
+    "all": "All",
+    "none": "No grades yet",
+    "noneBody": "Once you're enrolled in a subject, its assignments and grades show here.",
+    "noMatches": "No subjects match these filters",
+    "noMatchesBody": "Try another year or status."
   },
   "attendance": {
     "intro": "Choose the lesson, then mark who missed it.",
@@ -1665,6 +1692,21 @@
     "gone": "This link doesn't work",
     "goneBody": "Each email we send has a new link and the older ones stop working. Use the one in our latest email, or contact support again."
   },
+  "availability": {
+    "title": "Availability",
+    "intro": "Mark the half hours of the week when you can't teach. They repeat every week this academic year and count the next time the schedule is generated.",
+    "grid": "Your week, Monday to Friday, 8:00 to 20:00",
+    "time": "Time",
+    "slot": "{{day}}, {{start}} to {{end}}",
+    "available": "Available",
+    "unavailable": "Can't teach",
+    "allWeek": "Available all week",
+    "hour": "1 hour a week marked as unavailable",
+    "hours": "{{hours}} hours a week marked as unavailable",
+    "save": "Save availability",
+    "saved": "Availability saved.",
+    "hint": "Click a half hour to mark it, or use the arrow keys and Space."
+  },
   "mySubjects": {
     "title": "My subjects",
     "intro": "The subjects you're enrolled in and the ones you took before, newest year first.",
@@ -1673,7 +1715,13 @@
     "meta": "{{ects}} ECTS · class {{classSection}}",
     "noFinalGrade": "No final grade yet",
     "notFound": "This subject isn't one you're enrolled in.",
-    "backToList": "Back to My subjects"
+    "backToList": "Back to My subjects",
+    "classmates": "Students",
+    "classmatesCount_one": "{{count}} other student",
+    "classmatesCount_other": "{{count}} other students",
+    "classOf": "Class {{classSection}}",
+    "alone": "Nobody else yet",
+    "aloneBody": "You're the only student in this subject so far."
   },
   "help": {
     "title": "Help",
@@ -1744,5 +1792,18 @@
     "resolvedNote": "This ticket is resolved. Answering it puts it back In progress.",
     "guestNote": "This person isn't logged in. Your reply goes to {{email}} with a link to the ticket.",
     "replyPlaceholder": "Write back to the person who asked"
+  },
+  "studentInformation": {
+    "title": "Student information",
+    "intro": "Your degree, your average and how you're doing in each category, with every subject you've taken.",
+    "course": "Your degree",
+    "yearOf": "Year {{year}}",
+    "averageNote": "Weighted by credits, over the subjects with a final grade.",
+    "noAverage": "No average yet. It shows once you have your first final grade.",
+    "noLevels": "No levels yet. Each category's level comes from the final grades of its subjects, so they show once you have your first one.",
+    "status": "Status",
+    "history": "Academic history",
+    "historyNote": "Every subject you've finished, passed or failed, with its final grade.",
+    "noHistory": "No finished subjects yet."
   }
 }

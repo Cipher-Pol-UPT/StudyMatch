@@ -1,0 +1,7 @@
+/* All my grades (#427) */
+.my-grades__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.my-grades__filters .sm-field { min-width: 220px; }
+.my-grades__subject { display: grid; gap: 4px; text-align: left; }
+.my-grades__result { display: inline-flex; align-items: center; gap: 10px; }
+.my-grades__result strong { font-weight: 500; }
+.my-grades__subjects .sm-accordion__panel { padding-bottom: 16px; }
