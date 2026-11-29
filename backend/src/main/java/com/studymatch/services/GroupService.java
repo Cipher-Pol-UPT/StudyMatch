@@ -548,6 +548,29 @@ public class GroupService {
         .toList();
   }
 
+  // evaluation sessions by group (#353): the members of these published groups, drafts can still change
+  @Transactional(readOnly = true)
+  public Set<Student> membersOf(Assignment assignment, Collection<Long> groupIds) {
+    if (groupIds.isEmpty()) {
+      return Set.of();
+    }
+    if (assignment.getGroupingRule() == null) {
+      throw new StudyMatchException(ErrorCode.ASSIGNMENT_NOT_GROUP_WORK);
+    }
+    Map<Long, Group> published = groupRepository
+        .findWithMembersByAssignmentAndStatusOrderByNumber(assignment, GroupStatus.PUBLISHED).stream()
+        .collect(Collectors.toMap(Group::getId, group -> group));
+    Set<Student> members = new HashSet<>();
+    for (Long id : groupIds) {
+      Group group = published.get(id);
+      if (group == null) {
+        throw new StudyMatchException(ErrorCode.NOT_FOUND);
+      }
+      members.addAll(group.getMembers());
+    }
+    return members;
+  }
+
   // analytics: drafts can still change, so only the published groups are measured
   public List<Group> listPublishedGroups(AcademicYear academicYear) {
     return groupRepository.findByAssignment_SubjectEdition_AcademicYearAndStatus(academicYear, GroupStatus.PUBLISHED);

@@ -560,7 +560,8 @@
       "chats": "Message your classmates and teachers.",
       "subjects": "Explore your enrolled classes and dive into each subject.",
       "groups": "Check your matches and meet your study group.",
-      "assignments": "See what is due and keep track of your deliveries."
+      "assignments": "See what is due and keep track of your deliveries.",
+      "grades": "Every grade you have, by subject."
     },
     "nextAchievement": "Next achievement",
     "seeAchievements": "See achievements",
@@ -745,7 +746,15 @@
     "NOT_ENOUGH_ROOM_SLOTS": "The {{roomType}} rooms are needed for {{neededMinutes}} minutes a week but only have {{freeMinutes}}.",
     "NO_SCHEDULE_IN_TIME": "No timetable was found within the time limit.",
     "SCHEDULE_GENERATION_FAILED": "Something went wrong while generating the timetable.",
-    "NO_DRAFT_SCHEDULE": "There's no draft timetable to publish. Generate one first."
+    "NO_DRAFT_SCHEDULE": "There's no draft timetable to publish. Generate one first.",
+    "SESSION_ENDS_BEFORE_START": "The session must end after it starts.",
+    "SESSION_IN_PAST": "The session cannot start in the past.",
+    "SESSION_ALREADY_STARTED": "This session has already started and can't be changed.",
+    "SESSION_WITHOUT_STUDENTS": "Pick at least one student for the session.",
+    "ROOM_INACTIVE": "Room {{room}} is inactive.",
+    "ROOM_TAKEN": "Room {{room}} already has a lesson or another session at that time.",
+    "ROOM_TOO_SMALL": "The rooms hold {{capacity}} students, but the session has {{students}}.",
+    "STUDENT_IN_TWO_SESSIONS": "Student {{number}} already has a session for this assignment or another evaluation at that time."
   },
   "validation": {
     "NOT_BLANK": "This field is required.",
@@ -974,7 +983,8 @@
     "logout": "Log out",
     "accountMenu": "Account menu",
     "comingSoon": "Coming soon",
-    "help": "Help"
+    "help": "Help",
+    "grades": "Grades"
   },
   "passwordRules": {
     "length": "At least 8 characters",
@@ -1113,6 +1123,29 @@
     "changeTitle": "Change {{name}}'s grade?",
     "changeBody": "{{assignment}} · from {{from}} to {{to}}. The final grade is recalculated.",
     "change": "Change grade"
+  },
+  "myGrades": {
+    "assignment": "Assignment",
+    "type": "Type",
+    "date": "Date",
+    "weight": "Weight",
+    "grade": "Grade",
+    "notGraded": "Not graded yet",
+    "ofSubject": "Grades in {{subject}}",
+    "noAssignments": "No assignments yet",
+    "noAssignmentsBody": "Your teachers haven't added any assignments to this subject.",
+    "weightsIncomplete": "No final grade yet: the assignments' weights don't add up to 100% yet.",
+    "notAllGraded": "The final grade shows once every assignment is graded."
+  },
+  "allGrades": {
+    "title": "Grades",
+    "intro": "Every grade you have, by subject, newest year first. The subjects in progress start open.",
+    "status": "Status",
+    "all": "All",
+    "none": "No grades yet",
+    "noneBody": "Once you're enrolled in a subject, its assignments and grades show here.",
+    "noMatches": "No subjects match these filters",
+    "noMatchesBody": "Try another year or status."
   },
   "attendance": {
     "intro": "Choose the lesson, then mark who missed it.",
@@ -1566,6 +1599,18 @@
       "SCHEDULE_PUBLISHED": {
         "title": "Your timetable is out",
         "body": "The timetable for semester {{semester}} of {{year}} is out. Check your classes' times and rooms."
+      },
+      "EVALUATION_SESSION_SCHEDULED": {
+        "title": "{{assignment}} is scheduled",
+        "body": "Your {{assignment}} session in {{subject}} is on {{startsAt}} until {{endsAt}}, in room {{room}}."
+      },
+      "EVALUATION_SESSION_CHANGED": {
+        "title": "{{assignment}} changed",
+        "body": "Your {{assignment}} session in {{subject}} is now on {{startsAt}} until {{endsAt}}, in room {{room}}."
+      },
+      "EVALUATION_SESSION_CANCELLED": {
+        "title": "{{assignment}} session cancelled",
+        "body": "Your {{assignment}} session in {{subject}} on {{startsAt}} was cancelled. You'll be told when you have a new one."
       }
     }
   },
@@ -1746,5 +1791,18 @@
     "resolvedNote": "This ticket is resolved. Answering it puts it back In progress.",
     "guestNote": "This person isn't logged in. Your reply goes to {{email}} with a link to the ticket.",
     "replyPlaceholder": "Write back to the person who asked"
+  },
+  "studentInformation": {
+    "title": "Student information",
+    "intro": "Your degree, your average and how you're doing in each category, with every subject you've taken.",
+    "course": "Your degree",
+    "yearOf": "Year {{year}}",
+    "averageNote": "Weighted by credits, over the subjects with a final grade.",
+    "noAverage": "No average yet. It shows once you have your first final grade.",
+    "noLevels": "No levels yet. Each category's level comes from the final grades of its subjects, so they show once you have your first one.",
+    "status": "Status",
+    "history": "Academic history",
+    "historyNote": "Every subject you've finished, passed or failed, with its final grade.",
+    "noHistory": "No finished subjects yet."
   }
 }

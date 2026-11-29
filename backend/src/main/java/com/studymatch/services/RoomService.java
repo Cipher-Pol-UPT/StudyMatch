@@ -129,6 +129,17 @@ public class RoomService {
         .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
   }
 
+  // evaluation sessions (#353): the rooms in the order given, locked in id order so two bookings can't deadlock
+  @Transactional
+  public List<Room> bookRooms(List<Long> ids) {
+    ids.stream().distinct().sorted().forEach(id -> roomRepository.lock(Room.bookingKey(id)));
+    List<Room> rooms = ids.stream().distinct().map(this::getRoom).toList();
+    rooms.stream().filter(room -> !room.isActive()).findFirst().ifPresent(room -> {
+      throw new StudyMatchException(ErrorCode.ROOM_INACTIVE, Map.of("room", room.getCode()));
+    });
+    return rooms;
+  }
+
   // the active rooms on the floor, read once nobody else can be saving there
   private List<Room> lockFloor(String building, int floor) {
     roomRepository.lock(Room.floorKey(building, floor));

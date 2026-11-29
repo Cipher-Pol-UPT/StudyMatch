@@ -73,6 +73,8 @@ When there's no data, there's no number. A category the student hasn't finished 
 
 Students see only their own grades (#424). There's no publish step, so a grade shows as soon as the teacher saves it. `GET /students/me/grades` has every edition they're or were in, newest year first like My subjects. Each one has its assignments in date order with the type, date, weight and the student's grade (null until it's graded), the final grade and status, and `weightsComplete` like the teacher's sheet. It takes three queries however many subjects there are: the enrolments, all their assignments and all the student's grades. `GET /students/me/subjects/{editionId}/grades` is one of those entries, and an edition they were never in is `NOT_FOUND`. `GET /students/me/record` has the average grade and the category levels, from the same calculation Staff see on the record, and the history: every final grade with its year and status. The student is told about each new grade and each change, and about the final grade when a grade sets it or changes it. Taking a final grade away tells nobody.
 
+A student's Grades, in the side menu, lists `GET /students/me/grades` in one page (#427): a collapsible section per subject, newest year first, with its code, year, status and final grade in the header and its assignments and grades inside, the same table as a subject's Grades tab. The subjects in progress start open. It filters by academic year and status, kept in the address as `?year=` and `?status=`.
+
 ## Cold start
 
 A first-year student has no grades and no attendance yet, so the personality test is what we know about them from day one. That's why it's mandatory before anything else (GR1).
@@ -84,6 +86,8 @@ Generating groups (#57) will use the best evidence each student has, in this ord
 3. if there are none either, the personality profile only
 
 So the personality test carries the whole decision for a new student. It counts less as their grades and attendance build up, because those take its place. On the profile, `hasAcademicHistory` turns true with the student's first enrolment, while the category levels and the average stay empty until a subject is finished. The full matching strategy is in [group-matching.md](group-matching.md).
+
+A student's own Student information, in the account menu (#428), shows their degree, curricular year and attendance from their profile, and from `GET /students/me/record` their average grade, one bar per category level (out of 20) and their academic history: every finished subject with its year, credits, status and final grade. Before the first final grade the average and the levels are empty and say why.
 
 ## Attendance
 
@@ -160,6 +164,18 @@ The solver runs in the background, and generating answers straight away with the
 A run that finds a timetable saves it as the semester's draft, in place of the old draft. A semester has at most one draft and one published timetable (GR13), and the published one stays as it is until the draft is published (#347). The draft comes with its penalty and every session's class, teacher, student sets, room, day and times, so the page can show it by student set, teacher or room.
 
 Publishing (#347) asks for confirmation on the page, and cancelling keeps the draft. The draft becomes the published timetable and the old one is deleted. Then the semester's lessons are made from it: one per session, on its weekday of every week from the first day of the semester to the last, with its start, end and room, skipping the days without classes. Only lessons that haven't started yet change. Publishing again deletes the upcoming lessons and makes them again from the new timetable, while past lessons and the ones Staff made by hand for attendance (#38) stay, with no room. Only the current year publishes (`ACADEMIC_YEAR_NOT_CURRENT`), and a semester without a draft gives `NO_DRAFT_SCHEDULE`. The first publish tells every teacher and student of the semester's classes (`SCHEDULE_PUBLISHED`). After that only the classes whose sessions moved, changed room, or were added or dropped get told. The year row is locked while publishing, so two publishes at once, or a publish and new semester dates, wait for each other.
+
+## Evaluation sessions
+
+A teacher of the edition schedules the sessions of an assignment (#353): an exam, a practical exam or a project's presentations. A session is a day, a start, an end and one room, with its students. A class that doesn't fit in one room is a session per room at the same time. The teacher picks the students by class, by published group (only on group work, otherwise `ASSIGNMENT_NOT_GROUP_WORK`) or one by one, and all of them together count each student once. They're split across the rooms in the order the rooms were given, in student number order, filling each room up to its capacity, and a room nobody is left for gets no session. A project without presentations has no sessions.
+
+GR14 says every student enrolled in the edition is in exactly one session of each assignment that has sessions. A room holds one thing at a time, so a room with another session or a lesson of the published timetable at that time is `ROOM_TAKEN`. Lessons made for attendance have no room and never clash. A student can't be in two evaluations at the same time, in any subject, or in two sessions of the same assignment (`STUDENT_IN_TWO_SESSIONS`). The rooms have to fit the students (`ROOM_TOO_SMALL`), and an inactive room can't be booked (`ROOM_INACTIVE`, GR12). A session that ends at 11:00 and another starting at 11:00 in the same room don't clash. A session can't start in the past or end before it starts, and one that already started can't be changed, deleted or have someone moved out (`SESSION_ALREADY_STARTED`).
+
+A session that overlaps a student's lesson is only a warning, because exams often replace a lesson. The page asks for it before saving with the same body, and the answer lists each student and lesson it overlaps. The teacher saves anyway or changes the session. The list of sessions also has the students without one, until everyone has one.
+
+The teacher can change a session's time, room and students, move one student to another session of the assignment (which also gives a session to a student who had none), or delete a session. A session left empty by a move is deleted. Each save checks GR14 again. Saving locks the assignment and every room it books, in id order, so two teachers booking one room at once wait for each other. Two teachers of different subjects putting the same student in sessions at the same moment aren't locked against each other.
+
+Students are told with `EVALUATION_SESSION_SCHEDULED` when they get a session, `EVALUATION_SESSION_CHANGED` when theirs moves to another time or room or they're moved to another one, and `EVALUATION_SESSION_CANCELLED` when they're taken out or it's deleted. Changing only who's in a session doesn't tell the students who stay.
 
 ## Tutors and StudyRooms
 
@@ -240,6 +256,9 @@ Notifications are in-app only. Each one is a `NotificationType` with its params,
 | `GRADE_CHANGED` | the student, when the teacher changes that grade (the same value again tells nobody) | `assignment`, `subject` | the subject's grades |
 | `FINAL_GRADE_SET` | the student, when a grade sets the final grade or changes it | `subject`, `finalGrade` | the subject's grades |
 | `SCHEDULE_PUBLISHED` | the teachers and students of the classes that changed (every class on the first publish) | `startYear`, `semester` | nothing |
+| `EVALUATION_SESSION_SCHEDULED` | the students who get a session, a new one or a change that adds them | `assignment`, `subject`, `startsAt`, `endsAt`, `room` | the subject |
+| `EVALUATION_SESSION_CHANGED` | the students who stay when a session's time or room changes, and a student moved to another session | `assignment`, `subject`, `startsAt`, `endsAt`, `room` (the new ones) | the subject |
+| `EVALUATION_SESSION_CANCELLED` | the students taken out of a session, or all of them when it's deleted | `assignment`, `subject`, `startsAt`, `endsAt`, `room` | the subject |
 
 A group notification opens the assignment, not the group: publishing again or an edit can delete the group, and the assignment stays. Importing groups only makes drafts, so its students are told when the drafts are published. A user only sees their own: someone else's notification is `NOT_FOUND`, the same as one that doesn't exist. A Student without this year's personality test can't see them yet (GR1).
 

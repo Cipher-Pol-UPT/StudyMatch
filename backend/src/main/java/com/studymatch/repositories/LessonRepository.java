@@ -10,9 +10,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
+import com.studymatch.dtos.LessonOverlapDTO;
 import com.studymatch.models.AcademicYear;
 import com.studymatch.models.ClassSection;
 import com.studymatch.models.Lesson;
+import com.studymatch.models.Room;
 
 public interface LessonRepository extends JpaRepository<Lesson, Long> {
 
@@ -33,5 +35,18 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
       + " and l.classSection in (select c from ClassSection c where c.subjectEdition.academicYear = :year)"
       + " and not exists (select a from Absence a where a.lesson = l)")
   int deleteOfYearBetween(AcademicYear year, LocalDateTime from, LocalDateTime to);
+
+  // only published lessons have an end and a room, the ones made for attendance never clash
+  boolean existsByRoomAndStartsAtLessThanAndEndsAtGreaterThan(Room room, LocalDateTime endsAt,
+      LocalDateTime startsAt);
+
+  // the students' lessons between startsAt and endsAt, in any subject they're enrolled in
+  @Query("select new com.studymatch.dtos.LessonOverlapDTO(st.number, st.name, sub.name, cs.code, l.startsAt, l.endsAt)"
+      + " from Lesson l join l.classSection cs join cs.subjectEdition se join se.subject sub,"
+      + " Enrolment e join e.student st"
+      + " where e.classSection = cs and st.number in :numbers and l.endsAt is not null"
+      + " and l.startsAt < :endsAt and l.endsAt > :startsAt"
+      + " order by st.number, l.startsAt")
+  List<LessonOverlapDTO> findOverlaps(Collection<Long> numbers, LocalDateTime startsAt, LocalDateTime endsAt);
 
 }

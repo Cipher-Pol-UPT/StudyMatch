@@ -560,7 +560,8 @@
       "chats": "Envie mensagens aos seus colegas e professores.",
       "subjects": "Explore as suas unidades curriculares e aprofunde cada uma.",
       "groups": "Consulte os seus grupos e conheça a sua equipa.",
-      "assignments": "Veja o que está para entregar e acompanhe as suas entregas."
+      "assignments": "Veja o que está para entregar e acompanhe as suas entregas.",
+      "grades": "Todas as suas notas, por unidade curricular."
     },
     "nextAchievement": "Próxima conquista",
     "seeAchievements": "Ver conquistas",
@@ -745,7 +746,15 @@
     "NOT_ENOUGH_ROOM_SLOTS": "As salas do tipo {{roomType}} são precisas durante {{neededMinutes}} minutos por semana, mas só têm {{freeMinutes}}.",
     "NO_SCHEDULE_IN_TIME": "Não foi encontrado nenhum horário dentro do limite de tempo.",
     "SCHEDULE_GENERATION_FAILED": "Ocorreu um erro ao gerar o horário.",
-    "NO_DRAFT_SCHEDULE": "Não há um horário em rascunho para publicar. Gere um primeiro."
+    "NO_DRAFT_SCHEDULE": "Não há um horário em rascunho para publicar. Gere um primeiro.",
+    "SESSION_ENDS_BEFORE_START": "A sessão tem de acabar depois de começar.",
+    "SESSION_IN_PAST": "A sessão não pode começar no passado.",
+    "SESSION_ALREADY_STARTED": "Esta sessão já começou e não pode ser alterada.",
+    "SESSION_WITHOUT_STUDENTS": "Escolha pelo menos um estudante para a sessão.",
+    "ROOM_INACTIVE": "A sala {{room}} está desativada.",
+    "ROOM_TAKEN": "A sala {{room}} já tem uma aula ou outra sessão a essa hora.",
+    "ROOM_TOO_SMALL": "As salas levam {{capacity}} estudantes, mas a sessão tem {{students}}.",
+    "STUDENT_IN_TWO_SESSIONS": "O estudante {{number}} já tem uma sessão nesta avaliação ou outra avaliação a essa hora."
   },
   "validation": {
     "NOT_BLANK": "Este campo é obrigatório.",
@@ -974,7 +983,8 @@
     "logout": "Terminar sessão",
     "accountMenu": "Menu da conta",
     "comingSoon": "Brevemente",
-    "help": "Ajuda"
+    "help": "Ajuda",
+    "grades": "Notas"
   },
   "passwordRules": {
     "length": "Pelo menos 8 caracteres",
@@ -1113,6 +1123,29 @@
     "changeTitle": "Alterar a classificação de {{name}}?",
     "changeBody": "{{assignment}} · de {{from}} para {{to}}. A classificação final é recalculada.",
     "change": "Alterar classificação"
+  },
+  "myGrades": {
+    "assignment": "Avaliação",
+    "type": "Tipo",
+    "date": "Data",
+    "weight": "Peso",
+    "grade": "Nota",
+    "notGraded": "Ainda sem nota",
+    "ofSubject": "Notas em {{subject}}",
+    "noAssignments": "Ainda sem avaliações",
+    "noAssignmentsBody": "Os docentes ainda não adicionaram avaliações a esta unidade curricular.",
+    "weightsIncomplete": "Ainda sem nota final: os pesos das avaliações ainda não somam 100%.",
+    "notAllGraded": "A nota final aparece quando todas as avaliações tiverem nota."
+  },
+  "allGrades": {
+    "title": "Notas",
+    "intro": "Todas as suas notas, por unidade curricular, da mais recente para a mais antiga. As que estão a decorrer aparecem abertas.",
+    "status": "Estado",
+    "all": "Todas",
+    "none": "Ainda sem notas",
+    "noneBody": "Quando estiver inscrito numa unidade curricular, as avaliações e as notas aparecem aqui.",
+    "noMatches": "Nenhuma unidade curricular corresponde a estes filtros",
+    "noMatchesBody": "Experimente outro ano ou estado."
   },
   "attendance": {
     "intro": "Escolha a aula e depois marque quem faltou.",
@@ -1566,6 +1599,18 @@
       "SCHEDULE_PUBLISHED": {
         "title": "Saiu o seu horário",
         "body": "Saiu o horário do {{semester}}.º semestre de {{year}}. Confirme as horas e salas das suas aulas."
+      },
+      "EVALUATION_SESSION_SCHEDULED": {
+        "title": "{{assignment}} marcado",
+        "body": "A sua sessão de {{assignment}} em {{subject}} é {{startsAt}} até às {{endsAt}}, na sala {{room}}."
+      },
+      "EVALUATION_SESSION_CHANGED": {
+        "title": "{{assignment}} alterado",
+        "body": "A sua sessão de {{assignment}} em {{subject}} passou para {{startsAt}} até às {{endsAt}}, na sala {{room}}."
+      },
+      "EVALUATION_SESSION_CANCELLED": {
+        "title": "Sessão de {{assignment}} cancelada",
+        "body": "A sua sessão de {{assignment}} em {{subject}} de {{startsAt}} foi cancelada. Será avisado quando tiver uma nova."
       }
     }
   },
@@ -1746,5 +1791,18 @@
     "resolvedNote": "Este pedido está resolvido. Ao responder, volta a ficar Em curso.",
     "guestNote": "Esta pessoa não tem sessão iniciada. A sua resposta vai para {{email}} com uma ligação para o pedido.",
     "replyPlaceholder": "Responda a quem fez o pedido"
+  },
+  "studentInformation": {
+    "title": "Informação do estudante",
+    "intro": "O seu curso, a sua média e como está em cada categoria, com todas as unidades curriculares que frequentou.",
+    "course": "O seu curso",
+    "yearOf": "{{year}}.º ano",
+    "averageNote": "Ponderada pelos créditos, nas unidades curriculares com nota final.",
+    "noAverage": "Ainda sem média. Aparece quando tiver a primeira nota final.",
+    "noLevels": "Ainda sem níveis. O nível de cada categoria vem das notas finais das suas unidades curriculares, por isso aparecem quando tiver a primeira.",
+    "status": "Estado",
+    "history": "Histórico académico",
+    "historyNote": "Todas as unidades curriculares que terminou, aprovado ou não, com a nota final.",
+    "noHistory": "Ainda não terminou nenhuma unidade curricular."
   }
 }

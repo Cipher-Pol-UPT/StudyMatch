@@ -1,0 +1,10 @@
+/* one edition's grades (#426, #427) */
+.my-grades__card { overflow: hidden; }
+.my-grades__final { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 16px 24px; border-top: 1px solid var(--sm-border); }
+.my-grades__final strong { margin-left: auto; font-size: 18px; font-weight: 500; }
+.my-grades__final p { flex-basis: 100%; margin: 0; }
+/* on a phone the grade has to stay in view, so the type and date go */
+@media (max-width: 640px) {
+  .my-grades__card .sm-table :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; }
+  .my-grades__card .sm-table :is(th, td) { padding-left: 12px; padding-right: 12px; }
+}

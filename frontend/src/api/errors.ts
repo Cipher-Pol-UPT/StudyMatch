@@ -149,6 +149,14 @@ export const ERROR_CODES = [
   "NO_SCHEDULE_IN_TIME",
   "SCHEDULE_GENERATION_FAILED",
   "NO_DRAFT_SCHEDULE",
+  "SESSION_ENDS_BEFORE_START",
+  "SESSION_IN_PAST",
+  "SESSION_ALREADY_STARTED",
+  "SESSION_WITHOUT_STUDENTS",
+  "ROOM_INACTIVE",
+  "ROOM_TAKEN",
+  "ROOM_TOO_SMALL",
+  "STUDENT_IN_TWO_SESSIONS",
 ] as const;
 export type ErrorCode = typeof ERROR_CODES[number];
 export type ErrorParams = Record<string, unknown>;
