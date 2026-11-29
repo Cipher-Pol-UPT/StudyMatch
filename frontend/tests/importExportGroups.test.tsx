@@ -32,8 +32,8 @@ const preview: GroupImportData = {
 const reply = (body: unknown, status = 200) => new Response(status === 204 ? null : JSON.stringify(body), { status });
 const GROUPS = '/api/subject-editions/7/assignments/1/groups';
 
-// the page asks for the assignment and its saved groups; importing posts the file and reads the assignment's rule
-function backend(saved: AssignmentGroupsData, imported: () => Response = () => reply(preview, 201)) {
+// the page asks for the assignment and its saved groups; importing reads the assignment's rule and posts the file
+function backend(saved: AssignmentGroupsData, imported: () => Response = () => reply(preview, 201), rule: () => Response = () => reply(assignment)) {
   const calls: string[] = [];
   vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (input, init) => {
     const url = new URL(String(input), 'https://test.invalid');
@@ -44,7 +44,7 @@ function backend(saved: AssignmentGroupsData, imported: () => Response = () => r
     if (path === '/api/chats/unread-count') return reply(0);
     calls.push(`${method} ${path}${url.search}`);
     if (method === 'GET' && path === GROUPS) return reply(saved);
-    if (method === 'GET' && path === '/api/subject-editions/7/assignments/1') return reply(assignment);
+    if (method === 'GET' && path === '/api/subject-editions/7/assignments/1') return rule();
     if (method === 'POST' && path === `${GROUPS}/import`) return imported();
     if (method === 'POST' && path === `${GROUPS}/publish`) return reply(null, 204);
     if (method === 'DELETE' && path === `${GROUPS}/draft`) return reply(null, 204);
@@ -90,7 +90,7 @@ describe('import groups (teacher)', () => {
     expect(await screen.findByText('Groups published. Students can see them now.')).toBeTruthy();
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getAllByText('Published')).toHaveLength(2);
-    expect(calls).toEqual([`GET ${GROUPS}`, `POST ${GROUPS}/import`, 'GET /api/subject-editions/7/assignments/1', `POST ${GROUPS}/publish`]);
+    expect(calls).toEqual([`GET ${GROUPS}`, 'GET /api/subject-editions/7/assignments/1', `POST ${GROUPS}/import`, `POST ${GROUPS}/publish`]);
   });
 
   it('warns before replacing published groups, and cancelling keeps them', async () => {
@@ -142,6 +142,17 @@ describe('import groups (teacher)', () => {
     expect(await screen.findByText('2 rows skipped')).toBeTruthy();
     const table = screen.getByRole('table', { name: 'Skipped rows' });
     expect(within(table).getAllByRole('row').slice(1).map(row => row.textContent)).toEqual(['460001Not enrolled in this subject', '750009Blocked']);
+  });
+
+  it('doesn\'t import anything when the assignment can\'t be read', async () => {
+    const calls = backend({ draft: [], published }, undefined, () => reply({ code: 'NOT_FOUND' }, 404));
+    open();
+    const dialog = await importFile();
+
+    expect(await within(dialog).findByText(i18n.t('errors.NOT_FOUND'))).toBeTruthy();
+    expect(screen.queryByText('Check the imported groups')).toBeNull();
+    expect(dialog.querySelector('input[type="file"]')).toBeTruthy();
+    expect(calls.some(call => call.startsWith(`POST ${GROUPS}/import`))).toBe(false);
   });
 
   it('shows a file problem in the dialog', async () => {
