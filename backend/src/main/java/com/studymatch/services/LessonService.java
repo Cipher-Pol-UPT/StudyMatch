@@ -7,7 +7,10 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.studymatch.dtos.CalendarEventDTO;
+import com.studymatch.dtos.CalendarQueryDTO;
 import com.studymatch.dtos.LessonOverlapDTO;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
@@ -24,6 +27,17 @@ public class LessonService {
 
   public LessonService(LessonRepository lessonRepository) {
     this.lessonRepository = lessonRepository;
+  }
+
+  // the calendar: the classes' lessons in the period, the ones Staff made by hand too (no end or room)
+  @Transactional(readOnly = true)
+  public List<CalendarEventDTO> calendarOf(Collection<ClassSection> classSections, CalendarQueryDTO query) {
+    if (classSections.isEmpty()) {
+      return List.of();
+    }
+    return lessonRepository.findOfSectionsBetween(classSections, query.start(), query.end()).stream()
+        .map(CalendarEventDTO::from)
+        .toList();
   }
 
   // a published schedule stores lessons ahead (#347), only the ones that started count for attendance

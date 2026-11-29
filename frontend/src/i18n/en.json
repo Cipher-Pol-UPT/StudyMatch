@@ -754,7 +754,8 @@
     "ROOM_INACTIVE": "Room {{room}} is inactive.",
     "ROOM_TAKEN": "Room {{room}} already has a lesson or another session at that time.",
     "ROOM_TOO_SMALL": "The rooms hold {{capacity}} students, but the session has {{students}}.",
-    "STUDENT_IN_TWO_SESSIONS": "Student {{number}} already has a session for this assignment or another evaluation at that time."
+    "STUDENT_IN_TWO_SESSIONS": "Student {{number}} already has a session for this assignment or another evaluation at that time.",
+    "CALENDAR_PERIOD_INVALID": "Pick a period of up to {{max}} days, ending on or after the day it starts."
   },
   "validation": {
     "NOT_BLANK": "This field is required.",

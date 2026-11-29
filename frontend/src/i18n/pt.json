@@ -754,7 +754,8 @@
     "ROOM_INACTIVE": "A sala {{room}} está desativada.",
     "ROOM_TAKEN": "A sala {{room}} já tem uma aula ou outra sessão a essa hora.",
     "ROOM_TOO_SMALL": "As salas levam {{capacity}} estudantes, mas a sessão tem {{students}}.",
-    "STUDENT_IN_TWO_SESSIONS": "O estudante {{number}} já tem uma sessão nesta avaliação ou outra avaliação a essa hora."
+    "STUDENT_IN_TWO_SESSIONS": "O estudante {{number}} já tem uma sessão nesta avaliação ou outra avaliação a essa hora.",
+    "CALENDAR_PERIOD_INVALID": "Escolha um período de até {{max}} dias, que não termine antes de começar."
   },
   "validation": {
     "NOT_BLANK": "Este campo é obrigatório.",
