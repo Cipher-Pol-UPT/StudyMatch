@@ -65,6 +65,22 @@ class ICalendarWriterTest {
   }
 
   @Test
+  @DisplayName("A lesson Staff made by hand has no end, so it goes out with only its start")
+  void lessonWithoutEnd() {
+    // Arrange
+    LocalDateTime start = LocalDateTime.of(2026, 12, 1, 9, 0);
+    CalendarEventDTO lesson = new CalendarEventDTO(CalendarEventType.LESSON, 8L, "Databases", 3L, "DB", "Databases",
+        false, start.toLocalDate(), start, null, "T1", null);
+
+    // Act
+    String ics = ICalendarWriter.write(List.of(lesson), NOW);
+
+    // Assert
+    assertTrue(ics.contains("\r\nDTSTART:20261201T090000Z\r\nSUMMARY:Databases\r\n"));
+    assertFalse(ics.contains("DTEND"));
+  }
+
+  @Test
   @DisplayName("An assignment is an all-day event that ends the day after, not included")
   void assignmentIsAllDay() {
     // Arrange

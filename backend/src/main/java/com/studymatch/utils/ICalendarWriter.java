@@ -50,7 +50,10 @@ public final class ICalendarWriter {
       line(out, "DTEND;VALUE=DATE:" + DATE.format(event.date().plusDays(1)));
     } else {
       line(out, "DTSTART:" + utc(event.startsAt()));
-      line(out, "DTEND:" + utc(event.endsAt()));
+      // a lesson Staff made by hand has no end, and RFC 5545 lets an event go without one
+      if (event.endsAt() != null) {
+        line(out, "DTEND:" + utc(event.endsAt()));
+      }
     }
     line(out, "SUMMARY:" + escape(summary(event)));
     if (event.room() != null) {

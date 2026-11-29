@@ -264,6 +264,19 @@ class SubscribeCalendarIntegrationTest {
   }
 
   @Test
+  @DisplayName("a lesson Staff made by hand, with no end or room, still goes in the feed with only its start")
+  void lessonWithoutEnd() throws Exception {
+    // Arrange
+    Lesson byHand = lessonRepository.save(new Lesson(ahead.getClassSection(), TODAY.plusDays(3).atTime(14, 0)));
+
+    // Act
+    String ics = feed(subscribe(ana));
+
+    // Assert
+    assertTrue(ics.contains("UID:lesson-" + byHand.getId() + "@studymatch\r\n"));
+  }
+
+  @Test
   @DisplayName("a new link replaces the old one, which is then a 404 with no body")
   void newLinkReplacesOld() throws Exception {
     // Arrange
