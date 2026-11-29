@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -21,6 +22,10 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
       LocalDateTime now);
 
   Optional<Lesson> findByClassSectionAndStartsAt(ClassSection classSection, LocalDateTime startsAt);
+
+  @EntityGraph(attributePaths = "room")
+  List<Lesson> findByClassSectionAndStartsAtLessThanEqualOrderByStartsAtDesc(ClassSection classSection,
+      LocalDateTime now);
 
   // the year's lessons starting from..to, one delete. a lesson with absences stays
   @Modifying
