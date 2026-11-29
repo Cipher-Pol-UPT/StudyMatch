@@ -120,6 +120,8 @@
 .sm-profile-levels li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 15px; }
 .sm-profile-levels li + li { border-top: 1px solid var(--sm-border); }
 .sm-profile-levels small { display: block; font-size: 12px; color: var(--sm-text-3); }
+.sm-profile-subjects { margin-top: 12px; border-top: 1px solid var(--sm-border); }
+.sm-profile-subjects li { scroll-margin-top: 80px; }
 
 .sm-profile-card { overflow: hidden; }
 .sm-profile-card__body { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 16px 18px; text-align: center; }

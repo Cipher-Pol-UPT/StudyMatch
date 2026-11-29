@@ -38,6 +38,9 @@ export interface StudentProfile {
   personality?: Record<ProfileKey, number>;
   categoryLevels?: { category: string; level: CategoryLevel; subjects?: number }[];
   attendance?: number | null;
+  // this year's subjects, a tone at the warning level or below the minimum (#453). Left out with a statute
+  subjectAttendance?: { id: string; subject: string; attendance: number | null; tone?: 'warning' | 'danger' }[];
+  attendanceMinimum?: number;
   tutorBadges?: { subject: string; rating?: number; ratings?: number }[];
   achievements?: AchievementState[];
 }
@@ -157,7 +160,7 @@ export function ProfileView({ profile: p, viewer = { showPrivate: false, canEdit
   const showPrivate = viewer.showPrivate;
   const earned = (p.achievements ?? []).filter((a) => a.earnedAt);
   const opened = achievement ? p.achievements?.find((a) => a.id === achievement) : undefined;
-  const hasHistory = (p.categoryLevels?.length ?? 0) > 0 || p.attendance != null;
+  const hasHistory = (p.categoryLevels?.length ?? 0) > 0 || p.attendance != null || (p.subjectAttendance?.length ?? 0) > 0;
 
   return (
     <div className={cx('sm-profile', className)}>
@@ -233,6 +236,7 @@ export function ProfileView({ profile: p, viewer = { showPrivate: false, canEdit
             </Card>
             <Card title={i18n.t('ui.academic')} action={<PrivateNote />}>
               {hasHistory ? (
+                <>
                 <div className="sm-profile-academic">
                   {p.attendance !== undefined && (
                     <div className="sm-profile-attendance">
@@ -262,6 +266,22 @@ export function ProfileView({ profile: p, viewer = { showPrivate: false, canEdit
                     ))}
                   </ul>
                 </div>
+                {p.subjectAttendance && p.subjectAttendance.length > 0 && (
+                  <ul id="attendance" className="sm-profile-levels sm-profile-subjects" aria-label={i18n.t('ui.attendance_by_subject')}>
+                    {p.subjectAttendance.map((s) => (
+                      <li key={s.id} id={`attendance-${s.id}`}>
+                        <span>
+                          {s.subject}
+                          {s.tone && p.attendanceMinimum !== undefined && <small>{i18n.t('ui.attendance_minimum', { minimum: p.attendanceMinimum })}</small>}
+                        </span>
+                        {s.attendance === null
+                          ? <span className="sm-caption">{i18n.t('ui.no_lessons_yet')}</span>
+                          : <StatusPill tone={s.tone ?? 'neutral'} size="sm">{s.attendance}%</StatusPill>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                </>
               ) : (
                 <EmptyState compact icon={GraduationCap} title={i18n.t('ui.no_academic_history_yet')} body={i18n.t('ui.category_levels_and_attendance_appear_after_your_first_final_grad')} />
               )}
