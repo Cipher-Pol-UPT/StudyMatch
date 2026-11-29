@@ -1631,6 +1631,23 @@
     "semester2Start": "Semester 2 starts",
     "semester2End": "Semester 2 ends"
   },
+  "startYear": {
+    "title": "Next academic year",
+    "body": "Starting {{year}} ends {{current}} as the current year.",
+    "first": "{{year}} will be the first academic year.",
+    "start": "Start {{year}}",
+    "hint": "Set its semester dates, every date is between {{from}} and {{to}}.",
+    "cantUndo": "This can't be undone",
+    "whatHappens": "{{year}} becomes the current year and every student has to take the personality test again before using StudyMatch.",
+    "unfinished_one": "{{count}} enrolment without a final grade",
+    "unfinished_other": "{{count}} enrolments without a final grade",
+    "unfinishedHint": "They stay in {{current}} as they are. You can still start the year.",
+    "allFinished": "Every enrolment of {{current}} has a final grade.",
+    "student": "Student",
+    "subject": "Subject",
+    "classSection": "Class",
+    "started": "{{year}} started. Students take the personality test again when they log in."
+  },
   "campusRooms": {
     "intro": "The university's rooms by building and floor, with their type, capacity and place on the floor.",
     "new": "New room",

@@ -11,6 +11,8 @@ export interface SemesterDatesFormProps {
   // the dates it starts from: the year's own, or the suggestion
   initial: SemesterDatesData;
   submitLabel: string;
+  // a red submit, for starting a year (#67)
+  danger?: boolean;
   // the dates in the messages, in the page's format
   formatDay: (day: string) => string;
   onSubmit: (dates: SemesterDatesData) => Promise<void>;
@@ -18,7 +20,7 @@ export interface SemesterDatesFormProps {
 }
 
 // the two semesters' first and last days
-export function SemesterDatesForm({ startYear, initial, submitLabel, formatDay, onSubmit, onCancel }: SemesterDatesFormProps) {
+export function SemesterDatesForm({ startYear, initial, submitLabel, danger, formatDay, onSubmit, onCancel }: SemesterDatesFormProps) {
   const { t } = useTranslation();
   const feedback = useFormFeedback();
   const [dates, setDates] = useState(initial);
@@ -73,7 +75,8 @@ export function SemesterDatesForm({ startYear, initial, submitLabel, formatDay, 
       </div>
       <div className="days-off__actions">
         <Button variant="ghost" onClick={onCancel} disabled={feedback.busy}>{t('common.cancel')}</Button>
-        <Button type="submit" icon={CalendarCheck} loading={feedback.busy} disabled={!complete || problem !== null}>{submitLabel}</Button>
+        <Button type="submit" variant={danger ? 'danger-solid' : 'primary'} icon={CalendarCheck} loading={feedback.busy}
+          disabled={!complete || problem !== null}>{submitLabel}</Button>
       </div>
     </form>
   );
