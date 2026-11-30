@@ -1,4 +1,5 @@
-// Colour maths for the theme editor (#557): reading the palette's colours and turning them by the sliders.
+// Colour maths for the theme editor (#557): reading the palette's colours, turning them by the sliders,
+// and the WCAG contrast of the safety net that keeps text readable.
 
 export interface Rgba { r: number; g: number; b: number; a: number }
 export interface Hsl { h: number; s: number; l: number }
@@ -66,4 +67,32 @@ export function shiftColour(colour: Rgba, hue: number, saturation: number, light
   if (r === g && g === b) return colour;
   const hsl = toHsl(colour);
   return fromHsl({ h: hsl.h + hue, s: clamp01(hsl.s * saturation), l: Math.min(1, Math.max(0.1, hsl.l * lightness)) }, colour.a);
+}
+
+// WCAG 2 relative luminance and contrast ratio, for the safety net that keeps text readable
+export function luminance({ r, g, b }: Rgba): number {
+  const linear = (value: number) => {
+    const c = value / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+}
+
+export function contrast(first: Rgba, second: Rgba): number {
+  const [light, dark] = [luminance(first), luminance(second)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+// the same colour with a lightness picked by a search, the first that passes the test
+// going from the current lightness towards `target` (0 is black, 1 is white)
+export function moveLightness(colour: Rgba, target: 0 | 1, passes: (candidate: Rgba) => boolean): Rgba {
+  if (passes(colour)) return colour;
+  const hsl = toHsl(colour);
+  const towards = (step: number) => fromHsl({ ...hsl, l: hsl.l + (target - hsl.l) * step }, colour.a);
+  let [low, high] = [0, 1];
+  for (let i = 0; i < 24; i++) {
+    const middle = (low + high) / 2;
+    if (passes(towards(middle))) high = middle; else low = middle;
+  }
+  return towards(high);
 }

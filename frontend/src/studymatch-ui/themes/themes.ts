@@ -1,4 +1,4 @@
-import { COLOUR, formatColour, parseColour, shiftColour, type Rgba } from './colour';
+import { COLOUR, contrast, formatColour, luminance, moveLightness, parseColour, shiftColour, type Rgba } from './colour';
 import { DARK_PALETTE, LIGHT_PALETTE, type Palette } from './palette';
 
 // The theme is StudyMatch's palette turned by three sliders, like TweakCN's HSL adjustments (#557)
@@ -57,11 +57,102 @@ export function readThemeSettings(saved: string | null): ThemeSettings {
 
 type Token = keyof Palette;
 
-function mapColours(value: string, change: (colour: Rgba) => Rgba) {
+// Colours the main text sits on
+const SURFACES: Token[] = [
+  '--sm-canvas', '--sm-surface', '--sm-surface-2', '--sm-gray-25', '--sm-gray-50', '--sm-gray-100',
+  '--sm-tint-lavender', '--sm-tint-sky', '--sm-tint-peach', '--sm-tint-mint', '--sm-tint-lemon', '--sm-tint-rose',
+  '--sm-violet-50', '--sm-violet-100', '--sm-success-50', '--sm-warning-50', '--sm-danger-50', '--sm-danger-100',
+];
+const MAIN_SURFACES: Token[] = ['--sm-canvas', '--sm-surface', '--sm-surface-2'];
+
+// White and black stay white and black: the white button and the black toast keep their meaning
+const FIXED: Token[] = ['--sm-white', '--sm-black'];
+
+// The safety net: each rule keeps a text colour readable on the colours it sits on.
+// text: the text colour moves towards black or white, then the backgrounds if that isn't enough
+// flip: the text colour switches between light and dark, then the backgrounds move away from it
+// background: only the backgrounds move
+interface Rule { text: Token; on: Token[]; adjust: 'text' | 'flip' | 'background'; ratio?: number }
+export const READABILITY_RULES: Rule[] = [
+  { text: '--sm-text', on: SURFACES, adjust: 'text' },
+  { text: '--sm-text-2', on: MAIN_SURFACES, adjust: 'text' },
+  { text: '--sm-text-3', on: MAIN_SURFACES, adjust: 'text' },
+  { text: '--sm-violet-ink', on: [...MAIN_SURFACES, '--sm-violet-50', '--sm-violet-100'], adjust: 'text' },
+  { text: '--sm-success-text', on: ['--sm-surface', '--sm-success-50'], adjust: 'text' },
+  { text: '--sm-success-ink', on: ['--sm-surface', '--sm-success-50'], adjust: 'text' },
+  { text: '--sm-danger-text', on: ['--sm-surface', '--sm-danger-50', '--sm-danger-100'], adjust: 'text' },
+  { text: '--sm-danger-ink', on: ['--sm-surface', '--sm-danger-50'], adjust: 'text' },
+  { text: '--sm-warning-ink', on: ['--sm-surface', '--sm-warning-50'], adjust: 'text' },
+  { text: '--sm-info-ink', on: ['--sm-surface', '--sm-tint-sky'], adjust: 'text' },
+  { text: '--sm-on-accent', on: ['--sm-violet', '--sm-violet-press'], adjust: 'flip' },
+  { text: '--sm-on-accent', on: ['--sm-grad-brand'], adjust: 'background' },
+  { text: '--sm-on-spark', on: ['--sm-spark'], adjust: 'flip' },
+  { text: '--sm-on-danger', on: ['--sm-danger', '--sm-danger-press'], adjust: 'flip' },
+  { text: '--sm-inverse-text', on: ['--sm-inverse', '--sm-inverse-hover'], adjust: 'flip' },
+  { text: '--sm-white', on: ['--sm-ink'], adjust: 'background' },
+  { text: '--sm-on-live', on: ['--sm-grad-live'], adjust: 'flip' },
+  { text: '--sm-gold-ink', on: ['--sm-gold'], adjust: 'text' },
+  { text: '--sm-black', on: ['--sm-paper'], adjust: 'background' },
+  ...[1, 2, 3, 4, 5, 6, 7].map((n): Rule => ({ text: `--sm-on-avatar-${n}`, on: [`--sm-avatar-${n}`], adjust: 'flip' })),
+  { text: '--sm-note-ink', on: ['yellow', 'pink', 'blue', 'green', 'orange', 'violet'].flatMap((paper) => [`--sm-note-${paper}`, `--sm-note-${paper}-shade`] as Token[]), adjust: 'text' },
+  // icons, which need 3:1
+  { text: '--sm-sky-ink', on: ['--sm-tint-sky'], adjust: 'text', ratio: 3 },
+  { text: '--sm-peach-ink', on: ['--sm-tint-peach'], adjust: 'text', ratio: 3 },
+  { text: '--sm-mint-ink', on: ['--sm-tint-mint'], adjust: 'text', ratio: 3 },
+  { text: '--sm-lemon-ink', on: ['--sm-tint-lemon'], adjust: 'text', ratio: 3 },
+  { text: '--sm-rose-ink', on: ['--sm-tint-rose'], adjust: 'text', ratio: 3 },
+  { text: '--sm-toast-info', on: ['--sm-black'], adjust: 'text', ratio: 3 },
+  { text: '--sm-toast-warning', on: ['--sm-black'], adjust: 'text', ratio: 3 },
+  { text: '--sm-toast-danger', on: ['--sm-black'], adjust: 'text', ratio: 3 },
+];
+export const TEXT_RATIO = 4.5;
+
+const WHITE: Rgba = { r: 255, g: 255, b: 255, a: 1 };
+const BLACK: Rgba = { r: 0, g: 0, b: 0, a: 1 };
+
+function mapColours(value: string, change: (colour: Rgba) => Rgba, opaqueOnly = false) {
   return value.replace(COLOUR, (text) => {
     const colour = parseColour(text);
-    return colour ? formatColour(change(colour)) : text;
+    if (!colour || (opaqueOnly && colour.a < 1)) return text;
+    return formatColour(change(colour));
   });
+}
+
+// every colour written in a value: one for a colour, several for a gradient or a shadow
+function coloursOf(value: string): Rgba[] {
+  return (value.match(COLOUR) ?? []).map((text) => parseColour(text)).filter((colour): colour is Rgba => colour !== null);
+}
+
+// the lowest contrast a text colour has on any opaque colour of the backgrounds
+export function worstContrast(text: Rgba, backgrounds: string[]) {
+  const colours = backgrounds.flatMap(coloursOf).filter((colour) => colour.a === 1);
+  return Math.min(...colours.map((colour) => contrast(text, colour)));
+}
+
+// a search checks each colour as it will be written, rounded to a hex code, so rounding can't drop it under
+const rounded = (colour: Rgba) => parseColour(formatColour(colour))!;
+
+function applyRule(theme: Palette, { text, on, adjust, ratio = TEXT_RATIO }: Rule) {
+  const backgrounds = () => on.map((token) => theme[token]);
+  const reaches = (colour: Rgba) => worstContrast(colour, backgrounds()) >= ratio;
+  let ink = parseColour(theme[text])!;
+  if (reaches(ink)) return;
+  if (adjust === 'text') {
+    const towards = worstContrast(BLACK, backgrounds()) >= worstContrast(WHITE, backgrounds()) ? 0 : 1;
+    ink = rounded(moveLightness(ink, towards, (candidate) => reaches(rounded(candidate))));
+  } else if (adjust === 'flip') {
+    // light text switches to dark (or dark to light) when that reads as it is, otherwise it stays and the backgrounds move
+    const opposite = luminance(ink) > 0.18 ? BLACK : WHITE;
+    if (reaches(opposite)) ink = opposite;
+  }
+  if (!FIXED.includes(text)) theme[text] = formatColour(ink);
+  if (reaches(ink)) return;
+  // the text is as far as it goes, so the backgrounds move away from it
+  const away = luminance(ink) > 0.18 ? 0 : 1;
+  for (const token of on) {
+    if (FIXED.includes(token)) continue;
+    theme[token] = mapColours(theme[token], (colour) => rounded(moveLightness(colour, away, (candidate) => contrast(rounded(candidate), ink) >= ratio)), true);
+  }
 }
 
 // one value turned by the sliders like TweakCN's adjustColorByHsl, every colour of a gradient or a shadow too
@@ -69,12 +160,14 @@ export function adjustColour(value: string, { hue, saturation, lightness }: Omit
   return mapColours(value, (colour) => shiftColour(colour, hue, saturation, lightness));
 }
 
-// the palette of the mode turned by the sliders, the way TweakCN turns a theme: at the default it's the palette itself
+// the palette of the mode turned by the sliders the way TweakCN turns a theme, then the safety net:
+// a text colour (or what it sits on) only moves where it would fall under 4.5:1
 export function buildTheme(settings: ThemeSettings): Palette {
   const base = settings.mode === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;
-  if (settings.hue === 0 && settings.saturation === 1 && settings.lightness === 1) return { ...base };
+  const unchanged = settings.hue === 0 && settings.saturation === 1 && settings.lightness === 1;
   const theme: Palette = {};
-  for (const [token, value] of Object.entries(base) as [Token, string][]) theme[token] = adjustColour(value, settings);
+  for (const [token, value] of Object.entries(base) as [Token, string][]) theme[token] = unchanged ? value : adjustColour(value, settings);
+  READABILITY_RULES.forEach((rule) => applyRule(theme, rule));
   return theme;
 }
 
