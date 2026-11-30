@@ -335,7 +335,7 @@
     "noDegreesBody": "Register the first one so students can be registered in it."
   },
   "subjects": {
-    "intro": "Register subjects and their first edition, and edit their name, ECTS and this year's teachers.",
+    "intro": "Register subjects and their first edition, and edit their name, ECTS, weekly plan and this year's teachers.",
     "newSubject": "New subject",
     "newSubjectDescription": "Creates the subject and its first edition. The current academic year is selected by default.",
     "registerSubject": "Register subject",
@@ -377,6 +377,17 @@
     "keepOneTeacher": "Keep at least one teacher in this edition.",
     "noEditionThisYear": "This subject has no edition this year, so only its name and ECTS can change here.",
     "subjectSaved": "Subject {{name}} saved.",
+    "plan": {
+      "title": "Weekly plan",
+      "hint": "The sessions every class has each week, at most {{max}}. The timetable is generated from them.",
+      "empty": "No sessions yet, so this subject can't be scheduled.",
+      "length": "Session {{number}} length",
+      "roomType": "Session {{number}} room type",
+      "remove": "Remove session {{number}}",
+      "add": "Add session",
+      "total": "{{hours}} a week",
+      "full": "{{hours}} a week · {{max}} sessions, the most a subject can have"
+    },
     "sections": {
       "title": "Classes and their teachers",
       "hint": "Each class needs one of this year's saved teachers before the timetable can be generated. A pick is saved straight away.",

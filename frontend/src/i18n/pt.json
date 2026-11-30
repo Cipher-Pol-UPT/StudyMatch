@@ -335,7 +335,7 @@
     "noDegreesBody": "Registe o primeiro para poder inscrever estudantes nele."
   },
   "subjects": {
-    "intro": "Registe unidades curriculares e a sua primeira edição, e edite o nome, os ECTS e os docentes deste ano.",
+    "intro": "Registe unidades curriculares e a sua primeira edição, e edite o nome, os ECTS, o plano semanal e os docentes deste ano.",
     "newSubject": "Nova unidade curricular",
     "newSubjectDescription": "Cria a unidade curricular e a sua primeira edição. O ano letivo atual está selecionado por predefinição.",
     "registerSubject": "Registar unidade curricular",
@@ -377,6 +377,17 @@
     "keepOneTeacher": "Mantenha pelo menos um docente nesta edição.",
     "noEditionThisYear": "Esta unidade curricular não tem edição este ano, por isso só o nome e os ECTS podem mudar aqui.",
     "subjectSaved": "Unidade curricular {{name}} guardada.",
+    "plan": {
+      "title": "Plano semanal",
+      "hint": "As sessões que cada turma tem por semana, no máximo {{max}}. O horário é gerado a partir delas.",
+      "empty": "Ainda não há sessões, por isso esta unidade curricular não pode entrar no horário.",
+      "length": "Duração da sessão {{number}}",
+      "roomType": "Tipo de sala da sessão {{number}}",
+      "remove": "Remover a sessão {{number}}",
+      "add": "Adicionar sessão",
+      "total": "{{hours}} por semana",
+      "full": "{{hours}} por semana · {{max}} sessões, o máximo de uma unidade curricular"
+    },
     "sections": {
       "title": "Turmas e os seus docentes",
       "hint": "Cada turma precisa de um dos docentes já guardados deste ano para o horário poder ser gerado. A escolha é guardada logo.",

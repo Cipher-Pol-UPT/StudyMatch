@@ -10,7 +10,7 @@ import type { RoomData } from '../src/types/rooms';
 import type { PresentationPlanData, PresentationSlotData, SessionStudentData } from '../src/types/sessions';
 import type { SubjectEditionData } from '../src/types/studentDirectory';
 
-const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1'] };
+const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [], weeklySessions: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1'] };
 const project: GradeColumn = { id: 2, name: 'Test Project', type: 'PROJECT', weight: 60, groupWork: true };
 const exam: GradeColumn = { id: 2, name: 'Test Exam', type: 'EXAM', weight: 40, groupWork: false };
 const rooms: RoomData[] = [{ id: 1, code: 'B101', building: 'B', floor: 1, type: 'CLASSROOM', capacity: 30, space: null, active: true }];

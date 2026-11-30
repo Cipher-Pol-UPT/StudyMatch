@@ -7,7 +7,7 @@ import { StudyMatchProvider } from '../src/studymatch-ui';
 import type { AttendanceRow, AttendanceSheetData, HeldLessonData } from '../src/types/attendance';
 import type { SubjectEditionData } from '../src/types/studentDirectory';
 
-const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'SQ', name: 'Software Quality', ects: 6, category: { id: 1, name: 'Software' }, degrees: [] }, teachers: [], classSections: ['A', 'B'] };
+const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'SQ', name: 'Software Quality', ects: 6, category: { id: 1, name: 'Software' }, degrees: [], weeklySessions: [] }, teachers: [], classSections: ['A', 'B'] };
 const student: AttendanceRow = { number: 50001, name: 'Ana Silva', absent: false, justified: false, attendance: 1, statute: false };
 const sheet = (startsAt: string, recorded = false): AttendanceSheetData => ({ classSection: 'A', startsAt, recorded, students: [student] });
 const NEWEST: HeldLessonData = { startsAt: '2026-11-26T09:00:00', endsAt: '2026-11-26T11:00:00', room: 'A.101', recorded: false };

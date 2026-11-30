@@ -110,6 +110,41 @@
   }
 }
 
+/* Weekly plan (#339): a card like the degrees, a row per session */
+.sm-subject-plan__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.sm-subject-plan__empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sm-warning-ink);
+}
+
+.sm-subject-plan__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sm-subject-plan__total {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sm-text-2);
+}
+
+@media (max-width: 640px) {
+  .sm-subject-plan__row {
+    grid-template-columns: 1fr 1fr auto;
+  }
+}
+
 /* Teacher of a class section (#341): the class on the left, its teacher's select on the right */
 .sm-section-teacher {
   display: grid;

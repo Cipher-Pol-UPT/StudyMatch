@@ -6,7 +6,7 @@ import { StudyMatchProvider } from '../src/studymatch-ui';
 
 const mocks = vi.hoisted(() => ({ assignSectionTeacher: vi.fn(), updateSubject: vi.fn(), getCurrentEdition: vi.fn() }));
 
-const maths = { id: 1, code: 'MAT1', name: 'Maths', ects: 6, category: { id: 1, name: 'Programming' }, degrees: [] };
+const maths = { id: 1, code: 'MAT1', name: 'Maths', ects: 6, category: { id: 1, name: 'Programming' }, degrees: [], weeklySessions: [] };
 const one = { number: 100, name: 'Teacher One' };
 const two = { number: 101, name: 'Teacher Two' };
 const edition = {
@@ -99,7 +99,7 @@ describe('teacher of a class section', () => {
     await waitFor(() => expect(teacherOf(classes, 'T1').value).toBe('101'));
     fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
 
-    await waitFor(() => expect(mocks.updateSubject).toHaveBeenLastCalledWith(1, { name: 'Maths', ects: 6, teacherNumbers: [101] }));
+    await waitFor(() => expect(mocks.updateSubject).toHaveBeenLastCalledWith(1, { name: 'Maths', ects: 6, weeklySessions: [], teacherNumbers: [101] }));
   });
 
   it('an edition with no classes says so', async () => {
