@@ -13,9 +13,9 @@ export type ToastTone = 'success' | 'info' | 'warning' | 'danger';
 
 const TONE: Record<ToastTone, { icon: IconComponent; color: string }> = {
   success: { icon: CheckCircle2, color: 'var(--sm-spark)' },
-  info: { icon: Info, color: '#a9a1ff' },
-  warning: { icon: AlertTriangle, color: '#ffc94d' },
-  danger: { icon: XCircle, color: '#ff7b76' },
+  info: { icon: Info, color: 'var(--sm-toast-info)' },
+  warning: { icon: AlertTriangle, color: 'var(--sm-toast-warning)' },
+  danger: { icon: XCircle, color: 'var(--sm-toast-danger)' },
 };
 
 export interface ToastProps {

@@ -1,4 +1,4 @@
-.sm-sticker { display: block; overflow: visible; }
+.sm-sticker { display: block; overflow: visible; filter: var(--sm-art-filter); /* the theme turns the drawings too (#557) */ }
 .sm-sticker__object,
 .sm-sticker__shadow,
 .sm-sticker__twinkle,

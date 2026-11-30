@@ -41,7 +41,7 @@ const TONE: Record<NonNullable<NotificationItem['tone']>, [string, string]> = {
   success: ['var(--sm-success-50)', 'var(--sm-success)'],
   warning: ['var(--sm-warning-50)', 'var(--sm-warning-ink)'],
   danger: ['var(--sm-danger-50)', 'var(--sm-danger)'],
-  info: ['var(--sm-tint-sky)', '#1f86c0'],
+  info: ['var(--sm-tint-sky)', 'var(--sm-sky-ink)'],
 };
 
 export function NotificationList({ items, onItemClick, onMarkAllRead, emptyText = i18n.t('ui.you_re_all_caught_up'), title = i18n.t('ui.notifications'), footer, count, showCount = true, className }: NotificationListProps) {

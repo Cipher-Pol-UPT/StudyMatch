@@ -6,7 +6,7 @@ import { hashString } from '../../utils/shared';
 import { type ProfileKey } from '../badge/Badge';
 import { PROFILES } from '../badge/Badge.shared';
 import './avatar.css';
-import { AVATAR_GRADIENTS,initialsOf } from './Avatar.shared';
+import { AVATAR_GRADIENTS,AVATAR_INKS,initialsOf } from './Avatar.shared';
 
 export interface AvatarProps {
   name: string;
@@ -22,13 +22,15 @@ export interface AvatarProps {
 export function Avatar({ name, src, size = 44, color, profile, presence, shape = 'circle', className }: AvatarProps) {
   useTranslation();
   const [failed, setFailed] = useState(false);
-  const bg = color ?? AVATAR_GRADIENTS[hashString(name) % AVATAR_GRADIENTS.length];
+  const pick = hashString(name) % AVATAR_GRADIENTS.length;
+  const bg = color ?? AVATAR_GRADIENTS[pick];
+  const ink = color ? undefined : AVATAR_INKS[pick];
   const P = profile ? PROFILES[profile] : null;
   const showImg = src && !failed;
   return (
     <span
       className={cx('sm-avatar', shape === 'square' && 'sm-avatar--square', className)}
-      style={{ width: size, height: size, background: showImg ? 'var(--sm-fill)' : bg, fontSize: size * 0.38 }}
+      style={{ width: size, height: size, background: showImg ? 'var(--sm-fill)' : bg, color: ink, fontSize: size * 0.38 }}
       role="img"
       aria-label={P ? `${name}, ${P.label}` : name}
     >

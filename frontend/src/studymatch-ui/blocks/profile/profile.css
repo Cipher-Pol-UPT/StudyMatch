@@ -5,7 +5,7 @@
   width: 100%;
   overflow: hidden;
   border-radius: 20px;
-  background: repeating-conic-gradient(#ececf2 0 25%, #f8f8fb 0 50%) 0 0 / 20px 20px;
+  background: repeating-conic-gradient(var(--sm-gray-100) 0 25%, var(--sm-gray-25) 0 50%) 0 0 / 20px 20px;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -16,7 +16,7 @@
 .sm-cropper__frame--circle { max-width: 320px; margin: 0 auto; }
 .sm-cropper__img { position: absolute; left: 50%; top: 50%; max-width: none; pointer-events: none; }
 .sm-cropper__mask { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9); }
-.sm-cropper__frame--circle .sm-cropper__mask { border-radius: 0; background: radial-gradient(circle closest-side, transparent calc(100% - 1px), rgba(13, 11, 36, 0.55) 100%); box-shadow: none; }
+.sm-cropper__frame--circle .sm-cropper__mask { border-radius: 0; background: radial-gradient(circle closest-side, transparent calc(100% - 1px), color-mix(in srgb, var(--sm-ink) 55%, transparent) 100%); box-shadow: none; }
 .sm-cropper__frame--circle::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9); pointer-events: none; }
 .sm-cropper__grid {
   position: absolute;
@@ -52,8 +52,8 @@
 .sm-range::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--sm-violet) var(--p, 0%), var(--sm-fill-strong) var(--p, 0%)); }
 .sm-range::-moz-range-track { height: 6px; border-radius: 6px; background: var(--sm-fill-strong); }
 .sm-range::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--sm-violet); }
-.sm-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
-.sm-range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.sm-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--sm-white); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.sm-range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--sm-white); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
 .sm-range:focus-visible { outline: none; }
 .sm-range:focus-visible::-webkit-slider-thumb { box-shadow: var(--sm-focus-ring); }
 
@@ -65,7 +65,7 @@
 .sm-preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 6px; }
 .sm-preset-grid button { height: 40px; border: 0; border-radius: 12px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06); transition: transform var(--sm-dur-2) var(--sm-ease-punch); }
 .sm-preset-grid button:hover { transform: scale(1.06); }
-.sm-preset-grid button[aria-checked='true'] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--sm-black); }
+.sm-preset-grid button[aria-checked='true'] { box-shadow: 0 0 0 2px var(--sm-surface), 0 0 0 4px var(--sm-text); }
 .sm-preset-grid button:focus-visible { outline: none; box-shadow: var(--sm-focus-ring); }
 
 .sm-avatar-up { position: relative; display: inline-block; flex-shrink: 0; border-radius: 50%; box-shadow: 0 0 0 5px var(--ring); }
@@ -74,7 +74,7 @@
 .sm-avatar-up__btn {
   width: 38px;
   height: 38px;
-  border: 3px solid var(--ring, #fff);
+  border: 3px solid var(--ring, var(--sm-surface));
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -113,7 +113,7 @@
 .sm-profile-tutor__item:hover { transform: translateY(-2px); }
 .sm-profile-tutor__item:focus-visible { outline: none; box-shadow: var(--sm-focus-ring); }
 .sm-profile-tutor__item b { display: block; font-size: 14px; font-weight: 500; margin-bottom: 2px; }
-.sm-profile-tutor__icon { width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; background: #ffc93c; color: #6b4600; }
+.sm-profile-tutor__icon { width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; background: var(--sm-gold); color: var(--sm-gold-ink); }
 .sm-profile-academic { display: flex; gap: 20px; align-items: flex-start; }
 .sm-profile-attendance { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
 .sm-profile-levels { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
