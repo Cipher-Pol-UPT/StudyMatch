@@ -47,10 +47,11 @@ public class ChatSettingsService {
   // its own level, or their chat level from the preferences until they pick one for it (GR11, #458)
   @Transactional(readOnly = true)
   public ChatLevelDTO getLevel(Chat chat, User user) {
+    NotificationLevel defaultLevel = userPreferencesService.getChatLevel(user);
     return chatSettingsRepository.findByChatAndUser(chat, user)
         .map(ChatSettings::getNotificationLevel)
-        .map(level -> new ChatLevelDTO(level, false))
-        .orElseGet(() -> new ChatLevelDTO(userPreferencesService.getChatLevel(user), true));
+        .map(level -> new ChatLevelDTO(level, false, defaultLevel))
+        .orElseGet(() -> new ChatLevelDTO(defaultLevel, true, defaultLevel));
   }
 
   // null to follow the preferences again

@@ -290,7 +290,8 @@ class UserPreferencesIntegrationTest {
     assertEquals(List.of(NotificationType.CHAT_MESSAGES), typesOf(ana));
     mockMvc.perform(get("/chats/" + withRui.getId() + "/notification-level").session(anaSession))
         .andExpect(jsonPath("$.level").value("ALL"))
-        .andExpect(jsonPath("$.followsDefault").value(false));
+        .andExpect(jsonPath("$.followsDefault").value(false))
+        .andExpect(jsonPath("$.defaultLevel").value("NONE"));
   }
 
   @Test
