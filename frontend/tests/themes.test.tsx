@@ -1,7 +1,7 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
-import { DARK_PALETTE, LIGHT_PALETTE, StudyMatchProvider, ThemeEditor, THEME_STORAGE_KEY, buildTheme, readThemeSettings, type ThemeSettings } from '../src/studymatch-ui';
+import { DARK_PALETTE, LIGHT_PALETTE, StudyMatchProvider, ThemeEditor, ThemeSwitcher, THEME_STORAGE_KEY, buildTheme, readThemeSettings, type ThemeSettings } from '../src/studymatch-ui';
 import { parseColour, toHsl } from '../src/studymatch-ui/themes/colour';
 import { DEFAULT_THEME, HUE_RANGE, LIGHTNESS_RANGE, READABILITY_RULES, SATURATION_RANGE, TEXT_RATIO, worstContrast } from '../src/studymatch-ui/themes/themes';
 
@@ -144,21 +144,36 @@ describe('theme from hue, saturation and lightness (#557)', () => {
     expect(screen.getByText('1.50×')).toBeTruthy();
   });
 
-  it('goes back to StudyMatch\'s colours with the reset button', () => {
+  it('goes back to StudyMatch\'s colours with Restore defaults', () => {
     // Arrange
-    render(<StudyMatchProvider><ThemeEditor /></StudyMatchProvider>);
-    const reset = screen.getByRole('button', { name: "Back to StudyMatch's colours" }) as HTMLButtonElement;
-    expect(reset.disabled).toBe(true);
+    render(<StudyMatchProvider><ThemeSwitcher /></StudyMatchProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Appearance' }));
     fireEvent.change(screen.getByLabelText('Lightness'), { target: { value: '0.6' } });
-    expect(reset.disabled).toBe(false);
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
 
     // Act
-    fireEvent.click(reset);
+    fireEvent.click(screen.getByRole('button', { name: 'Restore defaults' }));
 
     // Assert
     expect(saved()).toEqual(DEFAULT_THEME);
     expect(token('--sm-violet')).toBe(LIGHT_PALETTE['--sm-violet']);
-    expect(reset.disabled).toBe(true);
+    expect(root.getAttribute('data-sm-mode')).toBe('light');
+    expect(screen.getByRole('radio', { name: 'Light' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('opens again after switching between light and dark and pressing Done', async () => {
+    // Arrange
+    render(<StudyMatchProvider><ThemeSwitcher /></StudyMatchProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Appearance' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(document.querySelector('.sm-scrim')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Appearance' }));
+
+    // Assert
+    expect(screen.getByRole('dialog', { name: 'Appearance' })).toBeTruthy();
   });
 
   it('still applies the sliders for the session when storage is blocked', () => {
