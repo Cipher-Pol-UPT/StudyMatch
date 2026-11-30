@@ -35,6 +35,7 @@
       "help": "Help",
       "helpdesk": "Helpdesk",
       "availability": "Availability",
+      "calendar": "Calendar",
       "map": "Map"
     },
     "descriptions": {
@@ -63,6 +64,7 @@
       "help": "Ask the helpdesk and follow the answers.",
       "helpdesk": "Answer the tickets in your queue.",
       "availability": "Mark the half hours of the week when you can't teach.",
+      "calendar": "See your lessons, assignment dates and evaluation sessions by month, week or day.",
       "map": "The campus in 3D, its floors and where your next class is."
     }
   },
@@ -771,6 +773,7 @@
       "assignments": "See what is due and keep track of your deliveries.",
       "grades": "Every grade you have, by subject.",
       "help": "Ask the helpdesk and follow the answers.",
+      "calendar": "Your lessons, deadlines and StudyRooms by month, week or day.",
       "map": "Find a room or your next class on the campus."
     },
     "nextAchievement": "Next achievement",
@@ -1211,6 +1214,7 @@
     "comingSoon": "Coming soon",
     "help": "Help",
     "grades": "Grades",
+    "calendar": "Calendar",
     "map": "Map"
   },
   "passwordRules": {
@@ -2200,6 +2204,57 @@
     "history": "Academic history",
     "historyNote": "Every subject you've finished, passed or failed, with its final grade.",
     "noHistory": "No finished subjects yet."
+  },
+  "calendar": {
+    "title": "Calendar",
+    "intro": {
+      "STUDENT": "Your lessons, assignment dates, evaluation sessions and StudyRooms. Pick an event to see it.",
+      "TEACHER": "The lessons you teach, and the assignment dates and evaluation sessions of your subjects. Pick an event to see it."
+    },
+    "view": "View",
+    "views": {
+      "month": "Month",
+      "week": "Week",
+      "day": "Day"
+    },
+    "today": "Today",
+    "types": "Show",
+    "subject": "Subject",
+    "allSubjects": "All subjects",
+    "type": {
+      "LESSON": "Lesson",
+      "ASSIGNMENT": "Assignment",
+      "EVALUATION_SESSION": "Evaluation session",
+      "STUDY_ROOM": "StudyRoom"
+    },
+    "allDay": "All day",
+    "allDayThisWeek": "All day this week",
+    "weekLabel": "Your week",
+    "freeDay": "Nothing on this day.",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "empty": "Nothing on your calendar",
+    "emptyFiltered": "Nothing matches these filters",
+    "emptyBody": {
+      "month": "There's nothing this month. Move to another one, or change the filters.",
+      "week": "There's nothing this week. Move to another one, or change the filters.",
+      "day": "There's nothing this day. Move to another one, or change the filters."
+    },
+    "card": {
+      "day": "Day",
+      "hours": "Hours",
+      "class": "Class",
+      "room": "Room"
+    },
+    "open": {
+      "subject": "Open the subject",
+      "rooms": "Open StudyRooms",
+      "students": "Open the students",
+      "assignments": "Open the assignments",
+      "sessions": "Open the sessions"
+    },
+    "classOf": "Class {{classSection}}",
+    "roomOf": "Room {{room}}"
   },
   "campusMap": {
     "title": "Map",
