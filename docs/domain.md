@@ -291,6 +291,10 @@ Each one has a verification code, so the PDF certificate can be checked. Only th
 
 A student exports one achievement as a certificate (A4 landscape), or several as a record on one page (A4 portrait) with its own code. The PDF has a QR code and the link written out to `/verify/{code}` on the frontend, a public page that asks `GET /achievements/certificates/{code}`, no login needed. The first time an achievement goes on a certificate, the tutor's figures are saved with it (counted rooms, students tutored, and their best rated subject with its average), and later certificates show those same figures, so a printed certificate and its verify page always agree.
 
+## Public landing page
+
+Visitors without a session see the landing page at `/`. The navigation scrolls to Groups, StudyRooms, For schools and Updates. **Log in** opens `/login`. **Get started** opens `/get-started` and explains how to obtain an institutional account. Returning users with an active session open their workspace at `/`.
+
 ## Blocked accounts
 
 An Admin can block any account except another Admin's, so there's always someone left who can unblock. The Admin gives a reason, which is stored with the account and only shown to Admins. Accounts are never deleted (GR5): a blocked account keeps its groups, grades and the rest of its history.

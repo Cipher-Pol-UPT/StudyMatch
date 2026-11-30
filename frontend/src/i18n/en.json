@@ -1,4 +1,176 @@
 {
+  "landing": {
+    "navigation": "Explore StudyMatch",
+    "nav": {
+      "groups": "Groups",
+      "study-rooms": "StudyRooms",
+      "for-schools": "For schools",
+      "updates": "Updates"
+    },
+    "login": "Log in",
+    "start": "Get started",
+    "hero": {
+      "title": "Group work that starts on the right foot",
+      "body": "Build balanced project groups using personality, grades and attendance, and give students a place to study with a tutor.",
+      "groups": "See how groups are made"
+    },
+    "groups": {
+      "title": "A group tool that does the sorting for you",
+      "body": "Teachers can draft teams in minutes. Students see who they’re working with, and staff can manage the records that keep courses running."
+    },
+    "highlights": {
+      "balanced": {
+        "title": "Balanced by design",
+        "body": "StudyMatch considers personality, grades and attendance together when it puts teams together."
+      },
+      "roles": {
+        "title": "A workspace for each role",
+        "body": "Students, tutors, teachers and staff can work from the same course records."
+      },
+      "fast": {
+        "title": "Less manual work for staff",
+        "body": "Find a student, record attendance from the timetable or manage an enrolment in one place."
+      }
+    },
+    "features": {
+      "matching": {
+        "title": "Groups you can review before publishing",
+        "body": "Set the group size, choose the criteria and generate a draft. Review or move members before you publish. Students get a notification and a group chat when the groups are published.",
+        "link": "See what goes into a group"
+      },
+      "study-rooms": {
+        "title": "StudyRooms with a tutor",
+        "body": "Tutors host online sessions for their subjects. Students can browse sessions for their subjects, reserve a place and open the meeting link after joining.",
+        "link": "Get access to StudyRooms"
+      },
+      "grades": {
+        "title": "Grades and weights in one place",
+        "body": "Students can see their marks and how much each assignment counts. The subject view explains when there isn’t enough information for a final grade.",
+        "link": "See what students can do"
+      },
+      "staff-tools": {
+        "title": "Staff tools for the busy part of the day",
+        "body": "Open a lesson from the timetable and mark attendance. Registrations, enrolments, timetables and special statutes are available in the staff workspace.",
+        "link": "Explore the staff role"
+      }
+    },
+    "schools": {
+      "title": "Built for everyone in the course",
+      "body": "Students, tutors, teachers and staff each have tools for their work, built on the same course records."
+    },
+    "roles": {
+      "students": {
+        "title": "Students",
+        "item1": "Complete your personality profile",
+        "item2": "Find and join StudyRooms",
+        "item3": "See your grades and groups"
+      },
+      "tutors": {
+        "title": "Tutors",
+        "item1": "Apply to tutor a subject",
+        "item2": "Host StudyRooms",
+        "item3": "Confirm who attended"
+      },
+      "teachers": {
+        "title": "Teachers",
+        "item1": "Create assignments and set weights",
+        "item2": "Generate and publish groups",
+        "item3": "Review tutor applications"
+      },
+      "staff": {
+        "title": "Staff",
+        "item1": "Register and enrol students",
+        "item2": "Record attendance",
+        "item3": "Build and publish timetables"
+      }
+    },
+    "updates": {
+      "483": {
+        "title": "Rooms follow the campus",
+        "body": "Rooms are organised by building and floor."
+      },
+      "496": {
+        "title": "The student home week",
+        "body": "Upcoming events appear on the home page."
+      },
+      "499": {
+        "title": "Teachers by class",
+        "body": "Each class shows who teaches it."
+      },
+      "title": "Recently shipped"
+    },
+    "closing": "Ready for the next group project?",
+    "credit": "A student project by Cipher Pol at UPT.",
+    "product": "Product",
+    "people": "Roles",
+    "grades": "Grades",
+    "help": "Help",
+    "onboard": {
+      "back": "← Back to StudyMatch",
+      "title": "Get started with StudyMatch",
+      "body": "Your school provides your StudyMatch account. Once you have your credentials, you can sign in with your institutional email.",
+      "account": {
+        "title": "Get your account",
+        "body": "Ask your school’s staff for access. They can provide your institutional email and temporary password."
+      },
+      "login": {
+        "title": "Sign in",
+        "body": "Use your institutional email and temporary password. StudyMatch will ask you to choose a new password."
+      },
+      "workspace": {
+        "title": "Open your workspace",
+        "body": "Students can complete their personality profile and find their subjects. Teachers and staff go straight to their workspace after setup."
+      }
+    },
+    "preview": {
+      "workspace": "Example workspace · Programming I",
+      "sidebar": {
+        "home": "Home",
+        "students": "Students",
+        "subjects": "My subjects",
+        "availability": "Availability",
+        "chats": "Chats"
+      },
+      "project": "My subjects › Programming I › Team project",
+      "teamProject": "Team project",
+      "draft": "Draft",
+      "classSize": "6 groups · 24 students",
+      "groupCount": "6 groups",
+      "group": "Group {{number}}",
+      "groups": {
+        "1": "One organiser and a range of grades",
+        "2": "Experienced teammates with one newcomer",
+        "3": "One member with low attendance"
+      },
+      "member": {
+        "organiser": "Organiser",
+        "ideas": "Ideas",
+        "team": "Team"
+      },
+      "ready": "Ready",
+      "review": "Review",
+      "upcoming": "Upcoming · your subjects",
+      "rooms": {
+        "1": "Programming I · loops",
+        "2": "Databases · normal forms",
+        "3": "Calculus · limits",
+        "4": "Statistics · exam practice"
+      },
+      "programming": "Programming I",
+      "available": "Places open",
+      "full": "Full",
+      "inProgress": "In progress",
+      "grades": {
+        "1": "Mini test",
+        "2": "Team project",
+        "3": "Exam"
+      },
+      "exampleGrade": "15.5",
+      "attendance": "Attendance",
+      "present": "Present",
+      "absent": "Absent"
+    }
+  },
   "workspace": {
     "welcome": "Choose an area to get started.",
     "open": "Open",

@@ -20,7 +20,6 @@ export function AccountActions({ user, onLoggedOut }: AccountActionsProps) {
   const navigate = useNavigate();
   const toast = useToast();
   const { signOut, busy } = useSignOut(() => {
-    navigate('/', { replace: true });
     onLoggedOut();
     toast.success(t('workspace.loggedOut'));
   });
