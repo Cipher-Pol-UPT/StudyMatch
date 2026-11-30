@@ -45,14 +45,18 @@ function usePhone() {
 
 interface Drag {
   id: number;
+  pointerId: number;
   pointerX: number; pointerY: number;
   // where the note was, and how far it can go, in percent of the board
   x: number; y: number; maxX: number; maxY: number;
   width: number; height: number;
   moved: boolean;
-  // where it is now, read on drop without waiting for a render
-  to?: { x: number; y: number };
 }
+
+const positionAt = (drag: Drag, event: PointerEvent<HTMLElement>) => ({
+  x: clamp(drag.x + (event.clientX - drag.pointerX) / drag.width * 100, drag.maxX),
+  y: clamp(drag.y + (event.clientY - drag.pointerY) / drag.height * 100, drag.maxY),
+});
 
 // private sticky notes on the home page: the library's board to drag them around, a notebook on a phone (#304)
 export function StickyNotes() {
@@ -202,45 +206,45 @@ export function StickyNotes() {
 
   const startDrag = (event: PointerEvent<HTMLElement>, note: NoteData) => {
     const box = board.current?.getBoundingClientRect();
-    const onControl = (event.target as HTMLElement).closest('button, textarea');
-    if (event.button !== 0 || onControl || editing?.id === note.id || !box?.width || !box.height) return;
+    const target = event.target as Element;
+    if (event.button !== 0 || target.closest('button, textarea') || editing?.id === note.id || !box?.width || !box.height) return;
     const { offsetWidth, offsetHeight } = event.currentTarget;
     const maxX = Math.max(0, (box.width - offsetWidth) / box.width * 100);
     const maxY = Math.max(0, (box.height - offsetHeight) / box.height * 100);
     drag.current = {
-      id: note.id, pointerX: event.clientX, pointerY: event.clientY, x: Math.min(note.x, maxX), y: Math.min(note.y, maxY),
+      id: note.id, pointerId: event.pointerId, pointerX: event.clientX, pointerY: event.clientY,
+      x: Math.min(note.x, maxX), y: Math.min(note.y, maxY),
       maxX, maxY, width: box.width, height: box.height, moved: false,
     };
+    // A quick first move can already be outside the note. Capture at the pressed element so a click still opens it.
+    target.setPointerCapture?.(event.pointerId);
   };
 
   const moveDrag = (event: PointerEvent<HTMLElement>) => {
     const current = drag.current;
-    if (!current) return;
+    if (!current || current.pointerId !== event.pointerId) return;
     // the button was let go somewhere else, so this is just the mouse passing over
-    if (event.buttons === 0) return cancelDrag();
+    if (event.buttons === 0) return cancelDrag(event);
     const dx = event.clientX - current.pointerX;
     const dy = event.clientY - current.pointerY;
     if (!current.moved) {
       if (Math.hypot(dx, dy) < DRAG_PX) return;
-      // only now, so a plain click still reaches the note and opens it
+      // Route the drag's click to the outer spot so it doesn't open the note editor.
       current.moved = true;
       event.currentTarget.setPointerCapture?.(event.pointerId);
     }
-    current.to = {
-      x: clamp(current.x + dx / current.width * 100, current.maxX),
-      y: clamp(current.y + dy / current.height * 100, current.maxY),
-    };
-    setDragged({ id: current.id, ...current.to });
+    setDragged({ id: current.id, ...positionAt(current, event) });
   };
 
   // saves once, on drop. A later drop wins over an earlier one, and if the last one fails the note goes back to where
   // the backend last saved it
-  const endDrag = async (note: NoteData) => {
+  const endDrag = async (event: PointerEvent<HTMLElement>, note: NoteData) => {
     const current = drag.current;
+    if (!current || current.pointerId !== event.pointerId || current.id !== note.id) return;
     drag.current = null;
     setDragged(null);
-    if (!current?.moved || !current.to || current.id !== note.id) return;
-    const { x, y } = current.to;
+    if (!current.moved) return;
+    const { x, y } = positionAt(current, event);
     const drop = (drops.current.get(note.id) ?? 0) + 1;
     drops.current.set(note.id, drop);
     const latest = () => drops.current.get(note.id) === drop;
@@ -260,7 +264,8 @@ export function StickyNotes() {
     }
   };
 
-  function cancelDrag() {
+  function cancelDrag(event: PointerEvent<HTMLElement>) {
+    if (drag.current?.pointerId !== event.pointerId) return;
     drag.current = null;
     setDragged(null);
   }
@@ -294,8 +299,11 @@ export function StickyNotes() {
       <div key={note.id} className={`sticky-notes__spot${isDragged ? ' sticky-notes__spot--dragging' : ''}${isOpen ? ' sticky-notes__spot--open' : ''}`} style={style}
         onPointerDown={onBoard ? event => startDrag(event, note) : undefined}
         onPointerMove={onBoard ? moveDrag : undefined}
-        onPointerUp={onBoard ? () => void endDrag(note) : undefined}
-        onPointerCancel={onBoard ? cancelDrag : undefined}>
+        onPointerUp={onBoard ? event => void endDrag(event, note) : undefined}
+        onPointerCancel={onBoard ? cancelDrag : undefined}
+        onLostPointerCapture={onBoard ? event => {
+          if (!drag.current?.moved || event.target === event.currentTarget) cancelDrag(event);
+        } : undefined}>
         {isOpen ? (
           <StickyNote color={paper(note.colour)} size={size} onRemove={() => void remove(note)}
             footer={<>{errorLine}{swatches(note.colour, next => void recolour(note, next), true)}</>}>

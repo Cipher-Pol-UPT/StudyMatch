@@ -158,9 +158,13 @@ describe('sticky notes', () => {
   });
 
   describe('dragging', () => {
+    const capture = vi.fn<(this: HTMLElement, pointerId: number) => void>();
+    const pointerTarget = (fallback: () => HTMLElement) => capture.mock.contexts.at(-1) ?? fallback();
+
     beforeEach(() => {
-      // jsdom has no real pointer to capture
-      Object.defineProperty(HTMLElement.prototype, 'setPointerCapture', { value: vi.fn(), configurable: true });
+      // Route pointer events to the capture target when they leave the note, as a browser would.
+      capture.mockClear();
+      Object.defineProperty(HTMLElement.prototype, 'setPointerCapture', { value: capture, configurable: true });
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, top: 0, left: 0, right: 1000, bottom: 500, width: 1000, height: 500, toJSON: () => ({}) });
     });
 
@@ -179,6 +183,40 @@ describe('sticky notes', () => {
 
       expect(updateNote).toHaveBeenCalledTimes(1);
       expect(updateNote).toHaveBeenCalledWith(1, { x: 30, y: 30 });
+    });
+
+    it.each([
+      { area: 'open board near the lower-right corner', x: 80, y: 64, moveTarget: board },
+      { area: 'another note across the board', x: 50, y: 10, moveTarget: () => spotOf('Buy pens') },
+    ])('keeps a quick drop over $area after reloading the notes', async ({ x, y, moveTarget }) => {
+      let stored = note(1, 'Study recursion');
+      vi.mocked(getNotes).mockImplementation(async () => [stored, note(2, 'Buy pens', { x: 50 })]);
+      vi.mocked(updateNote).mockImplementation(async (_, changes) => {
+        stored = { ...stored, ...changes };
+        return stored;
+      });
+      renderNotes();
+      const start = await screen.findByText('Study recursion');
+      Object.defineProperties(spotOf('Study recursion'), {
+        offsetWidth: { value: 168 }, offsetHeight: { value: 168 },
+      });
+
+      await act(async () => {
+        fireEvent.pointerDown(start, { button: 0, clientX: 120, clientY: 70, pointerId: 1 });
+        // The first move is already off the note. The pointer travels a bit farther before release.
+        fireEvent.pointerMove(pointerTarget(moveTarget), { clientX: x * 10 + 16, clientY: y * 5 + 20, pointerId: 1, buttons: 1 });
+        fireEvent.pointerUp(pointerTarget(moveTarget), { clientX: x * 10 + 20, clientY: y * 5 + 20, pointerId: 1 });
+      });
+
+      expect(updateNote).toHaveBeenCalledExactlyOnceWith(1, { x, y });
+      expect(spotOf('Study recursion').style.left).toContain(`min(${x}%`);
+      expect(spotOf('Study recursion').style.top).toContain(`min(${y}%`);
+
+      cleanup();
+      renderNotes();
+      await screen.findByText('Study recursion');
+      expect(spotOf('Study recursion').style.left).toContain(`min(${x}%`);
+      expect(spotOf('Study recursion').style.top).toContain(`min(${y}%`);
     });
 
     it('puts the note back where it was when the drop fails to save', async () => {
