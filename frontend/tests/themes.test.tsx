@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { DARK_PALETTE, LIGHT_PALETTE, StudyMatchProvider, ThemeEditor, ThemeSwitcher, THEME_STORAGE_KEY, buildTheme, readThemeSettings, type ThemeSettings } from '../src/studymatch-ui';
 import { parseColour, toHsl } from '../src/studymatch-ui/themes/colour';
-import { DEFAULT_THEME, HUE_RANGE, LIGHTNESS_RANGE, SATURATION_RANGE } from '../src/studymatch-ui/themes/themes';
+import { DEFAULT_THEME, HUE_RANGE, LIGHTNESS_RANGE, READABILITY_RULES, SATURATION_RANGE, TEXT_RATIO, worstContrast } from '../src/studymatch-ui/themes/themes';
 
 const root = document.documentElement;
 const token = (name: string) => root.style.getPropertyValue(name);
@@ -33,14 +33,53 @@ afterEach(() => {
 });
 
 describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => {
-  it('is StudyMatch\'s own palette at the default, light and dark', () => {
+  it('keeps StudyMatch\'s own colours at the default, light and dark', () => {
+    // Arrange
+    const ruled = new Set<string>(READABILITY_RULES.flatMap((rule) => [rule.text, ...rule.on]));
+
     // Act
     const light = buildTheme(DEFAULT_THEME);
     const dark = buildTheme({ ...DEFAULT_THEME, mode: 'dark' });
 
+    // Assert: only colours the safety net had to fix may differ from the palette
+    for (const [palette, theme] of [[LIGHT_PALETTE, light], [DARK_PALETTE, dark]] as const) {
+      for (const [name, value] of Object.entries(palette)) {
+        if (!ruled.has(name)) expect(theme[name as keyof typeof theme], name).toBe(value);
+      }
+      expect(theme['--sm-violet']).toBe(palette['--sm-violet']);
+      expect(theme['--sm-text']).toBe(palette['--sm-text']);
+      expect(theme['--sm-canvas']).toBe(palette['--sm-canvas']);
+    }
+  });
+
+  it('keeps every text at least 4.5:1 (icons 3:1) at the limits of every slider and in between', () => {
+    // Arrange: each range's limits, one step inside them and some points in between
+    const points = ({ min, max, step }: { min: number; max: number; step: number }) => [min, min + step, 0.5, 0.8, 1, 1.2, 1.6, max - step, max];
+    const failures: string[] = [];
+
+    // Act
+    for (const mode of ['light', 'dark'] as const)
+      for (const hue of [HUE_RANGE.min, -135, -90, -45, 0, 45, 90, 135, HUE_RANGE.max])
+        for (const saturation of points(SATURATION_RANGE))
+          for (const lightness of points(LIGHTNESS_RANGE)) {
+            const theme = buildTheme({ hue, saturation, lightness, mode });
+            for (const rule of READABILITY_RULES) {
+              const ratio = worstContrast(parseColour(theme[rule.text])!, rule.on.map((name) => theme[name]));
+              if (ratio < (rule.ratio ?? TEXT_RATIO)) failures.push(`${mode} ${hue} ${saturation} ${lightness}: ${rule.text} ${ratio.toFixed(3)}`);
+            }
+          }
+
     // Assert
-    expect(light).toEqual(LIGHT_PALETTE);
-    expect(dark).toEqual(DARK_PALETTE);
+    expect(failures).toEqual([]);
+  });
+
+  it('switches the text on the accent to dark when the accent gets too light for white', () => {
+    // Act
+    const theme = buildTheme({ ...DEFAULT_THEME, lightness: 1.5 });
+
+    // Assert
+    expect(theme['--sm-on-accent']).toBe('#000000');
+    expect(worstContrast(parseColour('#000000')!, [theme['--sm-violet'], theme['--sm-violet-press']])).toBeGreaterThanOrEqual(TEXT_RATIO);
   });
 
   it('leaves white, black and pure greys alone at any slider position', () => {
