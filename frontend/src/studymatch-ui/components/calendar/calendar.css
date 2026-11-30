@@ -22,12 +22,18 @@
   cursor: pointer;
   transition: background var(--sm-dur-1), transform var(--sm-dur-2) var(--sm-ease-punch);
 }
-.sm-cal__day:hover:not(:disabled) { background: var(--sm-fill); }
+/* the selected day keeps its violet under the pointer, or its white number lands on the light fill (#509) */
+.sm-cal__day:hover:not(:disabled, [data-selected='true']) { background: var(--sm-fill); }
 .sm-cal__day:active:not(:disabled) { transform: scale(0.9); }
 .sm-cal__day:focus-visible { outline: none; box-shadow: var(--sm-focus-ring); }
 .sm-cal__day[data-outside='true'] { color: var(--sm-text-3); }
 .sm-cal__day[data-today='true'] { font-weight: 600; color: var(--sm-violet-ink); }
 .sm-cal__day[data-selected='true'] { background: var(--sm-violet); color: var(--sm-on-accent); box-shadow: var(--sm-shadow-violet); }
+.sm-cal__day[data-selected='true']:hover { background: var(--sm-violet-press); }
+/* text-3 drops just under 4.5:1 on the hover fill, so a hovered day from the next month reads in text-2 */
+.sm-cal__day[data-outside='true']:hover:not(:disabled) { color: var(--sm-text-2); }
 .sm-cal__day:disabled { opacity: 0.3; cursor: not-allowed; }
-.sm-cal__dots { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); display: flex; gap: 2px; }
+/* the dots sit right under the number, measured from the middle of the day like the number is,
+   instead of from the bottom edge, which left them hanging away from it (#509) */
+.sm-cal__dots { position: absolute; left: 50%; top: calc(50% + 0.6em); transform: translateX(-50%); display: flex; gap: 2px; }
 .sm-cal__dots i { width: 4px; height: 4px; border-radius: 50%; }
