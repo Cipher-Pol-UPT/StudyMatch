@@ -77,3 +77,23 @@
 .sm-timetable__detail { color: var(--sm-text-2); }
 
 .sm-timetable__empty { border-radius: var(--sm-r-lg); background: var(--sm-surface); box-shadow: inset 0 0 0 1px var(--sm-border); }
+
+/* an item that opens, like an event of the calendar (#358): the whole item is the button */
+.sm-timetable__open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sm-timetable__item:has(.sm-timetable__open:hover) { background: color-mix(in srgb, var(--sm-timetable-color) 22%, var(--sm-surface)); }
+.sm-timetable__item:has(.sm-timetable__open:focus-visible) { box-shadow: inset 3px 0 0 var(--sm-timetable-color), var(--sm-focus-ring); }
+.sm-timetable__open:focus-visible { outline: none; }

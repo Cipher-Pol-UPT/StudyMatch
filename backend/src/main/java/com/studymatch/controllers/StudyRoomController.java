@@ -31,6 +31,7 @@ import com.studymatch.models.Student;
 import com.studymatch.models.User;
 import com.studymatch.services.RatingService;
 import com.studymatch.services.StudyRoomService;
+import com.studymatch.services.StudyRoomSuggestionService;
 import com.studymatch.services.UserService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -43,12 +44,14 @@ import jakarta.validation.Valid;
 public class StudyRoomController {
 
   private final StudyRoomService studyRoomService;
+  private final StudyRoomSuggestionService suggestionService;
   private final RatingService ratingService;
   private final UserService userService;
 
-  public StudyRoomController(StudyRoomService studyRoomService, RatingService ratingService,
-      UserService userService) {
+  public StudyRoomController(StudyRoomService studyRoomService, StudyRoomSuggestionService suggestionService,
+      RatingService ratingService, UserService userService) {
     this.studyRoomService = studyRoomService;
+    this.suggestionService = suggestionService;
     this.ratingService = ratingService;
     this.userService = userService;
   }
@@ -87,6 +90,16 @@ public class StudyRoomController {
       @RequestParam(required = false) LocalDate date, Authentication authentication) {
     User viewer = userService.getByInstitutionalEmail(authentication.getName());
     return ResponseEntity.ok(studyRoomService.listRooms(viewer.getNumber(), subjectId, tutor, topic, date));
+  }
+
+  @GetMapping("suggestions")
+  @PreAuthorize("hasRole('STUDENT')")
+  @Operation(summary = "Up to three StudyRooms that fit your week, the soonest first: open rooms of the subjects you can "
+      + "join in the next 42 days, with places left, that you don't host or already joined and that don't overlap "
+      + "your lessons, evaluation sessions or other StudyRooms. Empty when nothing fits")
+  public ResponseEntity<List<StudyRoomDTO>> suggestions(Authentication authentication) {
+    Student student = (Student) userService.getByInstitutionalEmail(authentication.getName());
+    return ResponseEntity.ok(suggestionService.suggest(student));
   }
 
   @GetMapping("{id}")

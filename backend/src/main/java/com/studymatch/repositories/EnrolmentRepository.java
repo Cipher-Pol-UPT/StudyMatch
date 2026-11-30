@@ -72,6 +72,15 @@ public interface EnrolmentRepository extends JpaRepository<Enrolment, Long> {
     long getStudents();
   }
 
+  // StudyRoom suggestions (#449): the subjects a student can join StudyRooms of, in one query. The same rule as
+  // joining: enrolled in this year's edition and not passed in any year
+  @Query("""
+      select distinct e.subjectEdition.subject from Enrolment e
+      where e.student.number = :studentNumber and e.subjectEdition.academicYear = :academicYear
+        and not exists (select p from Enrolment p where p.student.number = :studentNumber
+          and p.subjectEdition.subject = e.subjectEdition.subject and p.status = :passed)""")
+  List<Subject> findStudyRoomSubjects(Long studentNumber, AcademicYear academicYear, EnrolmentStatus passed);
+
   // generate schedule: how many seats each class of the year needs, counted in the database
   @Query("select e.classSection.id as sectionId, count(e) as students from Enrolment e "
       + "where e.subjectEdition.academicYear = :academicYear group by e.classSection.id")

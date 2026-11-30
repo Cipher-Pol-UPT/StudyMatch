@@ -1,7 +1,9 @@
 package com.studymatch.services;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -18,31 +20,53 @@ import com.studymatch.models.Notification;
 import com.studymatch.models.User;
 import com.studymatch.repositories.NotificationRepository;
 
-// the other services call notify when their use case says the System notifies someone, so this one depends on none
+// the other services call notify when their use case says the System notifies someone, so this one depends only on
+// the preferences, which depend on nothing
 @Service
 public class NotificationService {
 
   private static final int NOTIFICATIONS_PER_PAGE = 20;
 
   private final NotificationRepository notificationRepository;
+  private final UserPreferencesService userPreferencesService;
 
-  public NotificationService(NotificationRepository notificationRepository) {
+  public NotificationService(NotificationRepository notificationRepository,
+      UserPreferencesService userPreferencesService) {
     this.notificationRepository = notificationRepository;
+    this.userPreferencesService = userPreferencesService;
   }
 
   // in the caller's transaction, so a use case that fails leaves no notification behind
   @Transactional
   public void notify(User recipient, NotificationType type, NotificationTarget target, Long targetId,
       Map<String, Object> params) {
-    notificationRepository.save(new Notification(recipient, type, target, targetId, params));
+    if (turnedOff(List.of(recipient), type).isEmpty()) {
+      notifyAnyway(recipient, type, target, targetId, params);
+    }
   }
 
+  // not to the ones who turned its category off (#458). a skipped one isn't kept to send when it's turned back on
   @Transactional
   public void notifyAll(Collection<? extends User> recipients, NotificationType type, NotificationTarget target,
       Long targetId, Map<String, Object> params) {
+    Set<Long> off = turnedOff(recipients, type);
     notificationRepository.saveAll(recipients.stream()
+        .filter(recipient -> !off.contains(recipient.getNumber()))
         .map(recipient -> new Notification(recipient, type, target, targetId, params))
         .toList());
+  }
+
+  // whatever their preferences say, for when it answers something they asked for (#458)
+  @Transactional
+  public void notifyAnyway(User recipient, NotificationType type, NotificationTarget target, Long targetId,
+      Map<String, Object> params) {
+    notificationRepository.save(new Notification(recipient, type, target, targetId, params));
+  }
+
+  // the numbers of the ones among them who turned this type's category off, none for a type that has no category
+  private Set<Long> turnedOff(Collection<? extends User> recipients, NotificationType type) {
+    return type.getCategory() == null ? Set.of()
+        : userPreferencesService.getNumbersWithOff(recipients, type.getCategory());
   }
 
   // a new message in a chat: counted into its unread notification, or a new one if it has none (GR11).

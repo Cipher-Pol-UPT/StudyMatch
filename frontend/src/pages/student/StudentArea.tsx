@@ -1,10 +1,12 @@
 import { House, LogOut } from 'lucide-react';
+import { MapPage } from '../map/MapPage';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSignOut } from '../../components/navigation/useSignOut';
 import { AppShell, Avatar, EmptyState, Logo, Menu, ThemeSwitcher, type MenuEntry, type NavItem, type NavSection } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
 import { AchievementsPage } from '../achievements/AchievementsPage';
+import { CalendarPage } from '../calendar/CalendarPage';
 import { AllGradesPage } from './grades/AllGradesPage';
 import { MyGroupsPage } from './groups/MyGroupsPage';
 import { MyTicketsPage } from '../help/MyTicketsPage';
@@ -80,6 +82,7 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
       <Routes>
         <Route path="/" element={<HomePage currentUser={currentUser} profile={profile} failed={failed} />} />
         <Route path={PROFILE_PATH} element={<ProfilePage onSaved={showSavedProfile} />} />
+        <Route path="/map" element={<MapPage nextClass />} />
         <Route path="/study-rooms" element={<StudyRoomsRoute currentUser={currentUser} />} />
         <Route path="/chats" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
         <Route path="/chats/direct/:number" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
@@ -92,6 +95,7 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
         <Route path="/achievements" element={<AchievementsPage profile={profile} failed={failed} />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/subjects" element={<MySubjectsPage />} />
+        <Route path="/calendar" element={<CalendarPage role="STUDENT" />} />
         <Route path="/subjects/:editionId" element={<StudentSubjectPage me={currentUser.number} profilePath={PROFILE_PATH} />} />
         <Route path="/help" element={<MyTicketsPage />} />
         <Route path="/help/:ticketId" element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />

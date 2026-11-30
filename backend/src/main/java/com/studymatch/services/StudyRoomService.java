@@ -41,6 +41,9 @@ import com.studymatch.utils.SearchPatterns;
 @Service
 public class StudyRoomService {
 
+  // StudyRoom suggestions (#449): how many the StudyRooms page shows
+  public static final int SUGGESTIONS = 3;
+
   private final StudyRoomRepository studyRoomRepository;
   private final TutorRoleService tutorRoleService;
   private final RatingService ratingService;
@@ -153,6 +156,30 @@ public class StudyRoomService {
     }
     return studyRoomRepository.findAll(Specification.allOf(filters), Sort.by("startsAt")).stream()
         .map(room -> StudyRoomDTO.from(room, canSeeLink(room, viewerNumber)))
+        .toList();
+  }
+
+  // StudyRoom suggestions (#449): the rooms of the student's subjects they could join that end by `until`, as far as
+  // the busy times go, and clash with none of them, the soonest first. Eligible as for joining: enrolled this year, not passed
+  @Transactional(readOnly = true)
+  public List<StudyRoomDTO> suggest(Long studentNumber, List<CalendarEventDTO> busy, LocalDateTime until) {
+    List<Long> subjectIds = enrolmentService.listStudyRoomSubjects(studentNumber).stream().map(Subject::getId).toList();
+    if (subjectIds.isEmpty()) {
+      return List.of();
+    }
+    LocalDateTime now = LocalDateTime.now();
+    Specification<StudyRoom> upcoming = (room, query, where) -> where.and(
+        where.equal(room.get("status"), StudyRoomStatus.SCHEDULED),
+        where.greaterThan(room.get("startsAt"), now),
+        where.lessThanOrEqualTo(room.get("endsAt"), until),
+        room.get("tutorRole").get("subject").get("id").in(subjectIds));
+    return studyRoomRepository.findAll(upcoming, Sort.by("startsAt")).stream()
+        .filter(StudyRoom::isOpenToJoin)
+        // neither hosted nor already joined
+        .filter(room -> !canSeeLink(room, studentNumber))
+        .filter(room -> busy.stream().noneMatch(event -> room.clashesWith(event.startsAt(), event.endsAt())))
+        .limit(SUGGESTIONS)
+        .map(room -> StudyRoomDTO.from(room, false))
         .toList();
   }
 

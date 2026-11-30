@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,6 +31,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.studymatch.dtos.NotificationDTO;
 import com.studymatch.dtos.PageDTO;
+import com.studymatch.enums.NotificationCategory;
 import com.studymatch.enums.NotificationTarget;
 import com.studymatch.enums.NotificationType;
 import com.studymatch.exceptions.ErrorCode;
@@ -45,6 +47,7 @@ class NotificationServiceTest {
   private static final Long NOTIFICATION_ID = 30L;
 
   private NotificationRepository notificationRepository;
+  private UserPreferencesService userPreferencesService;
   private NotificationService notificationService;
 
   private Student ana;
@@ -52,7 +55,8 @@ class NotificationServiceTest {
   @BeforeEach
   void setUp() {
     notificationRepository = mock(NotificationRepository.class);
-    notificationService = new NotificationService(notificationRepository);
+    userPreferencesService = mock(UserPreferencesService.class);
+    notificationService = new NotificationService(notificationRepository, userPreferencesService);
 
     ana = ModelTestData.student("Ana Test");
     ReflectionTestUtils.setField(ana, "number", NUMBER);
@@ -117,6 +121,67 @@ class NotificationServiceTest {
     verify(notificationRepository).saveAll(saved.capture());
     assertEquals(List.of(ana, bruno), saved.getValue().stream().map(Notification::getRecipient).toList());
     assertTrue(saved.getValue().stream().allMatch(n -> n.getType() == NotificationType.STUDYROOM_UPDATED));
+  }
+
+  // preferences (#458)
+
+  @Test
+  @DisplayName("Someone who turned grades off isn't notified of a grade")
+  void notifySkipsCategoryTurnedOff() {
+    // Arrange
+    when(userPreferencesService.getNumbersWithOff(List.of(ana), NotificationCategory.GRADES))
+        .thenReturn(Set.of(NUMBER));
+
+    // Act
+    notificationService.notify(ana, NotificationType.GRADE_GIVEN, null, null, Map.of());
+
+    // Assert
+    verify(notificationRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("Notifying several people skips only the ones who turned that category off")
+  @SuppressWarnings("unchecked")
+  void notifyAllSkipsOnlyTurnedOff() {
+    // Arrange
+    Student bruno = ModelTestData.student("Bruno Test");
+    ReflectionTestUtils.setField(bruno, "number", 8L);
+    when(userPreferencesService.getNumbersWithOff(List.of(ana, bruno), NotificationCategory.STUDY_ROOMS))
+        .thenReturn(Set.of(NUMBER));
+
+    // Act
+    notificationService.notifyAll(List.of(ana, bruno), NotificationType.STUDYROOM_UPDATED,
+        NotificationTarget.STUDYROOM, 20L, Map.of());
+
+    // Assert
+    ArgumentCaptor<List<Notification>> saved = ArgumentCaptor.forClass(List.class);
+    verify(notificationRepository).saveAll(saved.capture());
+    assertEquals(List.of(bruno), saved.getValue().stream().map(Notification::getRecipient).toList());
+  }
+
+  @Test
+  @DisplayName("A notification without a category always arrives, the preferences aren't even read")
+  void alwaysOnTypeIgnoresPreferences() {
+    // Act
+    notificationService.notify(ana, NotificationType.TICKET_ANSWERED, NotificationTarget.TICKET, 4L, Map.of());
+
+    // Assert
+    verify(notificationRepository).save(any(Notification.class));
+    verify(userPreferencesService, never()).getNumbersWithOff(any(), any());
+  }
+
+  @Test
+  @DisplayName("notifyAnyway sends it even with its category off")
+  void notifyAnywayIgnoresPreferences() {
+    // Arrange
+    when(userPreferencesService.getNumbersWithOff(any(), eq(NotificationCategory.SCHEDULE)))
+        .thenReturn(Set.of(NUMBER));
+
+    // Act
+    notificationService.notifyAnyway(ana, NotificationType.CLASS_MOVED, null, null, Map.of());
+
+    // Assert
+    verify(notificationRepository).save(any(Notification.class));
   }
 
   // view notifications (#144)
