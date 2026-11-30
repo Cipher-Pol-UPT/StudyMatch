@@ -34,7 +34,8 @@
       "timetables": "Horários",
       "help": "Ajuda",
       "helpdesk": "Apoio",
-      "availability": "Disponibilidade"
+      "availability": "Disponibilidade",
+      "calendar": "Calendário"
     },
     "descriptions": {
       "createAccount": "Criar contas de funcionários e docentes.",
@@ -61,7 +62,8 @@
       "timetables": "Consulte a semana de uma turma, de um docente ou de uma sala.",
       "help": "Fale com o apoio e acompanhe as respostas.",
       "helpdesk": "Responda aos pedidos da sua fila.",
-      "availability": "Marque as meias horas da semana em que não pode dar aulas."
+      "availability": "Marque as meias horas da semana em que não pode dar aulas.",
+      "calendar": "Veja as suas aulas, datas de trabalhos e sessões de avaliação por mês, semana ou dia."
     }
   },
   "tutorRatings": {
@@ -768,7 +770,8 @@
       "groups": "Consulte os seus grupos e conheça a sua equipa.",
       "assignments": "Veja o que está para entregar e acompanhe as suas entregas.",
       "grades": "Todas as suas notas, por unidade curricular.",
-      "help": "Fale com o apoio e acompanhe as respostas."
+      "help": "Fale com o apoio e acompanhe as respostas.",
+      "calendar": "As suas aulas, prazos e StudyRooms por mês, semana ou dia."
     },
     "nextAchievement": "Próxima conquista",
     "seeAchievements": "Ver conquistas",
@@ -1207,7 +1210,8 @@
     "accountMenu": "Menu da conta",
     "comingSoon": "Brevemente",
     "help": "Ajuda",
-    "grades": "Notas"
+    "grades": "Notas",
+    "calendar": "Calendário"
   },
   "passwordRules": {
     "length": "Pelo menos 8 caracteres",
@@ -2196,5 +2200,56 @@
     "history": "Histórico académico",
     "historyNote": "Todas as unidades curriculares que terminou, aprovado ou não, com a nota final.",
     "noHistory": "Ainda não terminou nenhuma unidade curricular."
+  },
+  "calendar": {
+    "title": "Calendário",
+    "intro": {
+      "STUDENT": "As suas aulas, datas de trabalhos, sessões de avaliação e StudyRooms. Escolha um evento para o ver.",
+      "TEACHER": "As aulas que leciona, e as datas de trabalhos e sessões de avaliação das suas unidades curriculares. Escolha um evento para o ver."
+    },
+    "view": "Vista",
+    "views": {
+      "month": "Mês",
+      "week": "Semana",
+      "day": "Dia"
+    },
+    "today": "Hoje",
+    "types": "Mostrar",
+    "subject": "Unidade curricular",
+    "allSubjects": "Todas as unidades curriculares",
+    "type": {
+      "LESSON": "Aula",
+      "ASSIGNMENT": "Trabalho",
+      "EVALUATION_SESSION": "Sessão de avaliação",
+      "STUDY_ROOM": "StudyRoom"
+    },
+    "allDay": "Todo o dia",
+    "allDayThisWeek": "Todo o dia esta semana",
+    "weekLabel": "A sua semana",
+    "freeDay": "Nada neste dia.",
+    "previousDay": "Dia anterior",
+    "nextDay": "Dia seguinte",
+    "empty": "Nada no seu calendário",
+    "emptyFiltered": "Nada corresponde a estes filtros",
+    "emptyBody": {
+      "month": "Não há nada este mês. Passe para outro, ou mude os filtros.",
+      "week": "Não há nada esta semana. Passe para outra, ou mude os filtros.",
+      "day": "Não há nada neste dia. Passe para outro, ou mude os filtros."
+    },
+    "card": {
+      "day": "Dia",
+      "hours": "Horas",
+      "class": "Turma",
+      "room": "Sala"
+    },
+    "open": {
+      "subject": "Abrir a unidade curricular",
+      "rooms": "Abrir StudyRooms",
+      "students": "Abrir os estudantes",
+      "assignments": "Abrir os trabalhos",
+      "sessions": "Abrir as sessões"
+    },
+    "classOf": "Turma {{classSection}}",
+    "roomOf": "Sala {{room}}"
   }
 }
