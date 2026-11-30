@@ -20,12 +20,13 @@ class ICalendarWriterTest {
 
   private static CalendarEventDTO lesson(LocalDateTime start) {
     return new CalendarEventDTO(CalendarEventType.LESSON, 7L, "Databases", 3L, "DB", "Databases", false,
-        start.toLocalDate(), start, start.plusHours(2), "T1", "B104");
+        start.toLocalDate(), start, start.plusHours(2), "T1", "B104", null);
   }
 
-  private static CalendarEventDTO session(LocalDateTime start) {
+  // a session of assignment 9
+  private static CalendarEventDTO session(long sessionId, LocalDateTime start, String room) {
     return new CalendarEventDTO(CalendarEventType.EVALUATION_SESSION, 9L, "Exam", 3L, "DB", "Databases", false,
-        start.toLocalDate(), start, start.plusHours(2), null, "B104");
+        start.toLocalDate(), start, start.plusHours(2), null, room, sessionId);
   }
 
   @Test
@@ -70,7 +71,7 @@ class ICalendarWriterTest {
     // Arrange
     LocalDateTime start = LocalDateTime.of(2026, 12, 1, 9, 0);
     CalendarEventDTO lesson = new CalendarEventDTO(CalendarEventType.LESSON, 8L, "Databases", 3L, "DB", "Databases",
-        false, start.toLocalDate(), start, null, "T1", null);
+        false, start.toLocalDate(), start, null, "T1", null, null);
 
     // Act
     String ics = ICalendarWriter.write(List.of(lesson), NOW);
@@ -85,7 +86,7 @@ class ICalendarWriterTest {
   void assignmentIsAllDay() {
     // Arrange
     CalendarEventDTO assignment = new CalendarEventDTO(CalendarEventType.ASSIGNMENT, 5L, "Project", 3L, "DB",
-        "Databases", true, LocalDate.of(2026, 12, 31), null, null, null, null);
+        "Databases", true, LocalDate.of(2026, 12, 31), null, null, null, null, null);
 
     // Act
     String ics = ICalendarWriter.write(List.of(assignment), NOW);
@@ -115,7 +116,7 @@ class ICalendarWriterTest {
     // Arrange
     LocalDateTime start = LocalDateTime.of(2026, 12, 2, 16, 0);
     CalendarEventDTO room = new CalendarEventDTO(CalendarEventType.STUDY_ROOM, 4L, "Databases", null, "DB",
-        "Databases", false, start.toLocalDate(), start, start.plusHours(1), null, null);
+        "Databases", false, start.toLocalDate(), start, start.plusHours(1), null, null, null);
 
     // Act
     String ics = ICalendarWriter.write(List.of(room), NOW);
@@ -126,15 +127,17 @@ class ICalendarWriterTest {
   }
 
   @Test
-  @DisplayName("Two sessions of the same assignment get different uids, since they share its id")
+  @DisplayName("Two rooms with the same assignment at the same time get different uids, from each session's own id")
   void sessionsOfOneAssignment() {
+    // Arrange
+    LocalDateTime start = LocalDateTime.of(2026, 12, 3, 10, 0);
+
     // Act
-    String ics = ICalendarWriter.write(List.of(session(LocalDateTime.of(2026, 12, 3, 10, 0)),
-        session(LocalDateTime.of(2026, 12, 3, 14, 0))), NOW);
+    String ics = ICalendarWriter.write(List.of(session(21L, start, "B104"), session(22L, start, "B105")), NOW);
 
     // Assert
-    assertTrue(ics.contains("\r\nUID:evaluation-session-9-20261203T100000Z@studymatch\r\n"));
-    assertTrue(ics.contains("\r\nUID:evaluation-session-9-20261203T140000Z@studymatch\r\n"));
+    assertTrue(ics.contains("\r\nUID:evaluation-session-21@studymatch\r\n"));
+    assertTrue(ics.contains("\r\nUID:evaluation-session-22@studymatch\r\n"));
   }
 
   @Test

@@ -66,14 +66,11 @@ public final class ICalendarWriter {
   }
 
   // the same event keeps its uid between refreshes, so the app updates it instead of adding a copy.
-  // a session carries its assignment's id and an assignment can have several, so its start goes in too
+  // a session's id is its assignment's (that's what the page opens), so it uses its own sessionId
   private static String uid(CalendarEventDTO event) {
     String type = event.type().name().toLowerCase(Locale.ROOT).replace('_', '-');
-    String uid = type + "-" + event.id();
-    if (event.type() == CalendarEventType.EVALUATION_SESSION) {
-      uid += "-" + utc(event.startsAt());
-    }
-    return uid + "@studymatch";
+    Long id = event.type() == CalendarEventType.EVALUATION_SESSION ? event.sessionId() : event.id();
+    return type + "-" + id + "@studymatch";
   }
 
   // a lesson's title is already its subject, an assignment's is only its own name
