@@ -178,12 +178,12 @@ describe('campus scene', () => {
     const before = (main.material as MeshLambertMaterial).color.getHex();
 
     const style = vi.spyOn(window, 'getComputedStyle').mockReturnValue({ getPropertyValue: () => '#00ff00' } as unknown as CSSStyleDeclaration);
-    document.documentElement.setAttribute('data-sm-theme', 'test');
+    document.documentElement.style.setProperty('--sm-violet', '#00ff00');
     await ReactThreeTestRenderer.act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
 
     expect((main.material as MeshLambertMaterial).color.getHex()).not.toBe(before);
     style.mockRestore();
-    document.documentElement.removeAttribute('data-sm-theme');
+    document.documentElement.style.removeProperty('--sm-violet');
     await renderer.unmount();
   });
 
