@@ -1,4 +1,5 @@
 import { House, LogOut } from 'lucide-react';
+import { MapPage } from '../map/MapPage';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSignOut } from '../../components/navigation/useSignOut';
@@ -81,6 +82,7 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
       <Routes>
         <Route path="/" element={<HomePage currentUser={currentUser} profile={profile} failed={failed} />} />
         <Route path={PROFILE_PATH} element={<ProfilePage onSaved={showSavedProfile} />} />
+        <Route path="/map" element={<MapPage nextClass />} />
         <Route path="/study-rooms" element={<StudyRoomsRoute currentUser={currentUser} />} />
         <Route path="/chats" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
         <Route path="/chats/direct/:number" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />

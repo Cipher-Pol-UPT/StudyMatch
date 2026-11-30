@@ -1,4 +1,5 @@
 import { Route } from 'react-router-dom';
+import { MapPage } from '../map/MapPage';
 import { RoleLayout } from '../../components/layout/RoleLayout';
 import type { CurrentUser } from '../../types/currentUser';
 import { HelpdeskPage } from '../help/HelpdeskPage';
@@ -38,6 +39,7 @@ export function StaffArea({ currentUser, onLoggedOut }: StaffAreaProps) {
       <Route path="/academic-year" element={<StaffAcademicYearPage />} />
       <Route path="/rooms" element={<StaffRoomsPage />} />
       <Route path="/schedule" element={<StaffSchedulePage />} />
+      <Route path="/map" element={<MapPage />} />
       <Route path="/timetables" element={<StaffTimetablesPage />} />
       <Route path="/subjects" element={<StaffSubjectsPage />} />
       <Route path="/analytics" element={<StaffAnalyticsPage />} />

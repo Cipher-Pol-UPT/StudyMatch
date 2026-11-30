@@ -35,7 +35,8 @@
       "help": "Help",
       "helpdesk": "Helpdesk",
       "availability": "Availability",
-      "calendar": "Calendar"
+      "calendar": "Calendar",
+      "map": "Map"
     },
     "descriptions": {
       "createAccount": "Create staff and teacher accounts.",
@@ -63,7 +64,8 @@
       "help": "Ask the helpdesk and follow the answers.",
       "helpdesk": "Answer the tickets in your queue.",
       "availability": "Mark the half hours of the week when you can't teach.",
-      "calendar": "See your lessons, assignment dates and evaluation sessions by month, week or day."
+      "calendar": "See your lessons, assignment dates and evaluation sessions by month, week or day.",
+      "map": "The campus in 3D, its floors and where your next class is."
     }
   },
   "tutorRatings": {
@@ -771,7 +773,8 @@
       "assignments": "See what is due and keep track of your deliveries.",
       "grades": "Every grade you have, by subject.",
       "help": "Ask the helpdesk and follow the answers.",
-      "calendar": "Your lessons, deadlines and StudyRooms by month, week or day."
+      "calendar": "Your lessons, deadlines and StudyRooms by month, week or day.",
+      "map": "Find a room or your next class on the campus."
     },
     "nextAchievement": "Next achievement",
     "seeAchievements": "See achievements",
@@ -1211,7 +1214,8 @@
     "comingSoon": "Coming soon",
     "help": "Help",
     "grades": "Grades",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "map": "Map"
   },
   "passwordRules": {
     "length": "At least 8 characters",
@@ -2251,5 +2255,111 @@
     },
     "classOf": "Class {{classSection}}",
     "roomOf": "Room {{room}}"
+  },
+  "campusMap": {
+    "title": "Map",
+    "eyebrow": "Universidade Portucalense",
+    "intro": "Pick a floor or search for a space at the university.",
+    "atlas": "Atlas / UPT",
+    "campusView": "Campus view",
+    "floorN": "Floor {{floor}}",
+    "floor": "Floor",
+    "floorShort": "F{{floor}}",
+    "all": "Campus",
+    "view": "Interactive 3D view of the university",
+    "loading": "Loading the map…",
+    "noWebgl": "3D isn't available in this browser, so here's a picture of the campus.",
+    "previewAlt": "The campus geometry from ArchiMap, with the main building highlighted.",
+    "entrance": "East entrance · F4",
+    "controls": "Map view",
+    "viewPlan": "Plan view",
+    "view3d": "3D view",
+    "rotate": "Rotate the model",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Reset",
+    "caption": "Drag to rotate · Pick a space",
+    "captionSelected": "{{name}} · Selected",
+    "captionUnplaced": "{{name}} · Position to be confirmed",
+    "search": "Search spaces",
+    "searchHint": "E.g. Library, Sala 207",
+    "isolate": "Isolate the university",
+    "showSurroundings": "Show the surroundings",
+    "results_one": "{{count}} space found",
+    "results_other": "{{count}} spaces found",
+    "spacesOn": "Spaces on floor {{floor}}",
+    "campusParts": "On the campus",
+    "noMatch": "No spaces found.",
+    "noRooms": "No rooms are available yet, so the map shows the spaces without their rooms.",
+    "legend": "Room types",
+    "onMap": "See on the map",
+    "estimated": "Estimated position",
+    "unplaced": "Position to be confirmed",
+    "otherRooms": "Other rooms on this floor",
+    "notOnModel": "not on the model yet",
+    "close": "Close",
+    "places_one": "{{count}} seat",
+    "places_other": "{{count}} seats",
+    "now": "Now",
+    "nextUp": "Next",
+    "free": "Free",
+    "nothingElse": "Nothing else this week",
+    "until": "until {{time}}",
+    "evaluation": "evaluation session",
+    "credit": "Campus da Asprela · Porto. Unofficial model, approximate scale. Exterior from ArchiMap.",
+    "next": {
+      "button": "Where's my next class",
+      "none": "You have no classes coming up in the next six weeks.",
+      "here": "Your next class is {{what}}, {{when}}, in {{room}} on floor {{floor}}. It's highlighted on the map.",
+      "notOnMap": "Your next class is {{what}}, {{when}}, in {{room}}, which isn't on the map yet.",
+      "unknownRoom": "Your next class is {{what}}, {{when}}, in {{room}}.",
+      "noRoom": "Your next class is {{what}}, {{when}}, and it has no room yet.",
+      "pin": "Your class · {{room}} · {{time}}"
+    },
+    "buildings": {
+      "main": "Main building",
+      "context": "Surroundings"
+    },
+    "buildingNotes": {
+      "main": "Extrusion from the ArchiMap 3DM. The public use layer, the elbow shape and the footprint identify this volume as the main building.",
+      "context": "Terrain, roads, trees and the other volumes of the export. What each volume is for still needs confirming."
+    },
+    "floorNotes": {
+      "0": "ArchiMap footprint · Flat terrain",
+      "1": "Schematic layout",
+      "2": "Schematic layout",
+      "3": "Garage and adjoining wing · partial plan",
+      "4": "East entrance · Teaching wing",
+      "5": "Administrative offices",
+      "6": "Research labs"
+    },
+    "notes": {
+      "schematicFittings": "Use given by the user. Partitions and furniture are schematic.",
+      "provisionalName": "Schematic layout based on floor 4. Provisional name.",
+      "auditorium": "Raised stage at the east end, with the seating facing it. Size and rows are approximate.",
+      "tourFloor": "Floor confirmed by the UPT virtual tour. Position of the room to be confirmed.",
+      "numbering": "Numbers 401 to 421 given by the user. Which door has this number is schematic.",
+      "westProposal": "Proposed division of the west wing. Use, outline and furniture are schematic.",
+      "doorUnknown": "Floor known. Position of the door to be confirmed.",
+      "sketchSector": "Area shown in the sketch. Schematic layout.",
+      "library": "Library extended into the west L. Its entrance is on the east side of floor 1. Both levels share the approximate layout.",
+      "tourNamed": "Schematic layout based on floor 4. Name and floor confirmed by the UPT tour. Position to be confirmed.",
+      "approximate": "Approximate layout from the user's directions.",
+      "registry": "Academic services in the space that joins the three former areas. Outline and counters are approximate.",
+      "secondSector": "Second area shown in the sketch. Schematic limits.",
+      "openNorth": "Use given by the user. Partitions and furniture are schematic. Its north side is open to the corridor.",
+      "garage": "Partial plan of the floor 3 garage. Its link to the east volume is approximate.",
+      "retreat": "Attendance sheets are picked up here and car park cards topped up. Its north side is open to the corridor.",
+      "room421": "Computer room in the former shared space. Its north–south axis and its extension to the north were given by the user.",
+      "services": "Block parallel to the classrooms, given by the user. Overall layout is approximate."
+    },
+    "about": {
+      "title": "About the model",
+      "model": "The outline of the campus comes from the ArchiMap export, and its 9.70 m height is shared between the six floors. The ground is flattened. Photos of the emergency plans cover part of floors 3 and 4, the UPT virtual tour places names on floors and the user's directions correct uses and positions.",
+      "floors": "Floor 1 has the Academic Services, the auditoriums and the library's entrance on its east side. The bar is on floor 2, the garage on floor 3 and the east entrance on floor 4, with the teachers' retreat and rooms 401 to 421. Floor 5 has administrative offices and floor 6 research labs. Using floor 2 as the library's second level is the model's guess.",
+      "accuracy": "Elsewhere outlines, furniture and doors are approximations. A space can be on its floor in the list before its room is placed on the model."
+    },
+    "offModel": "Rooms on other floors, not on the model yet",
+    "unavailable": "This room is unavailable for new classes. What's already booked in it stays."
   }
 }
