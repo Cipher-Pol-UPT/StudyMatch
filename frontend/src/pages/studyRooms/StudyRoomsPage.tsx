@@ -2,7 +2,7 @@ import { BookOpen, CalendarDays, Check, CircleX, GraduationCap, ListChecks, Penc
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isBackendError } from '../../api/errors';
-import { cancelStudyRoom, confirmAttendance, createStudyRoom, getStudyRoom, getStudyRoomParticipants, getStudyRooms, joinStudyRoom, leaveStudyRoom, updateStudyRoom } from '../../api/studyRooms';
+import { cancelStudyRoom, confirmAttendance, createStudyRoom, getStudyRoom, getStudyRoomParticipants, getStudyRooms, getStudyRoomSuggestions, joinStudyRoom, leaveStudyRoom, updateStudyRoom } from '../../api/studyRooms';
 import { getSubjects } from '../../api/subjects';
 import { Banner, Button, ConfirmAttendanceDialog, ConfirmDialog, CreateStudyRoomForm, Dialog, EmptyState, Skeleton, useToast, type StudyRoomDraft } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
@@ -32,6 +32,8 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   const [rooms, setRooms] = useState<StudyRoomData[]>([]);
   const [subjects, setSubjects] = useState<SubjectData[]>([]);
   const [loading, setLoading] = useState(true);
+  // Fits your week (#450): undefined while it loads, and nothing to show when it fails or nothing fits
+  const [suggestions, setSuggestions] = useState<StudyRoomData[] | undefined>();
   const [month, setMonth] = useState(() => monthStart(today));
   const [view, setView] = useState<StudyRoomsView>('calendar');
   const [subjectId, setSubjectId] = useState<number | null>(null);
@@ -76,6 +78,10 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
     getSubjects()
       .then((data) => alive && setSubjects(data))
       .catch(() => alive && setSubjects([]));
+    // a failure only hides the row, the calendar works as before
+    getStudyRoomSuggestions()
+      .then((data) => alive && setSuggestions(data))
+      .catch(() => alive && setSuggestions([]));
     return () => {
       alive = false;
     };
@@ -99,6 +105,8 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   const createdRooms = rooms.filter((room) => room.tutorNumber === studentNumber);
   const filteredRooms = rooms.filter((room) => subjectId == null || room.subjectId === subjectId);
   const selectedRoom = filteredRooms.find((room) => room.id === selectedId);
+  // the subject picked on the left narrows the suggestions too
+  const fitting = suggestions?.filter((room) => subjectId == null || room.subjectId === subjectId);
   const personalRooms = (view === 'created' ? createdRooms : joinedRooms)
     .filter((room) => subjectId == null || room.subjectId === subjectId);
 
@@ -244,6 +252,8 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
 
   const joinedOrLeft = (updated: StudyRoomData, joined: boolean) => {
     setRooms((previous) => previous.map((item) => (item.id === updated.id ? updated : item)));
+    // a suggestion just joined stays in the row as Joined until the next visit
+    setSuggestions((previous) => previous?.map((item) => (item.id === updated.id ? updated : item)));
     setDetail((previous) => previous?.id === updated.id ? { ...previous, ...updated, joined, hosted: false } : previous);
     toast.success(t(joined ? 'studyRooms.joinedNotice' : 'studyRooms.leftNotice', { topic: roomTopic(updated) }));
   };
@@ -435,7 +445,28 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
               <Skeleton />
             </div>
           ) : view === 'calendar' ? (
-            <StudyRoomCalendar month={month} onMonthChange={changeMonth} rooms={filteredRooms} selectedRoomId={selectedRoom?.id ?? null} today={today} onSelect={selectRoom} />
+            <>
+              {fitting === undefined ? (
+                <div className="study-rooms__fits study-rooms__cards" aria-label={t('studyRooms.fitsLoading')}>
+                  <Skeleton />
+                  <Skeleton />
+                  <Skeleton />
+                </div>
+              ) : fitting.length > 0 && (
+                <section aria-labelledby="study-rooms-fits-title" className="study-rooms__fits">
+                  <header className="study-rooms__list-heading">
+                    <div>
+                      <h2 id="study-rooms-fits-title">{t('studyRooms.fitsWeek')}</h2>
+                      <p>{t('studyRooms.fitsWeekHint')}</p>
+                    </div>
+                  </header>
+                  <div className="study-rooms__cards">
+                    {fitting.map((room) => preview(room))}
+                  </div>
+                </section>
+              )}
+              <StudyRoomCalendar month={month} onMonthChange={changeMonth} rooms={filteredRooms} selectedRoomId={selectedRoom?.id ?? null} today={today} onSelect={selectRoom} />
+            </>
           ) : (
             <section aria-labelledby="study-rooms-list-title" className="study-rooms__personal">
               <header className="study-rooms__list-heading">
