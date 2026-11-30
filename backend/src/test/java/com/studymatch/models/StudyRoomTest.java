@@ -453,4 +453,47 @@ class StudyRoomTest {
     assertFalse(participationOf(ana).isAttended());
   }
 
+  @Test
+  @DisplayName("Suggestions: a room clashes with a busy period it shares time with, not one that only touches it")
+  void clashesWith() {
+    LocalDateTime start = room.getStartsAt();
+    LocalDateTime end = room.getEndsAt();
+
+    assertTrue(room.clashesWith(start.minusHours(1), start.plusMinutes(1)));
+    assertTrue(room.clashesWith(start.plusMinutes(30), end.minusMinutes(30)));
+    assertFalse(room.clashesWith(start.minusHours(1), start));
+    assertFalse(room.clashesWith(end, end.plusHours(1)));
+  }
+
+  @Test
+  @DisplayName("Suggestions: a lesson with no end clashes only when it starts inside the room")
+  void clashesWithLessonWithoutEnd() {
+    assertTrue(room.clashesWith(room.getStartsAt(), null));
+    assertTrue(room.clashesWith(room.getEndsAt().minusMinutes(1), null));
+    assertFalse(room.clashesWith(room.getEndsAt(), null));
+    assertFalse(room.clashesWith(room.getStartsAt().minusMinutes(1), null));
+  }
+
+  @Test
+  @DisplayName("Suggestions: a room is open to join until it starts, while it has places and isn't cancelled")
+  void isOpenToJoin() {
+    assertTrue(room.isOpenToJoin());
+
+    room.join(ana);
+    room.join(bruno);
+    assertFalse(room.isOpenToJoin());
+
+    room.leave(bruno);
+    room.cancel(null);
+    assertFalse(room.isOpenToJoin());
+  }
+
+  @Test
+  @DisplayName("Suggestions: a room that already started isn't open to join")
+  void startedIsNotOpenToJoin() {
+    moveRoomTo(LocalDateTime.now().minusMinutes(5), LocalDateTime.now().plusHours(1));
+
+    assertFalse(room.isOpenToJoin());
+  }
+
 }

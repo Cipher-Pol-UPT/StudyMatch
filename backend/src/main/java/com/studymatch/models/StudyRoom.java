@@ -118,6 +118,20 @@ public class StudyRoom {
     return status;
   }
 
+  // StudyRoom suggestions (#449): scheduled, with places left and not started yet
+  public boolean isOpenToJoin() {
+    return getStatus() == StudyRoomStatus.SCHEDULED && LocalDateTime.now().isBefore(startsAt);
+  }
+
+  // StudyRoom suggestions (#449): whether the room shares time with a busy period. A lesson Staff added by hand has
+  // no end, so it only takes its start
+  public boolean clashesWith(LocalDateTime start, LocalDateTime end) {
+    if (end == null) {
+      return !start.isBefore(startsAt) && start.isBefore(endsAt);
+    }
+    return start.isBefore(endsAt) && end.isAfter(startsAt);
+  }
+
   public String getCancellationReason() {
     return cancellationReason;
   }

@@ -6,16 +6,10 @@ import { isBackendError } from '../../api/errors';
 import { SubscribeCalendarButton } from '../../components/calendar/SubscribeCalendar';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { Button, Card } from '../../studymatch-ui';
-import type { CalendarEventType } from '../../types/enums';
+import { TYPE_COLOR } from '../calendar/calendarPeriod';
 import { addDays, dayKey, weekStart } from './calendarDates';
 import { TaskCalendar } from './TaskCalendar';
 
-const colors: Record<CalendarEventType, string> = {
-  LESSON: 'var(--sm-tech)',
-  ASSIGNMENT: 'var(--sm-lead)',
-  EVALUATION_SESSION: 'var(--sm-creative)',
-  STUDY_ROOM: 'var(--sm-exec)',
-};
 
 export function StudentWeek() {
   const { t, i18n } = useTranslation();
@@ -34,7 +28,7 @@ export function StudentWeek() {
       when: event.startsAt ? time.format(new Date(event.startsAt)) : t('home.calendar.allDay'),
     }),
     date: event.date,
-    color: colors[event.type],
+    color: TYPE_COLOR[event.type],
   })) ?? [];
   const error = events.error;
 
