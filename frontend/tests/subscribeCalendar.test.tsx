@@ -8,6 +8,7 @@ import { StudyMatchProvider } from '../src/studymatch-ui';
 import type { CurrentUser } from '../src/types/currentUser';
 
 vi.mock('../src/api/calendar', () => ({
+  getCalendar: vi.fn(async () => []),
   getCalendarSubscription: vi.fn(),
   newCalendarSubscription: vi.fn(),
 }));

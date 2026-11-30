@@ -32,13 +32,13 @@ vi.mock('../src/api/academicYears', () => ({
 const created = {
   id: 1, academicYear: 2026,
   subject: { id: 1, code: 'MAT1', name: 'Maths', ects: 6, category: { id: 1, name: 'Programming' },
-    degrees: [{ degreeId: 1, degreeName: 'Computer Science', curricularYear: 1, semester: 1 }] },
+    degrees: [{ degreeId: 1, degreeName: 'Computer Science', curricularYear: 1, semester: 1 }], weeklySessions: [] },
   teachers: [{ number: 100, name: 'Teacher One' }], classSections: [],
 };
 
 const existingSubject = {
   id: 5, code: 'SQ', name: 'Software Quality', ects: 6,
-  category: { id: 1, name: 'Programming' }, degrees: [],
+  category: { id: 1, name: 'Programming' }, degrees: [], weeklySessions: [],
 };
 
 function renderPage() {
@@ -82,6 +82,7 @@ describe('register a subject', () => {
       code: 'MAT1', name: 'Maths', ects: 6, categoryId: 1,
       degrees: [{ degreeId: 1, curricularYear: 1, semester: 1 }],
       edition: { academicYear: 2026, teacherNumbers: [100], classSections: [] },
+      weeklySessions: [],
     }));
     expect(await screen.findByText('Subject Maths registered.')).toBeTruthy();
     expect(await screen.findByRole('cell', { name: 'MAT1' })).toBeTruthy();
@@ -234,5 +235,20 @@ describe('register a subject', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Register subject' }));
 
     expect(await within(dialog).findByText(/at least one teacher/i)).toBeTruthy();
+  });
+
+  it('sends the weekly plan with the subject, and says a subject without one can\'t be scheduled', async () => {
+    mocks.registerSubject.mockResolvedValue(created);
+    renderPage();
+    const dialog = await openForm();
+    await fillSubject(dialog);
+
+    expect(within(dialog).getByText("No sessions yet, so this subject can't be scheduled.")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Add session' }));
+    fireEvent.change(within(dialog).getByLabelText('Session 1 room type'), { target: { value: 'LAB' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Register subject' }));
+
+    await waitFor(() => expect(mocks.registerSubject).toHaveBeenCalledWith(
+      expect.objectContaining({ weeklySessions: [{ minutes: 120, roomType: 'LAB' }] })));
   });
 });

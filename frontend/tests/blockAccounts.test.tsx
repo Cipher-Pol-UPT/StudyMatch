@@ -21,7 +21,7 @@ const rui: AccountSummaryData = { number: 3, name: 'Rui Teacher', institutionalE
 const eva: AccountSummaryData = { number: 50002, name: 'Eva Costa', institutionalEmail: '50002@students.studymatch.com', role: 'STUDENT', accountStatus: 'BLOCKED' };
 const page = (content: AccountSummaryData[]) => ({ content, page: 0, size: 20, totalElements: content.length, totalPages: 1 });
 const edition = (id: number, code: string, name: string): SubjectEditionData => ({ id, academicYear: 2096,
-  subject: { id, code, name, ects: 6, category: { id: 1, name: 'Software' }, degrees: [] }, teachers: [], classSections: ['T1'] });
+  subject: { id, code, name, ects: 6, category: { id: 1, name: 'Software' }, degrees: [], weeklySessions: [] }, teachers: [], classSections: ['T1'] });
 const impact = (over: Partial<BlockImpactData> = {}): BlockImpactData =>
   ({ account: rui, upcomingStudyRooms: 2, pendingTutorApplications: 0, currentEditions: [], ...over });
 

@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -41,6 +42,7 @@ import com.studymatch.models.Category;
 import com.studymatch.models.ClassSection;
 import com.studymatch.models.Degree;
 import com.studymatch.models.Enrolment;
+import com.studymatch.models.EvaluationSession;
 import com.studymatch.models.Lesson;
 import com.studymatch.models.PersonalityProfile;
 import com.studymatch.models.Room;
@@ -54,6 +56,7 @@ import com.studymatch.repositories.AssignmentRepository;
 import com.studymatch.repositories.CategoryRepository;
 import com.studymatch.repositories.DegreeRepository;
 import com.studymatch.repositories.EnrolmentRepository;
+import com.studymatch.repositories.EvaluationSessionRepository;
 import com.studymatch.repositories.LessonRepository;
 import com.studymatch.repositories.RoomRepository;
 import com.studymatch.repositories.StaffRepository;
@@ -120,6 +123,9 @@ class SubscribeCalendarIntegrationTest {
   @Autowired
   private AssignmentRepository assignmentRepository;
 
+  @Autowired
+  private EvaluationSessionRepository evaluationSessionRepository;
+
   private Student anaStudent;
   private Lesson ahead;
   private Lesson firstDay;
@@ -150,7 +156,7 @@ class SubscribeCalendarIntegrationTest {
     edition = subjectEditionRepository.save(edition);
     ClassSection t1 = edition.getClassSection("T1");
 
-    Room room = roomRepository.save(new Room("IT-FEED-C1", "ITFEED", 0, RoomType.CLASSROOM, 40, 0, 0, 2, 2));
+    Room room = roomRepository.save(new Room("IT-FEED-C1", "ITFEED", 0, RoomType.CLASSROOM, 40, null));
     ahead = lesson(t1, TODAY.plusDays(10).atTime(9, 0), room);
     firstDay = lesson(t1, TODAY.minusDays(28).atTime(9, 0), room);
     tooOld = lesson(t1, TODAY.minusDays(29).atTime(9, 0), room);
@@ -274,6 +280,27 @@ class SubscribeCalendarIntegrationTest {
 
     // Assert
     assertTrue(ics.contains("UID:lesson-" + byHand.getId() + "@studymatch\r\n"));
+  }
+
+  @Test
+  @DisplayName("two rooms with the same assignment at the same time are two events, each with its session's uid")
+  void parallelSessions() throws Exception {
+    // Arrange
+    LocalDateTime start = TODAY.plusDays(5).atTime(10, 0);
+    Room other = roomRepository.save(new Room("IT-FEED-C2", "ITFEED", 0, RoomType.CLASSROOM, 40, null));
+    Student bea = studentRepository.save(new Student("it.feed.bea@example.com", "Bea Feed",
+        passwordEncoder.encode(PASSWORD), anaStudent.getDegree(), 1));
+    EvaluationSession first = evaluationSessionRepository.save(new EvaluationSession(project, start,
+        start.plusHours(2), ahead.getRoom(), List.of(anaStudent)));
+    EvaluationSession second = evaluationSessionRepository.save(new EvaluationSession(project, start,
+        start.plusHours(2), other, List.of(bea)));
+
+    // Act
+    String ics = feed(subscribe(teacher));
+
+    // Assert
+    assertTrue(ics.contains("UID:evaluation-session-" + first.getId() + "@studymatch\r\n"));
+    assertTrue(ics.contains("UID:evaluation-session-" + second.getId() + "@studymatch\r\n"));
   }
 
   @Test

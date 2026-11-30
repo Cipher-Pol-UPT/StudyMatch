@@ -111,7 +111,7 @@ class PresentationSessionsRollbackIntegrationTest {
     enrolmentRepository.save(new Enrolment(rui, edition.getClassSection("T1")));
     first = published(1, ana);
     second = published(2, rui);
-    room = roomRepository.save(new Room("IT.RBPR.1", "IT RBPR", 0, RoomType.CLASSROOM, 30, 0, 0, 1, 1));
+    room = roomRepository.save(new Room("IT.RBPR.1", "IT RBPR", 0, RoomType.CLASSROOM, 30, "IT.RBPR.1"));
     lesson = lessonRepository.save(new Lesson(edition.getClassSection("T1"), DAY.atTime(9, 20), DAY.atTime(10, 0),
         room, 0));
   }

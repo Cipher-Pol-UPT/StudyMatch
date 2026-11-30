@@ -106,7 +106,7 @@ class AttendanceFromScheduleIntegrationTest {
     other = edition(subjectRepository.save(new Subject("ITSCHAT2", "IT Schedule Attendance Other", 6, category)),
         year, teacher);
     t1 = edition.getClassSection("T1");
-    room = roomRepository.save(new Room("IT.SCHAT.1", "IT SCHAT", 0, RoomType.CLASSROOM, 30, 0, 0, 1, 1));
+    room = roomRepository.save(new Room("IT.SCHAT.1", "IT SCHAT", 0, RoomType.CLASSROOM, 30, "IT.SCHAT.1"));
 
     ana = studentRepository.save(new Student("it.schedattend.ana@example.com", "Ana Schedule", "hash", degree, 1));
     enrolmentRepository.save(new Enrolment(ana, t1));

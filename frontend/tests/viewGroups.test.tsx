@@ -8,7 +8,7 @@ import type { GradeColumn } from '../src/types/grades';
 import type { AssignmentGroupsData, GroupData, SavedGroupMemberData } from '../src/types/groups';
 import type { SubjectEditionData } from '../src/types/studentDirectory';
 
-const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1'] };
+const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [], weeklySessions: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1'] };
 const project: GradeColumn = { id: 1, name: 'Test Project', type: 'PROJECT', weight: 60, groupWork: true };
 const member = (number: number, name: string, changes: Partial<SavedGroupMemberData> = {}): SavedGroupMemberData =>
   ({ number, name, classSection: 'T1', attendanceApplicable: true, blocked: false, ...changes });

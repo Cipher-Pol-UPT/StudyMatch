@@ -1,24 +1,20 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { SubscribeCalendarButton } from '../../components/calendar/SubscribeCalendar';
 import { StickyNotes } from '../../components/notes/StickyNotes';
 import { Card, IconTile, StudentPass, type StudentProfile } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
 import { SECTIONS } from '../student/sections';
 import { GettingStartedCard, NextAchievementCard, TutoringCard } from './HomeCards';
 import './home.css';
-import { TaskCalendar } from './TaskCalendar';
-import type { CalendarTask } from './types';
+import { StudentWeek } from './StudentWeek';
 
 export interface HomePageProps {
   currentUser: CurrentUser;
   profile: StudentProfile | null;
   failed?: boolean;
-  tasks?: CalendarTask[];
-  onTaskClick?: (task: CalendarTask) => void;
 }
 
-export function HomePage({ currentUser, profile, failed, tasks = [], onTaskClick }: HomePageProps) {
+export function HomePage({ currentUser, profile, failed }: HomePageProps) {
   const { t } = useTranslation();
 
   return (
@@ -65,16 +61,7 @@ export function HomePage({ currentUser, profile, failed, tasks = [], onTaskClick
         </div>
       </section>
 
-      <section aria-labelledby="home-agenda">
-        <Card>
-          <div className="home__agenda-head">
-            <h2 id="home-agenda">{t('home.thisWeek')}</h2>
-            <SubscribeCalendarButton />
-          </div>
-          <TaskCalendar tasks={tasks} weeks={1} showWeekends onTaskClick={onTaskClick} />
-          {tasks.length === 0 && <p className="home__hint">{t('home.noTasksBody')}</p>}
-        </Card>
-      </section>
+      <StudentWeek />
 
       <StickyNotes />
     </div>

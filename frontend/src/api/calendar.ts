@@ -1,5 +1,13 @@
-import type { CalendarSubscription } from '../types/calendar';
+import type { CalendarEventData, CalendarSubscription } from '../types/calendar';
+import type { CalendarEventType } from '../types/enums';
 import { request } from './client';
+
+// your events from one day to another, both included, up to 42 days (#357)
+export const getCalendar = (from: string, to: string, types: CalendarEventType[] = []) => {
+  const query = new URLSearchParams({ from, to });
+  types.forEach(type => query.append('type', type));
+  return request<CalendarEventData[]>('GET', `/calendar?${query.toString()}`);
+};
 
 // whether you have a link to subscribe to your calendar (#454), never the link itself
 export const getCalendarSubscription = () => request<CalendarSubscription>('GET', '/calendar/subscription');
