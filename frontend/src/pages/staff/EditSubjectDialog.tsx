@@ -6,8 +6,8 @@ import { getTeachers } from '../../api/timetables';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { Banner, Button, Dialog, NumberStepper, TextField, useFormFeedback } from '../../studymatch-ui';
-import type { SubjectEditionData } from '../../types/studentDirectory';
-import type { SubjectData } from '../../types/subjects';
+import type { CurrentEditionData, SubjectData } from '../../types/subjects';
+import { SectionTeachers } from './SectionTeachers';
 import { SubjectTeachers } from './SubjectTeachers';
 import '../../styles/subjects.css';
 
@@ -41,7 +41,7 @@ export function EditSubjectDialog({ subject, onClose, onSaved }: EditSubjectDial
 }
 
 interface EditSubjectFormProps extends EditSubjectDialogProps {
-  edition: SubjectEditionData | null;
+  edition: CurrentEditionData | null;
   onBusy: (busy: boolean) => void;
 }
 
@@ -88,6 +88,7 @@ function EditSubjectForm({ subject, edition, onClose, onSaved, onBusy }: EditSub
           <SubjectTeachers label={t('subjects.editionTeachers', { year: `${edition.academicYear}/${edition.academicYear + 1}` })}
             teachers={teachers.data ?? edition.teachers} value={teacherNumbers} onChange={setTeacherNumbers}
             error={noTeacherLeft ? t('subjects.keepOneTeacher') : feedback.fieldError('teachers')} disabled={feedback.busy} />
+          <SectionTeachers edition={edition} disabled={feedback.busy} />
         </>
       ) : (
         <Banner tone="info">{t('subjects.noEditionThisYear')}</Banner>

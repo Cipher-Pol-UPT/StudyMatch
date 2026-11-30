@@ -1,3 +1,5 @@
+import type { SubjectEditionData } from './studentDirectory';
+
 // a subject in the catalogue, as GET /subjects/ returns it
 export interface SubjectData {
   id: number; code: string; name: string; ects: number;
@@ -14,3 +16,8 @@ export interface SubjectRequest {
 }
 // edit subject (#26): code and category can't change. Leaving teacherNumbers out keeps this year's teachers
 export interface UpdateSubjectRequest { name: string; ects: number; teacherNumbers?: number[] }
+
+// teacher of a class section (#341): each class of this year's edition with its teacher, null until Staff pick one
+export interface SectionTeacherData { classSection: string; teacher: { number: number; name: string } | null }
+// the edition as Edit subject loads it, with its classes' teachers
+export type CurrentEditionData = SubjectEditionData & { sectionTeachers: SectionTeacherData[] };
