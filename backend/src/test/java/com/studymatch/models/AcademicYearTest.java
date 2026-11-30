@@ -198,4 +198,29 @@ class AcademicYearTest {
     assertEquals(0, year.semesterOf(LocalDate.of(2026, 10, 1)));
   }
 
+  @ParameterizedTest
+  @CsvSource({ "2026-09-01, 2027-01-31", "2027-01-31, 2027-01-31", "2027-02-01, 2027-06-30", "2027-06-30, 2027-06-30",
+      "2027-07-01, 2027-08-31" })
+  @DisplayName("The feed goes to the end of the semester the date is in or before, then to the year's last day "
+      + "(boundaries)")
+  void restOfSemesterFrom(LocalDate date, LocalDate end) {
+    // Arrange
+    AcademicYear year = new AcademicYear(2026);
+    year.setSemesters(LocalDate.of(2026, 9, 15), LocalDate.of(2027, 1, 31), LocalDate.of(2027, 2, 15),
+        LocalDate.of(2027, 6, 30));
+
+    // Act + Assert
+    assertEquals(end, year.restOfSemesterFrom(date));
+  }
+
+  @Test
+  @DisplayName("A year without dates has the feed go to its last day")
+  void restOfSemesterFromWithoutDates() {
+    // Arrange
+    AcademicYear year = new AcademicYear(2026);
+
+    // Act + Assert
+    assertEquals(LocalDate.of(2027, 8, 31), year.restOfSemesterFrom(LocalDate.of(2026, 10, 1)));
+  }
+
 }

@@ -42,10 +42,12 @@ public class SecurityConfig {
       "/support/tickets/",
       "/support/tickets/{token}/replies");
 
-  // GET only, what a certificate's QR code opens, for anyone who scans it, and a guest's ticket behind its link
+  // GET only, what a certificate's QR code opens, for anyone who scans it, a guest's ticket behind its link,
+  // and the calendar feed a calendar app asks for, since it can't log in
   public static final List<String> PUBLIC_GET_ENDPOINTS = List.of(
       "/achievements/certificates/{code}",
-      "/support/tickets/{token}");
+      "/support/tickets/{token}",
+      "/calendar/feed/{token}.ics");
 
   // the docs page and its JSON, no data behind them
   private static final String[] API_DOCS = { "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**" };

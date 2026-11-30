@@ -1,13 +1,10 @@
 package com.studymatch.services;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
+import static com.studymatch.utils.Tokens.hash;
+import static com.studymatch.utils.Tokens.newToken;
+
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -41,8 +38,6 @@ import com.studymatch.utils.EmailSender;
 public class TicketService {
 
   private static final Duration GUEST_WINDOW = Duration.ofHours(1);
-  private static final int TOKEN_BYTES = 32;
-  private static final SecureRandom RANDOM = new SecureRandom();
 
   private static final int TICKETS_PER_PAGE = 20;
 
@@ -154,22 +149,6 @@ public class TicketService {
     }
     notificationService.notify(ticket.getAuthor(), type, NotificationTarget.TICKET, ticket.getId(),
         Map.of("subject", ticket.getSubject()));
-  }
-
-  // 256 random bits, so it can't be guessed and a plain hash is enough to look it up
-  private static String newToken() {
-    byte[] bytes = new byte[TOKEN_BYTES];
-    RANDOM.nextBytes(bytes);
-    return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-  }
-
-  private static String hash(String token) {
-    try {
-      byte[] digest = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
-      return HexFormat.of().formatHex(digest);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("every java has sha-256", e);
-    }
   }
 
 }

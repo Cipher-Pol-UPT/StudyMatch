@@ -71,6 +71,10 @@ public abstract class User {
   @ColumnDefault("0")
   private int resetCodeAttempts;
 
+  // sha-256 of the calendar link's token (#454), the token is only shown once when it's made
+  @Column(length = 64, unique = true)
+  private String calendarTokenHash;
+
   protected User() {
   }
 
@@ -210,6 +214,15 @@ public abstract class User {
 
   public int getResetCodeAttempts() {
     return resetCodeAttempts;
+  }
+
+  public boolean hasCalendarLink() {
+    return calendarTokenHash != null;
+  }
+
+  // the first link and New link both land here, and the old one stops working
+  public void replaceCalendarToken(String tokenHash) {
+    this.calendarTokenHash = tokenHash;
   }
 
   public abstract Role getRole();
