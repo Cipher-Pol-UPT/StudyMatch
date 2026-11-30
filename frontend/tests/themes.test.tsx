@@ -3,12 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { DARK_PALETTE, LIGHT_PALETTE, StudyMatchProvider, ThemeEditor, ThemeSwitcher, THEME_STORAGE_KEY, buildTheme, readThemeSettings, type ThemeSettings } from '../src/studymatch-ui';
 import { parseColour, toHsl } from '../src/studymatch-ui/themes/colour';
-import { DEFAULT_THEME, HUE_RANGE, LIGHTNESS_RANGE, READABILITY_RULES, SATURATION_RANGE, TEXT_RATIO, worstContrast } from '../src/studymatch-ui/themes/themes';
+import { DEFAULT_THEME, HUE_RANGE, LIGHTNESS_RANGE, SATURATION_RANGE } from '../src/studymatch-ui/themes/themes';
 
 const root = document.documentElement;
 const token = (name: string) => root.style.getPropertyValue(name);
 const saved = () => JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) ?? 'null') as ThemeSettings | null;
-const hueOf = (colour: string) => toHsl(parseColour(colour)!).h;
+const hslOf = (colour: string) => toHsl(parseColour(colour)!);
 
 let themeColor: HTMLMetaElement;
 
@@ -32,45 +32,29 @@ afterEach(() => {
   themeColor.remove();
 });
 
-describe('theme from hue, saturation and lightness (#557)', () => {
-  it('keeps StudyMatch\'s own colours at the default, light and dark', () => {
-    // Arrange
-    const ruled = new Set(READABILITY_RULES.flatMap((rule) => [rule.text, ...rule.on]));
-
+describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => {
+  it('is StudyMatch\'s own palette at the default, light and dark', () => {
     // Act
     const light = buildTheme(DEFAULT_THEME);
     const dark = buildTheme({ ...DEFAULT_THEME, mode: 'dark' });
 
-    // Assert: only colours a readability rule had to fix may differ from the palette
-    for (const [palette, theme] of [[LIGHT_PALETTE, light], [DARK_PALETTE, dark]] as const) {
-      for (const [name, value] of Object.entries(palette)) {
-        if (!ruled.has(name as keyof typeof palette)) expect(theme[name as keyof typeof theme], name).toBe(value);
-      }
-      expect(theme['--sm-violet']).toBe(palette['--sm-violet']);
-      expect(theme['--sm-text']).toBe(palette['--sm-text']);
-      expect(theme['--sm-canvas']).toBe(palette['--sm-canvas']);
-    }
+    // Assert
+    expect(light).toEqual(LIGHT_PALETTE);
+    expect(dark).toEqual(DARK_PALETTE);
   });
 
-  it('keeps every text at least 4.5:1 (icons 3:1) at the limits of every slider and in between', () => {
-    // Arrange: each range's limits, one step inside them and the middle
-    const points = ({ min, max, step }: { min: number; max: number; step: number }) => [min, min + step, (min + max) / 2, 1, max - step, max];
-    const failures: string[] = [];
+  it('leaves white, black and pure greys alone at any slider position', () => {
+    // Arrange: the far end of every slider
+    const extremes = { hue: HUE_RANGE.max, saturation: SATURATION_RANGE.max, lightness: LIGHTNESS_RANGE.min, mode: 'light' as const };
 
     // Act
-    for (const mode of ['light', 'dark'] as const)
-      for (const hue of [HUE_RANGE.min, -90, 0, 45, 135, HUE_RANGE.max])
-        for (const saturation of points(SATURATION_RANGE))
-          for (const lightness of points(LIGHTNESS_RANGE)) {
-            const theme = buildTheme({ hue, saturation, lightness, mode });
-            for (const rule of READABILITY_RULES) {
-              const ratio = worstContrast(parseColour(theme[rule.text])!, rule.on.map((name) => theme[name]));
-              if (ratio < (rule.ratio ?? TEXT_RATIO)) failures.push(`${mode} ${hue} ${saturation} ${lightness}: ${rule.text} ${ratio.toFixed(2)}`);
-            }
-          }
+    const theme = buildTheme(extremes);
 
     // Assert
-    expect(failures).toEqual([]);
+    expect(theme['--sm-surface']).toBe('#ffffff');
+    expect(theme['--sm-text']).toBe('#000000');
+    expect(theme['--sm-glass']).toBe('rgba(255, 255, 255, 0.78)');
+    expect(theme['--sm-gray-900']).toBe('#111111');
   });
 
   it('turns every colour by the same angle', () => {
@@ -79,9 +63,19 @@ describe('theme from hue, saturation and lightness (#557)', () => {
 
     // Assert
     for (const name of ['--sm-violet', '--sm-mesh-2', '--sm-creative'] as const) {
-      const turned = (hueOf(LIGHT_PALETTE[name]) + 120) % 360;
-      expect(Math.abs(hueOf(theme[name]) - turned)).toBeLessThan(2);
+      const turned = (hslOf(LIGHT_PALETTE[name]).h + 120) % 360;
+      expect(Math.abs(hslOf(theme[name]).h - turned)).toBeLessThan(2);
     }
+  });
+
+  it('turns every colour of a gradient, keeping each one\'s transparency', () => {
+    // Act
+    const theme = buildTheme({ ...DEFAULT_THEME, hue: 180 });
+
+    // Assert
+    expect(theme['--sm-grad-brand']).toMatch(/^linear-gradient\(135deg, #[0-9a-f]{6} 0%, #[0-9a-f]{6} 45%, #[0-9a-f]{6} 100%\)$/);
+    expect(theme['--sm-grad-brand']).not.toBe(LIGHT_PALETTE['--sm-grad-brand']);
+    expect(theme['--sm-violet-a12']).toMatch(/, 0\.12\)$/);
   });
 
   it('makes the colours grey when the saturation is 0', () => {
@@ -89,17 +83,17 @@ describe('theme from hue, saturation and lightness (#557)', () => {
     const theme = buildTheme({ ...DEFAULT_THEME, saturation: SATURATION_RANGE.min });
 
     // Assert
-    expect(toHsl(parseColour(theme['--sm-violet'])!).s).toBe(0);
-    expect(toHsl(parseColour(theme['--sm-mesh-3'])!).s).toBe(0);
+    expect(hslOf(theme['--sm-violet']).s).toBe(0);
+    expect(hslOf(theme['--sm-mesh-3']).s).toBe(0);
   });
 
-  it('switches the text on the accent to dark when the accent gets too light for white', () => {
-    // Act
-    const theme = buildTheme({ ...DEFAULT_THEME, lightness: 1.5 });
+  it('never takes a colour\'s lightness under 10%, like TweakCN', () => {
+    // Act: the ink is about 9% light, the violet about 60%
+    const theme = buildTheme({ ...DEFAULT_THEME, lightness: LIGHTNESS_RANGE.min });
 
     // Assert
-    expect(theme['--sm-on-accent']).toBe('#000000');
-    expect(worstContrast(parseColour('#000000')!, [theme['--sm-violet'], theme['--sm-violet-press']])).toBeGreaterThanOrEqual(TEXT_RATIO);
+    expect(hslOf(theme['--sm-ink']).l).toBeCloseTo(0.1, 2);
+    expect(hslOf(theme['--sm-violet']).l).toBeCloseTo(hslOf(LIGHT_PALETTE['--sm-violet']).l * LIGHTNESS_RANGE.min, 2);
   });
 
   it('reads saved values safely: old theme ids, bad JSON and values out of range', () => {
@@ -127,8 +121,8 @@ describe('theme from hue, saturation and lightness (#557)', () => {
     const first = render(<StudyMatchProvider><ThemeEditor /></StudyMatchProvider>);
 
     // Act
-    fireEvent.change(screen.getByLabelText('Hue'), { target: { value: '90' } });
-    fireEvent.change(screen.getByLabelText('Saturation'), { target: { value: '1.5' } });
+    fireEvent.change(screen.getByRole('slider', { name: 'Hue' }), { target: { value: '90' } });
+    fireEvent.change(screen.getByRole('slider', { name: 'Saturation' }), { target: { value: '1.5' } });
     fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
     const violet = token('--sm-violet');
     first.unmount();
@@ -140,15 +134,44 @@ describe('theme from hue, saturation and lightness (#557)', () => {
     expect(violet).not.toBe(DARK_PALETTE['--sm-violet']);
     expect(token('--sm-violet')).toBe(violet);
     expect(root.getAttribute('data-sm-mode')).toBe('dark');
-    expect(screen.getByText('+90°')).toBeTruthy();
-    expect(screen.getByText('1.50×')).toBeTruthy();
+    expect((screen.getByRole('spinbutton', { name: 'Hue' }) as HTMLInputElement).value).toBe('90');
+  });
+
+  it('takes a typed value, kept inside the slider\'s range', () => {
+    // Arrange
+    render(<StudyMatchProvider><ThemeEditor /></StudyMatchProvider>);
+
+    // Act
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Hue' }), { target: { value: '45' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Lightness' }), { target: { value: '7' } });
+
+    // Assert
+    expect(saved()).toEqual({ ...DEFAULT_THEME, hue: 45, lightness: LIGHTNESS_RANGE.max });
+    expect((screen.getByRole('slider', { name: 'Hue' }) as HTMLInputElement).value).toBe('45');
+  });
+
+  it('applies TweakCN\'s presets and marks the one in use', () => {
+    // Arrange
+    render(<StudyMatchProvider><ThemeEditor /></StudyMatchProvider>);
+    const more = screen.getByRole('button', { name: 'Show more presets' });
+
+    // Act
+    fireEvent.click(more);
+    fireEvent.click(screen.getByRole('button', { name: 'Grayscale' }));
+
+    // Assert
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    expect(saved()).toEqual({ ...DEFAULT_THEME, saturation: 0 });
+    expect(screen.getByRole('button', { name: 'Grayscale' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Muted' }).getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getAllByRole('button', { name: /^(Hue|Grayscale|Muted|Vibrant|Dimmer|Brighter|H\()/ })).toHaveLength(15);
   });
 
   it('goes back to StudyMatch\'s colours with Restore defaults', () => {
     // Arrange
     render(<StudyMatchProvider><ThemeSwitcher /></StudyMatchProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Appearance' }));
-    fireEvent.change(screen.getByLabelText('Lightness'), { target: { value: '0.6' } });
+    fireEvent.change(screen.getByRole('slider', { name: 'Lightness' }), { target: { value: '0.6' } });
     fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
 
     // Act
