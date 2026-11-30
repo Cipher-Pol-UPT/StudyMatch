@@ -1,12 +1,10 @@
-import { BarChart3, BookOpen, CalendarCog, CalendarDays, CalendarRange, ClipboardList, DoorOpen, GraduationCap, Inbox, Layers, LifeBuoy, ListChecks, Map as MapIcon, ShieldCheck, UserPlus, Users } from 'lucide-react';
+import { BarChart3, BookOpen, CalendarCog, CalendarDays, CalendarRange, ClipboardList, DoorOpen, GraduationCap, Inbox, Layers, LifeBuoy, ListChecks, Map as MapIcon, UserPlus, Users } from 'lucide-react';
 import type { NavigationSection } from '../../types/navigation';
 
 export const STAFF_SECTIONS: NavigationSection[] = [
   { key: 'students', path: '/students', icon: Users, ready: true },
   { key: 'registerStudent', path: '/students/register', icon: UserPlus, ready: true },
   { key: 'enrolments', path: '/enrolments', icon: ListChecks, ready: true },
-  { key: 'studentClasses', path: '/student-classes', icon: Layers },
-  { key: 'statutes', path: '/student-statutes', icon: ShieldCheck },
   { key: 'attendance', path: '/attendance', icon: ClipboardList, ready: true },
   { key: 'subjects', path: '/subjects', icon: BookOpen, ready: true },
   { key: 'degrees', path: '/degrees', icon: GraduationCap, ready: true },
