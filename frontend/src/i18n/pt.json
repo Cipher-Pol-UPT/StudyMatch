@@ -9,8 +9,6 @@
     },
     "login": "Iniciar sessão",
     "start": "Começar",
-    "new": "Novo",
-    "announcement": "Planos semanais das disciplinas",
     "hero": {
       "title": "Trabalhos de grupo com um bom começo",
       "body": "Crie grupos de projeto equilibrados com base na personalidade, nas notas e na assiduidade, e dê aos estudantes um espaço para estudar com um tutor.",
@@ -94,10 +92,6 @@
       "496": {
         "title": "A semana na página inicial",
         "body": "Os próximos eventos aparecem na página inicial."
-      },
-      "498": {
-        "title": "Planos semanais das disciplinas",
-        "body": "O pessoal administrativo define a duração das sessões e os tipos de sala para o horário de cada disciplina."
       },
       "499": {
         "title": "Docentes por turma",

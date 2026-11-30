@@ -9,8 +9,6 @@
     },
     "login": "Log in",
     "start": "Get started",
-    "new": "New",
-    "announcement": "Subject weekly plans for staff",
     "hero": {
       "title": "Group work that starts on the right foot",
       "body": "Build balanced project groups using personality, grades and attendance, and give students a place to study with a tutor.",
@@ -94,10 +92,6 @@
       "496": {
         "title": "The student home week",
         "body": "Upcoming events appear on the home page."
-      },
-      "498": {
-        "title": "Subject weekly plans",
-        "body": "Staff set session lengths and room types for each subject’s timetable."
       },
       "499": {
         "title": "Teachers by class",

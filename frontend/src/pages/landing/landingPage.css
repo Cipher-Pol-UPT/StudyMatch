@@ -64,21 +64,8 @@
   text-align: center;
   background: radial-gradient(ellipse 620px 320px at 50% 140px, #24204a, transparent 100%);
 }
-.landing .landing-announce {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  border: 1px solid #34304e;
-  border-radius: 100px;
-  padding: 5px 12px 5px 6px;
-  color: var(--landing-muted);
-  background: #10101b;
-  font-size: 13px;
-}
-.landing-announce:hover { border-color: var(--landing-violet); }
-.landing-announce span { border-radius: 100px; padding: 2px 9px; background: var(--landing-lime); color: #141711; font-weight: 650; }
 .landing :is(h1, h2) { color: var(--landing-ink); letter-spacing: -.045em; font-weight: 600; text-wrap: balance; }
-.landing-hero h1 { margin: 24px auto 0; max-width: 11.8em; font-size: clamp(44px, 6.7vw, 88px); line-height: 1.02; }
+.landing-hero h1 { margin: 0 auto; max-width: 11.8em; font-size: clamp(44px, 6.7vw, 88px); line-height: 1.02; }
 .landing-hero > div > p { max-width: 66ch; margin: 26px auto 0; color: var(--landing-muted); font-size: clamp(17px, 2.2vw, 23px); text-wrap: pretty; }
 .landing-hero .landing-actions { margin-top: 30px; }
 
@@ -152,7 +139,7 @@
 .landing-roles article { padding: 24px; }
 .landing-roles article + article { border-inline-start: 1px solid var(--landing-line); }
 .landing-roles h3, .landing-updates h3 { font-size: 17px; }
-.landing-updates { gap: 18px; }
+.landing-updates { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .landing-updates article { border-top: 1px solid var(--landing-line); padding-top: 17px; }
 .landing-updates a { display: inline-block; margin-bottom: 7px; color: var(--landing-violet); font-size: 13px; }
 .landing-updates a:hover { text-decoration: underline; }

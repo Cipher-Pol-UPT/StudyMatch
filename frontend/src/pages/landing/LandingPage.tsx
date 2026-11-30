@@ -8,7 +8,7 @@ import './landingPage.css';
 
 const sections = ['groups', 'study-rooms', 'for-schools', 'updates'] as const;
 const roles = ['students', 'tutors', 'teachers', 'staff'] as const;
-const updates = [498, 499, 483, 496];
+const updates = [499, 483, 496];
 const highlights = [
   { key: 'balanced', icon: Layers3 },
   { key: 'roles', icon: UsersRound },
@@ -54,9 +54,6 @@ export function LandingPage() {
       <main>
         <section className="landing-hero">
           <div className="landing-wrap">
-            <a className="landing-announce" href="#updates">
-              <span>{t('landing.new')}</span>{t('landing.announcement')} <ArrowRight size={14} aria-hidden />
-            </a>
             <h1>{t('landing.hero.title')}</h1>
             <p>{t('landing.hero.body')}</p>
             <div className="landing-actions">
