@@ -387,6 +387,14 @@
       "add": "Adicionar sessão",
       "total": "{{hours}} por semana",
       "full": "{{hours}} por semana · {{max}} sessões, o máximo de uma unidade curricular"
+    },
+    "sections": {
+      "title": "Turmas e os seus docentes",
+      "hint": "Cada turma precisa de um dos docentes já guardados deste ano para o horário poder ser gerado. A escolha é guardada logo.",
+      "none": "Esta edição ainda não tem turmas.",
+      "missing": "Sem docente",
+      "teacherOf": "Docente de {{classSection}}",
+      "saved": "{{classSection}} passa a ser lecionada por {{name}}."
     }
   },
   "rooms": {
@@ -779,8 +787,19 @@
       "newRoom": "Nova sala de estudo"
     },
     "thisWeek": "Esta semana",
-    "noTasksBody": "Os prazos e as salas de estudo vão aparecer aqui.",
+    "noTasksBody": "Não há eventos nesta semana.",
     "calendar": {
+      "seeAll": "Ver tudo",
+      "loading": "A carregar os eventos do calendário…",
+      "loadFailed": "Não foi possível carregar os eventos do calendário.",
+      "allDay": "Dia inteiro",
+      "event": "{{title}} · {{type}} · {{when}}",
+      "types": {
+        "LESSON": "Aula",
+        "ASSIGNMENT": "Trabalho",
+        "EVALUATION_SESSION": "Sessão de avaliação",
+        "STUDY_ROOM": "Sala de estudo"
+      },
       "label": "Calendário de tarefas",
       "previousWeek": "Semana anterior",
       "nextWeek": "Semana seguinte",
@@ -923,11 +942,6 @@
     "NOTE_TOO_LONG": "Uma nota pode ter até {{max}} caracteres.",
     "INVALID_NOTE_POSITION": "A nota tem de ficar dentro do quadro.",
     "NOTE_LIMIT_REACHED": "Pode ter até {{max}} notas. Apague uma para adicionar outra.",
-    "ROOM_ALREADY_EXISTS": "Já existe uma sala com este código.",
-    "ROOM_OVERLAP": "Esta posição sobrepõe-se à sala {{code}} no mesmo piso.",
-    "ROOM_OUTSIDE_FLOOR": "A sala tem de caber na grelha de {{size}} × {{size}} do piso.",
-    "ROOM_NOT_ON_FLOOR": "Só pode mover aqui as salas ativas deste piso.",
-    "ROOMS_OVERLAP": "As salas {{first}} e {{second}} sobrepõem-se.",
     "INVALID_SLOT": "Os blocos são de 30 minutos, de segunda a sexta, das 8:00 às 20:00.",
     "MOVE_REQUEST_CLOSED": "Este pedido de mudança já foi respondido.",
     "MOVE_OPTION_INVALID": "Essa opção já não é possível. Carregue as opções novamente.",
@@ -2016,23 +2030,12 @@
     "started": "{{year}} iniciado. Os estudantes voltam a fazer o teste de personalidade quando entrarem."
   },
   "campusRooms": {
-    "intro": "As salas da universidade por edifício e piso, com o tipo, a capacidade e o lugar no piso.",
-    "new": "Nova sala",
-    "register": "Registar sala",
-    "editTitle": "Editar sala",
-    "formHint": "Cada piso é uma grelha de 100 × 100; o mapa do campus usa a posição.",
+    "intro": "As salas da universidade por edifício e piso, os espaços de aula do modelo do campus. O lugar vem do modelo, por isso aqui só escolhe se cada uma pode ser usada.",
     "code": "Código",
     "building": "Edifício",
-    "floor": "Piso",
-    "floorHint": "As caves são negativas.",
     "floorN": "Piso {{floor}}",
     "type": "Tipo",
     "capacity": "Capacidade",
-    "position": "Posição",
-    "positionHint": "Célula do canto superior esquerdo e tamanho na grelha de {{size}} × {{size}} do piso.",
-    "width": "Largura",
-    "depth": "Profundidade",
-    "place": "{{x}}, {{y}} · {{width}} × {{depth}}",
     "types": {
       "CLASSROOM": "Sala de aula",
       "LAB": "Laboratório",
@@ -2044,24 +2047,17 @@
     "all": "Todas",
     "active": "Ativas",
     "inactive": "Inativa",
-    "edit": "Editar",
-    "editOf": "Editar {{code}}",
+    "offMap": "Fora do mapa",
     "deactivate": "Desativar",
     "deactivateOf": "Desativar {{code}}",
     "reactivate": "Reativar",
     "reactivateOf": "Reativar {{code}}",
-    "registered": "Sala {{code}} registada.",
-    "saved": "Sala {{code}} guardada.",
     "deactivated": "Sala {{code}} desativada. O que já a usa mantém-na.",
     "reactivated": "A sala {{code}} está novamente ativa.",
     "none": "Ainda não há salas",
-    "noneBody": "Registe a primeira sala para a usar nos horários e no mapa do campus.",
+    "noneBody": "As salas vêm com o modelo do campus. Quando estiver carregado, aparecem aqui.",
     "noMatch": "Nenhuma sala corresponde",
-    "noMatchBody": "Experimente outro edifício, tipo ou estado.",
-    "x": "X",
-    "y": "Y",
-    "between": "De {{min}} a {{max}}.",
-    "capacityHint": "Lugares, de 1 a 1000."
+    "noMatchBody": "Experimente outro edifício, tipo ou estado."
   },
   "support": {
     "link": "Contactar o apoio",

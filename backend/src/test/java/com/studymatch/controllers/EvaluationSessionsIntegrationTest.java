@@ -144,9 +144,9 @@ class EvaluationSessionsIntegrationTest {
     enrol(leo, edition, "T2");
     enrol(ana, other, "T1");
 
-    small = roomRepository.save(new Room("IT.EVS.S", "IT EVS", 0, RoomType.CLASSROOM, 2, 0, 0, 1, 1));
-    big = roomRepository.save(new Room("IT.EVS.B", "IT EVS", 0, RoomType.CLASSROOM, 30, 2, 0, 1, 1));
-    spare = roomRepository.save(new Room("IT.EVS.X", "IT EVS", 0, RoomType.CLASSROOM, 30, 4, 0, 1, 1));
+    small = roomRepository.save(new Room("IT.EVS.S", "IT EVS", 0, RoomType.CLASSROOM, 2, "IT.EVS.S"));
+    big = roomRepository.save(new Room("IT.EVS.B", "IT EVS", 0, RoomType.CLASSROOM, 30, "IT.EVS.B"));
+    spare = roomRepository.save(new Room("IT.EVS.X", "IT EVS", 0, RoomType.CLASSROOM, 30, "IT.EVS.X"));
 
     teacher = loginAs(TEACHER);
   }

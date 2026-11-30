@@ -16,6 +16,7 @@ const maths = {
 };
 const edition = {
   id: 10, academicYear: 2026, subject: maths, classSections: ['T1'],
+  sectionTeachers: [{ classSection: 'T1', teacher: { number: 100, name: 'Teacher One' } }],
   teachers: [{ number: 100, name: 'Teacher One' }, { number: 101, name: 'Teacher Two' }],
 };
 

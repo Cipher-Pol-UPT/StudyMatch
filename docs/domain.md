@@ -39,6 +39,8 @@ Each subject's row has Edit (#26), which opens the subject with its name, ECTS a
 
 Both dialogs have a Weekly plan section (#339) with the subject's sessions, each a length (1h to 3h in steps of 30 minutes) and a room type, Add session and a remove button on each, and the hours they add up to each week. Add session stops at five, the most a subject can have, and says so. With no sessions the section says the subject can't be scheduled yet, which is allowed. Registering sends the plan, and Save in Edit subject sends the whole plan, so removing every session clears it. `INVALID_SESSION_LENGTH` and `TOO_MANY_WEEKLY_SESSIONS` show in the section.
 
+Under the teachers, Edit subject lists this year's classes, each with a select of the edition's saved teachers (#341). A class without a teacher shows No teacher. Picking one saves it straight away (`PUT /subject-editions/{id}/class-sections/{classSection}/teacher`) with a toast, so a class can move to another teacher before Save removes the old one, which is what `TEACHER_STILL_TEACHES_SECTION` asks for. An error shows under that class and keeps its saved teacher. A teacher added in the chips can teach a class once the subject is saved. New subject has no edition yet while it's filled in, so the classes get their teachers in Edit subject.
+
 ## The student profile
 
 Anyone logged in can open a student's profile (`GET /students/{number}/profile`), but what they see depends on who they are.
@@ -261,6 +263,8 @@ A student whose attendance was confirmed rates the tutor once per room, from 1 t
 
 ## Calendar
 
+The student home shows the current Monday-to-Sunday week (#361). It uses the calendar endpoint for lessons, assignment dates, evaluation sessions, and StudyRooms. The arrows load another week and **Today** returns to the current week. **See all** links to the calendar page tracked in #358. An empty week keeps the grid visible. If the request fails, the grid stays empty and offers a retry.
+
 Students and teachers see their own calendar (#357), from one day to another, up to 42 days so a month always fits. A student's has the lessons of their classes, the dates of their subjects' assignments, their own evaluation sessions (#353), and the StudyRooms they joined or host that weren't cancelled. A teacher's has the lessons of the classes they teach, and the assignments and evaluation sessions of every edition they're one of the teachers of, even one where they have no class. Lessons come from published schedules and also the extra ones Staff made by hand for attendance (#38), which show with their start and no end or room. An assignment has a date and no time, so it's an all-day event. The page can filter by type and by subject; a StudyRoom belongs to a subject and not to one year's edition, so the subject filter keeps the rooms of that subject. Each event carries the id of what it opens: an evaluation session opens its assignment.
 
 ## Achievements
@@ -432,13 +436,12 @@ On the frontend the notes are a board on the home page, under "This week" for st
 
 ## Rooms
 
-A room has a code, unique whatever its case, a building, a floor from -5 to 50 (basements are negative), a type (classroom, lab or auditorium), a capacity from 1 to 1000 and a place on its floor. The building is plain text, and "Building A" and "building a" are the same building. Each floor is a 100 × 100 grid. A room's place is its top-left cell (x and y, 0 to 99) and its width and depth (1 to 100), and it has to stay inside the grid (`ROOM_OUTSIDE_FLOOR`). A code that's taken is `ROOM_ALREADY_EXISTS`. Two active rooms on one floor can't share a cell, but they can share an edge, and a room that would overlap another gets `ROOM_OVERLAP` with the other room's code. Two Staff saving rooms on the same floor at once wait for each other on a database lock named after that floor, so they can't both pass the overlap check. The code works the same way: the unique column only stops the exact same code, so a lock on the code in lower case stops `B.101` and `b.101` saved together.
+A room is one of the campus model's teaching spaces (#478): the auditoriums and Aula Magna, the classrooms, the computer labs and the research labs, each with a code, its building and floor, a type (classroom, lab or auditorium) and a capacity. Its `space` is where it is on the model, the floor and the space's id, like `p4/s401`, so the map (#368) draws it from the model and the backend keeps no place of its own. The rooms come with the seed data, and nobody registers, edits or moves them: the layout belongs to the model, and Staff only turn a room's availability on and off.
 
-Staff manage them on the Rooms page, grouped by building and then floor, and filtered by building, type and whether they're active. New room and Edit open the same form, with the position as four numbers (the map editor, #370, will be the nicer way to place them). A position past the edge of the grid or a number out of range is caught before sending; `ROOM_ALREADY_EXISTS` shows under the code and `ROOM_OVERLAP` under the position, naming the other room. An inactive room is greyed out with Edit and Reactivate, and a reactivation that would overlap is a toast naming the room in the way, so it can be moved somewhere free and reactivated (#333).
+Staff see them on the Rooms page, grouped by building and then floor with their type and capacity, and filtered by building, type and whether they're active. There's no New room, Edit or position: each room only has Deactivate, or Reactivate when it's inactive and greyed out. A room from before the model, with no space, is marked as not on the map (#479).
 
-Rooms are deactivated, never deleted. An inactive room is never used for new schedules or evaluation sessions, and what already uses it keeps it. It takes no space on its floor either, so another room can go in its place, and activating it again checks its place like a new room's (GR12). Only the campus map uses the grid (#368).
+Rooms are deactivated, never deleted. An inactive room is never used for new schedules or evaluation sessions, and what already uses it keeps it. Activating it again needs no check, since nothing else can take its space on the model (GR12).
 
-Staff can also move a floor's rooms in one save from the map (#369). The save sends the building, the floor and the new place and size of each room that moved, and rooms left out stay where they are. It's checked as one layout. Every moved room has to fit the grid, and no two active rooms on the floor can share a cell once everything has moved, which is how two rooms swap places. An overlap is `ROOMS_OVERLAP` with both codes, a room that isn't active on that floor is `ROOM_NOT_ON_FLOOR`, and the same room twice is `VALIDATION_FAILED`. If one room fails, none of them are saved, so a floor is never left half moved (GR12). The save takes the same floor lock as registering and editing. Cancelling on the map just drops the changes.
 
 ## Helpdesk
 

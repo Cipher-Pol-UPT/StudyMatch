@@ -54,18 +54,81 @@ INSERT INTO category (name) VALUES
   ('Design')
 ON CONFLICT (name) DO NOTHING;
 
--- rooms: every type on two buildings, positions on each floor's 100 x 100 grid. B.102 is inactive
-INSERT INTO room (code, building, floor, type, capacity, x, y, width, depth, active) VALUES
-  ('A.001', 'Building A', 0, 'AUDITORIUM', 120, 0, 0, 40, 30, true),
-  ('A.002', 'Building A', 0, 'CLASSROOM', 30, 40, 0, 20, 20, true),
-  ('A.101', 'Building A', 1, 'CLASSROOM', 30, 0, 0, 20, 20, true),
-  ('A.102', 'Building A', 1, 'CLASSROOM', 30, 20, 0, 20, 20, true),
-  ('A.103', 'Building A', 1, 'LAB', 24, 40, 0, 25, 20, true),
-  ('B.001', 'Building B', 0, 'LAB', 20, 0, 0, 20, 20, true),
-  ('B.002', 'Building B', 0, 'CLASSROOM', 40, 20, 0, 25, 20, true),
-  ('B.101', 'Building B', 1, 'LAB', 20, 0, 0, 20, 20, true),
-  ('B.102', 'Building B', 1, 'CLASSROOM', 25, 20, 0, 20, 20, false)
-ON CONFLICT (code) DO NOTHING;
+-- rooms (#478): the campus model's teaching spaces, each pointing at its space on the map. nobody registers, edits or
+-- moves rooms anymore, so the old grid columns go. the old demo rooms that aren't on the model go inactive once, in
+-- the same start that drops the columns, so a room Staff turn back on later stays on (GR12)
+UPDATE room SET active = false
+WHERE space IS NULL AND EXISTS (SELECT 1 FROM information_schema.columns
+  WHERE table_schema = current_schema() AND table_name = 'room' AND column_name = 'x');
+ALTER TABLE IF EXISTS room DROP COLUMN IF EXISTS x;
+ALTER TABLE IF EXISTS room DROP COLUMN IF EXISTS y;
+ALTER TABLE IF EXISTS room DROP COLUMN IF EXISTS width;
+ALTER TABLE IF EXISTS room DROP COLUMN IF EXISTS depth;
+INSERT INTO room (code, building, floor, type, capacity, space, active) VALUES
+  ('101', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s101', true),
+  ('102', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s102', true),
+  ('103', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s103', true),
+  ('104', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s104', true),
+  ('105', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s105', true),
+  ('106', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s106', true),
+  ('107', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s107', true),
+  ('108', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s108', true),
+  ('109', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s109', true),
+  ('110', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s110', true),
+  ('111', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s111', true),
+  ('112', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s112', true),
+  ('113', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s113', true),
+  ('114', 'Edifício Principal', 1, 'AUDITORIUM', 120, 'p1/s114', true),
+  ('Aula Magna', 'Edifício Principal', 1, 'AUDITORIUM', 300, 'p1/upt6', true),
+  ('201', 'Edifício Principal', 2, 'AUDITORIUM', 100, 'p2/s201', true),
+  ('207', 'Edifício Principal', 2, 'CLASSROOM', 30, 'p2/s207', true),
+  ('210', 'Edifício Principal', 2, 'CLASSROOM', 30, 'p2/s210', true),
+  ('203', 'Edifício Principal', 2, 'CLASSROOM', 30, 'p2/s203v0', true),
+  ('204', 'Edifício Principal', 2, 'CLASSROOM', 30, 'p2/s204v0', true),
+  ('208', 'Edifício Principal', 2, 'CLASSROOM', 30, 'p2/s208v0', true),
+  ('209', 'Edifício Principal', 2, 'CLASSROOM', 30, 'p2/s209v0', true),
+  ('306', 'Edifício Principal', 3, 'CLASSROOM', 30, 'p3/s306v0', true),
+  ('307', 'Edifício Principal', 3, 'CLASSROOM', 30, 'p3/s307v0', true),
+  ('401', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s401', true),
+  ('402', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s402', true),
+  ('403', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s403', true),
+  ('404', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s404', true),
+  ('405', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s405', true),
+  ('406', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s406', true),
+  ('407', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s407', true),
+  ('410', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s410', true),
+  ('411', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s411', true),
+  ('412', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s412', true),
+  ('413', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s413', true),
+  ('414', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s414', true),
+  ('415', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s415', true),
+  ('416', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s416', true),
+  ('417', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s417', true),
+  ('418', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s418', true),
+  ('419', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s419', true),
+  ('420', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/s420', true),
+  ('LI4', 'Edifício Principal', 4, 'LAB', 24, 'p4/upt0', true),
+  ('421', 'Edifício Principal', 4, 'LAB', 24, 'p4/s421', true),
+  ('4O1', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/aulaO0', true),
+  ('4O2', 'Edifício Principal', 4, 'CLASSROOM', 30, 'p4/aulaO1', true),
+  ('601', 'Edifício Principal', 6, 'LAB', 12, 'p6/s601v0', true),
+  ('602', 'Edifício Principal', 6, 'LAB', 12, 'p6/s602v0', true),
+  ('603', 'Edifício Principal', 6, 'LAB', 12, 'p6/s603v0', true),
+  ('604', 'Edifício Principal', 6, 'LAB', 12, 'p6/s604v0', true),
+  ('605', 'Edifício Principal', 6, 'LAB', 12, 'p6/s605v0', true),
+  ('606', 'Edifício Principal', 6, 'LAB', 12, 'p6/s606v0', true),
+  ('607', 'Edifício Principal', 6, 'LAB', 12, 'p6/s607v0', true),
+  ('608', 'Edifício Principal', 6, 'LAB', 12, 'p6/s608v0', true),
+  ('609', 'Edifício Principal', 6, 'LAB', 12, 'p6/s609v0', true),
+  ('610', 'Edifício Principal', 6, 'LAB', 12, 'p6/s610v0', true),
+  ('611', 'Edifício Principal', 6, 'LAB', 12, 'p6/s611v0', true),
+  ('6O1', 'Edifício Principal', 6, 'LAB', 12, 'p6/ala0', true),
+  ('6O2', 'Edifício Principal', 6, 'LAB', 12, 'p6/ala1', true),
+  ('6O3', 'Edifício Principal', 6, 'LAB', 12, 'p6/ala2', true)
+-- a room with the same code and no space yet becomes that space, keeping its id and what uses it
+ON CONFLICT (code) DO UPDATE SET building = EXCLUDED.building, floor = EXCLUDED.floor, type = EXCLUDED.type,
+  capacity = EXCLUDED.capacity, space = EXCLUDED.space, active = true
+WHERE room.space IS NULL;
 
 -- subjects and where they are in each degree
 

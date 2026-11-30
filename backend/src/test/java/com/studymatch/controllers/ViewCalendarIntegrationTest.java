@@ -173,7 +173,7 @@ class ViewCalendarIntegrationTest {
     ClassSection dbT2 = databases.getClassSection("T2");
     ClassSection netT1 = networks.getClassSection("T1");
 
-    Room room = roomRepository.save(new Room("IT-CAL-C1", "ITCAL", 0, RoomType.CLASSROOM, 40, 0, 0, 2, 2));
+    Room room = roomRepository.save(new Room("IT-CAL-C1", "ITCAL", 0, RoomType.CLASSROOM, 40, "IT-CAL-C1"));
     anaLesson = lesson(dbT1, FROM.atTime(9, 0), room);
     lesson(dbT2, FROM.atTime(11, 0), room);
     lesson(netT1, FROM.plusDays(1).atTime(14, 0), room);

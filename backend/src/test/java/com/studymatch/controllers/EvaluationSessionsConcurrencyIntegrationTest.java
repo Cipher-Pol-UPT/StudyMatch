@@ -115,7 +115,7 @@ class EvaluationSessionsConcurrencyIntegrationTest {
     rui = studentRepository.save(new Student("it.concurrent.sessions.rui@example.com", "IT Rui", "hash", degree, 1));
     enrolmentRepository.save(new Enrolment(ana, edition.getClassSection("T1")));
     enrolmentRepository.save(new Enrolment(rui, edition.getClassSection("T1")));
-    room = roomRepository.save(new Room("IT.CSES.1", "IT CSES", 0, RoomType.CLASSROOM, 30, 0, 0, 1, 1));
+    room = roomRepository.save(new Room("IT.CSES.1", "IT CSES", 0, RoomType.CLASSROOM, 30, "IT.CSES.1"));
   }
 
   @AfterEach

@@ -250,6 +250,10 @@ All of them use the password **`Demo1234`**. They come from `backend/src/main/re
 
 The student numbers are the ones a fresh database gets. If you registered students before `data.sql` ran, they'll be different; `docker compose down -v` gives you a clean start.
 
+### Demo rooms
+
+The rooms are the campus model's 60 teaching spaces (#478), not real bookings: the auditoriums and Aula Magna on floor 1, the classrooms on floors 2 to 4, the computer labs and the research labs on floor 6. The codes for spaces with no number (`Aula Magna`, `LI4`, `4O1`, `6O1`...) and every capacity are made up. Each room's `space` is where it is on the Map. `data.sql` seeds them. It drops the old grid columns (`x`, `y`, `width` and `depth`), takes over a room with the same code that has no space yet, and turns the old demo rooms (`A.101`, `B.001`...) inactive in the same start, so what already uses them keeps them and a room Staff turn back on stays on.
+
 ### Useful links
 
 | URL | What |

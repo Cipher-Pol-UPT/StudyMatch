@@ -174,9 +174,9 @@ class MoveClassIntegrationTest {
     anaEnrolment = enrolmentRepository.save(new Enrolment(ana, section("T1")));
     enrolmentRepository.save(new Enrolment(eva, section("T2")));
 
-    c1 = roomRepository.save(new Room("IT-MV-C1", "ITMV", 0, RoomType.CLASSROOM, 40, 0, 0, 2, 2));
-    c2 = roomRepository.save(new Room("IT-MV-C2", "ITMV", 0, RoomType.CLASSROOM, 40, 4, 0, 2, 2));
-    roomRepository.save(new Room("IT-MV-L1", "ITMV", 0, RoomType.LAB, 30, 8, 0, 2, 2));
+    c1 = roomRepository.save(new Room("IT-MV-C1", "ITMV", 0, RoomType.CLASSROOM, 40, "IT-MV-C1"));
+    c2 = roomRepository.save(new Room("IT-MV-C2", "ITMV", 0, RoomType.CLASSROOM, 40, "IT-MV-C2"));
+    roomRepository.save(new Room("IT-MV-L1", "ITMV", 0, RoomType.LAB, 30, "IT-MV-L1"));
 
     Staff member = new Staff("it.move.staff@example.com", "it.move.staff@studymatch.com", "Move Staff",
         passwordEncoder.encode(PASSWORD));

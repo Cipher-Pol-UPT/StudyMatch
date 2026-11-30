@@ -152,8 +152,8 @@ class ViewTimetableIntegrationTest {
     t1 = edition.getClassSection("T1");
     t2 = edition.getClassSection("T2");
 
-    classroom = roomRepository.save(new Room("IT-TT-C1", "ITTT", 0, RoomType.CLASSROOM, 40, 0, 0, 2, 2));
-    lab = roomRepository.save(new Room("IT-TT-L1", "ITTT", 0, RoomType.LAB, 30, 4, 0, 2, 2));
+    classroom = roomRepository.save(new Room("IT-TT-C1", "ITTT", 0, RoomType.CLASSROOM, 40, "IT-TT-C1"));
+    lab = roomRepository.save(new Room("IT-TT-L1", "ITTT", 0, RoomType.LAB, 30, "IT-TT-L1"));
 
     lesson(t1, MONDAY.atTime(9, 0), 120, classroom);
     lesson(t1, MONDAY.plusDays(2).atTime(14, 0), 90, lab);
