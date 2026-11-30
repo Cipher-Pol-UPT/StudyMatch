@@ -1,4 +1,182 @@
 {
+  "landing": {
+    "navigation": "Explorar o StudyMatch",
+    "nav": {
+      "groups": "Grupos",
+      "study-rooms": "StudyRooms",
+      "for-schools": "Para escolas",
+      "updates": "Novidades"
+    },
+    "login": "Iniciar sessão",
+    "start": "Começar",
+    "new": "Novo",
+    "announcement": "Planos semanais para cada estudante",
+    "hero": {
+      "title": "Trabalhos de grupo com um bom começo",
+      "body": "Crie grupos de projeto equilibrados com base na personalidade, nas notas e na assiduidade, e dê aos estudantes um espaço para estudar com um tutor.",
+      "groups": "Ver como se formam os grupos"
+    },
+    "groups": {
+      "title": "Uma ferramenta que organiza os grupos por si",
+      "body": "Os docentes podem preparar equipas em minutos. Os estudantes sabem com quem vão trabalhar e os serviços académicos gerem os registos dos cursos."
+    },
+    "highlights": {
+      "balanced": {
+        "title": "Grupos equilibrados",
+        "body": "O StudyMatch considera a personalidade, as notas e a assiduidade em conjunto ao formar as equipas."
+      },
+      "roles": {
+        "title": "Um espaço para cada função",
+        "body": "Estudantes, tutores, docentes e serviços académicos trabalham com os mesmos registos do curso."
+      },
+      "fast": {
+        "title": "Menos trabalho manual",
+        "body": "Encontre um estudante, registe presenças a partir do horário ou faça uma inscrição no mesmo espaço."
+      }
+    },
+    "features": {
+      "matching": {
+        "title": "Grupos que pode rever antes de publicar",
+        "body": "Defina o tamanho dos grupos, escolha os critérios e gere um rascunho. Reveja os grupos ou mova os membros antes de publicar. Os estudantes recebem uma notificação e um chat de grupo após a publicação.",
+        "link": "Ver os critérios dos grupos"
+      },
+      "study-rooms": {
+        "title": "StudyRooms com um tutor",
+        "body": "Os tutores organizam sessões online para as suas unidades curriculares. Os estudantes podem consultar as sessões, reservar um lugar e abrir a ligação da reunião após aderirem.",
+        "link": "Aceder às StudyRooms"
+      },
+      "grades": {
+        "title": "Notas e ponderações no mesmo local",
+        "body": "Os estudantes podem consultar as suas notas e a ponderação de cada trabalho. A página da unidade curricular indica quando ainda não é possível calcular a nota final.",
+        "link": "Ver o que os estudantes podem fazer"
+      },
+      "staff-tools": {
+        "title": "Ferramentas para os serviços académicos",
+        "body": "Abra uma aula no horário e registe a assiduidade. Registos, inscrições, horários e estatutos especiais estão disponíveis no espaço dos serviços académicos.",
+        "link": "Explorar as funções dos serviços académicos"
+      }
+    },
+    "schools": {
+      "title": "Para todos os que fazem parte do curso",
+      "body": "Estudantes, tutores, docentes e serviços académicos têm os seus próprios recursos, com os mesmos registos do curso."
+    },
+    "roles": {
+      "students": {
+        "title": "Estudantes",
+        "item1": "Completar o perfil de personalidade",
+        "item2": "Encontrar e aderir a StudyRooms",
+        "item3": "Consultar notas e grupos"
+      },
+      "tutors": {
+        "title": "Tutores",
+        "item1": "Candidatar-se a tutor de uma unidade curricular",
+        "item2": "Organizar StudyRooms",
+        "item3": "Confirmar presenças"
+      },
+      "teachers": {
+        "title": "Docentes",
+        "item1": "Criar trabalhos e definir ponderações",
+        "item2": "Gerar e publicar grupos",
+        "item3": "Analisar candidaturas a tutor"
+      },
+      "staff": {
+        "title": "Serviços académicos",
+        "item1": "Registar e inscrever estudantes",
+        "item2": "Registar a assiduidade",
+        "item3": "Criar e publicar horários"
+      }
+    },
+    "updates": {
+      "483": {
+        "title": "Salas alinhadas com o campus",
+        "body": "As salas estão organizadas por edifício e piso."
+      },
+      "496": {
+        "title": "A semana na página inicial",
+        "body": "Os próximos eventos aparecem na página inicial."
+      },
+      "498": {
+        "title": "Plano semanal",
+        "body": "Os estudantes podem ver a semana de relance."
+      },
+      "499": {
+        "title": "Docentes por turma",
+        "body": "Cada turma mostra quem a leciona."
+      },
+      "title": "Novidades recentes"
+    },
+    "closing": "Tudo pronto para o próximo trabalho de grupo?",
+    "credit": "Um projeto de estudantes da Cipher Pol na UPT.",
+    "product": "Produto",
+    "people": "Funções",
+    "grades": "Notas",
+    "help": "Ajuda",
+    "onboard": {
+      "back": "← Voltar ao StudyMatch",
+      "title": "Começar a usar o StudyMatch",
+      "body": "A sua escola fornece a sua conta StudyMatch. Quando receber as credenciais, inicie sessão com o seu email institucional.",
+      "account": {
+        "title": "Pedir acesso",
+        "body": "Peça acesso aos serviços académicos. Podem fornecer o email institucional e uma palavra-passe temporária."
+      },
+      "login": {
+        "title": "Iniciar sessão",
+        "body": "Use o email institucional e a palavra-passe temporária. O StudyMatch pede-lhe para escolher uma nova palavra-passe."
+      },
+      "workspace": {
+        "title": "Abrir o seu espaço",
+        "body": "Os estudantes podem completar o perfil de personalidade e ver as unidades curriculares. Os docentes e os serviços académicos acedem ao seu espaço após a configuração."
+      }
+    },
+    "preview": {
+      "workspace": "Exemplo de espaço de trabalho · Programação I",
+      "sidebar": {
+        "home": "Início",
+        "students": "Estudantes",
+        "subjects": "As minhas UC",
+        "availability": "Disponibilidade",
+        "chats": "Conversas"
+      },
+      "project": "As minhas UC › Programação I › Projeto de grupo",
+      "teamProject": "Projeto de grupo",
+      "draft": "Rascunho",
+      "classSize": "6 grupos · 24 estudantes",
+      "groupCount": "6 grupos",
+      "group": "Grupo {{number}}",
+      "groups": {
+        "1": "Um organizador e notas variadas",
+        "2": "Elementos experientes com um colega novo",
+        "3": "Um elemento com assiduidade baixa"
+      },
+      "member": {
+        "organiser": "Organizador",
+        "ideas": "Ideias",
+        "team": "Equipa"
+      },
+      "ready": "Pronto",
+      "review": "Rever",
+      "upcoming": "Próximas · as suas UC",
+      "rooms": {
+        "1": "Programação I · ciclos",
+        "2": "Bases de dados · formas normais",
+        "3": "Cálculo · limites",
+        "4": "Estatística · preparação para o exame"
+      },
+      "programming": "Programação I",
+      "available": "Com vagas",
+      "full": "Cheia",
+      "inProgress": "Em curso",
+      "grades": {
+        "1": "Mini-teste",
+        "2": "Projeto de grupo",
+        "3": "Exame"
+      },
+      "exampleGrade": "15,5",
+      "attendance": "Assiduidade",
+      "present": "Presente",
+      "absent": "Ausente"
+    }
+  },
   "workspace": {
     "welcome": "Escolha uma área para começar.",
     "open": "Abrir",

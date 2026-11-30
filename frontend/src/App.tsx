@@ -1,10 +1,11 @@
 import { AnimatePresence } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { getCurrentUser } from './api/auth';
 import { connectChatSocket, disconnectChatSocket } from './api/chatSocket';
 import { forgetConversations } from './pages/chats/conversations';
 import { LoginPage } from './pages/login/LoginPage';
+import { GetStartedPage, LandingPage } from './pages/landing/LandingPage';
 import { ChangePasswordPage } from './pages/password/ChangePasswordPage';
 import { HelpBeforeTest, HelpLink } from './pages/help/HelpBeforeTest';
 import { PersonalityTestPage } from './pages/personality/PersonalityTestPage';
@@ -69,13 +70,32 @@ interface SessionPageProps {
 }
 
 function SessionPage({ currentUser, setCurrentUser }: SessionPageProps) {
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const isPublicEntry = pathname === '/' || pathname === '/login' || pathname === '/get-started';
+
+  useEffect(() => {
+    if (isPublicEntry && !window.location.hash) {
+      document.documentElement.scrollTo?.({ top: 0, behavior: 'instant' });
+    }
+  }, [isPublicEntry, pathname]);
+
   if (currentUser === null) {
+    if (pathname === '/') {
+      return new URLSearchParams(search).has('contact')
+        ? <Navigate to={{ pathname: '/login', search }} replace />
+        : <LandingPage />;
+    }
+    if (pathname === '/get-started') return <GetStartedPage />;
     return <LoginPage onLoggedIn={setCurrentUser} />;
   }
+
+  if (pathname === '/login' || pathname === '/get-started') return <Navigate to="/" replace />;
 
   const onLoggedOut = () => {
     forgetConversations();
     setCurrentUser(null);
+    navigate('/login', { replace: true });
   };
 
   if (currentUser.mustChangePassword) {

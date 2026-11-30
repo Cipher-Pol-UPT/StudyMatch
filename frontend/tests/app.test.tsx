@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import i18n from '../src/i18n';
@@ -31,6 +31,7 @@ function renderApp() {
 }
 
 beforeEach(async () => {
+  window.history.replaceState({}, '', '/');
   await i18n.changeLanguage('en');
 });
 
@@ -46,15 +47,46 @@ describe('app start', () => {
     renderApp();
 
     expect(screen.getByRole('status', { name: 'Loading' })).toBeTruthy();
-    expect(await screen.findByRole('button', { name: 'Log in' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Group work that starts on the right foot' })).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole('status', { name: 'Loading' })).toBeNull());
   });
 
-  it('shows the login page when there is no session', async () => {
+  it('shows section links on the landing page and opens the login form', async () => {
     mockCurrentUserResponse(401, { code: 'UNAUTHENTICATED' });
     renderApp();
 
+    const navigation = await screen.findByRole('navigation', { name: 'Explore StudyMatch' });
+    for (const [label, id] of [['Groups', 'groups'], ['StudyRooms', 'study-rooms'], ['For schools', 'for-schools'], ['Updates', 'updates']]) {
+      expect(within(navigation).getByRole('link', { name: label }).getAttribute('href')).toBe(`#${id}`);
+      expect(document.getElementById(id)).toBeTruthy();
+    }
+    fireEvent.click(screen.getAllByRole('link', { name: 'Log in' })[0]);
+    expect(window.location.pathname).toBe('/login');
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeTruthy();
+  });
+
+  it('opens the get started guide and links to institutional login', async () => {
+    mockCurrentUserResponse(401, { code: 'UNAUTHENTICATED' });
+    renderApp();
+    const start = await screen.findAllByRole('link', { name: 'Get started' });
+    fireEvent.click(start[0]);
+
+    expect(window.location.pathname).toBe('/get-started');
+    expect(await screen.findByRole('heading', { name: 'Get started with StudyMatch' })).toBeTruthy();
+    expect(screen.getByText(/^Your school provides your StudyMatch account/)).toBeTruthy();
+    fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' }));
+    expect(await screen.findByRole('button', { name: 'Log in' })).toBeTruthy();
+  });
+
+  it('preserves direct links to contact support', async () => {
+    window.history.replaceState({}, '', '/?contact');
+    mockCurrentUserResponse(401, { code: 'UNAUTHENTICATED' });
+    renderApp();
+
+    expect(await screen.findByRole('heading', { name: 'Contact support' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(await screen.findByRole('button', { name: 'Log in' })).toBeTruthy();
+    expect(window.location.pathname).toBe('/login');
   });
 
   it('restores the session of a logged in user', async () => {
