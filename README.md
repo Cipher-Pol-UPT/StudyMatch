@@ -234,7 +234,10 @@ All of them use the password **`Demo1234`**. They come from `backend/src/main/re
 | Role | Login | What's there |
 | --- | --- | --- |
 | Admin | `ana.admin@studymatch.com` | |
-| Staff | `sofia.staff@studymatch.com` | |
+| Admin | `helder.campos@studymatch.com` | |
+| Staff | `sofia.staff@studymatch.com` | answered some helpdesk tickets |
+| Staff | `carla.mendes@studymatch.com`, `paulo.guedes@studymatch.com` | answered some helpdesk tickets |
+| Staff | `sandra.vaz@studymatch.com` | |
 | Teacher | `tiago.teacher@studymatch.com` | Programming I/II, Databases, Software Quality, plus Inês' tutor application |
 | Teacher | `marta.teacher@studymatch.com` | Calculus I, Statistics, Project Management, Software Quality |
 | Teacher | `rui.teacher@studymatch.com` | Software Engineering, UX Design |
@@ -249,6 +252,8 @@ All of them use the password **`Demo1234`**. They come from `backend/src/main/re
 | Student | `50013@students.studymatch.com` | Pedro Nunes, CS 2nd year, blocked account |
 
 The student numbers are the ones a fresh database gets. If you registered students before `data.sql` ran, they'll be different; `docker compose down -v` gives you a clean start.
+
+Around them, `data.sql` builds the rest of a university (#504), so lists, searches and timetables have a real amount of data: about 2,500 students in 11 degrees, 150 teachers and over 300 subjects. It covers three academic years (2024 to 2026) of editions and grades, group projects with their chats, this semester's lessons and absences, tutors with StudyRooms and ratings, Computer Science's January exams, DMs, study group chats, helpdesk tickets and notifications. Students log in with their number, like the ones above. Teachers use their first name and last surname, like `francisca.lopes@studymatch.com`, with a 2 after the name when two share it. Every value comes from a hash of a fixed key, so a start only adds what's missing, plus the lessons and grades of the days that went by. It makes the backend start a few seconds slower: about 6 on an empty database and 3 after that.
 
 ### Demo rooms
 
