@@ -16,7 +16,7 @@ const profile = { number: 50001, name: 'Alex Silva', banner: null, pfp: null, ab
 const workspaces = [
   { role: 'ADMIN' as const, title: 'Administrator workspace', links: ['Create account', 'Accounts'] },
   { role: 'STAFF' as const, title: 'Staff workspace', links: ['Students', 'Register student', 'Enrolments', 'Analytics'] },
-  { role: 'TEACHER' as const, title: 'Teacher workspace', links: ['Students', 'My subjects', 'Assignments', 'Assignment groups', 'Grades', 'Tutor applications'] },
+  { role: 'TEACHER' as const, title: 'Teacher workspace', links: ['Students', 'Assignments', 'Grades', 'Tutor applications'] },
 ];
 
 function backend(user: CurrentUser | null, loginUser = user, logoutFails = false) {
@@ -69,22 +69,21 @@ describe('role areas', () => {
     expect(window.location.pathname).toBe('/');
   });
 
-  it('lists the staff sections that are not built yet under coming soon', async () => {
-    backend({ ...base, role: 'STAFF' });
+  // every menu item opens a real page, so nothing sits under Coming soon (#514)
+  it.each(workspaces)('has nothing under coming soon for $role', async ({ role, title }) => {
+    backend({ ...base, role });
     start();
-    await screen.findByText('Staff workspace', { selector: 'p' });
-    expect(screen.getByText('Coming soon')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Student classes' }).classList.contains('sm-nav-item--muted')).toBe(true);
-    expect(screen.getByRole('link', { name: 'Students' }).classList.contains('sm-nav-item--muted')).toBe(false);
+    await screen.findByText(title, { selector: 'p' });
+    expect(screen.queryByText('Coming soon')).toBeNull();
+    expect(document.querySelector('.sm-nav-item--muted')).toBeNull();
   });
 
-  it('opens an unimplemented staff feature as an empty state', async () => {
+  it('no longer has a placeholder page for student classes', async () => {
+    window.history.replaceState({}, '', '/student-classes');
     backend({ ...base, role: 'STAFF' });
     start();
-    await screen.findByText('Staff workspace', { selector: 'p' });
-    fireEvent.click(screen.getByRole('link', { name: 'Student classes' }));
-    expect(await screen.findByRole('heading', { name: 'Student classes' })).toBeTruthy();
-    expect(screen.getByText(i18n.t('placeholder.comingSoon'))).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '404 · Page not found' })).toBeTruthy();
+    expect(screen.queryByText(i18n.t('placeholder.comingSoon'))).toBeNull();
   });
 
   it.each(['ADMIN', 'TEACHER', 'STUDENT'] as Role[])('does not open staff routes for %s', async role => {
