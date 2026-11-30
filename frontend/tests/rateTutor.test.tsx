@@ -8,6 +8,7 @@ import type { CurrentUser } from '../src/types/currentUser';
 
 vi.mock('../src/api/studyRooms', () => ({
   getStudyRooms: vi.fn(async () => []),
+  getStudyRoomSuggestions: vi.fn(() => Promise.resolve([])),
   getMyTutorSubjects: vi.fn(async () => []),
 }));
 vi.mock('../src/api/subjects', () => ({ getSubjects: vi.fn(async () => []) }));
