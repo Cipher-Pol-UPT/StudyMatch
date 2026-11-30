@@ -214,7 +214,7 @@
     "hue": "Hue",
     "saturation": "Saturation",
     "lightness": "Lightness",
-    "reset": "Back to StudyMatch's colours",
+    "reset": "Restore defaults",
     "done": "Done",
     "modes": {
       "light": "Light",

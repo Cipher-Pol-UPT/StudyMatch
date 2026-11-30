@@ -4,4 +4,3 @@
 .sm-theme-slider output { font: 500 13px var(--sm-mono); color: var(--sm-text-2); }
 .sm-theme-slider input { grid-column: 1 / -1; width: 100%; height: 24px; margin: 0; accent-color: var(--sm-violet); cursor: pointer; }
 .sm-theme-slider input:focus-visible { outline: none; border-radius: var(--sm-r-xs); box-shadow: var(--sm-focus-ring); }
-.sm-theme-editor__reset { justify-self: start; }

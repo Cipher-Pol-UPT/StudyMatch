@@ -35,10 +35,6 @@ export function readThemeSettings(saved: string | null): ThemeSettings {
   }
 }
 
-export function isDefaultTheme(settings: ThemeSettings) {
-  return settings.hue === 0 && settings.saturation === 1 && settings.lightness === 1 && settings.mode === 'light';
-}
-
 type Token = keyof Palette;
 
 // Colours text sits on: kept light in light mode and dark in dark mode, so the text colours have room

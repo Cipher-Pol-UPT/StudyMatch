@@ -214,7 +214,7 @@
     "hue": "Tom",
     "saturation": "Saturação",
     "lightness": "Luminosidade",
-    "reset": "Voltar às cores do StudyMatch",
+    "reset": "Repor predefinições",
     "done": "Concluído",
     "modes": {
       "light": "Claro",
