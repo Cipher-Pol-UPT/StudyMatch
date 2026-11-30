@@ -1,6 +1,7 @@
 import type { ChatContactData, ChatSummaryData, DirectChatData, MessageData, MessagePageData, MessageSearchData, ReactionData } from '../types/chat';
 import type { PageData } from '../types/studentDirectory';
 import type { NotificationLevel, Sticker } from '../types/enums';
+import type { ChatLevelData } from '../types/preferences';
 import { request, uploadWithProgress } from './client';
 
 // who you can message, by name, institutional email or number, 20 a page
@@ -90,6 +91,7 @@ export const getUnreadCount = () => request<number>('GET', '/chats/unread-count'
 
 // how much you're told about a chat's messages (#237): ALL until you change it
 export const getNotificationLevel = (chatId: number) =>
-  request<{ level: NotificationLevel }>('GET', `/chats/${chatId}/notification-level`).then(body => body.level);
-export const setNotificationLevel = (chatId: number, level: NotificationLevel) =>
+  request<ChatLevelData>('GET', `/chats/${chatId}/notification-level`);
+// null follows your chat level from the preferences again (#458)
+export const setNotificationLevel = (chatId: number, level: NotificationLevel | null) =>
   request<void>('PUT', `/chats/${chatId}/notification-level`, { level });

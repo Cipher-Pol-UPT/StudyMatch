@@ -1799,13 +1799,15 @@
     "resultGone": "Essa mensagem já não existe.",
     "notifications": {
       "title": "Notificações",
+      "DEFAULT": "Predefinição ({{level}})",
       "ALL": "Todas as mensagens",
       "MENTIONS": "Só @menções",
       "NONE": "Nada",
       "set": {
         "ALL": "Será notificado de todas as mensagens.",
         "MENTIONS": "Só será notificado quando alguém o mencionar.",
-        "NONE": "Não será notificado deste chat."
+        "NONE": "Não será notificado deste chat.",
+        "DEFAULT": "Este chat segue as suas preferências de notificações: {{level}}."
       }
     },
     "mentions": {
@@ -1995,6 +1997,44 @@
       "ATTENDANCE_BELOW_MINIMUM": {
         "title": "A sua assiduidade em {{subject}} está abaixo do mínimo",
         "body": "Assistiu a {{attendance}}% das aulas de {{subject}}, abaixo do mínimo de {{minimum}}%."
+      }
+    },
+    "preferences": {
+      "open": "Preferências",
+      "title": "Preferências de notificações",
+      "intro": "Escolha de que quer ser notificado. Cada alteração fica guardada logo.",
+      "done": "Concluído",
+      "saved": "Preferência guardada.",
+      "chats": "Chats",
+      "chatsHint": "Para os chats a que não definiu um nível no menu.",
+      "suggestions": "Sugestões de StudyRooms",
+      "suggestionsHint": "StudyRooms que encaixam no seu tempo livre.",
+      "alwaysOn": "As notificações sobre a sua conta, os seus pedidos ao apoio e as suas candidaturas a tutor chegam sempre.",
+      "categories": {
+        "GRADES": {
+          "title": "Notas",
+          "description": "Uma nota nova ou alterada, e a sua nota final."
+        },
+        "ATTENDANCE": {
+          "title": "Avisos de assiduidade",
+          "description": "Quando a sua assiduidade desce para 75% ou abaixo do mínimo."
+        },
+        "SCHEDULE": {
+          "title": "Horário",
+          "description": "Um horário novo, aulas que mudam e sessões de avaliação."
+        },
+        "STUDY_ROOMS": {
+          "title": "StudyRooms",
+          "description": "StudyRooms que mudam, são canceladas ou abrem para avaliação."
+        },
+        "GROUPS": {
+          "title": "Grupos",
+          "description": "Os seus grupos a serem publicados ou alterados."
+        },
+        "ACHIEVEMENTS": {
+          "title": "Conquistas",
+          "description": "Uma conquista nova."
+        }
       }
     }
   },

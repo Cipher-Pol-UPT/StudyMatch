@@ -1799,13 +1799,15 @@
     "resultGone": "That message isn't there anymore.",
     "notifications": {
       "title": "Notifications",
+      "DEFAULT": "Default ({{level}})",
       "ALL": "All messages",
       "MENTIONS": "Only @mentions",
       "NONE": "Nothing",
       "set": {
         "ALL": "You'll be notified of every message.",
         "MENTIONS": "You'll only be notified when someone mentions you.",
-        "NONE": "You won't be notified of this chat."
+        "NONE": "You won't be notified of this chat.",
+        "DEFAULT": "This chat follows your notification preferences: {{level}}."
       }
     },
     "mentions": {
@@ -1995,6 +1997,44 @@
       "ATTENDANCE_BELOW_MINIMUM": {
         "title": "Your attendance in {{subject}} is below the minimum",
         "body": "You've attended {{attendance}}% of the lessons in {{subject}}, below the minimum of {{minimum}}%."
+      }
+    },
+    "preferences": {
+      "open": "Preferences",
+      "title": "Notification preferences",
+      "intro": "Choose what you want to be notified of. Each change saves straight away.",
+      "done": "Done",
+      "saved": "Preference saved.",
+      "chats": "Chats",
+      "chatsHint": "For chats you haven't set a level for in their menu.",
+      "suggestions": "StudyRoom suggestions",
+      "suggestionsHint": "StudyRooms that fit your free time.",
+      "alwaysOn": "Notifications about your account, your tickets and your tutor applications always arrive.",
+      "categories": {
+        "GRADES": {
+          "title": "Grades",
+          "description": "A new or changed grade, and your final grade."
+        },
+        "ATTENDANCE": {
+          "title": "Attendance warnings",
+          "description": "When your attendance drops to 75% or below the minimum."
+        },
+        "SCHEDULE": {
+          "title": "Schedule",
+          "description": "A new timetable, classes that move, and evaluation sessions."
+        },
+        "STUDY_ROOMS": {
+          "title": "StudyRooms",
+          "description": "StudyRooms that change, get cancelled or open for rating."
+        },
+        "GROUPS": {
+          "title": "Groups",
+          "description": "Your groups being published or changed."
+        },
+        "ACHIEVEMENTS": {
+          "title": "Achievements",
+          "description": "A new achievement."
+        }
       }
     }
   },
