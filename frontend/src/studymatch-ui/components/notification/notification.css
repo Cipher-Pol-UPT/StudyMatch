@@ -41,3 +41,28 @@ li[data-read='true'] .sm-notifs__item-title { color: var(--sm-text-2); }
 .sm-notifs__foot a { color: var(--sm-violet-ink); font-weight: 600; text-decoration: none; }
 .sm-notifs__foot a:hover { text-decoration: underline; }
 .sm-notifs__foot a:focus-visible { outline: none; border-radius: var(--sm-r-sm); box-shadow: var(--sm-focus-ring); }
+
+@media (max-width: 560px) {
+  /* The bell sits left of the other top-bar actions. Give the panel room across the whole bar. */
+  .sm-shell__top .sm-notifs-pop {
+    position: fixed;
+    inset: calc(var(--sm-shell-top-height) + 8px) 12px auto;
+    margin-inline: auto;
+    min-width: 0;
+    max-width: calc(100% - 24px);
+    max-height: calc(100dvh - var(--sm-shell-top-height) - 20px);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .sm-shell__top .sm-notifs-pop .sm-notifs {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .sm-shell__top .sm-notifs-pop :is(.sm-notifs__head, .sm-notifs__foot) { flex-shrink: 0; }
+  .sm-shell__top .sm-notifs-pop .sm-notifs__list { overscroll-behavior: contain; }
+}
