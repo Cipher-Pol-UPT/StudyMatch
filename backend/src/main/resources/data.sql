@@ -40,8 +40,8 @@ ALTER TABLE IF EXISTS notification DROP CONSTRAINT IF EXISTS notification_target
 
 -- a chat without a level of its own follows the chat level in the preferences (#458), so the column takes null.
 -- the rows on ALL follow it too: most were just the old default, and the preferences start on ALL, so nothing
--- changes for anyone. once, while the column is still not null, or an ALL picked later would be lost. the body is in single quotes because the script is split at every
--- semicolon outside them
+-- changes for anyone. once, while the column is still not null, or an ALL picked later would be lost. the body is
+-- in single quotes because the script is split at every semicolon outside them
 DO 'BEGIN
   IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
       AND table_name = ''chat_settings'' AND column_name = ''notification_level'' AND is_nullable = ''NO'') THEN
