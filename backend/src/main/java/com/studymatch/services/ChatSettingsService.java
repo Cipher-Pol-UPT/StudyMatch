@@ -1,13 +1,14 @@
 package com.studymatch.services;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.studymatch.dtos.ChatLevelDTO;
 import com.studymatch.enums.ChatEventType;
 import com.studymatch.enums.NotificationLevel;
 import com.studymatch.events.UserChatEvent;
@@ -15,19 +16,20 @@ import com.studymatch.models.Chat;
 import com.studymatch.models.ChatSettings;
 import com.studymatch.models.User;
 import com.studymatch.repositories.ChatSettingsRepository;
-import com.studymatch.repositories.ChatSettingsRepository.MemberLevel;
 
 @Service
 public class ChatSettingsService {
 
   private final ChatSettingsRepository chatSettingsRepository;
   private final NotificationService notificationService;
+  private final UserPreferencesService userPreferencesService;
   private final ApplicationEventPublisher eventPublisher;
 
   public ChatSettingsService(ChatSettingsRepository chatSettingsRepository, NotificationService notificationService,
-      ApplicationEventPublisher eventPublisher) {
+      UserPreferencesService userPreferencesService, ApplicationEventPublisher eventPublisher) {
     this.chatSettingsRepository = chatSettingsRepository;
     this.notificationService = notificationService;
+    this.userPreferencesService = userPreferencesService;
     this.eventPublisher = eventPublisher;
   }
 
@@ -42,24 +44,28 @@ public class ChatSettingsService {
     eventPublisher.publishEvent(new UserChatEvent(user, ChatEventType.CHAT_READ, chat.getId()));
   }
 
-  // ALL until they pick another (GR11)
+  // its own level, or their chat level from the preferences until they pick one for it (GR11, #458)
   @Transactional(readOnly = true)
-  public NotificationLevel getLevel(Chat chat, User user) {
+  public ChatLevelDTO getLevel(Chat chat, User user) {
     return chatSettingsRepository.findByChatAndUser(chat, user)
         .map(ChatSettings::getNotificationLevel)
-        .orElse(NotificationLevel.ALL);
+        .map(level -> new ChatLevelDTO(level, false))
+        .orElseGet(() -> new ChatLevelDTO(userPreferencesService.getChatLevel(user), true));
   }
 
+  // null to follow the preferences again
   @Transactional
   public void setLevel(Chat chat, User user, NotificationLevel level) {
-    chatSettingsRepository.upsertNotificationLevel(chat.getId(), user.getNumber(), level.name());
+    chatSettingsRepository.upsertNotificationLevel(chat.getId(), user.getNumber(),
+        level == null ? null : level.name());
   }
 
-  // every member's level by number, the ones without a row aren't in it and are on ALL
+  // every member's level by number: the chat's own, then their chat level, and ALL for the ones with neither
   @Transactional(readOnly = true)
   public Map<Long, NotificationLevel> getLevels(Chat chat) {
-    return chatSettingsRepository.findLevels(chat).stream()
-        .collect(Collectors.toMap(MemberLevel::getNumber, MemberLevel::getLevel));
+    Map<Long, NotificationLevel> levels = new HashMap<>(userPreferencesService.getChatLevels(chat.getMembers()));
+    chatSettingsRepository.findLevels(chat).forEach(own -> levels.put(own.getNumber(), own.getLevel()));
+    return levels;
   }
 
   // the chat is being deleted, everyone's settings go with it

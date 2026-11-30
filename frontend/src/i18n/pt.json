@@ -971,7 +971,8 @@
     "ROOM_TOO_SMALL": "As salas levam {{capacity}} estudantes, mas a sessão tem {{students}}.",
     "STUDENT_IN_TWO_SESSIONS": "O estudante {{number}} já tem uma sessão nesta avaliação ou outra avaliação a essa hora.",
     "GROUP_IN_TWO_SLOTS": "O grupo {{group}} está em dois horários, cada grupo apresenta uma vez.",
-    "CALENDAR_PERIOD_INVALID": "Escolha um período de até {{max}} dias, que não termine antes de começar."
+    "CALENDAR_PERIOD_INVALID": "Escolha um período de até {{max}} dias, que não termine antes de começar.",
+    "PREFERENCE_NOT_FOR_ROLE": "Essa preferência não é para a sua conta."
   },
   "validation": {
     "NOT_BLANK": "Este campo é obrigatório.",
