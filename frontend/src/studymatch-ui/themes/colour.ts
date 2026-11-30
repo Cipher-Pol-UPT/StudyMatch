@@ -1,5 +1,4 @@
-// Colour maths for the theme editor (#557): reading the palette's colours, turning them by the
-// sliders, and the WCAG contrast that keeps text readable.
+// Colour maths for the theme editor (#557): reading the palette's colours and turning them by the sliders.
 
 export interface Rgba { r: number; g: number; b: number; a: number }
 export interface Hsl { h: number; s: number; l: number }
@@ -57,38 +56,14 @@ export function fromHsl({ h, s, l }: Hsl, a = 1): Rgba {
   return { r: channel(hue + 1 / 3) * 255, g: channel(hue) * 255, b: channel(hue - 1 / 3) * 255, a };
 }
 
-// WCAG 2 relative luminance and contrast ratio
-export function luminance({ r, g, b }: Rgba): number {
-  const linear = (value: number) => {
-    const c = value / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-}
-
-export function contrast(first: Rgba, second: Rgba): number {
-  const [light, dark] = [luminance(first), luminance(second)].sort((x, y) => y - x);
-  return (light + 0.05) / (dark + 0.05);
-}
-
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
-// TweakCN's HSL adjustments: the hue turns by the same angle, saturation and lightness are multiplied
+// TweakCN's adjustColorByHsl: the hue turns by the same angle, saturation and lightness are multiplied,
+// and lightness never goes under 10%. A colour without a hue (white, black, a pure grey) is left as it is,
+// like culori does when it has no hue to turn
 export function shiftColour(colour: Rgba, hue: number, saturation: number, lightness: number): Rgba {
+  const { r, g, b } = colour;
+  if (r === g && g === b) return colour;
   const hsl = toHsl(colour);
-  return fromHsl({ h: hsl.h + hue, s: clamp01(hsl.s * saturation), l: clamp01(hsl.l * lightness) }, colour.a);
-}
-
-// the same colour with a lightness picked by a search, the first that passes the test
-// going from the current lightness towards `target` (0 is black, 1 is white)
-export function moveLightness(colour: Rgba, target: 0 | 1, passes: (candidate: Rgba) => boolean): Rgba {
-  if (passes(colour)) return colour;
-  const hsl = toHsl(colour);
-  const towards = (step: number) => fromHsl({ ...hsl, l: hsl.l + (target - hsl.l) * step }, colour.a);
-  let [low, high] = [0, 1];
-  for (let i = 0; i < 24; i++) {
-    const middle = (low + high) / 2;
-    if (passes(towards(middle))) high = middle; else low = middle;
-  }
-  return towards(high);
+  return fromHsl({ h: hsl.h + hue, s: clamp01(hsl.s * saturation), l: Math.min(1, Math.max(0.1, hsl.l * lightness)) }, colour.a);
 }
