@@ -3,6 +3,7 @@
 .sm-notifs__title { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
 .sm-notifs__link { border: 0; background: none; padding: 4px 6px; border-radius: 8px; color: var(--sm-violet-ink); font: 500 13px var(--sm-font); cursor: pointer; }
 .sm-notifs__link:hover { background: var(--sm-violet-50); }
+.sm-notifs__read { align-self: flex-start; margin-inline-start: -6px; }
 .sm-notifs__list { display: flex; flex-direction: column; gap: 2px; max-height: 420px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
 .sm-notifs__item {
   position: relative;

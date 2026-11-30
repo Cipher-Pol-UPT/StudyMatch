@@ -1,5 +1,5 @@
 import { Bell,BellOff } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../i18n';
 import { cx } from '../../utils/cx';
@@ -15,7 +15,7 @@ export interface NotificationItem {
   body?: ReactNode;
   time?: ReactNode;
   read?: boolean;
-  // false when there's nowhere to go: it's shown without a pointer and can't be picked
+  // false when the row has no destination; an unread row can still be marked read
   clickable?: boolean;
   icon?: IconComponent;
   tone?: 'violet' | 'success' | 'warning' | 'danger' | 'info';
@@ -46,6 +46,7 @@ const TONE: Record<NonNullable<NotificationItem['tone']>, [string, string]> = {
 
 export function NotificationList({ items, onItemClick, onMarkAllRead, emptyText = i18n.t('ui.you_re_all_caught_up'), title = i18n.t('ui.notifications'), footer, count, showCount = true, className }: NotificationListProps) {
   useTranslation();
+  const listId = useId();
   const unread = count ?? items.filter((i) => !i.read).length;
   return (
     <div className={cx('sm-notifs', className)}>
@@ -69,15 +70,20 @@ export function NotificationList({ items, onItemClick, onMarkAllRead, emptyText 
           {items.map((n) => {
             const Icon = n.icon ?? Bell;
             const [bg, fg] = TONE[n.tone ?? 'violet'];
+            const titleId = `${listId}-${n.id}`;
             const content = (
               <>
                 <span className="sm-notifs__icon" style={{ background: bg, color: fg }} aria-hidden>
                   <Icon size={18} strokeWidth={2.25} />
                 </span>
                 <span className="sm-notifs__text">
-                  <span className="sm-notifs__item-title">{n.title}</span>
+                  <span className="sm-notifs__item-title" id={titleId}>{n.title}</span>
                   {n.body && <span className="sm-notifs__body">{n.body}</span>}
                   {n.time && <span className="sm-notifs__time">{n.time}</span>}
+                  {onItemClick && n.clickable === false && !n.read && (
+                    <button type="button" className="sm-notifs__link sm-notifs__read" aria-describedby={titleId}
+                      onClick={() => onItemClick(n)}>{i18n.t('ui.mark_as_read')}</button>
+                  )}
                 </span>
                 {!n.read && <span className="sm-notifs__dot" aria-label={i18n.t('ui.unread')} />}
               </>
@@ -118,7 +124,10 @@ export function NotificationBell({ align = 'end', ...list }: NotificationBellPro
         trigger={<IconButton icon={Bell} label={unread ? i18n.t('ui.unread_notifications', {count:unread}) : i18n.t('ui.notifications')} variant="secondary" />}
       >
         {(close: () => void) => (
-          <NotificationList {...list} onItemClick={list.onItemClick && (item => { close(); list.onItemClick?.(item); })}
+          <NotificationList {...list} onItemClick={list.onItemClick && (item => {
+            if (item.clickable !== false) close();
+            list.onItemClick?.(item);
+          })}
             footer={list.footer && <span onClickCapture={close}>{list.footer}</span>} />
         )}
       </Popover>

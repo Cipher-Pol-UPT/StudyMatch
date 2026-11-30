@@ -283,12 +283,43 @@ describe('notifications', () => {
     expect(markNotificationRead).toHaveBeenCalledWith(11);
   });
 
-  it('a notification with nowhere to go is shown without a click target', async () => {
-    answer([unblocked]);
+  it.each([
+    [{ ...unblocked, read: false }, 'Your account is active again'],
+    [{ ...moved, target: null, targetId: null }, 'Databases has moved'],
+  ] as const)('marks a notification with no destination as read from the list', async (notification, name) => {
+    answer([notification]);
     renderAt('/notifications');
-    const title = await screen.findByText('Your account is active again');
+    const title = await screen.findByText(name);
+    const row = title.closest('li')!;
     expect(title.closest('button')).toBeNull();
-    expect(title.closest('div.sm-notifs__item')).toBeTruthy();
+    fireEvent.click(within(row).getByRole('button', { name: 'Mark as read' }));
+    expect(markNotificationRead).toHaveBeenCalledWith(notification.id);
+    expect(within(row).queryByLabelText('Unread')).toBeNull();
+    expect(bellButton().getAttribute('aria-label')).toBe('Notifications');
+    expect(screen.getByRole('heading', { name: 'Notifications' })).toBeTruthy();
+  });
+
+  it('opens a subject from the bell and marks a notification with no destination as read in place', async () => {
+    answer([graded, { ...unblocked, read: false }]);
+    renderAt('/');
+    await waitFor(() => expect(bellButton().getAttribute('aria-label')).toBe('Notifications, 2 unread'));
+    fireEvent.click(bellButton());
+
+    const title = await screen.findByText('Your account is active again');
+    const row = title.closest('li')!;
+    expect(title.closest('button')).toBeNull();
+    fireEvent.click(within(row).getByRole('button', { name: 'Mark as read' }));
+    expect(markNotificationRead).toHaveBeenNthCalledWith(1, unblocked.id);
+    expect(within(row).queryByLabelText('Unread')).toBeNull();
+    expect(bellButton().getAttribute('aria-label')).toBe('Notifications, 1 unread');
+    expect(screen.getByText('Home')).toBeTruthy();
+
+    const subjectNotification = new RegExp(i18n.t('notifications.types.FINAL_GRADE_SET.title', { subject: 'Databases' }));
+    fireEvent.click(screen.getByRole('button', { name: subjectNotification }));
+    expect(await screen.findByText('Subject 14')).toBeTruthy();
+    expect(markNotificationRead).toHaveBeenNthCalledWith(2, graded.id);
+    expect(bellButton().getAttribute('aria-label')).toBe('Notifications');
+    await waitFor(() => expect(screen.queryByRole('button', { name: subjectNotification })).toBeNull());
   });
 });
 
