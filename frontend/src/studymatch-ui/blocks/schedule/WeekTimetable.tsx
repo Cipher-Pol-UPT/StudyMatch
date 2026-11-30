@@ -12,7 +12,8 @@ export interface TimetableItem {
   // the lines under the title, like the class, the teacher and the room
   details?: string[];
   start: string;
-  end: string;
+  // without it, like a lesson made by hand, the item takes an hour and shows its start alone
+  end?: string;
   color?: string;
   // an evaluation session shows apart from the lessons
   tone?: 'lesson' | 'evaluation';
@@ -30,6 +31,8 @@ export interface WeekTimetableProps {
   locale?: string;
   firstHour?: number;
   lastHour?: number;
+  // makes each item a button that opens it, like an event of the calendar (#358)
+  onItemSelect?: (id: string) => void;
 }
 
 // Monday to Friday, and the weekend only when the week has something on it, like an exam on a Saturday
@@ -43,12 +46,18 @@ const mondayOf = (d: Date) => addDays(d, -((d.getDay() + 6) % 7));
 // minutes since midnight of a local date-time like 2026-11-30T09:00:00
 const minutesOf = (dateTime: string) => +dateTime.slice(11, 13) * 60 + +dateTime.slice(14, 16);
 const timeOf = (dateTime: string) => dateTime.slice(11, 16);
+// the end of an item, an hour after its start when it has none, never past midnight
+const endOf = (item: TimetableItem) => {
+  if (item.end) return item.end;
+  const minutes = Math.min(minutesOf(item.start) + 60, 24 * 60);
+  return `${item.start.slice(0, 11)}${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}:00`;
+};
 
 interface Placed { item: TimetableItem; lane: number; lanes: number }
 
 // items that overlap share the day's width, each in its own lane
 function placeDay(items: TimetableItem[]): Placed[] {
-  const sorted = [...items].sort((a, b) => a.start.localeCompare(b.start) || b.end.localeCompare(a.end));
+  const sorted = [...items].sort((a, b) => a.start.localeCompare(b.start) || endOf(b).localeCompare(endOf(a)));
   const placed: Placed[] = [];
   let group: Placed[] = [];
   let groupEnd = '';
@@ -60,18 +69,18 @@ function placeDay(items: TimetableItem[]): Placed[] {
   };
   for (const item of sorted) {
     if (group.length > 0 && item.start >= groupEnd) close();
-    const taken = new Set(group.filter(entry => entry.item.end > item.start).map(entry => entry.lane));
+    const taken = new Set(group.filter(entry => endOf(entry.item) > item.start).map(entry => entry.lane));
     let lane = 0;
     while (taken.has(lane)) lane++;
     group.push({ item, lane, lanes: 1 });
-    if (item.end > groupEnd) groupEnd = item.end;
+    if (endOf(item) > groupEnd) groupEnd = endOf(item);
   }
   if (group.length > 0) close();
   return placed;
 }
 
 // a week of timed items by half hour, Monday to Friday; the weekend and the hours grow to fit an item outside them
-export function WeekTimetable({ weekStart, items, onWeekChange, label, empty, locale = i18n.language, firstHour = 8, lastHour = 20 }: WeekTimetableProps) {
+export function WeekTimetable({ weekStart, items, onWeekChange, label, empty, locale = i18n.language, firstHour = 8, lastHour = 20, onItemSelect }: WeekTimetableProps) {
   useTranslation();
   const monday = localDay(weekStart);
   const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
@@ -84,7 +93,7 @@ export function WeekTimetable({ weekStart, items, onWeekChange, label, empty, lo
 
   const shown = items.filter(item => days.some(day => item.start.startsWith(isoDay(day))));
   const from = Math.min(firstHour, ...shown.map(item => Math.floor(minutesOf(item.start) / 60)));
-  const to = Math.max(lastHour, ...shown.map(item => Math.ceil(minutesOf(item.end) / 60)));
+  const to = Math.max(lastHour, ...shown.map(item => Math.ceil(minutesOf(endOf(item)) / 60)));
   const slots = ((to - from) * 60) / SLOT_MINUTES;
   const row = (minutes: number) => Math.round((minutes - from * 60) / SLOT_MINUTES) + 2;
 
@@ -129,10 +138,20 @@ export function WeekTimetable({ weekStart, items, onWeekChange, label, empty, lo
             <ul key={key} className={cx('sm-timetable__column', key === today && 'is-today')} aria-label={longDay.format(day)}
               style={{ gridColumn: i + 2, gridRow: `2 / span ${slots}` }}>
               {placed.map(({ item, lane, lanes }) => {
-                const slotsLong = row(minutesOf(item.end)) - row(minutesOf(item.start));
+                const slotsLong = row(minutesOf(endOf(item))) - row(minutesOf(item.start));
                 // an hour or less: the time beside the title and the details on one line, so nothing is cut
                 const short = slotsLong <= 2;
                 const details = (item.details ?? []).filter(Boolean);
+                const content = (
+                  <>
+                    <span className="sm-timetable__head">
+                      <span className="sm-timetable__time">{item.end ? `${timeOf(item.start)} – ${timeOf(item.end)}` : timeOf(item.start)}</span>
+                      <strong className="sm-timetable__title">{item.title}</strong>
+                    </span>
+                    {short ? details.length > 0 && <span className="sm-timetable__detail">{details.join(' · ')}</span>
+                      : details.map(detail => <span key={detail} className="sm-timetable__detail">{detail}</span>)}
+                  </>
+                );
                 return (
                 <li key={item.id} title={[item.title, ...(item.details ?? []).filter(Boolean)].join('\n')} className={cx('sm-timetable__item', short && 'sm-timetable__item--short', item.tone === 'evaluation' && 'sm-timetable__item--evaluation')}
                   style={{
@@ -140,12 +159,9 @@ export function WeekTimetable({ weekStart, items, onWeekChange, label, empty, lo
                     height: `calc(${slotsLong} * var(--sm-timetable-slot) - 4px)`,
                     left: `calc(${lane} * 100% / ${lanes} + 3px)`, width: `calc(100% / ${lanes} - 6px)`,
                   } as CSSProperties}>
-                  <span className="sm-timetable__head">
-                    <span className="sm-timetable__time">{timeOf(item.start)} – {timeOf(item.end)}</span>
-                    <strong className="sm-timetable__title">{item.title}</strong>
-                  </span>
-                  {short ? details.length > 0 && <span className="sm-timetable__detail">{details.join(' · ')}</span>
-                    : details.map(detail => <span key={detail} className="sm-timetable__detail">{detail}</span>)}
+                  {onItemSelect
+                    ? <button type="button" className="sm-timetable__open" onClick={() => onItemSelect(item.id)}>{content}</button>
+                    : content}
                 </li>
                 );
               })}

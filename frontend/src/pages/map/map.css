@@ -1,0 +1,98 @@
+/* Side menu → Map (#368), the Atlas UPT model */
+.campus-map { min-width: 0; }
+.campus-map__header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sm-s4); }
+.campus-map__header h1 { margin: var(--sm-s1) 0; }
+.campus-map__eyebrow, .campus-map__title small { margin: 0; color: var(--sm-violet-ink); }
+.campus-map__heading { margin: var(--sm-s2) 0 0; font-size: 15px; font-weight: 600; color: var(--sm-text); }
+.campus-map__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: var(--sm-s5); align-items: start; }
+
+/* the view: the model on a dotted sheet, the title over its top left and the controls over its bottom */
+.campus-map__view {
+  position: relative; overflow: hidden; height: clamp(480px, 72vh, 820px);
+  /* clear of the sticky top bar when Where's my next class scrolls to it */
+  scroll-margin-top: 84px;
+  background-color: var(--sm-surface-2);
+  background-image: radial-gradient(var(--sm-hairline) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.campus-map__canvas, .campus-map__loading { position: absolute; inset: 0; }
+.campus-map__canvas canvas { touch-action: none; cursor: grab; }
+.campus-map__canvas canvas:active { cursor: grabbing; }
+.campus-map__loading { display: grid; place-items: center; }
+.campus-map__title {
+  position: absolute; top: var(--sm-s4); left: var(--sm-s4); z-index: 2; pointer-events: none; max-width: 50%;
+  padding: var(--sm-s2) var(--sm-s3); border-radius: var(--sm-r-md);
+  /* readable over the model in every theme */
+  background: color-mix(in srgb, var(--sm-surface) 84%, transparent); backdrop-filter: blur(6px);
+}
+.campus-map__title h2 { margin: var(--sm-s1) 0; font-size: 26px; letter-spacing: -0.03em; color: var(--sm-text); }
+.campus-map__title span { font-size: 13px; color: var(--sm-text-2); }
+.campus-map__floors { position: absolute; top: var(--sm-s4); right: var(--sm-s4); z-index: 2; }
+.campus-map__controls {
+  position: absolute; bottom: var(--sm-s10); left: 50%; transform: translateX(-50%); z-index: 2;
+  display: flex; gap: var(--sm-s1); padding: var(--sm-s1); white-space: nowrap;
+  background: var(--sm-surface); border: 1px solid var(--sm-border); border-radius: var(--sm-r-md); box-shadow: var(--sm-shadow-sm);
+}
+.campus-map__caption { position: absolute; bottom: var(--sm-s3); left: var(--sm-s4); right: var(--sm-s4); margin: 0; text-align: center; font-size: 13px; color: var(--sm-text-2); pointer-events: none; }
+.campus-map__fallback { position: absolute; inset: 96px var(--sm-s4) 96px; display: grid; grid-template-rows: 1fr auto; gap: var(--sm-s3); text-align: center; color: var(--sm-text-2); }
+.campus-map__fallback img { width: 100%; height: 100%; object-fit: contain; }
+.campus-map__fallback p { margin: 0; }
+
+/* the labels over the model, with a tick down to the spot */
+.campus-map__pin-anchor { pointer-events: none; }
+.campus-map__pin {
+  position: absolute; transform: translate(-50%, calc(-100% - 8px)); padding: 3px 8px; white-space: nowrap;
+  font-size: 12px; font-weight: 600; color: var(--sm-text);
+  background: var(--sm-surface); border: 1px solid var(--sm-border); border-radius: var(--sm-r-sm); box-shadow: var(--sm-shadow-sm);
+}
+.campus-map__pin::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 1px; height: 8px; background: var(--sm-text-3); }
+.campus-map__pin--code { padding: 1px 6px; font-size: 11px; font-weight: 600; color: var(--sm-text-2); }
+.campus-map__legend { display: flex; flex-wrap: wrap; gap: var(--sm-s3); margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--sm-text-2); }
+.campus-map__legend li { display: inline-flex; align-items: center; gap: var(--sm-s1); }
+.campus-map__legend i { width: 10px; height: 10px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--sm-border); }
+.campus-map__pin--selected { color: var(--sm-on-accent); background: var(--sm-violet); border-color: var(--sm-violet); }
+.campus-map__pin--selected::after { background: var(--sm-violet); }
+/* Where's my next class: a bigger pin with a ring that pulses round it, still when motion is reduced */
+.campus-map__pin--next { padding: 5px 10px; font-size: 13px; box-shadow: 0 0 0 0 var(--sm-violet); animation: campus-map-pulse 1.6s var(--sm-ease-out) infinite; }
+@keyframes campus-map-pulse { 70% { box-shadow: 0 0 0 10px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .campus-map__pin--next { animation: none; box-shadow: 0 0 0 3px var(--sm-violet-50); } }
+.campus-map__next { margin: 0; font-weight: 600; color: var(--sm-violet-ink); }
+
+/* the side: the card of what's picked, the list and the notes on the model */
+.campus-map__side { display: grid; gap: var(--sm-s4); min-width: 0; }
+.campus-map__card { display: grid; gap: var(--sm-s3); border-left: 3px solid var(--sm-violet); }
+.campus-map__card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sm-s2); }
+.campus-map__card h2, .campus-map__list h2, .campus-map__list h3 { margin: 0; }
+.campus-map__card .sm-caption { margin: 0; line-height: 1.5; }
+.campus-map__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: var(--sm-s3); margin: 0; }
+.campus-map__facts dt { font-size: 12px; color: var(--sm-text-3); }
+.campus-map__facts dd { margin: 2px 0 0; font-weight: 600; color: var(--sm-text); }
+.campus-map__on { grid-template-columns: 1fr; padding-top: var(--sm-s3); border-top: 1px solid var(--sm-hairline); }
+.campus-map__on dd { font-weight: 500; }
+.campus-map__list { display: grid; gap: var(--sm-s3); }
+.campus-map__list ul { display: grid; gap: var(--sm-s1); max-height: 44vh; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.campus-map__list li button {
+  display: grid; gap: 2px; width: 100%; padding: var(--sm-s2) var(--sm-s3); text-align: left; cursor: pointer;
+  font: inherit; color: var(--sm-text); background: var(--sm-fill); border: 0; border-radius: var(--sm-r-sm);
+  transition: background var(--sm-dur-1) var(--sm-ease-out);
+}
+.campus-map__list li button:hover { background: var(--sm-fill-hover); }
+.campus-map__list li button:focus-visible { outline: none; box-shadow: var(--sm-focus-ring); }
+.campus-map__list li button[aria-pressed='true'] { background: var(--sm-violet-50); box-shadow: inset 3px 0 0 var(--sm-violet); }
+.campus-map__list li span { font-size: 12px; color: var(--sm-text-2); }
+.campus-map__about { padding: var(--sm-s3) var(--sm-s4); font-size: 13px; line-height: 1.55; color: var(--sm-text-2); background: var(--sm-surface); border: 1px solid var(--sm-border); border-radius: var(--sm-r-lg); }
+.campus-map__about summary { cursor: pointer; font-weight: 600; color: var(--sm-text); }
+.campus-map__about p { margin: var(--sm-s2) 0 0; }
+.campus-map__credit { margin: 0; font-size: 12px; color: var(--sm-text-3); }
+
+@media (max-width: 1100px) {
+  .campus-map__layout { grid-template-columns: 1fr; }
+  .campus-map__floors { top: 124px; right: auto; left: var(--sm-s4); }
+}
+@media (max-width: 720px) {
+  .campus-map__view { height: 56vh; min-height: 340px; }
+  .campus-map__title { top: var(--sm-s3); left: var(--sm-s3); max-width: 78%; }
+  .campus-map__floors { top: 112px; left: var(--sm-s3); }
+  .campus-map__title h2 { font-size: 20px; }
+  .campus-map__controls { bottom: var(--sm-s8); }
+}
