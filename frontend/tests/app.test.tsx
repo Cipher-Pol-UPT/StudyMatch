@@ -65,6 +65,47 @@ describe('app start', () => {
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeTruthy();
   });
 
+  it('shows the 404 at an unknown address for guests and links back home', async () => {
+    window.history.replaceState({}, '', '/unknown-page');
+    mockCurrentUserResponse(401, { code: 'UNAUTHENTICATED' });
+    renderApp();
+
+    expect(await screen.findByRole('heading', { name: '404 · Page not found' })).toBeTruthy();
+    expect(window.location.pathname).toBe('/unknown-page');
+    fireEvent.click(screen.getByRole('link', { name: 'Back to home' }));
+    expect(window.location.pathname).toBe('/');
+    expect(await screen.findByRole('heading', { name: 'Group work that starts on the right foot' })).toBeTruthy();
+  });
+
+  it('shows the Portuguese 404 on an unknown nested address', async () => {
+    await i18n.changeLanguage('pt');
+    window.history.replaceState({}, '', '/chats/unknown');
+    mockCurrentUserResponse(401, { code: 'UNAUTHENTICATED' });
+    renderApp();
+
+    expect(await screen.findByRole('heading', { name: '404 · Página não encontrada' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Voltar ao início' }).getAttribute('href')).toBe('/');
+  });
+
+  it('leaves a valid protected address in place for sign-in', async () => {
+    window.history.replaceState({}, '', '/subject-editions/1/assignments/2/sessions');
+    mockCurrentUserResponse(401, { code: 'UNAUTHENTICATED' });
+    renderApp();
+
+    expect(await screen.findByRole('button', { name: 'Log in' })).toBeTruthy();
+    expect(window.location.pathname).toBe('/subject-editions/1/assignments/2/sessions');
+  });
+
+  it('shows the 404 before onboarding and keeps the required step at home', async () => {
+    window.history.replaceState({}, '', '/unknown-page');
+    mockCurrentUserResponse(200, { ...student, mustChangePassword: true });
+    renderApp();
+
+    expect(await screen.findByRole('heading', { name: '404 · Page not found' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: 'Back to home' }));
+    expect(await screen.findByRole('heading', { name: 'Choose your password' })).toBeTruthy();
+  });
+
   it('opens the get started guide and links to institutional login', async () => {
     mockCurrentUserResponse(401, { code: 'UNAUTHENTICATED' });
     renderApp();

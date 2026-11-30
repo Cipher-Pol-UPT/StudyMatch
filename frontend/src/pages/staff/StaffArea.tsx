@@ -2,6 +2,7 @@ import { Route } from 'react-router-dom';
 import { MapPage } from '../map/MapPage';
 import { RoleLayout } from '../../components/layout/RoleLayout';
 import type { CurrentUser } from '../../types/currentUser';
+import { detailPaths } from '../../workspacePaths';
 import { HelpdeskPage } from '../help/HelpdeskPage';
 import { HelpdeskTicketPage } from '../help/HelpdeskTicketPage';
 import { MyTicketsPage } from '../help/MyTicketsPage';
@@ -31,7 +32,7 @@ export function StaffArea({ currentUser, onLoggedOut }: StaffAreaProps) {
     <RoleLayout currentUser={currentUser} sections={STAFF_SECTIONS} onLoggedOut={onLoggedOut}>
       <Route path="/students" element={<StaffStudentsPage />} />
       <Route path="/students/register" element={<RegisterStudentPage />} />
-      <Route path="/students/:number" element={<StaffStudentDetailsPage />} />
+      <Route path={detailPaths.student} element={<StaffStudentDetailsPage />} />
       <Route path="/enrolments" element={<StaffEnrolmentsPage />} />
       <Route path="/attendance" element={<StaffAttendancePage />} />
       <Route path="/degrees" element={<StaffDegreesPage />} />
@@ -44,9 +45,9 @@ export function StaffArea({ currentUser, onLoggedOut }: StaffAreaProps) {
       <Route path="/subjects" element={<StaffSubjectsPage />} />
       <Route path="/analytics" element={<StaffAnalyticsPage />} />
       <Route path="/helpdesk" element={<HelpdeskPage role="STAFF" />} />
-      <Route path="/helpdesk/:ticketId" element={<HelpdeskTicketPage me={currentUser.number} myName={currentUser.name} />} />
+      <Route path={detailPaths.helpdeskTicket} element={<HelpdeskTicketPage me={currentUser.number} myName={currentUser.name} />} />
       <Route path="/help" element={<MyTicketsPage />} />
-      <Route path="/help/:ticketId" element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
+      <Route path={detailPaths.ticket} element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
     </RoleLayout>
   );
 }

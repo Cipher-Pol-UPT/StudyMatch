@@ -91,9 +91,29 @@ describe('role areas', () => {
     window.history.replaceState({}, '', '/students/50002');
     const fetchMock = backend({ ...base, role });
     start();
-    await screen.findByRole('heading', { name: 'Hello, Alex Silva.' });
-    await waitFor(() => expect(window.location.pathname).toBe('/'));
+    expect(await screen.findByRole('heading', { name: '404 · Page not found' })).toBeTruthy();
+    expect(window.location.pathname).toBe('/students/50002');
     expect(fetchMock.mock.calls.some(([url]) => String(url) === '/api/students/50002')).toBe(false);
+  });
+
+  it.each([
+    ['ADMIN', '/unknown-page'],
+    ['STAFF', '/unknown-page'],
+    ['TEACHER', '/subject-editions/1/assignments/unknown'],
+    ['STUDENT', '/chats/unknown'],
+  ] as const)('shows a 404 and links back to the %s home', async (role, pathname) => {
+    window.history.replaceState({}, '', pathname);
+    backend({ ...base, role });
+    start();
+
+    expect(await screen.findByRole('heading', { name: '404 · Page not found' })).toBeTruthy();
+    const topBar = within(screen.getByRole('banner'));
+    expect(topBar.getByText('Page not found')).toBeTruthy();
+    expect(window.location.pathname).toBe(pathname);
+    fireEvent.click(screen.getByRole('link', { name: 'Back to home' }));
+    expect(window.location.pathname).toBe('/');
+    expect(await screen.findByRole('heading', { name: 'Hello, Alex Silva.' })).toBeTruthy();
+    expect(topBar.getByText('Home')).toBeTruthy();
   });
 
   it('does not send a teacher to the student personality gate', async () => {

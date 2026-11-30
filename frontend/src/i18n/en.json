@@ -992,6 +992,11 @@
     "saved": "Profile updated.",
     "tryAgain": "Try again"
   },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page may have moved, or the address may be incorrect.",
+    "home": "Back to home"
+  },
   "placeholder": {
     "comingSoon": "This page is not available yet."
   },

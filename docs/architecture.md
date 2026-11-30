@@ -84,6 +84,8 @@ We use a server-side session, not JWT. `POST /users/login` checks the institutio
 
 We picked sessions because the browser handles the cookie and logging out really ends the session on the server. A JWT stays valid until it expires and has to be stored somewhere JavaScript can read it.
 
+Unknown frontend addresses show a translated 404 at the requested URL (#513). Its home link returns to `/`. Guests can still sign in from a valid workspace link and continue at that address. Once signed in, a route that belongs to a different role shows the 404 if the current role has no matching page.
+
 ### CSRF
 
 A session cookie is sent automatically, so another website could make your browser send a POST to StudyMatch with your session. To stop that, the backend uses Spring Security's `csrf.spa()`: it sets an `XSRF-TOKEN` cookie that JavaScript can read, and every POST, PUT, PATCH or DELETE has to send the same value back in the `X-XSRF-TOKEN` header. `client.ts` does that on every request. Another site can make the browser send our cookies, but it can't read them, so it can't fill in the header. A missing or wrong token gets 403 `CSRF_TOKEN_INVALID`.

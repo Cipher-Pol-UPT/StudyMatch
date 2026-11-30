@@ -1,0 +1,2 @@
+.not-found { display: grid; place-items: center; min-height: 100dvh; }
+.not-found__title { margin: 0; font: inherit; }
