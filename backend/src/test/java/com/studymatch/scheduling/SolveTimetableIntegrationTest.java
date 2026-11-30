@@ -114,8 +114,8 @@ class SolveTimetableIntegrationTest {
     editionId = subjectEditionRepository.save(edition).getId();
 
     roomIds = List.of(
-        roomRepository.save(new Room("IT-SCH-C1", "ITS", 0, RoomType.CLASSROOM, 40, 0, 0, 2, 2)).getId(),
-        roomRepository.save(new Room("IT-SCH-L1", "ITS", 0, RoomType.LAB, 30, 4, 0, 2, 2)).getId());
+        roomRepository.save(new Room("IT-SCH-C1", "ITS", 0, RoomType.CLASSROOM, 40, "IT-SCH-C1")).getId(),
+        roomRepository.save(new Room("IT-SCH-L1", "ITS", 0, RoomType.LAB, 30, "IT-SCH-L1")).getId());
 
     // teacher A can't teach on Monday mornings
     for (LocalTime t = LocalTime.of(8, 0); t.isBefore(LocalTime.of(13, 0)); t = t.plusMinutes(30)) {

@@ -1,6 +1,7 @@
 import type { RoomType } from './enums';
 
-// a room on campus (#332): its place is the top-left cell and size on its floor's grid
+// a room on campus (#478): one of the campus model's teaching spaces. space is its key on the model, like p4/s401,
+// and null for a room from before the model, which isn't on the map
 export interface RoomData {
   id: number;
   code: string;
@@ -8,11 +9,6 @@ export interface RoomData {
   floor: number;
   type: RoomType;
   capacity: number;
-  x: number;
-  y: number;
-  width: number;
-  depth: number;
+  space: string | null;
   active: boolean;
 }
-
-export type RoomRequest = Omit<RoomData, 'id' | 'active'>;

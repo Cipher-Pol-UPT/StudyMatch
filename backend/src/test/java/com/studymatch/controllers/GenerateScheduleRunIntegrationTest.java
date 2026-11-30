@@ -183,8 +183,8 @@ class GenerateScheduleRunIntegrationTest {
     newEdition.assignTeacher("T2", teachers.get(1));
     edition = subjectEditionRepository.save(newEdition);
     rooms = List.of(
-        roomRepository.save(new Room("IT-SRUN-C1", "ITSR", 0, RoomType.CLASSROOM, 40, 0, 0, 2, 2)),
-        roomRepository.save(new Room("IT-SRUN-L1", "ITSR", 0, RoomType.LAB, 30, 4, 0, 2, 2)));
+        roomRepository.save(new Room("IT-SRUN-C1", "ITSR", 0, RoomType.CLASSROOM, 40, "IT-SRUN-C1")),
+        roomRepository.save(new Room("IT-SRUN-L1", "ITSR", 0, RoomType.LAB, 30, "IT-SRUN-L1")));
 
     Staff newStaff = new Staff("it.schedulerun.staff@example.com", "it.schedulerun.staff@studymatch.com",
         "Run Staff", passwordEncoder.encode(PASSWORD));

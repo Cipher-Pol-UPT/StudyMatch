@@ -140,8 +140,8 @@ class MoveClassConcurrencyIntegrationTest {
     eva = studentRepository.save(new Student("it.concurrent.move.eva@example.com", "IT Eva", "hash", degree, 1));
     enrolmentRepository.save(new Enrolment(ana, section("T1")));
     enrolmentRepository.save(new Enrolment(eva, section("T2")));
-    c1 = roomRepository.save(new Room("IT-CMV-C1", "ITCMV", 0, RoomType.CLASSROOM, 40, 0, 0, 2, 2));
-    c2 = roomRepository.save(new Room("IT-CMV-C2", "ITCMV", 0, RoomType.CLASSROOM, 40, 4, 0, 2, 2));
+    c1 = roomRepository.save(new Room("IT-CMV-C1", "ITCMV", 0, RoomType.CLASSROOM, 40, "IT-CMV-C1"));
+    c2 = roomRepository.save(new Room("IT-CMV-C2", "ITCMV", 0, RoomType.CLASSROOM, 40, "IT-CMV-C2"));
 
     Schedule published = new Schedule(year, 1, 0, 0, 10, LocalDateTime.of(YEAR, 9, 1, 12, 0), List.of(
         new ScheduleEntry(section("T1"), 0, c1, DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(11, 0)),
