@@ -59,11 +59,14 @@ describe('role areas', () => {
   it.each(workspaces)('opens the $role home after logging in', async ({ role, title }) => {
     backend(null, { ...base, role });
     start();
+    const header = await screen.findByRole('banner');
+    fireEvent.click(within(header).getByRole('link', { name: 'Log in' }));
     await screen.findByRole('button', { name: 'Log in' });
     fireEvent.change(screen.getByLabelText('Institutional email'), { target: { value: base.institutionalEmail } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Test1234' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
     expect(await screen.findByText(title, { selector: 'p' })).toBeTruthy();
+    expect(window.location.pathname).toBe('/');
   });
 
   it('lists the staff sections that are not built yet under coming soon', async () => {
@@ -129,7 +132,7 @@ describe('logout', () => {
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeTruthy();
     if (role !== 'STUDENT') expect(await screen.findByText('You have been logged out.')).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith('/api/users/logout', expect.objectContaining({ method: 'POST', credentials: 'include', headers: { 'X-XSRF-TOKEN': 'test-token' } }));
-    expect(window.location.pathname).toBe('/');
+    expect(window.location.pathname).toBe('/login');
     // the socket calls happen in an effect, which can land a moment after the screen updates
     await waitFor(() => expect(disconnectChatSocket).toHaveBeenCalledTimes(role === 'STUDENT' || role === 'TEACHER' ? 1 : 0));
   });

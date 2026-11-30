@@ -291,6 +291,10 @@ Each one has a verification code, so the PDF certificate can be checked. Only th
 
 A student exports one achievement as a certificate (A4 landscape), or several as a record on one page (A4 portrait) with its own code. The PDF has a QR code and the link written out to `/verify/{code}` on the frontend, a public page that asks `GET /achievements/certificates/{code}`, no login needed. The first time an achievement goes on a certificate, the tutor's figures are saved with it (counted rooms, students tutored, and their best rated subject with its average), and later certificates show those same figures, so a printed certificate and its verify page always agree.
 
+## Public landing page
+
+Visitors without a session see the landing page at `/`. The navigation scrolls to Groups, StudyRooms, For schools and Updates. **Log in** opens `/login`. **Get started** opens `/get-started` and explains how to obtain an institutional account. Returning users with an active session open their workspace at `/`.
+
 ## Blocked accounts
 
 An Admin can block any account except another Admin's, so there's always someone left who can unblock. The Admin gives a reason, which is stored with the account and only shown to Admins. Accounts are never deleted (GR5): a blocked account keeps its groups, grades and the rest of its history.
@@ -336,6 +340,8 @@ Notifications are in-app only. Each one is a `NotificationType` with its params,
 A group notification opens the assignment, not the group: publishing again or an edit can delete the group, and the assignment stays. Importing groups only makes drafts, so its students are told when the drafts are published. A user only sees their own: someone else's notification is `NOT_FOUND`, the same as one that doesn't exist. A Student without this year's personality test can't see them yet (GR1).
 
 In the app, the bell in the top bar shows the unread count and the newest few, and the Notifications page has them all, 20 at a time. Both share one list, asked again every minute and when the window gets focus, so reading one in either place shows in both. Opening one marks it read and opens the section of its target: StudyRooms, Study groups, the teacher's Tutor applications (a student's opens StudyRooms), Achievements, a subject's grades and evaluation sessions (`/subjects/{editionId}` for a student), the published timetable (the student's subjects, the teacher's availability) and a moved or rejected class (the student's subject, the teacher's availability). A notification with no destination, such as `ACCOUNT_UNBLOCKED` or an older class move without a target, has a **Mark as read** action while unread. Using it updates the bell count and keeps the current page open. A new achievement also shows its badge and a toast the first time the student opens the app after earning it; which ones were shown is kept in the browser, so another device shows it once more.
+
+On a phone, the bell panel fits within the screen and its notification list scrolls when space is limited (#507).
 
 ### Preferences
 
@@ -467,6 +473,8 @@ Rooms are deactivated, never deleted. An inactive room is never used for new sch
 
 
 Map is in the side menu of Students, Teachers and Staff (#368). It shows the Atlas UPT model of the Asprela campus: the outline and the buildings around come from an ArchiMap export, and the university's main building is cut at the floor picked, from 1 to 6, to show that floor's spaces inside it. The model and its 144 spaces live in the frontend (`pages/map/atlas`), each space with a note on how sure the model is of it, and the ones whose place isn't known yet are only in the list. A space is a room of the Rooms page when the room's `space` is its key, the floor and the space's id, so Sala 401 is the room with `p4/s401` (#478). On a floor, each room's floor takes the colour of its type, with a legend in the list, and its code shows over it once you zoom in, since further out the codes cover each other. A room that's been deactivated still opens its card, which says it's unavailable for new classes. Picking it, on the model or in the list, shows its code, type, seats and what's on in it now and next this week, from the room's timetable without the teacher. Rooms with no space on the model are listed under their floor. Where's my next class, for Students and Teachers, takes the next lesson or evaluation session from the calendar, even one in a room deactivated since (GR12), and shows it on the 3D map: it opens the room's floor, zooms to the room, colours it with the accent and puts a pin on it with the room and the time, and the banner says the floor. On a phone the page scrolls so the whole map is in view. If the room isn't placed on the model yet, it opens its floor and card and says so. The list and the search are there for keyboard and screen reader users, and three.js only loads when the page opens.
+
+The map uses the selected language for space names in the list, the selected-space card, the caption and the pin (#511). Search matches space names and notes in that language, and still accepts room codes.
 
 ## Helpdesk
 

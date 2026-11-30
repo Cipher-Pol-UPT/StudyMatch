@@ -1,4 +1,176 @@
 {
+  "landing": {
+    "navigation": "Explore StudyMatch",
+    "nav": {
+      "groups": "Groups",
+      "study-rooms": "StudyRooms",
+      "for-schools": "For schools",
+      "updates": "Updates"
+    },
+    "login": "Log in",
+    "start": "Get started",
+    "hero": {
+      "title": "Group work that starts on the right foot",
+      "body": "Build balanced project groups using personality, grades and attendance, and give students a place to study with a tutor.",
+      "groups": "See how groups are made"
+    },
+    "groups": {
+      "title": "A group tool that does the sorting for you",
+      "body": "Teachers can draft teams in minutes. Students see who they’re working with, and staff can manage the records that keep courses running."
+    },
+    "highlights": {
+      "balanced": {
+        "title": "Balanced by design",
+        "body": "StudyMatch considers personality, grades and attendance together when it puts teams together."
+      },
+      "roles": {
+        "title": "A workspace for each role",
+        "body": "Students, tutors, teachers and staff can work from the same course records."
+      },
+      "fast": {
+        "title": "Less manual work for staff",
+        "body": "Find a student, record attendance from the timetable or manage an enrolment in one place."
+      }
+    },
+    "features": {
+      "matching": {
+        "title": "Groups you can review before publishing",
+        "body": "Set the group size, choose the criteria and generate a draft. Review or move members before you publish. Students get a notification and a group chat when the groups are published.",
+        "link": "See what goes into a group"
+      },
+      "study-rooms": {
+        "title": "StudyRooms with a tutor",
+        "body": "Tutors host online sessions for their subjects. Students can browse sessions for their subjects, reserve a place and open the meeting link after joining.",
+        "link": "Get access to StudyRooms"
+      },
+      "grades": {
+        "title": "Grades and weights in one place",
+        "body": "Students can see their marks and how much each assignment counts. The subject view explains when there isn’t enough information for a final grade.",
+        "link": "See what students can do"
+      },
+      "staff-tools": {
+        "title": "Staff tools for the busy part of the day",
+        "body": "Open a lesson from the timetable and mark attendance. Registrations, enrolments, timetables and special statutes are available in the staff workspace.",
+        "link": "Explore the staff role"
+      }
+    },
+    "schools": {
+      "title": "Built for everyone in the course",
+      "body": "Students, tutors, teachers and staff each have tools for their work, built on the same course records."
+    },
+    "roles": {
+      "students": {
+        "title": "Students",
+        "item1": "Complete your personality profile",
+        "item2": "Find and join StudyRooms",
+        "item3": "See your grades and groups"
+      },
+      "tutors": {
+        "title": "Tutors",
+        "item1": "Apply to tutor a subject",
+        "item2": "Host StudyRooms",
+        "item3": "Confirm who attended"
+      },
+      "teachers": {
+        "title": "Teachers",
+        "item1": "Create assignments and set weights",
+        "item2": "Generate and publish groups",
+        "item3": "Review tutor applications"
+      },
+      "staff": {
+        "title": "Staff",
+        "item1": "Register and enrol students",
+        "item2": "Record attendance",
+        "item3": "Build and publish timetables"
+      }
+    },
+    "updates": {
+      "483": {
+        "title": "Rooms follow the campus",
+        "body": "Rooms are organised by building and floor."
+      },
+      "496": {
+        "title": "The student home week",
+        "body": "Upcoming events appear on the home page."
+      },
+      "499": {
+        "title": "Teachers by class",
+        "body": "Each class shows who teaches it."
+      },
+      "title": "Recently shipped"
+    },
+    "closing": "Ready for the next group project?",
+    "credit": "A student project by Cipher Pol at UPT.",
+    "product": "Product",
+    "people": "Roles",
+    "grades": "Grades",
+    "help": "Help",
+    "onboard": {
+      "back": "← Back to StudyMatch",
+      "title": "Get started with StudyMatch",
+      "body": "Your school provides your StudyMatch account. Once you have your credentials, you can sign in with your institutional email.",
+      "account": {
+        "title": "Get your account",
+        "body": "Ask your school’s staff for access. They can provide your institutional email and temporary password."
+      },
+      "login": {
+        "title": "Sign in",
+        "body": "Use your institutional email and temporary password. StudyMatch will ask you to choose a new password."
+      },
+      "workspace": {
+        "title": "Open your workspace",
+        "body": "Students can complete their personality profile and find their subjects. Teachers and staff go straight to their workspace after setup."
+      }
+    },
+    "preview": {
+      "workspace": "Example workspace · Programming I",
+      "sidebar": {
+        "home": "Home",
+        "students": "Students",
+        "subjects": "My subjects",
+        "availability": "Availability",
+        "chats": "Chats"
+      },
+      "project": "My subjects › Programming I › Team project",
+      "teamProject": "Team project",
+      "draft": "Draft",
+      "classSize": "6 groups · 24 students",
+      "groupCount": "6 groups",
+      "group": "Group {{number}}",
+      "groups": {
+        "1": "One organiser and a range of grades",
+        "2": "Experienced teammates with one newcomer",
+        "3": "One member with low attendance"
+      },
+      "member": {
+        "organiser": "Organiser",
+        "ideas": "Ideas",
+        "team": "Team"
+      },
+      "ready": "Ready",
+      "review": "Review",
+      "upcoming": "Upcoming · your subjects",
+      "rooms": {
+        "1": "Programming I · loops",
+        "2": "Databases · normal forms",
+        "3": "Calculus · limits",
+        "4": "Statistics · exam practice"
+      },
+      "programming": "Programming I",
+      "available": "Places open",
+      "full": "Full",
+      "inProgress": "In progress",
+      "grades": {
+        "1": "Mini test",
+        "2": "Team project",
+        "3": "Exam"
+      },
+      "exampleGrade": "15.5",
+      "attendance": "Attendance",
+      "present": "Present",
+      "absent": "Absent"
+    }
+  },
   "workspace": {
     "welcome": "Choose an area to get started.",
     "open": "Open",
@@ -2327,6 +2499,164 @@
     "roomOf": "Room {{room}}"
   },
   "campusMap": {
+    "spaceNames": {
+      "p1": {
+        "s101": "Auditorium A",
+        "s102": "Auditorium B",
+        "s103": "Auditorium C",
+        "s104": "Auditorium D",
+        "s105": "Auditorium 105 · Room 105",
+        "s106": "Auditorium F",
+        "s107": "Auditorium G",
+        "s108": "Auditorium H",
+        "s109": "Auditorium I",
+        "s110": "Auditorium J",
+        "s111": "Auditorium K",
+        "s112": "Auditorium L",
+        "s113": "Auditorium M",
+        "s114": "Auditorium N",
+        "park1": "Covered car park",
+        "upt1": "Infante Atrium",
+        "upt4": "Passos Perdidos Hall",
+        "upt5": "Faculty and research offices",
+        "upt6": "Aula Magna",
+        "bib": "Library · east entrance",
+        "sec": "Academic Registry",
+        "wcO": "Toilets · library entrance"
+      },
+      "p2": {
+        "s201": "Auditorium 201",
+        "s202": "Compartment B",
+        "s205": "Compartment E",
+        "s207": "Room 207",
+        "s210": "Room 210",
+        "s211": "Compartment K",
+        "s212": "Compartment L",
+        "s213": "Compartment M",
+        "s214": "Compartment N",
+        "s215": "Compartment O",
+        "com0": "Common area",
+        "com1": "Study area",
+        "com2": "Support space",
+        "park1": "Open-air car park",
+        "park2": "Two-level car park",
+        "upt4": "Admissions Office",
+        "s203v0": "Classroom · C",
+        "s204v0": "Classroom · D",
+        "s208v0": "Classroom · H",
+        "s209v0": "Classroom · I",
+        "wcestem": "Men’s toilets · east",
+        "wcestef": "Women’s toilets · east",
+        "wccentralm": "Men’s toilets · central",
+        "wccentralf": "Women’s toilets · central",
+        "bib": "Library · upper gallery",
+        "bar": "Bernardino de Almeida Bar",
+        "terr": "Covered bar terrace"
+      },
+      "p3": {
+        "s301": "Compartment A",
+        "s302": "Compartment B",
+        "s304": "Compartment D",
+        "s305": "Compartment E",
+        "s308": "Compartment H",
+        "s309": "Compartment I",
+        "s310": "Compartment J",
+        "s311": "Compartment K",
+        "s312": "Compartment L",
+        "com0": "Common area",
+        "com1": "Study area",
+        "com2": "Support space",
+        "gar": "Parking garage · floor 3",
+        "upt0": "Student Support Office",
+        "upt1": "Student Association",
+        "s306v0": "Classroom · F",
+        "s307v0": "Classroom · G",
+        "wcestem": "Men’s toilets · east",
+        "wcestef": "Women’s toilets · east",
+        "wccentralm": "Men’s toilets · central",
+        "wccentralf": "Women’s toilets · central"
+      },
+      "p4": {
+        "s401": "Room 401",
+        "s402": "Room 402",
+        "s403": "Room 403",
+        "s404": "Room 404",
+        "s405": "Room 405",
+        "s406": "Room 406",
+        "s407": "Room 407",
+        "s410": "Room 410",
+        "s411": "Room 411",
+        "s412": "Room 412",
+        "s413": "Room 413",
+        "s414": "Room 414",
+        "s415": "Room 415",
+        "s416": "Room 416",
+        "s417": "Room 417",
+        "s418": "Room 418",
+        "s419": "Room 419",
+        "s420": "Room 420",
+        "upt0": "Computer Lab",
+        "retiro": "Teachers’ lounge",
+        "s408": "Room 408 · Study",
+        "s409": "Room 409 · Study",
+        "mesas": "Open seating area",
+        "escada": "Stairs · west side of the seating area",
+        "wccentralm": "Men’s toilets · central",
+        "wccentralf": "Women’s toilets · central",
+        "s421": "Room 421",
+        "aulaO0": "Classroom · west 1",
+        "aulaO1": "Classroom · west 2",
+        "servicos": "Services block · Security",
+        "ent": "East entrance · floor 4"
+      },
+      "p5": {
+        "upt0": "CEMPA Room",
+        "upt1": "C&M Room | UPT Junior Consulting",
+        "s501v0": "Administrative office · A",
+        "s502v0": "Administrative office · B",
+        "s504v0": "Administrative office · D",
+        "s505v0": "Administrative office · E",
+        "s506v0": "Administrative office · F",
+        "s507v0": "Administrative office · G",
+        "s508v0": "Administrative office · H",
+        "s509v0": "Administrative office · I",
+        "s510v0": "Administrative office · J",
+        "s511v0": "Administrative office · K",
+        "s512v0": "Administrative office · L",
+        "s513v0": "Administrative office · M",
+        "wcestem": "Men’s toilets · east",
+        "wcestef": "Women’s toilets · east",
+        "wccentralm": "Men’s toilets · central",
+        "wccentralf": "Women’s toilets · central",
+        "ala0": "Administrative office · West wing 1",
+        "ala1": "Administrative office · West wing 2",
+        "ala2": "Administrative office · West wing 3"
+      },
+      "p6": {
+        "upt0": "Quality Assessment Office",
+        "upt1": "Ceremonial Hall",
+        "upt2": "Council Room",
+        "upt3": "Meeting Room",
+        "s601v0": "Research lab · A",
+        "s602v0": "Research lab · B",
+        "s603v0": "Research lab · C",
+        "s604v0": "Research lab · D",
+        "s605v0": "Research lab · E",
+        "s606v0": "Research lab · F",
+        "s607v0": "Research lab · G",
+        "s608v0": "Research lab · H",
+        "s609v0": "Research lab · I",
+        "s610v0": "Research lab · J",
+        "s611v0": "Research lab · K",
+        "wcestem": "Men’s toilets · east",
+        "wcestef": "Women’s toilets · east",
+        "wccentralm": "Men’s toilets · central",
+        "wccentralf": "Women’s toilets · central",
+        "ala0": "Research lab · West wing 1",
+        "ala1": "Research lab · West wing 2",
+        "ala2": "Research lab · West wing 3"
+      }
+    },
     "title": "Map",
     "eyebrow": "Universidade Portucalense",
     "intro": "Pick a floor or search for a space at the university.",
@@ -2352,7 +2682,7 @@
     "captionSelected": "{{name}} · Selected",
     "captionUnplaced": "{{name}} · Position to be confirmed",
     "search": "Search spaces",
-    "searchHint": "E.g. Library, Sala 207",
+    "searchHint": "E.g. Library, Room 207",
     "isolate": "Isolate the university",
     "showSurroundings": "Show the surroundings",
     "results_one": "{{count}} space found",
