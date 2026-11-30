@@ -72,13 +72,14 @@ interface SessionPageProps {
 
 function SessionPage({ currentUser, setCurrentUser }: SessionPageProps) {
   const { pathname } = useLocation();
-  const needsPersonalityTest = currentUser?.role === 'STUDENT' && currentUser.personalityTestRequired;
-  if ((!currentUser || currentUser.mustChangePassword || needsPersonalityTest) && !isWorkspacePath(pathname)) {
-    return <NotFoundPage standalone />;
+  if (currentUser === null) {
+    // Explicit public routes go before this workspace deep-link check.
+    return isWorkspacePath(pathname) ? <LoginPage onLoggedIn={setCurrentUser} /> : <NotFoundPage standalone />;
   }
 
-  if (currentUser === null) {
-    return <LoginPage onLoggedIn={setCurrentUser} />;
+  const needsPersonalityTest = currentUser.role === 'STUDENT' && currentUser.personalityTestRequired;
+  if ((currentUser.mustChangePassword || needsPersonalityTest) && !isWorkspacePath(pathname)) {
+    return <NotFoundPage standalone />;
   }
 
   const onLoggedOut = () => {

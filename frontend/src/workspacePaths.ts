@@ -1,4 +1,5 @@
-import { matchRoutes } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { createRoutesFromElements, matchRoutes } from 'react-router-dom';
 import { ADMIN_SECTIONS } from './pages/admin/sections';
 import { STAFF_SECTIONS } from './pages/staff/sections';
 import { ACCOUNT, SECTIONS } from './pages/student/sections';
@@ -43,4 +44,8 @@ const workspaceRoutes = [...new Set([
 // Keep valid deep links at their address while the user signs in or completes onboarding.
 export function isWorkspacePath(pathname: string): boolean {
   return matchRoutes(workspaceRoutes, pathname) !== null;
+}
+
+export function matchesNotFoundRoute(routes: ReactNode, pathname: string): boolean {
+  return matchRoutes(createRoutesFromElements(routes), pathname)?.at(-1)?.route.path === '*';
 }
