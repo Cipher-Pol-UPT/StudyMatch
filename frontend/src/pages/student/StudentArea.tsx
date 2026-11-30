@@ -1,7 +1,7 @@
 import { House, LogOut } from 'lucide-react';
 import { MapPage } from '../map/MapPage';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSignOut } from '../../components/navigation/useSignOut';
 import { AppShell, Avatar, EmptyState, Logo, Menu, ThemeSwitcher, type MenuEntry, type NavItem, type NavSection } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
@@ -15,6 +15,7 @@ import { NewAchievement } from '../notifications/NewAchievement';
 import { NotificationsBell } from '../notifications/NotificationsBell';
 import { NotificationsPage } from '../notifications/NotificationsPage';
 import { NotificationsProvider } from '../notifications/NotificationsProvider';
+import { NotFoundPage } from '../notFound/NotFoundPage';
 import { StudentInformationPage } from './information/StudentInformationPage';
 import { ChatsPage } from '../chats/ChatsPage';
 import { ClassmateProfilePage } from './ClassmateProfilePage';
@@ -30,6 +31,7 @@ import '../../styles/appShell.css';
 import './student.css';
 import { useMyProfile } from './useMyProfile';
 import { useUnreadChats } from '../../hooks/useUnreadChats';
+import { chatPaths, detailPaths } from '../../workspacePaths';
 
 const PROFILE_PATH = '/profile';
 const CHANGE_PASSWORD_PATH = '/change-password';
@@ -85,26 +87,26 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
         <Route path="/map" element={<MapPage nextClass />} />
         <Route path="/study-rooms" element={<StudyRoomsRoute currentUser={currentUser} />} />
         <Route path="/chats" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
-        <Route path="/chats/direct/:number" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
-        <Route path="/chats/group/:chatId" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
-        <Route path="/chats/open/:openChatId" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
-        <Route path="/chats/blocked" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} view="blocked" />} />
-        <Route path="/classmates/:number" element={<ClassmateProfilePage myNumber={currentUser.number} profilePath={PROFILE_PATH} />} />
+        <Route path={chatPaths.direct} element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
+        <Route path={chatPaths.group} element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
+        <Route path={chatPaths.open} element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
+        <Route path={chatPaths.blocked} element={<ChatsPage me={currentUser.number} profilePath={classmatePath} view="blocked" />} />
+        <Route path={detailPaths.classmate} element={<ClassmateProfilePage myNumber={currentUser.number} profilePath={PROFILE_PATH} />} />
         <Route path="/student-information" element={<StudentInformationPage />} />
         <Route path={CHANGE_PASSWORD_PATH} element={<AccountPasswordPage />} />
-        <Route path="/achievements" element={<AchievementsPage profile={profile} failed={failed} />} />
+        <Route path={detailPaths.achievements} element={<AchievementsPage profile={profile} failed={failed} />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/subjects" element={<MySubjectsPage />} />
         <Route path="/calendar" element={<CalendarPage role="STUDENT" />} />
-        <Route path="/subjects/:editionId" element={<StudentSubjectPage me={currentUser.number} profilePath={PROFILE_PATH} />} />
+        <Route path={detailPaths.subject} element={<StudentSubjectPage me={currentUser.number} profilePath={PROFILE_PATH} />} />
         <Route path="/help" element={<MyTicketsPage />} />
-        <Route path="/help/:ticketId" element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
+        <Route path={detailPaths.ticket} element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
         <Route path="/grades" element={<AllGradesPage />} />
         <Route path="/groups" element={<MyGroupsPage me={currentUser.number} profilePath={PROFILE_PATH} />} />
         {pages.filter((p) => ![PROFILE_PATH, '/study-rooms', '/chats', '/subjects', '/grades', '/groups', '/student-information', '/help', CHANGE_PASSWORD_PATH, '/notifications'].includes(p.path)).map((p) => (
           <Route key={p.path} path={p.path} element={<EmptyState icon={p.icon} title={t(`nav.${p.key}`)} body={t('placeholder.comingSoon')} />} />
         ))}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <NewAchievement />
     </AppShell>

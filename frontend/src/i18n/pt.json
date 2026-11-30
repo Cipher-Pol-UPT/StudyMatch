@@ -820,6 +820,11 @@
     "saved": "Perfil atualizado.",
     "tryAgain": "Tentar novamente"
   },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "Esta página pode ter mudado de lugar ou o endereço pode estar incorreto.",
+    "home": "Voltar ao início"
+  },
   "placeholder": {
     "comingSoon": "Esta página ainda não está disponível."
   },

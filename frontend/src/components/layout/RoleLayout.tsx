@@ -1,7 +1,7 @@
 import { House } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell, Logo, type NavItem, type NavSection } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
 import type { NavigationSection } from '../../types/navigation';
@@ -10,6 +10,7 @@ import { FeaturePlaceholder } from '../feedback/FeaturePlaceholder';
 import { AccountActions } from '../navigation/AccountActions';
 import { NotificationsPage } from '../../pages/notifications/NotificationsPage';
 import { NotificationsProvider } from '../../pages/notifications/NotificationsProvider';
+import { NotFoundPage } from '../../pages/notFound/NotFoundPage';
 import { RoleHomePage } from './RoleHomePage';
 import '../../styles/appShell.css';
 import '../../styles/roleLayout.css';
@@ -77,7 +78,7 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
         ))}
         <Route path="/change-password" element={<AccountPasswordPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </AppShell>
     </HelpdeskOpenContext.Provider>
