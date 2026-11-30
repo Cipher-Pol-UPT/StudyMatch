@@ -27,7 +27,7 @@ class ChatSettingsTest {
   }
 
   @Test
-  @DisplayName("New settings notify about everything and nothing is read yet")
+  @DisplayName("New settings follow the user's chat level and nothing is read yet")
   void defaults() {
     // Act
     ChatSettings settings = new ChatSettings(chat, ana);
@@ -35,7 +35,7 @@ class ChatSettingsTest {
     // Assert
     assertSame(chat, settings.getChat());
     assertSame(ana, settings.getUser());
-    assertEquals(NotificationLevel.ALL, settings.getNotificationLevel());
+    assertNull(settings.getNotificationLevel());
     assertNull(settings.getLastReadAt());
   }
 

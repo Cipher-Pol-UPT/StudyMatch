@@ -33,6 +33,7 @@ import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.utils.EmailSender;
 import com.studymatch.utils.SearchPatterns;
+import com.studymatch.utils.Tokens;
 import com.studymatch.models.Staff;
 import com.studymatch.models.Student;
 import com.studymatch.models.Teacher;
@@ -280,6 +281,19 @@ public class UserService {
     user.setMustChangePassword(false);
     user.clearPasswordReset();
     userRepository.save(user);
+  }
+
+  // subscribe to my calendar (#454): the token is only returned here, the user keeps the hash
+  public String newCalendarToken(User user) {
+    String token = Tokens.newToken();
+    user.replaceCalendarToken(Tokens.hash(token));
+    userRepository.save(user);
+    return token;
+  }
+
+  // a wrong or replaced link and a blocked account all look like nothing's there
+  public Optional<User> findByCalendarToken(String token) {
+    return userRepository.findByCalendarTokenHash(Tokens.hash(token)).filter(user -> !user.isBlocked());
   }
 
 }

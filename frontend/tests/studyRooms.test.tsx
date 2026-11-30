@@ -36,6 +36,7 @@ const mocks = vi.hoisted(() => {
 
 vi.mock('../src/api/studyRooms', () => ({
   getStudyRooms: vi.fn(() => Promise.resolve(mocks.rooms)),
+  getStudyRoomSuggestions: vi.fn(() => Promise.resolve([])),
   getStudyRoom: vi.fn((id: number) => Promise.resolve(mocks.detailOf(id))),
   joinStudyRoom: mocks.joinStudyRoom,
   leaveStudyRoom: mocks.leaveStudyRoom,

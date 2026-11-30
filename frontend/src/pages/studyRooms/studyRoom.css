@@ -113,6 +113,9 @@ td[data-today='true'] .study-rooms-calendar__day { background: var(--sm-violet);
 .study-rooms__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 15px; }
 .study-rooms__cards .study-room-preview__head { flex-wrap: wrap; }
 .study-rooms__cards .study-room-preview__status { margin-left: 70px; }
+/* Fits your week (#450): the suggestions above the calendar, in the same cards as the lists */
+.study-rooms__fits { padding: 18px 8px 4px; }
+.study-rooms__fits .study-rooms__list-heading { margin-bottom: 15px; }
 
 @media (max-width: 980px) {
   .study-rooms__board { grid-template-columns: 210px minmax(0, 1fr); gap: 12px; }

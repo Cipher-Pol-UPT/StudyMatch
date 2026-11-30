@@ -7,6 +7,7 @@ import { ERROR_CODES, isBackendError } from '../src/api/errors';
 import * as enums from '../src/types/enums';
 import en from '../src/i18n/en.json';
 import pt from '../src/i18n/pt.json';
+import { SECTIONS } from '../src/pages/student/sections';
 
 const backend = new URL('../../backend/src/main/java/com/studymatch/', import.meta.url);
 const enumNamespaces: Record<string, keyof typeof en> = {
@@ -23,9 +24,10 @@ describe('backend contracts', () => {
       if (!file.endsWith('.java')) continue;
       const name = file.slice(0,-5) as keyof typeof enums;
       const source = readFileSync(new URL('enums/' + file, backend), 'utf8');
-      // constants can have their own body (Achievement does), so drop those and stop at the ; or the end
+      // constants can have their own body (Achievement does) or arguments (NotificationType does), so drop those and stop at the ; or the end
       let body = source.slice(source.indexOf('{') + 1);
       while (/\{[^{}]*\}/.test(body)) body = body.replace(/\{[^{}]*\}/g, '');
+      while (/\([^()]*\)/.test(body)) body = body.replace(/\([^()]*\)/g, '');
       const values = body.split(/[;}]/)[0].match(/\b[A-Z][A-Z_]+\b/g);
       expect([...enums[name]]).toEqual(values);
     }
@@ -51,6 +53,15 @@ describe('backend contracts', () => {
       else for (const [key, value] of Object.entries(a as Record<string, unknown>)) compare(value, (b as Record<string, unknown>)[key]);
     };
     compare(en,pt);
+  });
+
+  it('has the name and quick action text of every ready student section', () => {
+    for (const { key } of SECTIONS.filter(section => section.ready)) {
+      for (const language of [en, pt]) {
+        expect((language.nav as Record<string, string>)[key]).toBeTruthy();
+        expect((language.home.actions as Record<string, string>)[key]).toBeTruthy();
+      }
+    }
   });
 
   it('accepts omitted params and rejects malformed error bodies', () => {

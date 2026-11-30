@@ -40,6 +40,9 @@ export type Role = typeof Role[number];
 export const ChatEventType = ["MESSAGE_CREATED", "MESSAGE_EDITED", "MESSAGE_DELETED", "MESSAGE_REACTED", "CHAT_UPDATED", "CHAT_EDITED", "CHAT_ADDED", "CHAT_READ", "CHAT_REMOVED", "TYPING", "USER_ONLINE", "USER_OFFLINE"] as const;
 export type ChatEventType = typeof ChatEventType[number];
 
+export const NotificationCategory = ["GRADES", "ATTENDANCE", "SCHEDULE", "STUDY_ROOMS", "GROUPS", "ACHIEVEMENTS"] as const;
+export type NotificationCategory = typeof NotificationCategory[number];
+
 export const NotificationLevel = ["ALL", "MENTIONS", "NONE"] as const;
 export type NotificationLevel = typeof NotificationLevel[number];
 

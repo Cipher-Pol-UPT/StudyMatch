@@ -1,6 +1,7 @@
 import type { AccountStatus, EnrolmentStatus, StatuteType } from './enums';
 import type { PersonalityProfileData } from './personalityProfile';
 import type { StudentProfileData } from './studentProfile';
+import type { SubjectData } from './subjects';
 
 export interface PageData<T> { content: T[]; page: number; size: number; totalElements: number; totalPages: number }
 export interface DegreeData { id: number; name: string; curricularYears: number }
@@ -28,7 +29,7 @@ export interface EditionStudentData {
 }
 export interface SubjectEditionData {
   id: number; academicYear: number;
-  subject: { id: number; code: string; name: string; ects: number; category: { id: number; name: string }; degrees: { degreeId: number; degreeName: string; curricularYear: number; semester: number }[] };
+  subject: SubjectData;
   teachers: { number: number; name: string }[]; classSections: string[];
 }
 

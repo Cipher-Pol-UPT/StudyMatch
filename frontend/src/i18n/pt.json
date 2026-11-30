@@ -34,7 +34,9 @@
       "timetables": "Horários",
       "help": "Ajuda",
       "helpdesk": "Apoio",
-      "availability": "Disponibilidade"
+      "availability": "Disponibilidade",
+      "calendar": "Calendário",
+      "map": "Mapa"
     },
     "descriptions": {
       "createAccount": "Criar contas de funcionários e docentes.",
@@ -61,7 +63,9 @@
       "timetables": "Consulte a semana de uma turma, de um docente ou de uma sala.",
       "help": "Fale com o apoio e acompanhe as respostas.",
       "helpdesk": "Responda aos pedidos da sua fila.",
-      "availability": "Marque as meias horas da semana em que não pode dar aulas."
+      "availability": "Marque as meias horas da semana em que não pode dar aulas.",
+      "calendar": "Veja as suas aulas, datas de trabalhos e sessões de avaliação por mês, semana ou dia.",
+      "map": "O campus em 3D, os seus pisos e onde é a sua próxima aula."
     }
   },
   "tutorRatings": {
@@ -335,7 +339,7 @@
     "noDegreesBody": "Registe o primeiro para poder inscrever estudantes nele."
   },
   "subjects": {
-    "intro": "Registe unidades curriculares e a sua primeira edição, e edite o nome, os ECTS e os docentes deste ano.",
+    "intro": "Registe unidades curriculares e a sua primeira edição, e edite o nome, os ECTS, o plano semanal e os docentes deste ano.",
     "newSubject": "Nova unidade curricular",
     "newSubjectDescription": "Cria a unidade curricular e a sua primeira edição. O ano letivo atual está selecionado por predefinição.",
     "registerSubject": "Registar unidade curricular",
@@ -376,7 +380,26 @@
     "editionTeachers": "Docentes em {{year}} · pelo menos um",
     "keepOneTeacher": "Mantenha pelo menos um docente nesta edição.",
     "noEditionThisYear": "Esta unidade curricular não tem edição este ano, por isso só o nome e os ECTS podem mudar aqui.",
-    "subjectSaved": "Unidade curricular {{name}} guardada."
+    "subjectSaved": "Unidade curricular {{name}} guardada.",
+    "plan": {
+      "title": "Plano semanal",
+      "hint": "As sessões que cada turma tem por semana, no máximo {{max}}. O horário é gerado a partir delas.",
+      "empty": "Ainda não há sessões, por isso esta unidade curricular não pode entrar no horário.",
+      "length": "Duração da sessão {{number}}",
+      "roomType": "Tipo de sala da sessão {{number}}",
+      "remove": "Remover a sessão {{number}}",
+      "add": "Adicionar sessão",
+      "total": "{{hours}} por semana",
+      "full": "{{hours}} por semana · {{max}} sessões, o máximo de uma unidade curricular"
+    },
+    "sections": {
+      "title": "Turmas e os seus docentes",
+      "hint": "Cada turma precisa de um dos docentes já guardados deste ano para o horário poder ser gerado. A escolha é guardada logo.",
+      "none": "Esta edição ainda não tem turmas.",
+      "missing": "Sem docente",
+      "teacherOf": "Docente de {{classSection}}",
+      "saved": "{{classSection}} passa a ser lecionada por {{name}}."
+    }
   },
   "rooms": {
     "title": "Salas de estudo",
@@ -535,6 +558,9 @@
     "others": "Ver",
     "views": "Vistas das salas de estudo",
     "calendar": "Calendário",
+    "fitsWeek": "Encaixa na sua semana",
+    "fitsWeekHint": "Salas das suas unidades curriculares que não coincidem com as suas aulas, sessões de avaliação ou outras salas de estudo.",
+    "fitsLoading": "A carregar as sugestões…",
     "inscriptions": "As minhas inscrições",
     "created": "As minhas salas de estudo",
     "inscriptionsHint": "As sessões de estudo em que está inscrito.",
@@ -748,7 +774,10 @@
       "subjects": "Explore as suas unidades curriculares e aprofunde cada uma.",
       "groups": "Consulte os seus grupos e conheça a sua equipa.",
       "assignments": "Veja o que está para entregar e acompanhe as suas entregas.",
-      "grades": "Todas as suas notas, por unidade curricular."
+      "grades": "Todas as suas notas, por unidade curricular.",
+      "help": "Fale com o apoio e acompanhe as respostas.",
+      "calendar": "As suas aulas, prazos e StudyRooms por mês, semana ou dia.",
+      "map": "Encontre uma sala ou a sua próxima aula no campus."
     },
     "nextAchievement": "Próxima conquista",
     "seeAchievements": "Ver conquistas",
@@ -767,8 +796,19 @@
       "newRoom": "Nova sala de estudo"
     },
     "thisWeek": "Esta semana",
-    "noTasksBody": "Os prazos e as salas de estudo vão aparecer aqui.",
+    "noTasksBody": "Não há eventos nesta semana.",
     "calendar": {
+      "seeAll": "Ver tudo",
+      "loading": "A carregar os eventos do calendário…",
+      "loadFailed": "Não foi possível carregar os eventos do calendário.",
+      "allDay": "Dia inteiro",
+      "event": "{{title}} · {{type}} · {{when}}",
+      "types": {
+        "LESSON": "Aula",
+        "ASSIGNMENT": "Trabalho",
+        "EVALUATION_SESSION": "Sessão de avaliação",
+        "STUDY_ROOM": "Sala de estudo"
+      },
       "label": "Calendário de tarefas",
       "previousWeek": "Semana anterior",
       "nextWeek": "Semana seguinte",
@@ -911,11 +951,6 @@
     "NOTE_TOO_LONG": "Uma nota pode ter até {{max}} caracteres.",
     "INVALID_NOTE_POSITION": "A nota tem de ficar dentro do quadro.",
     "NOTE_LIMIT_REACHED": "Pode ter até {{max}} notas. Apague uma para adicionar outra.",
-    "ROOM_ALREADY_EXISTS": "Já existe uma sala com este código.",
-    "ROOM_OVERLAP": "Esta posição sobrepõe-se à sala {{code}} no mesmo piso.",
-    "ROOM_OUTSIDE_FLOOR": "A sala tem de caber na grelha de {{size}} × {{size}} do piso.",
-    "ROOM_NOT_ON_FLOOR": "Só pode mover aqui as salas ativas deste piso.",
-    "ROOMS_OVERLAP": "As salas {{first}} e {{second}} sobrepõem-se.",
     "INVALID_SLOT": "Os blocos são de 30 minutos, de segunda a sexta, das 8:00 às 20:00.",
     "MOVE_REQUEST_CLOSED": "Este pedido de mudança já foi respondido.",
     "MOVE_OPTION_INVALID": "Essa opção já não é possível. Carregue as opções novamente.",
@@ -945,7 +980,8 @@
     "ROOM_TOO_SMALL": "As salas levam {{capacity}} estudantes, mas a sessão tem {{students}}.",
     "STUDENT_IN_TWO_SESSIONS": "O estudante {{number}} já tem uma sessão nesta avaliação ou outra avaliação a essa hora.",
     "GROUP_IN_TWO_SLOTS": "O grupo {{group}} está em dois horários, cada grupo apresenta uma vez.",
-    "CALENDAR_PERIOD_INVALID": "Escolha um período de até {{max}} dias, que não termine antes de começar."
+    "CALENDAR_PERIOD_INVALID": "Escolha um período de até {{max}} dias, que não termine antes de começar.",
+    "PREFERENCE_NOT_FOR_ROLE": "Essa preferência não é para a sua conta."
   },
   "validation": {
     "NOT_BLANK": "Este campo é obrigatório.",
@@ -1182,7 +1218,9 @@
     "accountMenu": "Menu da conta",
     "comingSoon": "Brevemente",
     "help": "Ajuda",
-    "grades": "Notas"
+    "grades": "Notas",
+    "calendar": "Calendário",
+    "map": "Mapa"
   },
   "passwordRules": {
     "length": "Pelo menos 8 caracteres",
@@ -1773,13 +1811,15 @@
     "resultGone": "Essa mensagem já não existe.",
     "notifications": {
       "title": "Notificações",
+      "DEFAULT": "Predefinição ({{level}})",
       "ALL": "Todas as mensagens",
       "MENTIONS": "Só @menções",
       "NONE": "Nada",
       "set": {
         "ALL": "Será notificado de todas as mensagens.",
         "MENTIONS": "Só será notificado quando alguém o mencionar.",
-        "NONE": "Não será notificado deste chat."
+        "NONE": "Não será notificado deste chat.",
+        "DEFAULT": "Este chat segue as suas preferências de notificações: {{level}}."
       }
     },
     "mentions": {
@@ -1970,6 +2010,44 @@
         "title": "A sua assiduidade em {{subject}} está abaixo do mínimo",
         "body": "Assistiu a {{attendance}}% das aulas de {{subject}}, abaixo do mínimo de {{minimum}}%."
       }
+    },
+    "preferences": {
+      "open": "Preferências",
+      "title": "Preferências de notificações",
+      "intro": "Escolha de que quer ser notificado. Cada alteração fica guardada logo.",
+      "done": "Concluído",
+      "saved": "Preferência guardada.",
+      "chats": "Chats",
+      "chatsHint": "Para os chats a que não definiu um nível no menu.",
+      "suggestions": "Sugestões de StudyRooms",
+      "suggestionsHint": "StudyRooms que encaixam no seu tempo livre.",
+      "alwaysOn": "As notificações sobre a sua conta, os seus pedidos ao apoio e as suas candidaturas a tutor chegam sempre.",
+      "categories": {
+        "GRADES": {
+          "title": "Notas",
+          "description": "Uma nota nova ou alterada, e a sua nota final."
+        },
+        "ATTENDANCE": {
+          "title": "Avisos de assiduidade",
+          "description": "Quando a sua assiduidade desce para 75% ou abaixo do mínimo."
+        },
+        "SCHEDULE": {
+          "title": "Horário",
+          "description": "Um horário novo, aulas que mudam e sessões de avaliação."
+        },
+        "STUDY_ROOMS": {
+          "title": "StudyRooms",
+          "description": "StudyRooms que mudam, são canceladas ou abrem para avaliação."
+        },
+        "GROUPS": {
+          "title": "Grupos",
+          "description": "Os seus grupos a serem publicados ou alterados."
+        },
+        "ACHIEVEMENTS": {
+          "title": "Conquistas",
+          "description": "Uma conquista nova."
+        }
+      }
     }
   },
   "semesters": {
@@ -2005,23 +2083,12 @@
     "started": "{{year}} iniciado. Os estudantes voltam a fazer o teste de personalidade quando entrarem."
   },
   "campusRooms": {
-    "intro": "As salas da universidade por edifício e piso, com o tipo, a capacidade e o lugar no piso.",
-    "new": "Nova sala",
-    "register": "Registar sala",
-    "editTitle": "Editar sala",
-    "formHint": "Cada piso é uma grelha de 100 × 100; o mapa do campus usa a posição.",
+    "intro": "As salas da universidade por edifício e piso, os espaços de aula do modelo do campus. O lugar vem do modelo, por isso aqui só escolhe se cada uma pode ser usada.",
     "code": "Código",
     "building": "Edifício",
-    "floor": "Piso",
-    "floorHint": "As caves são negativas.",
     "floorN": "Piso {{floor}}",
     "type": "Tipo",
     "capacity": "Capacidade",
-    "position": "Posição",
-    "positionHint": "Célula do canto superior esquerdo e tamanho na grelha de {{size}} × {{size}} do piso.",
-    "width": "Largura",
-    "depth": "Profundidade",
-    "place": "{{x}}, {{y}} · {{width}} × {{depth}}",
     "types": {
       "CLASSROOM": "Sala de aula",
       "LAB": "Laboratório",
@@ -2033,24 +2100,17 @@
     "all": "Todas",
     "active": "Ativas",
     "inactive": "Inativa",
-    "edit": "Editar",
-    "editOf": "Editar {{code}}",
+    "offMap": "Fora do mapa",
     "deactivate": "Desativar",
     "deactivateOf": "Desativar {{code}}",
     "reactivate": "Reativar",
     "reactivateOf": "Reativar {{code}}",
-    "registered": "Sala {{code}} registada.",
-    "saved": "Sala {{code}} guardada.",
     "deactivated": "Sala {{code}} desativada. O que já a usa mantém-na.",
     "reactivated": "A sala {{code}} está novamente ativa.",
     "none": "Ainda não há salas",
-    "noneBody": "Registe a primeira sala para a usar nos horários e no mapa do campus.",
+    "noneBody": "As salas vêm com o modelo do campus. Quando estiver carregado, aparecem aqui.",
     "noMatch": "Nenhuma sala corresponde",
-    "noMatchBody": "Experimente outro edifício, tipo ou estado.",
-    "x": "X",
-    "y": "Y",
-    "between": "De {{min}} a {{max}}.",
-    "capacityHint": "Lugares, de 1 a 1000."
+    "noMatchBody": "Experimente outro edifício, tipo ou estado."
   },
   "support": {
     "link": "Contactar o apoio",
@@ -2189,5 +2249,182 @@
     "history": "Histórico académico",
     "historyNote": "Todas as unidades curriculares que terminou, aprovado ou não, com a nota final.",
     "noHistory": "Ainda não terminou nenhuma unidade curricular."
+  },
+  "calendarSubscription": {
+    "subscribe": "Subscrever",
+    "title": "Subscrever o seu calendário",
+    "description": "As suas aulas, datas de trabalhos, sessões de avaliação e StudyRooms no Google Calendar ou no Calendário da Apple, sempre atualizados.",
+    "none": "Ainda não tem um link. Crie um e adicione-o à sua aplicação de calendário.",
+    "hidden": "Já tem um link. Só é mostrado uma vez, por isso, se o perdeu, crie um novo.",
+    "makeLink": "Criar link",
+    "newLink": "Novo link",
+    "link": "O seu link privado",
+    "linkHint": "Quem tiver este link vê o seu calendário, por isso não o partilhe.",
+    "copy": "Copiar",
+    "copied": "Link copiado.",
+    "copyFailed": "Não foi possível copiar o link. Selecione-o e copie-o.",
+    "google": "Google Calendar",
+    "googleSteps": "Na web, ao lado de Outros calendários clique em +, depois em A partir do URL. Cole o link e clique em Adicionar calendário. O Google pode demorar algumas horas a mostrar alterações.",
+    "apple": "Calendário da Apple",
+    "appleSteps": "Num Mac, escolha Ficheiro, depois Nova subscrição de calendário, e cole o link. Num iPhone, vá a Definições, Calendário, Contas de calendário, Adicionar conta, Outra, Adicionar calendário subscrito.",
+    "confirmTitle": "Criar um novo link?",
+    "confirmBody": "O link antigo deixa de funcionar, por isso os calendários que o usam deixam de ser atualizados até adicionar o novo."
+  },
+  "calendar": {
+    "title": "Calendário",
+    "intro": {
+      "STUDENT": "As suas aulas, datas de trabalhos, sessões de avaliação e StudyRooms. Escolha um evento para o ver.",
+      "TEACHER": "As aulas que leciona, e as datas de trabalhos e sessões de avaliação das suas unidades curriculares. Escolha um evento para o ver."
+    },
+    "view": "Vista",
+    "views": {
+      "month": "Mês",
+      "week": "Semana",
+      "day": "Dia"
+    },
+    "today": "Hoje",
+    "types": "Mostrar",
+    "subject": "Unidade curricular",
+    "allSubjects": "Todas as unidades curriculares",
+    "type": {
+      "LESSON": "Aula",
+      "ASSIGNMENT": "Trabalho",
+      "EVALUATION_SESSION": "Sessão de avaliação",
+      "STUDY_ROOM": "StudyRoom"
+    },
+    "allDay": "Todo o dia",
+    "allDayThisWeek": "Todo o dia esta semana",
+    "weekLabel": "A sua semana",
+    "freeDay": "Nada neste dia.",
+    "previousDay": "Dia anterior",
+    "nextDay": "Dia seguinte",
+    "empty": "Nada no seu calendário",
+    "emptyFiltered": "Nada corresponde a estes filtros",
+    "emptyBody": {
+      "month": "Não há nada este mês. Passe para outro, ou mude os filtros.",
+      "week": "Não há nada esta semana. Passe para outra, ou mude os filtros.",
+      "day": "Não há nada neste dia. Passe para outro, ou mude os filtros."
+    },
+    "card": {
+      "day": "Dia",
+      "hours": "Horas",
+      "class": "Turma",
+      "room": "Sala"
+    },
+    "open": {
+      "subject": "Abrir a unidade curricular",
+      "rooms": "Abrir StudyRooms",
+      "students": "Abrir os estudantes",
+      "assignments": "Abrir os trabalhos",
+      "sessions": "Abrir as sessões"
+    },
+    "classOf": "Turma {{classSection}}",
+    "roomOf": "Sala {{room}}"
+  },
+  "campusMap": {
+    "title": "Mapa",
+    "eyebrow": "Universidade Portucalense",
+    "intro": "Escolha um piso ou pesquise um espaço da universidade.",
+    "atlas": "Atlas / UPT",
+    "campusView": "Vista do campus",
+    "floorN": "Piso {{floor}}",
+    "floor": "Piso",
+    "floorShort": "P{{floor}}",
+    "all": "Campus",
+    "view": "Vista 3D interativa da universidade",
+    "loading": "A carregar o mapa…",
+    "noWebgl": "O 3D não está disponível neste navegador, por isso mostramos uma imagem do campus.",
+    "previewAlt": "Geometria do campus extraída do ArchiMap, com o edifício principal destacado.",
+    "entrance": "Entrada este · P4",
+    "controls": "Vista do mapa",
+    "viewPlan": "Ver em planta",
+    "view3d": "Ver em 3D",
+    "rotate": "Rodar o modelo",
+    "zoomIn": "Ampliar",
+    "zoomOut": "Reduzir",
+    "reset": "Repor",
+    "caption": "Arraste para rodar · Selecione um espaço",
+    "captionSelected": "{{name}} · Selecionado",
+    "captionUnplaced": "{{name}} · Posição por confirmar",
+    "search": "Pesquisar espaços",
+    "searchHint": "Ex. Biblioteca, Sala 207",
+    "isolate": "Isolar universidade",
+    "showSurroundings": "Mostrar envolvente",
+    "results_one": "{{count}} espaço encontrado",
+    "results_other": "{{count}} espaços encontrados",
+    "spacesOn": "Espaços do piso {{floor}}",
+    "campusParts": "No campus",
+    "noMatch": "Nenhum espaço encontrado.",
+    "noRooms": "Ainda não há salas disponíveis, por isso o mapa mostra os espaços sem as salas.",
+    "legend": "Tipos de sala",
+    "onMap": "Ver no mapa",
+    "estimated": "Posição estimada",
+    "unplaced": "Posição por confirmar",
+    "otherRooms": "Outras salas deste piso",
+    "notOnModel": "ainda não está no modelo",
+    "close": "Fechar",
+    "places_one": "{{count}} lugar",
+    "places_other": "{{count}} lugares",
+    "now": "Agora",
+    "nextUp": "A seguir",
+    "free": "Livre",
+    "nothingElse": "Nada mais esta semana",
+    "until": "até às {{time}}",
+    "evaluation": "sessão de avaliação",
+    "credit": "Campus da Asprela · Porto. Modelo não oficial, escala aproximada. Exterior do ArchiMap.",
+    "next": {
+      "button": "Onde é a minha próxima aula",
+      "none": "Não tem aulas nas próximas seis semanas.",
+      "here": "A sua próxima aula é {{what}}, {{when}}, na {{room}}, no piso {{floor}}. Está assinalada no mapa.",
+      "notOnMap": "A sua próxima aula é {{what}}, {{when}}, na {{room}}, que ainda não está no mapa.",
+      "unknownRoom": "A sua próxima aula é {{what}}, {{when}}, na {{room}}.",
+      "noRoom": "A sua próxima aula é {{what}}, {{when}}, e ainda não tem sala.",
+      "pin": "A sua aula · {{room}} · {{time}}"
+    },
+    "buildings": {
+      "main": "Edifício principal",
+      "context": "Envolvente"
+    },
+    "buildingNotes": {
+      "main": "Extrusão do 3DM ArchiMap. A camada de uso público, a forma em cotovelo e a implantação identificam este volume como o edifício principal.",
+      "context": "Terreno, vias, vegetação e restantes volumes da exportação. A função de cada volume carece de confirmação."
+    },
+    "floorNotes": {
+      "0": "Implantação ArchiMap · Terreno plano",
+      "1": "Implantação esquemática",
+      "2": "Implantação esquemática",
+      "3": "Garagem e ala adjacente · planta parcial",
+      "4": "Entrada este · Ala letiva",
+      "5": "Gabinetes administrativos",
+      "6": "Laboratórios de investigação"
+    },
+    "notes": {
+      "schematicFittings": "Função indicada pelo utilizador. Divisórias e mobiliário esquemáticos.",
+      "provisionalName": "Organização esquemática inspirada no piso 4. Designação provisória.",
+      "auditorium": "Palco elevado na extremidade este. Bancadas orientadas para o palco. Dimensões e disposição das filas aproximadas.",
+      "tourFloor": "Piso confirmado pela visita virtual da UPT. Posição da sala por confirmar.",
+      "numbering": "Numeração 401–421 indicada pelo utilizador. A ligação deste número a esta porta é esquemática.",
+      "westProposal": "Divisão proposta para o corpo oeste. Uso, perímetro e mobiliário esquemáticos.",
+      "doorUnknown": "Piso conhecido. A posição da porta está por confirmar.",
+      "sketchSector": "Setor indicado pelo esboço. Implantação esquemática.",
+      "library": "Biblioteca ampliada no L oeste. A entrada fica na face este do piso 1. Os dois níveis partilham a implantação aproximada.",
+      "tourNamed": "Organização esquemática inspirada no piso 4. Nome e piso confirmados pela visita da UPT. Posição por confirmar.",
+      "approximate": "Implantação aproximada segundo as indicações do utilizador.",
+      "registry": "Atendimento académico no espaço contínuo das três antigas zonas. Perímetro e balcões aproximados.",
+      "secondSector": "Segundo setor indicado pelo esboço. Limites esquemáticos.",
+      "openNorth": "Função indicada pelo utilizador. Divisórias e mobiliário esquemáticos. Face norte aberta para o corredor.",
+      "garage": "Planta parcial da garagem do piso 3. Associação ao volume este aproximada.",
+      "retreat": "Recolha de folhas de presença e carregamento do cartão do parque. Face norte aberta para o corredor.",
+      "room421": "Sala de computadores no antigo espaço coletivo. Eixo norte–sul e prolongamento para norte indicados pelo utilizador.",
+      "services": "Bloco paralelo às salas de aula, indicado pelo utilizador. Implantação geral aproximada."
+    },
+    "about": {
+      "title": "Sobre o modelo",
+      "model": "O contorno do campus tem origem na exportação do ArchiMap e a altura de 9,70 m foi repartida pelos seis pisos. O solo foi aplanado. As fotografias das plantas de emergência documentam parte dos pisos 3 e 4, a visita virtual da UPT associa nomes a pisos e as indicações do utilizador corrigem funções e posições.",
+      "floors": "O piso 1 tem a Secretaria Académica, os auditórios e a entrada da biblioteca na face este. O bar fica no piso 2, a garagem no piso 3 e a entrada este no piso 4, com o Retiro dos professores e as salas 401 a 421. O piso 5 tem gabinetes administrativos e o piso 6 laboratórios de investigação. A utilização do piso 2 como segundo nível da biblioteca é uma hipótese do modelo.",
+      "accuracy": "Nos restantes casos, os contornos, o mobiliário e as portas são aproximações. Um espaço pode aparecer no diretório do seu piso antes de a sala estar posicionada no modelo."
+    },
+    "offModel": "Salas de outros pisos, ainda fora do modelo",
+    "unavailable": "Esta sala está indisponível para novas aulas. O que já está marcado nela mantém-se."
   }
 }

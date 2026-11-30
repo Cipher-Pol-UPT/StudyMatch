@@ -128,3 +128,5 @@ Requests that change something need `.with(csrf())`, the same way the real front
 ## How we write frontend tests
 
 The tests render a page inside `StudyMatchProvider`, stub `fetch` with the backend answer the case needs, act like a user would (`fireEvent`, typing, clicking), and check what's on screen with Testing Library's `screen` queries. Look things up by role or visible text, not by CSS class, so restyling a page doesn't break its tests.
+
+The campus map's 3D scene can't be drawn in jsdom, which has no WebGL, so its tests use `@react-three/test-renderer` instead (`tests/campusScene.test.tsx`). It runs the scene's three.js objects and effects without drawing them: the test swaps the campus GLB for a few boxes and drei's `Html` labels for plain groups that keep their text, then checks the camera, the controls and what's picked. The model itself (`atlas/model.ts`) is only three.js core objects, so its tests build it directly (`tests/atlasModel.test.ts`).

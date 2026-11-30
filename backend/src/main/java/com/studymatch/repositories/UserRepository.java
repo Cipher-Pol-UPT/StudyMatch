@@ -15,4 +15,6 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
 
   boolean existsByPersonalEmail(String personalEmail);
 
+  Optional<User> findByCalendarTokenHash(String calendarTokenHash);
+
 }

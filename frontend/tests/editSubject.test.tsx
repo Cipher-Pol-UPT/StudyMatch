@@ -12,9 +12,11 @@ const mocks = vi.hoisted(() => ({
 const maths = {
   id: 1, code: 'MAT1', name: 'Maths', ects: 6, category: { id: 1, name: 'Programming' },
   degrees: [{ degreeId: 1, degreeName: 'Computer Science', curricularYear: 1, semester: 1 }],
+  weeklySessions: [{ minutes: 120, roomType: 'CLASSROOM' }],
 };
 const edition = {
   id: 10, academicYear: 2026, subject: maths, classSections: ['T1'],
+  sectionTeachers: [{ classSection: 'T1', teacher: { number: 100, name: 'Teacher One' } }],
   teachers: [{ number: 100, name: 'Teacher One' }, { number: 101, name: 'Teacher Two' }],
 };
 
@@ -75,7 +77,7 @@ describe('edit subject', () => {
     fireEvent.change(within(dialog).getByLabelText('Add a teacher'), { target: { value: '102' } });
     save(dialog);
 
-    await waitFor(() => expect(mocks.updateSubject).toHaveBeenCalledWith(1, { name: 'Mathematics', ects: 7, teacherNumbers: [100, 102] }));
+    await waitFor(() => expect(mocks.updateSubject).toHaveBeenCalledWith(1, { name: 'Mathematics', ects: 7, weeklySessions: [{ minutes: 120, roomType: 'CLASSROOM' }], teacherNumbers: [100, 102] }));
     expect(await screen.findByText('Subject Mathematics saved.')).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: 'Edit subject' })).toBeNull();
     expect(screen.getByRole('cell', { name: 'Mathematics' })).toBeTruthy();
@@ -120,7 +122,7 @@ describe('edit subject', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /decrease/i }));
     save(dialog);
 
-    await waitFor(() => expect(mocks.updateSubject).toHaveBeenCalledWith(1, { name: 'Maths', ects: 5 }));
+    await waitFor(() => expect(mocks.updateSubject).toHaveBeenCalledWith(1, { name: 'Maths', ects: 5, weeklySessions: [{ minutes: 120, roomType: 'CLASSROOM' }] }));
   });
 
   it('closes without saving when cancelled', async () => {

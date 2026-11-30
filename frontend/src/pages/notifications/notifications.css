@@ -3,3 +3,6 @@
 .notifications-page__card { padding: 8px; }
 /* the whole list scrolls with the page here; the cap is only for the bell */
 .notifications-page .sm-notifs__list { max-height: none; overflow: visible; }
+/* the title on the left, Preferences on the right, under it on a phone (#459) */
+.notifications-page__header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.notification-preferences { display: grid; gap: 12px; }

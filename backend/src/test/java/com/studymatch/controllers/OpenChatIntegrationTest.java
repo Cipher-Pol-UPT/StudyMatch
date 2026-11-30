@@ -27,7 +27,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.studymatch.models.ChatSettings;
 import com.studymatch.models.Degree;
 import com.studymatch.models.DirectChat;
 import com.studymatch.models.Message;
@@ -332,8 +331,7 @@ class OpenChatIntegrationTest {
     markRead(anaSession);
 
     // Act
-    chatSettingsRepository.upsertLastReadAt(withRui.getId(), ana.getNumber(), olderRead,
-        new ChatSettings(withRui, ana).getNotificationLevel().name());
+    chatSettingsRepository.upsertLastReadAt(withRui.getId(), ana.getNumber(), olderRead);
 
     // Assert
     assertEquals(1, settingsRows());

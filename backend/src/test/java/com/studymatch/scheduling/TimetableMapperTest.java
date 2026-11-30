@@ -80,10 +80,10 @@ class TimetableMapperTest {
     withId(databases.getDegreeSubjects().iterator().next(), "id", 200L);
     secondSemester = section(databases, 60L);
 
-    Room inactive = withId(new Room("C3", "C", 0, RoomType.CLASSROOM, 50, 0, 0, 1, 1), "id", 7L);
+    Room inactive = withId(new Room("C3", "C", 0, RoomType.CLASSROOM, 50, "C3"), "id", 7L);
     ReflectionTestUtils.setField(inactive, "active", false);
-    rooms = List.of(withId(new Room("C1", "C", 0, RoomType.CLASSROOM, 40, 0, 0, 1, 1), "id", 5L),
-        withId(new Room("L1", "L", 0, RoomType.LAB, 30, 0, 0, 1, 1), "id", 6L), inactive);
+    rooms = List.of(withId(new Room("C1", "C", 0, RoomType.CLASSROOM, 40, "C1"), "id", 5L),
+        withId(new Room("L1", "L", 0, RoomType.LAB, 30, "L1"), "id", 6L), inactive);
   }
 
   private TimetableMapper map(List<UnavailableSlot> unavailable) {

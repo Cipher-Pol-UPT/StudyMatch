@@ -1,14 +1,13 @@
-import { DoorClosed, Pencil, Plus, Power, PowerOff } from 'lucide-react';
+import { DoorClosed, Power, PowerOff } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isBackendError } from '../../api/errors';
-import { activateRoom, deactivateRoom, editRoom, getRooms, registerRoom } from '../../api/rooms';
+import { activateRoom, deactivateRoom, getRooms } from '../../api/rooms';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
-import { Badge, Button, Card, Dialog, EmptyState, Segmented, Select, Table, useToast, type TableColumn } from '../../studymatch-ui';
+import { Badge, Button, Card, EmptyState, Segmented, Select, Table, useToast, type TableColumn } from '../../studymatch-ui';
 import { RoomType } from '../../types/enums';
-import type { RoomData, RoomRequest } from '../../types/rooms';
-import { RoomForm } from './RoomForm';
+import type { RoomData } from '../../types/rooms';
 import './rooms.css';
 
 type Status = 'all' | 'active' | 'inactive';
@@ -32,15 +31,14 @@ function grouped(rooms: RoomData[]) {
   return buildings;
 }
 
-// Staff → Rooms (#333): every room by building and floor, with their type, capacity and place on the floor
+// Staff → Rooms (#333): every room by building and floor with its type and capacity. The rooms and their place come
+// from the campus model, so Staff only turn them on and off (#479)
 export function StaffRoomsPage() {
   const { t } = useTranslation();
   const toast = useToast();
   const loaded = useRemoteData('rooms', getRooms);
-  // registered or changed here, on top of what was loaded
+  // turned on or off here, on top of what was loaded
   const [changed, setChanged] = useState<RoomData[]>([]);
-  // the form: a new room, or the room being edited
-  const [editing, setEditing] = useState<{ room?: RoomData }>();
   const [switching, setSwitching] = useState<number>();
   const [building, setBuilding] = useState(ANY);
   const [type, setType] = useState(ANY);
@@ -56,14 +54,7 @@ export function StaffRoomsPage() {
     loaded.retry();
   };
 
-  async function save(request: RoomRequest) {
-    const room = editing?.room ? await editRoom(editing.room.id, request) : await registerRoom(request);
-    setChanged(list => [...list, room]);
-    toast.success(t(editing?.room ? 'campusRooms.saved' : 'campusRooms.registered', { code: room.code }));
-    setEditing(undefined);
-  }
-
-  // deactivating keeps what already uses the room; reactivating fails if another room took its place meanwhile
+  // deactivating keeps what already uses the room
   async function toggle(room: RoomData) {
     setSwitching(room.id);
     try {
@@ -71,8 +62,7 @@ export function StaffRoomsPage() {
       setChanged(list => [...list, updated]);
       toast.success(t(updated.active ? 'campusRooms.reactivated' : 'campusRooms.deactivated', { code: updated.code }));
     } catch (error) {
-      toast.danger(isBackendError(error) && error.code === 'ROOM_OVERLAP'
-        ? t('errors.ROOM_OVERLAP', error.params ?? {}) : t('common.unexpectedError'));
+      toast.danger(isBackendError(error) ? t(`errors.${error.code}`, error.params ?? {}) : t('common.unexpectedError'));
     } finally {
       setSwitching(undefined);
     }
@@ -80,29 +70,21 @@ export function StaffRoomsPage() {
 
   const columns: TableColumn<RoomData>[] = [
     {
-      key: 'code', header: t('campusRooms.code'), width: '22%',
+      key: 'code', header: t('campusRooms.code'), width: '34%',
       render: row => (
         <span className="rooms__code" data-active={row.active}>
           {row.code}
           {!row.active && <Badge tone="neutral">{t('campusRooms.inactive')}</Badge>}
+          {row.space === null && <Badge tone="neutral">{t('campusRooms.offMap')}</Badge>}
         </span>
       ),
     },
-    { key: 'type', header: t('campusRooms.type'), width: '16%', render: row => t(`campusRooms.types.${row.type}`) },
-    { key: 'capacity', header: t('campusRooms.capacity'), align: 'right', width: '11%', render: row => row.capacity },
+    { key: 'type', header: t('campusRooms.type'), width: '22%', render: row => t(`campusRooms.types.${row.type}`) },
+    { key: 'capacity', header: t('campusRooms.capacity'), align: 'right', width: '14%', render: row => row.capacity },
     {
-      key: 'position', header: t('campusRooms.position'), width: '17%',
-      render: row => <span className="rooms__position">{t('campusRooms.place', { x: row.x, y: row.y, width: row.width, depth: row.depth })}</span>,
-    },
-    {
-      key: 'actions', header: <span className="sm-visually-hidden">{t('ui.actions')}</span>, align: 'right', width: '34%',
+      key: 'actions', header: <span className="sm-visually-hidden">{t('ui.actions')}</span>, align: 'right', width: '30%',
       render: row => (
         <span className="rooms__actions">
-          {/* an inactive one too, so a room in its place can't keep it from coming back */}
-          <Button size="sm" variant="ghost" icon={Pencil} aria-label={t('campusRooms.editOf', { code: row.code })}
-            onClick={() => setEditing({ room: row })}>
-            {t('campusRooms.edit')}
-          </Button>
           <Button size="sm" variant="ghost" icon={row.active ? PowerOff : Power} loading={switching === row.id}
             aria-label={t(row.active ? 'campusRooms.deactivateOf' : 'campusRooms.reactivateOf', { code: row.code })}
             onClick={() => void toggle(row)}>
@@ -118,13 +100,11 @@ export function StaffRoomsPage() {
       <header>
         <h1 className="sm-h2">{t('workspace.sections.rooms')}</h1>
         <p className="sm-caption">{t('campusRooms.intro')}</p>
-        <Button icon={Plus} className="catalogue-page__create" onClick={() => setEditing({})}>{t('campusRooms.new')}</Button>
       </header>
       {loaded.loading || loaded.error !== undefined ? (
         <DataLoadState error={loaded.error} retry={retry} />
       ) : rooms.length === 0 ? (
-        <EmptyState icon={DoorClosed} title={t('campusRooms.none')} body={t('campusRooms.noneBody')}
-          action={<Button icon={Plus} onClick={() => setEditing({})}>{t('campusRooms.new')}</Button>} />
+        <EmptyState icon={DoorClosed} title={t('campusRooms.none')} body={t('campusRooms.noneBody')} />
       ) : (
         <>
           <div className="rooms__filters">
@@ -154,13 +134,6 @@ export function StaffRoomsPage() {
           ))}
         </>
       )}
-      <Dialog open={editing !== undefined} onClose={() => setEditing(undefined)} size="lg"
-        title={t(editing?.room ? 'campusRooms.editTitle' : 'campusRooms.new')} description={t('campusRooms.formHint')}>
-        {editing && (
-          <RoomForm key={editing.room?.id ?? 'new'} room={editing.room} buildings={buildings} onSubmit={save}
-            onCancel={() => setEditing(undefined)} />
-        )}
-      </Dialog>
     </div>
   );
 }

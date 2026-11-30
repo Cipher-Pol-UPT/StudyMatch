@@ -132,6 +132,18 @@ public class AcademicYear implements Persistable<Integer> {
     return semester == 1 ? semester1End : semester2End;
   }
 
+  // where the calendar feed stops (#454): the end of the semester a date is in or before, the year's last day
+  // once both are over or on a year with no dates
+  public LocalDate restOfSemesterFrom(LocalDate date) {
+    if (hasSemesters() && !date.isAfter(semester1End)) {
+      return semester1End;
+    }
+    if (hasSemesters() && !date.isAfter(semester2End)) {
+      return semester2End;
+    }
+    return lastDay();
+  }
+
   private boolean outside(LocalDate date) {
     return date.isBefore(firstDay()) || date.isAfter(lastDay());
   }

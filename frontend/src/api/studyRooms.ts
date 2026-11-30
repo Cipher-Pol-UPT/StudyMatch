@@ -15,6 +15,9 @@ export const getStudyRooms = () => request<StudyRoomData[]>('GET', '/study-rooms
 
 export const getStudyRoom = (id: number) => request<StudyRoomDetailData>('GET', `/study-rooms/${id}`);
 
+// up to three rooms that fit your week, the soonest first (#449), [] when nothing does
+export const getStudyRoomSuggestions = () => request<StudyRoomData[]>('GET', '/study-rooms/suggestions');
+
 export const joinStudyRoom = (id: number) => request<StudyRoomData>('POST', `/study-rooms/${id}/join`);
 
 export const leaveStudyRoom = (id: number) => request<StudyRoomData>('POST', `/study-rooms/${id}/leave`);

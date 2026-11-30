@@ -126,11 +126,6 @@ export const ERROR_CODES = [
   "NOTE_TOO_LONG",
   "INVALID_NOTE_POSITION",
   "NOTE_LIMIT_REACHED",
-  "ROOM_ALREADY_EXISTS",
-  "ROOM_OVERLAP",
-  "ROOM_OUTSIDE_FLOOR",
-  "ROOM_NOT_ON_FLOOR",
-  "ROOMS_OVERLAP",
   "INVALID_SLOT",
   "MOVE_REQUEST_CLOSED",
   "MOVE_OPTION_INVALID",
@@ -161,6 +156,7 @@ export const ERROR_CODES = [
   "STUDENT_IN_TWO_SESSIONS",
   "GROUP_IN_TWO_SLOTS",
   "CALENDAR_PERIOD_INVALID",
+  "PREFERENCE_NOT_FOR_ROLE",
 ] as const;
 export type ErrorCode = typeof ERROR_CODES[number];
 export type ErrorParams = Record<string, unknown>;
