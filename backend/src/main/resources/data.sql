@@ -975,11 +975,11 @@ JOIN (VALUES
 ) AS p(plan, position, minutes, room_type) ON p.plan = pg_temp.pick(g.code || 'plan', 4)
 WHERE NOT EXISTS (SELECT 1 FROM weekly_session w WHERE w.subject_id = s.id);
 
--- the generated accounts, teachers first, all with the demo password. A few students are blocked or haven't logged
--- in yet, like the demo ones
+-- the generated accounts, teachers first, all with the demo password, copied from Ana's so the hash is only written
+-- once. A few students are blocked or haven't logged in yet, like the demo ones
 INSERT INTO users (number, name, personal_email, institutional_email, password, account_status, must_change_password)
 SELECT nextval('user_sequence'), g.name, g.personal_email, g.institutional_email,
-  '$2a$10$ICLQF5.jMDjljQFJVzahlOjGMsXMhpwXsrYnjrL80I6APoOWCs6mO', g.account_status, g.must_change_password
+  (SELECT password FROM users WHERE personal_email = 'ana.admin@example.com'), g.account_status, g.must_change_password
 FROM (
   SELECT 0 AS kind, t.ord, 0 AS y, t.i, t.name, t.personal_email,
     t.login || CASE WHEN row_number() OVER (PARTITION BY t.login ORDER BY t.ord, t.i) > 1
