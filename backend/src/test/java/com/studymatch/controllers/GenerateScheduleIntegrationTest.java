@@ -144,8 +144,8 @@ class GenerateScheduleIntegrationTest {
     newEdition.assignTeacher("T2", b);
     edition = subjectEditionRepository.save(newEdition);
 
-    classroom = roomRepository.save(new Room("IT-GS-C1", "ITGS", 0, RoomType.CLASSROOM, 40, 0, 0, 2, 2));
-    roomRepository.save(new Room("IT-GS-L1", "ITGS", 0, RoomType.LAB, 30, 4, 0, 2, 2));
+    classroom = roomRepository.save(new Room("IT-GS-C1", "ITGS", 0, RoomType.CLASSROOM, 40, "IT-GS-C1"));
+    roomRepository.save(new Room("IT-GS-L1", "ITGS", 0, RoomType.LAB, 30, "IT-GS-L1"));
 
     Staff member = new Staff("it.genschedule.staff@example.com", "it.genschedule.staff@studymatch.com",
         "Schedule Staff", passwordEncoder.encode(PASSWORD));

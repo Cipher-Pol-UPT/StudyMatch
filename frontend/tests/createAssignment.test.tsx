@@ -7,7 +7,7 @@ import { StudyMatchProvider } from '../src/studymatch-ui';
 import type { GradeColumn, GradeSheetData } from '../src/types/grades';
 import type { EditionStudentData, SubjectEditionData } from '../src/types/studentDirectory';
 
-const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'SQ', name: 'Software Quality', ects: 6, category: { id: 1, name: 'Software' }, degrees: [] }, teachers: [{ number: 9, name: 'Teacher' }], classSections: ['A'] };
+const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'SQ', name: 'Software Quality', ects: 6, category: { id: 1, name: 'Software' }, degrees: [], weeklySessions: [] }, teachers: [{ number: 9, name: 'Teacher' }], classSections: ['A'] };
 const enrolled: EditionStudentData[] = [
   { number: 50001, name: 'Ana Silva', classSection: 'A', personalityProfile: null, categoryLevel: null, attendance: null },
   { number: 50002, name: 'Rui Costa', classSection: 'A', personalityProfile: null, categoryLevel: null, attendance: null },

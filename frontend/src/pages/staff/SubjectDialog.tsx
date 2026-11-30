@@ -8,8 +8,10 @@ import { isBackendError } from '../../api/errors';
 import { getSubject, registerEdition, registerSubject } from '../../api/subjects';
 import { getTeachers } from '../../api/timetables';
 import { useRemoteData } from '../../hooks/useRemoteData';
-import { Banner, Button, Chip, Dialog, IconButton, NumberStepper, Segmented, Select, TagInput, TextField, useFormFeedback } from '../../studymatch-ui';
-import type { SubjectData, SubjectRequest } from '../../types/subjects';
+import { Banner, Button, Dialog, IconButton, NumberStepper, Segmented, Select, TagInput, TextField, useFormFeedback } from '../../studymatch-ui';
+import type { SubjectData, SubjectRequest, WeeklySession } from '../../types/subjects';
+import { SubjectTeachers } from './SubjectTeachers';
+import { SubjectWeeklyPlan } from './SubjectWeeklyPlan';
 import '../../styles/subjects.css';
 
 interface DegreeRow { degreeId: string; year: number; semester: number }
@@ -33,6 +35,8 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
     SUBJECT_ALREADY_IN_DEGREE: 'degrees',
     AT_LEAST_ONE_TEACHER_REQUIRED: 'teachers',
     CURRICULAR_YEAR_OUT_OF_RANGE: 'degrees',
+    INVALID_SESSION_LENGTH: 'weeklySessions',
+    TOO_MANY_WEEKLY_SESSIONS: 'weeklySessions',
   });
 
   const [code, setCode] = useState('');
@@ -42,6 +46,7 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
   const [degreeRows, setDegreeRows] = useState<DegreeRow[]>([{ degreeId: '', year: 1, semester: 1 }]);
   const [classes, setClasses] = useState<string[]>([]);
   const [teacherNumbers, setTeacherNumbers] = useState<number[]>([]);
+  const [weeklySessions, setWeeklySessions] = useState<WeeklySession[]>([]);
   const [academicYear, setAcademicYear] = useState<number | null>(null);
   // set once the user tried to submit, so an empty degree shows "required" on its own row
   const [attempted, setAttempted] = useState(false);
@@ -62,11 +67,6 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
   const setDegree = (index: number, patch: Partial<DegreeRow>) =>
     setDegreeRows((rows) => rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
 
-  const addTeacher = (number: number) => {
-    if (!number || teacherNumbers.includes(number)) return;
-    setTeacherNumbers((list) => [...list, number]);
-  };
-
   // each row keeps its own picked degree; the other rows can't pick the same degree twice
   const availableDegrees = (index: number) => (degrees.data ?? []).filter(
     (degree) => !degreeRows.some((row, i) => i !== index && Number(row.degreeId) === degree.id),
@@ -81,6 +81,7 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
     categoryId: categoryId === '' ? null : Number(categoryId),
     degrees: degreeRows.map((row) => ({ degreeId: Number(row.degreeId), curricularYear: row.year, semester: row.semester })),
     edition: edition(),
+    weeklySessions,
   });
 
   const submitSubject = () => {
@@ -119,7 +120,6 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
     });
   };
 
-  const availableTeachers = (teachers.data ?? []).filter((teacher) => !teacherNumbers.includes(teacher.number));
   const noTeachers = teachers.data !== undefined && teachers.data.length === 0;
   const loadFailed = [degrees, categories, teachers, academicYears].some((item) => item.error !== undefined);
 
@@ -180,31 +180,11 @@ export function SubjectDialog({ open, onClose, onRegistered }: SubjectDialogProp
             placeholder={t('subjects.classesPlaceholder')} />
         </div>
 
-        <section className="sm-subject-teachers">
-          <p className="sm-subject-teachers__label">{t('subjects.teachersHint')}</p>
-          {feedback.fieldError('teachers') && <p role="alert" className="sm-subject-teachers__error">{feedback.fieldError('teachers')}</p>}
-          {noTeachers ? (
-            <Banner tone="warning">{t('subjects.noTeachers')}</Banner>
-          ) : (
-            <>
-              <div className="sm-chip-group">
-                {teacherNumbers.map((number) => {
-                  const teacher = teachers.data?.find((item) => item.number === number);
-                  return (
-                    <Chip key={number} onRemove={() => setTeacherNumbers((list) => list.filter((n) => n !== number))}
-                      removeLabel={t('subjects.removeTeacher', { name: teacher?.name ?? number })} disabled={feedback.busy}>
-                      {teacher?.name ?? number}
-                    </Chip>
-                  );
-                })}
-              </div>
-              <Select label={t('subjects.addTeacher')} value="" disabled={feedback.busy}
-                onChange={(event) => addTeacher(Number(event.target.value))}
-                options={availableTeachers.map((item) => ({ value: String(item.number), label: item.name }))}
-                placeholder={t('subjects.chooseTeacher')} />
-            </>
-          )}
-        </section>
+        <SubjectWeeklyPlan value={weeklySessions} onChange={setWeeklySessions} error={feedback.fieldError('weeklySessions')}
+          disabled={feedback.busy} />
+
+        <SubjectTeachers label={t('subjects.teachersHint')} teachers={teachers.data} value={teacherNumbers}
+          onChange={setTeacherNumbers} error={feedback.fieldError('teachers')} disabled={feedback.busy} />
 
         {feedback.message && <Banner tone="danger">{feedback.message}</Banner>}
 

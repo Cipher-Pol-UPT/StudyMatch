@@ -144,9 +144,9 @@ class PresentationSessionsIntegrationTest {
     second = published(project, 2, eva, leo);
     third = published(project, 3, zoe);
 
-    hall = roomRepository.save(new Room("IT.PRS.H", "IT PRS", 0, RoomType.CLASSROOM, 30, 0, 0, 1, 1));
-    tiny = roomRepository.save(new Room("IT.PRS.T", "IT PRS", 0, RoomType.CLASSROOM, 1, 2, 0, 1, 1));
-    elsewhere = roomRepository.save(new Room("IT.PRS.E", "IT PRS", 0, RoomType.CLASSROOM, 30, 4, 0, 1, 1));
+    hall = roomRepository.save(new Room("IT.PRS.H", "IT PRS", 0, RoomType.CLASSROOM, 30, "IT.PRS.H"));
+    tiny = roomRepository.save(new Room("IT.PRS.T", "IT PRS", 0, RoomType.CLASSROOM, 1, "IT.PRS.T"));
+    elsewhere = roomRepository.save(new Room("IT.PRS.E", "IT PRS", 0, RoomType.CLASSROOM, 30, "IT.PRS.E"));
 
     teacher = loginAs(TEACHER);
   }
@@ -399,7 +399,7 @@ class PresentationSessionsIntegrationTest {
   @DisplayName("a period in the past, ending before it starts, an inactive room or zero minutes is refused")
   void badRequests() throws Exception {
     // Arrange
-    Room closed = roomRepository.save(new Room("IT.PRS.C", "IT PRS", 0, RoomType.CLASSROOM, 30, 6, 0, 1, 1));
+    Room closed = roomRepository.save(new Room("IT.PRS.C", "IT PRS", 0, RoomType.CLASSROOM, 30, "IT.PRS.C"));
     closed.setActive(false);
 
     // Act + Assert

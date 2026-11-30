@@ -21,7 +21,7 @@ const record: StudentRecordData = {
 };
 const edition = (id: number, classSections: string[]): SubjectEditionData => ({
   id, academicYear: 2026, teachers: [], classSections,
-  subject: { id: 1, code: 'TST1', name: 'Test Programming', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [] },
+  subject: { id: 1, code: 'TST1', name: 'Test Programming', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [], weeklySessions: [] },
 });
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 

@@ -7,7 +7,7 @@ import { StudyMatchProvider } from '../src/studymatch-ui';
 import type { EnrolmentResultData } from '../src/types/enrolments';
 import type { StudentSummaryData, SubjectEditionData } from '../src/types/studentDirectory';
 
-const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'CS101', name: 'Programming', ects: 6, category: { id: 1, name: 'Software' }, degrees: [] }, teachers: [], classSections: ['T1', 'T2'] };
+const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'CS101', name: 'Programming', ects: 6, category: { id: 1, name: 'Software' }, degrees: [], weeklySessions: [] }, teachers: [], classSections: ['T1', 'T2'] };
 const ana: StudentSummaryData = { number: 50001, name: 'Ana Silva', degree: 'Informatics', curricularYear: 2, attendance: null, averageGrade: null, personalityProfile: null, accountStatus: 'ACTIVE' };
 const rui: StudentSummaryData = { ...ana, number: 50002, name: 'Rui Costa' };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
