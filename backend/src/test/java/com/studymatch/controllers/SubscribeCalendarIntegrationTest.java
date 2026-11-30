@@ -156,7 +156,7 @@ class SubscribeCalendarIntegrationTest {
     edition = subjectEditionRepository.save(edition);
     ClassSection t1 = edition.getClassSection("T1");
 
-    Room room = roomRepository.save(new Room("IT-FEED-C1", "ITFEED", 0, RoomType.CLASSROOM, 40, 0, 0, 2, 2));
+    Room room = roomRepository.save(new Room("IT-FEED-C1", "ITFEED", 0, RoomType.CLASSROOM, 40, null));
     ahead = lesson(t1, TODAY.plusDays(10).atTime(9, 0), room);
     firstDay = lesson(t1, TODAY.minusDays(28).atTime(9, 0), room);
     tooOld = lesson(t1, TODAY.minusDays(29).atTime(9, 0), room);
@@ -287,7 +287,7 @@ class SubscribeCalendarIntegrationTest {
   void parallelSessions() throws Exception {
     // Arrange
     LocalDateTime start = TODAY.plusDays(5).atTime(10, 0);
-    Room other = roomRepository.save(new Room("IT-FEED-C2", "ITFEED", 0, RoomType.CLASSROOM, 40, 2, 0, 2, 2));
+    Room other = roomRepository.save(new Room("IT-FEED-C2", "ITFEED", 0, RoomType.CLASSROOM, 40, null));
     Student bea = studentRepository.save(new Student("it.feed.bea@example.com", "Bea Feed",
         passwordEncoder.encode(PASSWORD), anaStudent.getDegree(), 1));
     EvaluationSession first = evaluationSessionRepository.save(new EvaluationSession(project, start,
