@@ -27,17 +27,19 @@ const direct: ChatSummaryData = { ...groupChat, chatId: 7, name: ana.name, conta
 
 interface Call { method: string; path: string; body?: unknown }
 
-// a group chat (5) and a DM with Ana (7). `level` is the group chat's, `change` answers changing it
-function backend({ level = 'ALL', change }: { level?: string; change?: () => Response } = {}) {
+// a group chat (5) and a DM with Ana (7). `level` is the group chat's, its own unless `follows` says it's the chat
+// level from the preferences, `defaultLevel` that chat level, and `change` answers changing it
+function backend({ level = 'ALL', follows = false, defaultLevel = 'ALL', change }:
+  { level?: string; follows?: boolean; defaultLevel?: string; change?: () => Response } = {}) {
   const calls: Call[] = [];
   vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (input, init) => {
     const url = new URL(String(input), 'https://test.invalid');
     const method = init?.method ?? 'GET';
     calls.push({ method, path: url.pathname, body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined });
     if (url.pathname === '/api/chats/5/notification-level') {
-      return method === 'PUT' ? change?.() ?? new Response(null, { status: 204 }) : json({ level });
+      return method === 'PUT' ? change?.() ?? new Response(null, { status: 204 }) : json({ level, followsDefault: follows, defaultLevel });
     }
-    if (url.pathname === '/api/chats/7/notification-level') return json({ level: 'ALL' });
+    if (url.pathname === '/api/chats/7/notification-level') return json({ level: 'ALL', followsDefault: true, defaultLevel: 'ALL' });
     if (url.pathname === '/api/chats/5/members') return json([me, ana]);
     if (/^\/api\/chats\/[57]\/messages$/.test(url.pathname)) return json(empty);
     if (/^\/api\/chats\/[57]\/read$/.test(url.pathname)) return new Response(null, { status: 204 });
@@ -70,7 +72,8 @@ describe('chat notifications', () => {
     const calls = backend({ level: 'NONE' });
     open('/chats/group/5');
     await openMenu();
-    expect(screen.getAllByRole('menuitemradio').map(item => item.textContent)).toEqual(['All messages', 'Only @mentions', 'Nothing']);
+    expect(screen.getAllByRole('menuitemradio').map(item => item.textContent))
+      .toEqual(['Default (All messages)', 'All messages', 'Only @mentions', 'Nothing']);
     expect(ticked()).toEqual(['Nothing']);
 
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Only @mentions' }));
@@ -79,6 +82,31 @@ describe('chat notifications', () => {
     expect(changes(calls)).toEqual([{ method: 'PUT', path: '/api/chats/5/notification-level', body: { level: 'MENTIONS' } }]);
     fireEvent.click(screen.getByRole('button', { name: 'Chat options' }));
     await waitFor(() => expect(ticked()).toEqual(['Only @mentions']));
+  });
+
+  it('a chat without a level of its own ticks Default, named after the chat level, and picking that level gives it its own', async () => {
+    const calls = backend({ level: 'MENTIONS', follows: true, defaultLevel: 'MENTIONS' });
+    open('/chats/group/5');
+    await openMenu();
+    expect(ticked()).toEqual(['Default (Only @mentions)']);
+
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Only @mentions' }));
+
+    expect(await screen.findByText("You'll only be notified when someone mentions you.")).toBeTruthy();
+    expect(changes(calls)).toEqual([{ method: 'PUT', path: '/api/chats/5/notification-level', body: { level: 'MENTIONS' } }]);
+  });
+
+  it('Default takes a chat back to following the preferences', async () => {
+    const calls = backend({ level: 'NONE' });
+    open('/chats/group/5');
+    await openMenu();
+
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Default (All messages)' }));
+
+    expect(await screen.findByText('This chat follows your notification preferences: All messages.')).toBeTruthy();
+    expect(changes(calls)).toEqual([{ method: 'PUT', path: '/api/chats/5/notification-level', body: { level: null } }]);
+    fireEvent.click(screen.getByRole('button', { name: 'Chat options' }));
+    await waitFor(() => expect(ticked()).toEqual(['Default (All messages)']));
   });
 
   it('picking the current level sends nothing', async () => {
