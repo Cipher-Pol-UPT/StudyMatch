@@ -1,0 +1,7 @@
+import type { CalendarEventType } from './enums';
+
+// one event of your calendar (#357); a lesson made by hand has no end or room, an assignment is all day with only its date
+export interface CalendarEventData {
+  type: CalendarEventType; id: number; title: string; subjectEditionId: number | null; subjectCode: string | null; subject: string | null;
+  allDay: boolean; date: string; startsAt: string | null; endsAt: string | null; classSection: string | null; room: string | null;
+}

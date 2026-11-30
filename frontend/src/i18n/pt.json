@@ -768,8 +768,19 @@
       "newRoom": "Nova sala de estudo"
     },
     "thisWeek": "Esta semana",
-    "noTasksBody": "Os prazos e as salas de estudo vão aparecer aqui.",
+    "noTasksBody": "Não há eventos nesta semana.",
     "calendar": {
+      "seeAll": "Ver tudo",
+      "loading": "A carregar os eventos do calendário…",
+      "loadFailed": "Não foi possível carregar os eventos do calendário.",
+      "allDay": "Dia inteiro",
+      "event": "{{title}} · {{type}} · {{when}}",
+      "types": {
+        "LESSON": "Aula",
+        "ASSIGNMENT": "Trabalho",
+        "EVALUATION_SESSION": "Sessão de avaliação",
+        "STUDY_ROOM": "Sala de estudo"
+      },
       "label": "Calendário de tarefas",
       "previousWeek": "Semana anterior",
       "nextWeek": "Semana seguinte",

@@ -259,6 +259,8 @@ A student whose attendance was confirmed rates the tutor once per room, from 1 t
 
 ## Calendar
 
+The student home shows the current Monday-to-Sunday week (#361). It uses the calendar endpoint for lessons, assignment dates, evaluation sessions, and StudyRooms. The arrows load another week and **Today** returns to the current week. **See all** links to the calendar page tracked in #358. An empty week keeps the grid visible. If the request fails, the grid stays empty and offers a retry.
+
 Students and teachers see their own calendar (#357), from one day to another, up to 42 days so a month always fits. A student's has the lessons of their classes, the dates of their subjects' assignments, their own evaluation sessions (#353), and the StudyRooms they joined or host that weren't cancelled. A teacher's has the lessons of the classes they teach, and the assignments and evaluation sessions of every edition they're one of the teachers of, even one where they have no class. Lessons come from published schedules and also the extra ones Staff made by hand for attendance (#38), which show with their start and no end or room. An assignment has a date and no time, so it's an all-day event. The page can filter by type and by subject; a StudyRoom belongs to a subject and not to one year's edition, so the subject filter keeps the rooms of that subject. Each event carries the id of what it opens: an evaluation session opens its assignment.
 
 ## Achievements
