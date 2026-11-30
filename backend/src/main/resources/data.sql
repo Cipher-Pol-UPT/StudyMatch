@@ -38,6 +38,18 @@ ALTER TABLE IF EXISTS ticket_reply ALTER COLUMN author_number DROP NOT NULL;
 ALTER TABLE IF EXISTS notification DROP CONSTRAINT IF EXISTS notification_type_check;
 ALTER TABLE IF EXISTS notification DROP CONSTRAINT IF EXISTS notification_target_check;
 
+-- a chat without a level of its own follows the chat level in the preferences (#458), so the column takes null.
+-- the rows on ALL follow it too: most were just the old default, and the preferences start on ALL, so nothing
+-- changes for anyone. once, while the column is still not null, or an ALL picked later would be lost. the body is
+-- in single quotes because the script is split at every semicolon outside them
+DO 'BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+      AND table_name = ''chat_settings'' AND column_name = ''notification_level'' AND is_nullable = ''NO'') THEN
+    ALTER TABLE chat_settings ALTER COLUMN notification_level DROP NOT NULL;
+    UPDATE chat_settings SET notification_level = NULL WHERE notification_level = ''ALL'';
+  END IF;
+END';
+
 -- degrees and categories
 
 INSERT INTO degree (name, curricular_years) VALUES

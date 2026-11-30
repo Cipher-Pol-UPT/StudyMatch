@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.studymatch.dtos.NotificationLevelDTO;
+import com.studymatch.dtos.ChatLevelDTO;
+import com.studymatch.dtos.ChatLevelRequestDTO;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.ErrorCodes;
 import com.studymatch.models.User;
@@ -20,7 +21,6 @@ import com.studymatch.services.UserService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/chats/")
@@ -51,19 +51,20 @@ public class ChatSettingsController {
 
   @GetMapping("{chatId}/notification-level")
   @PreAuthorize("hasAnyRole('STUDENT', 'TEACHER')")
-  @Operation(summary = "How much you're notified of a chat you're in, ALL until you change it")
+  @Operation(summary = "How much you're notified of a chat you're in, your chat level from your preferences until "
+      + "you set one for it")
   @ErrorCodes({ ErrorCode.NOT_FOUND })
-  public ResponseEntity<NotificationLevelDTO> getLevel(@PathVariable Long chatId, Authentication authentication) {
+  public ResponseEntity<ChatLevelDTO> getLevel(@PathVariable Long chatId, Authentication authentication) {
     User user = userService.getByInstitutionalEmail(authentication.getName());
-    return ResponseEntity.ok(new NotificationLevelDTO(
-        chatSettingsService.getLevel(chatService.getChatFor(chatId, user), user)));
+    return ResponseEntity.ok(chatSettingsService.getLevel(chatService.getChatFor(chatId, user), user));
   }
 
   @PutMapping("{chatId}/notification-level")
   @PreAuthorize("hasAnyRole('STUDENT', 'TEACHER')")
-  @Operation(summary = "Be notified of every message of a chat you're in, only the ones mentioning you, or none")
+  @Operation(summary = "Be notified of every message of a chat you're in, only the ones mentioning you, or none. "
+      + "null follows your preferences again")
   @ErrorCodes({ ErrorCode.NOT_FOUND })
-  public ResponseEntity<Void> setLevel(@PathVariable Long chatId, @Valid @RequestBody NotificationLevelDTO levelRequest,
+  public ResponseEntity<Void> setLevel(@PathVariable Long chatId, @RequestBody ChatLevelRequestDTO levelRequest,
       Authentication authentication) {
     User user = userService.getByInstitutionalEmail(authentication.getName());
     chatSettingsService.setLevel(chatService.getChatFor(chatId, user), user, levelRequest.level());

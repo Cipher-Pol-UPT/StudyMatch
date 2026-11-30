@@ -322,14 +322,21 @@ class ChatNotificationsIntegrationTest {
   }
 
   @Test
-  @DisplayName("No level is 400 VALIDATION_FAILED")
+  @DisplayName("No level takes the chat back to following the chat level in the preferences (#458)")
   void levelMissing() throws Exception {
-    // Act + Assert
+    // Arrange
+    setLevel(group, anaSession, "NONE");
+
+    // Act
     mockMvc.perform(put("/chats/" + group.getId() + "/notification-level").with(csrf()).session(anaSession)
         .contentType(MediaType.APPLICATION_JSON)
         .content("{}"))
-        .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+        .andExpect(status().isNoContent());
+
+    // Assert
+    mockMvc.perform(get("/chats/" + group.getId() + "/notification-level").session(anaSession))
+        .andExpect(jsonPath("$.level").value("ALL"))
+        .andExpect(jsonPath("$.followsDefault").value(true));
   }
 
   // blocks
