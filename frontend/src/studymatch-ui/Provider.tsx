@@ -2,13 +2,13 @@ import { useEffect,type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ToastProvider } from './components/overlay/Toast';
 import { ThemeProvider } from './themes/ThemeProvider';
-import type { ThemeId } from './themes/themes';
+import type { ThemeSettings } from './themes/themes';
 
 export interface StudyMatchProviderProps {
   children: ReactNode;
   applyBodyClass?: boolean;
   maxToasts?: number;
-  defaultTheme?: ThemeId;
+  defaultTheme?: ThemeSettings;
 }
 
 export function StudyMatchProvider({ children, applyBodyClass = true, maxToasts = 3, defaultTheme }: StudyMatchProviderProps) {

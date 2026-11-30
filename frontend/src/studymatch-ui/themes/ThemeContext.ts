@@ -1,9 +1,10 @@
 import { createContext, useContext } from 'react';
-import type { ThemeId } from './themes';
+import type { ThemeSettings } from './themes';
 
 interface ThemeContextValue {
-  theme: ThemeId;
-  setTheme: (theme: ThemeId) => void;
+  theme: ThemeSettings;
+  setTheme: (change: Partial<ThemeSettings>) => void;
+  resetTheme: () => void;
 }
 
 export const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);

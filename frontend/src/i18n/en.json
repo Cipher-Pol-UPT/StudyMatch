@@ -209,20 +209,16 @@
   },
   "appearance": {
     "title": "Appearance",
-    "description": "Choose a look for StudyMatch. Your choice is applied immediately and saved in this browser.",
-    "chooseTheme": "Choose a theme",
+    "description": "Turn StudyMatch's colours with the sliders. Text stays readable wherever they are, and your choice is saved in this browser.",
+    "mode": "Light or dark",
+    "hue": "Hue",
+    "saturation": "Saturation",
+    "lightness": "Lightness",
+    "reset": "Back to StudyMatch's colours",
     "done": "Done",
     "modes": {
       "light": "Light",
       "dark": "Dark"
-    },
-    "descriptions": {
-      "studymatch": "Violet accents, a soft canvas and a lime spark.",
-      "wine": "Wine accents on a light blush canvas.",
-      "wine-night": "Plum surfaces with raspberry accents.",
-      "cyan-night": "Deep blue surfaces, bright cyan and amber.",
-      "discord": "Layered greys with blurple and yellow.",
-      "spotify": "Near-black surfaces with bright green accents."
     }
   },
   "auth": {
