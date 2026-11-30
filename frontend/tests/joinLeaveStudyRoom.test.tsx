@@ -9,6 +9,7 @@ import type { StudyRoomData, StudyRoomDetailData } from '../src/types/studyRooms
 
 vi.mock('../src/api/studyRooms', () => ({
   getStudyRooms: vi.fn(),
+  getStudyRoomSuggestions: vi.fn(() => Promise.resolve([])),
   getStudyRoom: vi.fn(),
   joinStudyRoom: vi.fn(),
   leaveStudyRoom: vi.fn(),

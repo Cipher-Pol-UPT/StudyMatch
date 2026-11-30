@@ -10,6 +10,7 @@ vi.mock('../src/api/studyRooms', () => ({
   getMyTutorSubjects: vi.fn(() => Promise.resolve([])),
   createStudyRoom: vi.fn(),
   getStudyRooms: vi.fn(),
+  getStudyRoomSuggestions: vi.fn(() => Promise.resolve([])),
   getStudyRoom: vi.fn(() => Promise.resolve({})),
   joinStudyRoom: vi.fn(),
   leaveStudyRoom: vi.fn(),
