@@ -5,3 +5,9 @@ export interface CalendarEventData {
   type: CalendarEventType; id: number; title: string; subjectEditionId: number | null; subjectCode: string | null; subject: string | null;
   allDay: boolean; date: string; startsAt: string | null; endsAt: string | null; classSection: string | null; room: string | null;
 }
+
+// subscribe to my calendar (#455). url only comes back right after a new link is made, the backend keeps only its hash
+export interface CalendarSubscription {
+  subscribed: boolean;
+  url: string | null;
+}

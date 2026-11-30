@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { getCalendar } from '../../api/calendar';
 import { isBackendError } from '../../api/errors';
+import { SubscribeCalendarButton } from '../../components/calendar/SubscribeCalendar';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { Button, Card } from '../../studymatch-ui';
 import { TYPE_COLOR } from '../calendar/calendarPeriod';
@@ -36,7 +37,10 @@ export function StudentWeek() {
       <Card>
         <div className="home__agenda-head">
           <h2 id="home-agenda">{t('home.thisWeek')}</h2>
-          <Link to="/calendar">{t('home.calendar.seeAll')}</Link>
+          <div className="home__agenda-actions">
+            <Link to="/calendar">{t('home.calendar.seeAll')}</Link>
+            <SubscribeCalendarButton />
+          </div>
         </div>
         <TaskCalendar tasks={calendarTasks} today={today} weeks={1} showWeekends weekOffset={offset}
           onWeekOffsetChange={setOffset} />

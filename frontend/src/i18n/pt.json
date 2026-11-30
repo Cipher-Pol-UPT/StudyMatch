@@ -2249,6 +2249,26 @@
     "historyNote": "Todas as unidades curriculares que terminou, aprovado ou não, com a nota final.",
     "noHistory": "Ainda não terminou nenhuma unidade curricular."
   },
+  "calendarSubscription": {
+    "subscribe": "Subscrever",
+    "title": "Subscrever o seu calendário",
+    "description": "As suas aulas, datas de trabalhos, sessões de avaliação e StudyRooms no Google Calendar ou no Calendário da Apple, sempre atualizados.",
+    "none": "Ainda não tem um link. Crie um e adicione-o à sua aplicação de calendário.",
+    "hidden": "Já tem um link. Só é mostrado uma vez, por isso, se o perdeu, crie um novo.",
+    "makeLink": "Criar link",
+    "newLink": "Novo link",
+    "link": "O seu link privado",
+    "linkHint": "Quem tiver este link vê o seu calendário, por isso não o partilhe.",
+    "copy": "Copiar",
+    "copied": "Link copiado.",
+    "copyFailed": "Não foi possível copiar o link. Selecione-o e copie-o.",
+    "google": "Google Calendar",
+    "googleSteps": "Na web, ao lado de Outros calendários clique em +, depois em A partir do URL. Cole o link e clique em Adicionar calendário. O Google pode demorar algumas horas a mostrar alterações.",
+    "apple": "Calendário da Apple",
+    "appleSteps": "Num Mac, escolha Ficheiro, depois Nova subscrição de calendário, e cole o link. Num iPhone, vá a Definições, Calendário, Contas de calendário, Adicionar conta, Outra, Adicionar calendário subscrito.",
+    "confirmTitle": "Criar um novo link?",
+    "confirmBody": "O link antigo deixa de funcionar, por isso os calendários que o usam deixam de ser atualizados até adicionar o novo."
+  },
   "calendar": {
     "title": "Calendário",
     "intro": {
