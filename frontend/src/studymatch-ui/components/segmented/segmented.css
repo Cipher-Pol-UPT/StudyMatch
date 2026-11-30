@@ -40,9 +40,12 @@
 .sm-seg button:disabled { opacity: 0.4; cursor: not-allowed; }
 .sm-seg__thumb {
   position: absolute;
-  inset: 0;
-  z-index: -1;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: 0;
   border-radius: var(--sm-r-pill);
+  transition: transform var(--sm-dur-2) var(--sm-ease-out), width var(--sm-dur-2) var(--sm-ease-out);
   background: var(--sm-surface);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px -4px rgba(0, 0, 0, 0.12);
 }
