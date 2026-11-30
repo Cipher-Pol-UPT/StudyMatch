@@ -23,7 +23,7 @@ export function NotificationsBell() {
   };
 
   return (
-    <NotificationBell items={newest.map(notification => itemOf(notification, t, i18n.language))} count={unread}
+    <NotificationBell items={newest.map(notification => itemOf(notification, t, i18n.language, pathOf(notification, role)))} count={unread}
       emptyText={t('notifications.empty')} onItemClick={open} onMarkAllRead={markAllRead}
       footer={<Link to="/notifications">{t('notifications.seeAll')}</Link>} />
   );

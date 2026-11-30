@@ -326,16 +326,16 @@ Notifications are in-app only. Each one is a `NotificationType` with its params,
 | `GRADE_GIVEN` | the student, on their first grade in an assignment | `assignment`, `subject` | the subject's grades |
 | `GRADE_CHANGED` | the student, when the teacher changes that grade (the same value again tells nobody) | `assignment`, `subject` | the subject's grades |
 | `FINAL_GRADE_SET` | the student, when a grade sets the final grade or changes it | `subject`, `finalGrade` | the subject's grades |
-| `SCHEDULE_PUBLISHED` | the teachers and students of the classes that changed (every class on the first publish) | `startYear`, `semester` | nothing |
+| `SCHEDULE_PUBLISHED` | the teachers and students of the classes that changed (every class on the first publish) | `startYear`, `semester` | the subjects (student) or the availability (teacher) |
 | `EVALUATION_SESSION_SCHEDULED` | the students who get a session, a new one or a change that adds them | `assignment`, `subject`, `startsAt`, `endsAt`, `room` | the subject |
 | `EVALUATION_SESSION_CHANGED` | the students who stay when a session's time or room changes, and a student moved to another session | `assignment`, `subject`, `startsAt`, `endsAt`, `room` (the new ones) | the subject |
 | `EVALUATION_SESSION_CANCELLED` | the students taken out of a session, or all of them when it's deleted | `assignment`, `subject`, `startsAt`, `endsAt`, `room` | the subject |
-| `CLASS_MOVED` | the teacher and students of a class Staff moved (#349) | `subject`, `classSection`, `day`, `start`, `room` | nothing |
-| `CLASS_MOVE_REJECTED` | the teacher whose move request Staff rejected | `subject`, `classSection`, `day`, `start` | nothing |
+| `CLASS_MOVED` | the teacher and students of a class Staff moved (#349) | `subject`, `classSection`, `day`, `start`, `room` | the subject (student) or the availability (teacher) |
+| `CLASS_MOVE_REJECTED` | the teacher whose move request Staff rejected | `subject`, `classSection`, `day`, `start` | the availability |
 
 A group notification opens the assignment, not the group: publishing again or an edit can delete the group, and the assignment stays. Importing groups only makes drafts, so its students are told when the drafts are published. A user only sees their own: someone else's notification is `NOT_FOUND`, the same as one that doesn't exist. A Student without this year's personality test can't see them yet (GR1).
 
-In the app, the bell in the top bar shows the unread count and the newest few, and the Notifications page has them all, 20 at a time. Both share one list, asked again every minute and when the window gets focus, so reading one in either place shows in both. Opening one marks it read and opens the section of its target: StudyRooms, Study groups, the teacher's Tutor applications (a student's opens StudyRooms) or Achievements. A new achievement also shows its badge and a toast the first time the student opens the app after earning it; which ones were shown is kept in the browser, so another device shows it once more.
+In the app, the bell in the top bar shows the unread count and the newest few, and the Notifications page has them all, 20 at a time. Both share one list, asked again every minute and when the window gets focus, so reading one in either place shows in both. Opening one marks it read and opens the section of its target: StudyRooms, Study groups, the teacher's Tutor applications (a student's opens StudyRooms), Achievements, a subject's grades and evaluation sessions (`/subjects/{editionId}` for a student), the published timetable (the student's subjects, the teacher's availability) and a moved or rejected class (the student's subject, the teacher's availability). A notification with no destination, such as `ACCOUNT_UNBLOCKED` or an older class move without a target, has a **Mark as read** action while unread. Using it updates the bell count and keeps the current page open. A new achievement also shows its badge and a toast the first time the student opens the app after earning it; which ones were shown is kept in the browser, so another device shows it once more.
 
 ### Preferences
 

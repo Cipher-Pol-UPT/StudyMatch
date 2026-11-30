@@ -48,7 +48,7 @@ export function NotificationsPage() {
         <DataLoadState error={error} retry={retry} />
       ) : (
         <Card className="notifications-page__card">
-          <NotificationList items={shown.map(notification => itemOf(notification, t, i18n.language))} count={unread} showCount={false}
+          <NotificationList items={shown.map(notification => itemOf(notification, t, i18n.language, pathOf(notification, role)))} count={unread} showCount={false}
             title={<Segmented<Show> label={t('notifications.show')} size="sm" value={show} onValueChange={setShow} options={[
               { value: 'all', label: t('notifications.all') },
               { value: 'unread', label: unread ? t('notifications.unreadCount', { count: unread }) : t('notifications.unread') },
