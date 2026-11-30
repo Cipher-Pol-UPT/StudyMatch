@@ -1,4 +1,5 @@
 import { Route, useLocation } from 'react-router-dom';
+import { MapPage } from '../map/MapPage';
 import { MyTicketsPage } from '../help/MyTicketsPage';
 import { TicketPage } from '../help/TicketPage';
 import { RoleLayout } from '../../components/layout/RoleLayout';
@@ -33,6 +34,7 @@ export function TeacherArea({ currentUser, onLoggedOut }: TeacherAreaProps) {
       <Route path="/chats/group/:chatId" element={<ChatsPage me={currentUser.number} />} />
       <Route path="/chats/open/:openChatId" element={<ChatsPage me={currentUser.number} />} />
       <Route path="/chats/blocked" element={<ChatsPage me={currentUser.number} view="blocked" />} />
+      <Route path="/map" element={<MapPage nextClass />} />
       <Route path="/availability" element={<AvailabilityPage />} />
       <Route path="/tutor-applications" element={<TeacherTutorApplicationsPage />} />
       <Route path="/help" element={<MyTicketsPage />} />

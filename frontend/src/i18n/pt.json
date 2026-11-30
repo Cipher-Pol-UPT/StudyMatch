@@ -34,7 +34,8 @@
       "timetables": "Horários",
       "help": "Ajuda",
       "helpdesk": "Apoio",
-      "availability": "Disponibilidade"
+      "availability": "Disponibilidade",
+      "map": "Mapa"
     },
     "descriptions": {
       "createAccount": "Criar contas de funcionários e docentes.",
@@ -61,7 +62,8 @@
       "timetables": "Consulte a semana de uma turma, de um docente ou de uma sala.",
       "help": "Fale com o apoio e acompanhe as respostas.",
       "helpdesk": "Responda aos pedidos da sua fila.",
-      "availability": "Marque as meias horas da semana em que não pode dar aulas."
+      "availability": "Marque as meias horas da semana em que não pode dar aulas.",
+      "map": "O campus em 3D, os seus pisos e onde é a sua próxima aula."
     }
   },
   "tutorRatings": {
@@ -768,7 +770,8 @@
       "groups": "Consulte os seus grupos e conheça a sua equipa.",
       "assignments": "Veja o que está para entregar e acompanhe as suas entregas.",
       "grades": "Todas as suas notas, por unidade curricular.",
-      "help": "Fale com o apoio e acompanhe as respostas."
+      "help": "Fale com o apoio e acompanhe as respostas.",
+      "map": "Encontre uma sala ou a sua próxima aula no campus."
     },
     "nextAchievement": "Próxima conquista",
     "seeAchievements": "Ver conquistas",
@@ -1207,7 +1210,8 @@
     "accountMenu": "Menu da conta",
     "comingSoon": "Brevemente",
     "help": "Ajuda",
-    "grades": "Notas"
+    "grades": "Notas",
+    "map": "Mapa"
   },
   "passwordRules": {
     "length": "Pelo menos 8 caracteres",
@@ -2196,5 +2200,111 @@
     "history": "Histórico académico",
     "historyNote": "Todas as unidades curriculares que terminou, aprovado ou não, com a nota final.",
     "noHistory": "Ainda não terminou nenhuma unidade curricular."
+  },
+  "campusMap": {
+    "title": "Mapa",
+    "eyebrow": "Universidade Portucalense",
+    "intro": "Escolha um piso ou pesquise um espaço da universidade.",
+    "atlas": "Atlas / UPT",
+    "campusView": "Vista do campus",
+    "floorN": "Piso {{floor}}",
+    "floor": "Piso",
+    "floorShort": "P{{floor}}",
+    "all": "Campus",
+    "view": "Vista 3D interativa da universidade",
+    "loading": "A carregar o mapa…",
+    "noWebgl": "O 3D não está disponível neste navegador, por isso mostramos uma imagem do campus.",
+    "previewAlt": "Geometria do campus extraída do ArchiMap, com o edifício principal destacado.",
+    "entrance": "Entrada este · P4",
+    "controls": "Vista do mapa",
+    "viewPlan": "Ver em planta",
+    "view3d": "Ver em 3D",
+    "rotate": "Rodar o modelo",
+    "zoomIn": "Ampliar",
+    "zoomOut": "Reduzir",
+    "reset": "Repor",
+    "caption": "Arraste para rodar · Selecione um espaço",
+    "captionSelected": "{{name}} · Selecionado",
+    "captionUnplaced": "{{name}} · Posição por confirmar",
+    "search": "Pesquisar espaços",
+    "searchHint": "Ex. Biblioteca, Sala 207",
+    "isolate": "Isolar universidade",
+    "showSurroundings": "Mostrar envolvente",
+    "results_one": "{{count}} espaço encontrado",
+    "results_other": "{{count}} espaços encontrados",
+    "spacesOn": "Espaços do piso {{floor}}",
+    "campusParts": "No campus",
+    "noMatch": "Nenhum espaço encontrado.",
+    "noRooms": "Ainda não há salas disponíveis, por isso o mapa mostra os espaços sem as salas.",
+    "legend": "Tipos de sala",
+    "onMap": "Ver no mapa",
+    "estimated": "Posição estimada",
+    "unplaced": "Posição por confirmar",
+    "otherRooms": "Outras salas deste piso",
+    "notOnModel": "ainda não está no modelo",
+    "close": "Fechar",
+    "places_one": "{{count}} lugar",
+    "places_other": "{{count}} lugares",
+    "now": "Agora",
+    "nextUp": "A seguir",
+    "free": "Livre",
+    "nothingElse": "Nada mais esta semana",
+    "until": "até às {{time}}",
+    "evaluation": "sessão de avaliação",
+    "credit": "Campus da Asprela · Porto. Modelo não oficial, escala aproximada. Exterior do ArchiMap.",
+    "next": {
+      "button": "Onde é a minha próxima aula",
+      "none": "Não tem aulas nas próximas seis semanas.",
+      "here": "A sua próxima aula é {{what}}, {{when}}, na {{room}}, no piso {{floor}}. Está assinalada no mapa.",
+      "notOnMap": "A sua próxima aula é {{what}}, {{when}}, na {{room}}, que ainda não está no mapa.",
+      "unknownRoom": "A sua próxima aula é {{what}}, {{when}}, na {{room}}.",
+      "noRoom": "A sua próxima aula é {{what}}, {{when}}, e ainda não tem sala.",
+      "pin": "A sua aula · {{room}} · {{time}}"
+    },
+    "buildings": {
+      "main": "Edifício principal",
+      "context": "Envolvente"
+    },
+    "buildingNotes": {
+      "main": "Extrusão do 3DM ArchiMap. A camada de uso público, a forma em cotovelo e a implantação identificam este volume como o edifício principal.",
+      "context": "Terreno, vias, vegetação e restantes volumes da exportação. A função de cada volume carece de confirmação."
+    },
+    "floorNotes": {
+      "0": "Implantação ArchiMap · Terreno plano",
+      "1": "Implantação esquemática",
+      "2": "Implantação esquemática",
+      "3": "Garagem e ala adjacente · planta parcial",
+      "4": "Entrada este · Ala letiva",
+      "5": "Gabinetes administrativos",
+      "6": "Laboratórios de investigação"
+    },
+    "notes": {
+      "schematicFittings": "Função indicada pelo utilizador. Divisórias e mobiliário esquemáticos.",
+      "provisionalName": "Organização esquemática inspirada no piso 4. Designação provisória.",
+      "auditorium": "Palco elevado na extremidade este. Bancadas orientadas para o palco. Dimensões e disposição das filas aproximadas.",
+      "tourFloor": "Piso confirmado pela visita virtual da UPT. Posição da sala por confirmar.",
+      "numbering": "Numeração 401–421 indicada pelo utilizador. A ligação deste número a esta porta é esquemática.",
+      "westProposal": "Divisão proposta para o corpo oeste. Uso, perímetro e mobiliário esquemáticos.",
+      "doorUnknown": "Piso conhecido. A posição da porta está por confirmar.",
+      "sketchSector": "Setor indicado pelo esboço. Implantação esquemática.",
+      "library": "Biblioteca ampliada no L oeste. A entrada fica na face este do piso 1. Os dois níveis partilham a implantação aproximada.",
+      "tourNamed": "Organização esquemática inspirada no piso 4. Nome e piso confirmados pela visita da UPT. Posição por confirmar.",
+      "approximate": "Implantação aproximada segundo as indicações do utilizador.",
+      "registry": "Atendimento académico no espaço contínuo das três antigas zonas. Perímetro e balcões aproximados.",
+      "secondSector": "Segundo setor indicado pelo esboço. Limites esquemáticos.",
+      "openNorth": "Função indicada pelo utilizador. Divisórias e mobiliário esquemáticos. Face norte aberta para o corredor.",
+      "garage": "Planta parcial da garagem do piso 3. Associação ao volume este aproximada.",
+      "retreat": "Recolha de folhas de presença e carregamento do cartão do parque. Face norte aberta para o corredor.",
+      "room421": "Sala de computadores no antigo espaço coletivo. Eixo norte–sul e prolongamento para norte indicados pelo utilizador.",
+      "services": "Bloco paralelo às salas de aula, indicado pelo utilizador. Implantação geral aproximada."
+    },
+    "about": {
+      "title": "Sobre o modelo",
+      "model": "O contorno do campus tem origem na exportação do ArchiMap e a altura de 9,70 m foi repartida pelos seis pisos. O solo foi aplanado. As fotografias das plantas de emergência documentam parte dos pisos 3 e 4, a visita virtual da UPT associa nomes a pisos e as indicações do utilizador corrigem funções e posições.",
+      "floors": "O piso 1 tem a Secretaria Académica, os auditórios e a entrada da biblioteca na face este. O bar fica no piso 2, a garagem no piso 3 e a entrada este no piso 4, com o Retiro dos professores e as salas 401 a 421. O piso 5 tem gabinetes administrativos e o piso 6 laboratórios de investigação. A utilização do piso 2 como segundo nível da biblioteca é uma hipótese do modelo.",
+      "accuracy": "Nos restantes casos, os contornos, o mobiliário e as portas são aproximações. Um espaço pode aparecer no diretório do seu piso antes de a sala estar posicionada no modelo."
+    },
+    "offModel": "Salas de outros pisos, ainda fora do modelo",
+    "unavailable": "Esta sala está indisponível para novas aulas. O que já está marcado nela mantém-se."
   }
 }
