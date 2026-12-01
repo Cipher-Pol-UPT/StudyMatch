@@ -279,7 +279,7 @@ public class SubjectEditionController {
   @PreAuthorize("hasRole('TEACHER')")
   @Operation(summary = "Download the published groups as CSV, one row per student with groupNumber, studentNumber, "
       + "name and institutionalEmail (the columns Import Groups reads), or as a PDF table per group. "
-      + "Never the statute (GR7)")
+      + "PDF languages: en, pt, es, fr and de, with English as the fallback. Never the statute (GR7)")
   @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ASSIGNMENT_NOT_GROUP_WORK, ErrorCode.NO_GROUPS_TO_EXPORT })
   public ResponseEntity<byte[]> exportGroups(@PathVariable Long id, @PathVariable Long assignmentId,
       @RequestParam ExportFormat format, @RequestParam(defaultValue = "en") String language,

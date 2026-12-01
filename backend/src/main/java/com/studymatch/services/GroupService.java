@@ -11,7 +11,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -62,6 +61,7 @@ import com.studymatch.models.Separation;
 import com.studymatch.models.Student;
 import com.studymatch.models.SubjectEdition;
 import com.studymatch.repositories.GroupRepository;
+import com.studymatch.utils.ExportLocales;
 import com.studymatch.utils.GroupCsvReader;
 import com.studymatch.utils.GroupCsvWriter;
 import com.studymatch.utils.GroupPdfWriter;
@@ -283,7 +283,7 @@ public class GroupService {
     return switch (format) {
       case CSV -> groupCsvWriter.write(rows);
       case PDF -> groupPdfWriter.write(assignment.getSubjectEdition().getSubject().getName(), assignment.getName(),
-          rows, Locale.forLanguageTag("pt".equals(language) ? "pt-PT" : "en-GB"));
+          rows, ExportLocales.forLanguage(language));
     };
   }
 
