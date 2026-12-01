@@ -115,7 +115,7 @@ export function SessionForm({ editionId, assignmentId, classSections, groups, wi
           </ul>
         </Banner>
       )}
-      <div className="sessions__actions">
+      <div className="sessions__actions sm-dialog__actions">
         <Button variant="ghost" onClick={onCancel} disabled={feedback.busy}>{t('common.cancel')}</Button>
         {overlaps ? (
           <Button icon={CalendarPlus} loading={feedback.busy} onClick={() => void save(true)}>{t('sessions.saveAnyway')}</Button>

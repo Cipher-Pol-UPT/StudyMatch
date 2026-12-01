@@ -149,6 +149,20 @@ describe('schedule evaluation sessions (teacher)', () => {
     expect(posted(calls, `POST ${SESSIONS}`)).toHaveLength(1);
   });
 
+  it('keeps the buttons in the sticky dialog row before and after the warning', async () => {
+    const overlap = { number: 50001, name: 'Test Ana', subject: 'Other Subject', classSection: 'T1', startsAt: '2027-01-15T10:00:00', endsAt: '2027-01-15T11:30:00' };
+    backend({ check: () => reply([overlap]) });
+    open();
+    const form = await fillForm(['B101'], ['Class T1']);
+    const save = form.getByRole('button', { name: 'Save session' });
+
+    expect(save.closest('.sm-dialog__actions')).toBeTruthy();
+    fireEvent.click(save);
+    await form.findByText('1 student has a lesson at that time:');
+
+    expect(form.getByRole('button', { name: 'Save anyway' }).closest('.sm-dialog__actions')).toBeTruthy();
+  });
+
   it('changing the form after the warning checks again', async () => {
     const overlap = { number: 50001, name: 'Test Ana', subject: 'Other Subject', classSection: 'T1', startsAt: '2027-01-15T10:00:00', endsAt: '2027-01-15T11:30:00' };
     backend({ check: () => reply([overlap]) });
