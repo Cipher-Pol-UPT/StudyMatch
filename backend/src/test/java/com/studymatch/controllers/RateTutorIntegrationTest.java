@@ -194,6 +194,18 @@ class RateTutorIntegrationTest {
   }
 
   @Test
+  @DisplayName("A student who never joined a StudyRoom gets an empty pending ratings list")
+  void listsNoPendingRatingsForNewStudent() throws Exception {
+    Student newcomer = saveStudent("it.rt.newcomer@example.com", "New Student");
+    MockHttpSession newcomerSession = loginAndGetSession(newcomer.getInstitutionalEmail());
+
+    mockMvc.perform(get("/ratings/pending").session(newcomerSession))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$").isArray())
+        .andExpect(jsonPath("$.length()").value(0));
+  }
+
+  @Test
   @DisplayName("Ana rates the tutor, and anyone sees the comment on the tutor's ratings without her name")
   void attendeeRatesTheTutor() throws Exception {
     // Act
