@@ -68,10 +68,38 @@ const MAIN_SURFACES: Token[] = ['--sm-canvas', '--sm-surface', '--sm-surface-2']
 // White and black stay white and black: the white button and the black toast keep their meaning
 const FIXED: Token[] = ['--sm-white', '--sm-black'];
 
-// The glass colours are a surface you can see through, so the safety net can't check them on their own.
-// After it, each takes back the colour it's made of, with its own transparency. The sticky headers have
-// whatever is scrolling under them, so they use the solid canvas instead
-export const GLASS: [Token, Token][] = [['--sm-glass', '--sm-surface'], ['--sm-glass-strong', '--sm-surface']];
+// The glass colours are the canvas or a surface you can see through (sticky headers, sidebars, the tab bar), with
+// whatever is under them. After the safety net each takes back the colour it's made of, just opaque enough for the
+// text on it to keep 4.5:1 over anything, and never less than the palette's own (#570)
+// Each with the texts that sit on it over content. The muted text is on the sidebar, which on a desktop only has the
+// page behind it, but on a phone it slides over the page in the strong glass
+export const GLASS: [Token, Token, Token[]][] = [
+  ['--sm-glass-canvas', '--sm-canvas', ['--sm-text', '--sm-text-2']],
+  ['--sm-glass', '--sm-surface', ['--sm-text', '--sm-text-2']],
+  ['--sm-glass-strong', '--sm-surface', ['--sm-text', '--sm-text-2', '--sm-text-3']],
+];
+
+// the glass over a black (0) or white (255) backdrop: per channel, the darkest and lightest it can ever look
+export function overBackdrop(glass: Rgba, backdrop: 0 | 255): Rgba {
+  const mix = (channel: number) => channel * glass.a + backdrop * (1 - glass.a);
+  return { r: mix(glass.r), g: mix(glass.g), b: mix(glass.b), a: 1 };
+}
+
+// both ends reach the ratio on the same side of the text, so nothing in between can come close to it
+export function readableOverAnything(text: Rgba, glass: Rgba) {
+  const ends = [overBackdrop(glass, 0), overBackdrop(glass, 255)];
+  const sides = new Set(ends.map((end) => Math.sign(luminance(end) - luminance(text))));
+  return ends.every((end) => contrast(text, end) >= TEXT_RATIO) && sides.size === 1;
+}
+
+// a step of 1% at a time from the palette's opacity; fully opaque is the solid colour, which the safety net checked
+function glassOf(theme: Palette, solid: Token, onIt: Token[], opacity: number) {
+  const colour = parseColour(theme[solid])!;
+  const texts = onIt.map((text) => parseColour(theme[text])!);
+  let a = opacity;
+  while (a < 1 && !texts.every((text) => readableOverAnything(text, { ...colour, a }))) a = Math.min(1, (Math.round(a * 100) + 1) / 100);
+  return formatColour({ ...colour, a });
+}
 
 // The safety net: each rule keeps a text colour readable on the colours it sits on.
 // text: the text colour moves towards black or white, then the backgrounds if that isn't enough
@@ -174,7 +202,7 @@ export function buildTheme(settings: ThemeSettings): Palette {
   const theme: Palette = {};
   for (const [token, value] of Object.entries(base) as [Token, string][]) theme[token] = unchanged ? value : adjustColour(value, settings);
   READABILITY_RULES.forEach((rule) => applyRule(theme, rule));
-  for (const [glass, solid] of GLASS) theme[glass] = formatColour({ ...parseColour(theme[solid])!, a: parseColour(base[glass])!.a });
+  for (const [glass, solid, texts] of GLASS) theme[glass] = glassOf(theme, solid, texts, parseColour(base[glass])!.a);
   return theme;
 }
 
