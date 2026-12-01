@@ -96,6 +96,32 @@ describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => 
     expect(dimmed['--sm-on-exec']).toBe('#ffffff');
   });
 
+  it('keeps the header links readable on the see-through header over the canvas at the slider limits', () => {
+    // Arrange: the glass on top of the canvas, the colour the header really shows
+    const header = (theme: Record<string, string>) => {
+      const glass = parseColour(theme['--sm-glass-canvas'])!;
+      const canvas = parseColour(theme['--sm-canvas'])!;
+      const mix = (channel: 'r' | 'g' | 'b') => glass[channel] * glass.a + canvas[channel] * (1 - glass.a);
+      return `rgb(${mix('r')}, ${mix('g')}, ${mix('b')})`;
+    };
+    const failures: string[] = [];
+
+    // Act: Manu's case (Light, lightness 0.2) is one of these
+    for (const mode of ['light', 'dark'] as const)
+      for (const hue of [HUE_RANGE.min, 0, HUE_RANGE.max])
+        for (const saturation of [SATURATION_RANGE.min, 1, SATURATION_RANGE.max])
+          for (const lightness of [LIGHTNESS_RANGE.min, 1, LIGHTNESS_RANGE.max]) {
+            const theme = buildTheme({ hue, saturation, lightness, mode });
+            for (const text of ['--sm-text', '--sm-text-2'] as const) {
+              const ratio = worstContrast(parseColour(theme[text])!, [header(theme)]);
+              if (ratio < TEXT_RATIO) failures.push(`${mode} ${hue} ${saturation} ${lightness}: ${text} ${ratio.toFixed(2)}`);
+            }
+          }
+
+    // Assert
+    expect(failures).toEqual([]);
+  });
+
   it('leaves white, black and pure greys alone at any slider position', () => {
     // Arrange: the far end of every slider
     const extremes = { hue: HUE_RANGE.max, saturation: SATURATION_RANGE.max, lightness: LIGHTNESS_RANGE.min, mode: 'light' as const };

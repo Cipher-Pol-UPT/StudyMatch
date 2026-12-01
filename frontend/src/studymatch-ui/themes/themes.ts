@@ -68,6 +68,10 @@ const MAIN_SURFACES: Token[] = ['--sm-canvas', '--sm-surface', '--sm-surface-2']
 // White and black stay white and black: the white button and the black toast keep their meaning
 const FIXED: Token[] = ['--sm-white', '--sm-black'];
 
+// The glass colours are the canvas or a surface you can see through (the sticky headers), so the safety net
+// can't check them on their own. After it, each takes back the colour it's made of, with its own transparency
+export const GLASS: [Token, Token][] = [['--sm-glass-canvas', '--sm-canvas'], ['--sm-glass', '--sm-surface'], ['--sm-glass-strong', '--sm-surface']];
+
 // The safety net: each rule keeps a text colour readable on the colours it sits on.
 // text: the text colour moves towards black or white, then the backgrounds if that isn't enough
 // flip: the text colour switches between light and dark, then the backgrounds move away from it
@@ -169,6 +173,7 @@ export function buildTheme(settings: ThemeSettings): Palette {
   const theme: Palette = {};
   for (const [token, value] of Object.entries(base) as [Token, string][]) theme[token] = unchanged ? value : adjustColour(value, settings);
   READABILITY_RULES.forEach((rule) => applyRule(theme, rule));
+  for (const [glass, solid] of GLASS) theme[glass] = formatColour({ ...parseColour(theme[solid])!, a: parseColour(base[glass])!.a });
   return theme;
 }
 
