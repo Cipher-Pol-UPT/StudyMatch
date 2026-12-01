@@ -73,10 +73,20 @@ describe('export certificate', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Export certificate' }));
     const dialog = exportDialog();
 
-    fireEvent.click(within(dialog).getByRole('radio', { name: 'Portuguese' }));
+    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Language of the PDF' }), { target: { value: 'pt' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Download PDF' }));
 
     await waitFor(() => expect(exportCertificate).toHaveBeenCalledWith({ achievements: ['FIRST_STUDYROOM', 'MENTOR'], language: 'pt' }));
+  });
+
+  it('lets the student export a certificate in German', async () => {
+    vi.mocked(exportCertificate).mockResolvedValue(new Blob(['%PDF-']));
+    renderAchievements();
+    const dialog = await exportFrom(/Mentor/);
+    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Language of the PDF' }), { target: { value: 'de' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Download PDF' }));
+
+    await waitFor(() => expect(exportCertificate).toHaveBeenCalledWith({ achievements: ['MENTOR'], language: 'de' }));
   });
 
   it("can't download with no achievement chosen", async () => {

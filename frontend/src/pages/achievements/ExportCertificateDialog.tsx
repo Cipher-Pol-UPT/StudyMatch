@@ -2,7 +2,8 @@ import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { exportCertificate } from '../../api/certificates';
-import { Banner, Button, Checkbox, Dialog, Segmented, useFormFeedback, useToast, type AchievementId, type AchievementState } from '../../studymatch-ui';
+import { appLanguage, LANGUAGES } from '../../i18n/language';
+import { Banner, Button, Checkbox, Dialog, Select, useFormFeedback, useToast, type AchievementId, type AchievementState } from '../../studymatch-ui';
 import type { ExportCertificateRequest } from '../../types/certificates';
 
 type Language = ExportCertificateRequest['language'];
@@ -30,7 +31,7 @@ function ExportCertificateForm({ earned, chosen, onClose }: Omit<ExportCertifica
   const toast = useToast();
   const feedback = useFormFeedback();
   const [selected, setSelected] = useState<AchievementId[]>(chosen);
-  const [language, setLanguage] = useState<Language>(i18n.language.startsWith('pt') ? 'pt' : 'en');
+  const [language, setLanguage] = useState<Language>(appLanguage(i18n.language)?.value ?? 'en');
 
   const toggle = (id: AchievementId, checked: boolean) =>
     setSelected(current => checked ? [...current, id] : current.filter(other => other !== id));
@@ -61,9 +62,12 @@ function ExportCertificateForm({ earned, chosen, onClose }: Omit<ExportCertifica
       </fieldset>
       {selected.length === 0 && <p className="export-certificate__hint">{t('achievements.chooseOne')}</p>}
       <fieldset className="export-certificate__options" disabled={feedback.busy}>
-        <legend>{t('achievements.pdfLanguage')}</legend>
-        <Segmented<Language> label={t('achievements.pdfLanguage')} value={language} onValueChange={setLanguage}
-          options={[{ value: 'en', label: t('achievements.english') }, { value: 'pt', label: t('achievements.portuguese') }]} />
+        <Select label={t('achievements.pdfLanguage')} value={language}
+          onChange={event => {
+            const selectedLanguage = appLanguage(event.target.value);
+            if (selectedLanguage) setLanguage(selectedLanguage.value);
+          }}
+          options={LANGUAGES.map(({ value, label }) => ({ value, label }))} />
       </fieldset>
       <div className="export-certificate__actions">
         <Button variant="secondary" onClick={onClose}>{t('ui.close')}</Button>

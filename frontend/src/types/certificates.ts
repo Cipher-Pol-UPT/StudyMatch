@@ -1,6 +1,7 @@
+import type { AppLanguage } from '../i18n/language';
 import type { Achievement } from './enums';
 
-export interface ExportCertificateRequest { achievements: Achievement[]; language: 'en' | 'pt' }
+export interface ExportCertificateRequest { achievements: Achievement[]; language: AppLanguage }
 // the figures saved the first time the achievement went on a certificate
 export interface CertificateEvidenceData {
   roomsHeld: number; studentsTutored: number; averageRating: number | null; subject: string | null; recordedAt: string;

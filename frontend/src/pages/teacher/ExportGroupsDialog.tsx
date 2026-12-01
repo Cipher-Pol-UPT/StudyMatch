@@ -2,6 +2,7 @@ import { FileSpreadsheet, FileText } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { exportGroups } from '../../api/groups';
+import { appLanguage } from '../../i18n/language';
 import { Banner, Button, Dialog, useFormFeedback } from '../../studymatch-ui';
 import type { ExportFormat } from '../../types/enums';
 
@@ -17,7 +18,7 @@ export function ExportGroupsDialog({ open, editionId, assignmentId, name, onClos
   const save = (chosen: ExportFormat) => {
     setFormat(chosen);
     void feedback.submit(async () => {
-      const file = await exportGroups(editionId, assignmentId, chosen, i18n.language.startsWith('pt') ? 'pt' : 'en');
+      const file = await exportGroups(editionId, assignmentId, chosen, appLanguage(i18n.language)?.value ?? 'en');
       const link = document.createElement('a');
       link.href = URL.createObjectURL(file);
       link.download = chosen === 'CSV' ? 'groups.csv' : 'groups.pdf';
