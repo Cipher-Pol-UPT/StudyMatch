@@ -1,6 +1,7 @@
 import { Route } from 'react-router-dom';
 import { RoleLayout } from '../../components/layout/RoleLayout';
 import type { CurrentUser } from '../../types/currentUser';
+import { detailPaths } from '../../workspacePaths';
 import { AccountsPage } from '../accounts/AccountsPage';
 import { CreateAccountPage } from '../accounts/CreateAccountPage';
 import { HelpdeskPage } from '../help/HelpdeskPage';
@@ -19,7 +20,7 @@ export function AdminArea({ currentUser, onLoggedOut }: AdminAreaProps) {
       <Route path="/accounts/new" element={<CreateAccountPage domain={domain} />} />
       <Route path="/accounts" element={<AccountsPage />} />
       <Route path="/helpdesk" element={<HelpdeskPage role="ADMIN" />} />
-      <Route path="/helpdesk/:ticketId" element={<HelpdeskTicketPage me={currentUser.number} myName={currentUser.name} />} />
+      <Route path={detailPaths.helpdeskTicket} element={<HelpdeskTicketPage me={currentUser.number} myName={currentUser.name} />} />
     </RoleLayout>
   );
 }

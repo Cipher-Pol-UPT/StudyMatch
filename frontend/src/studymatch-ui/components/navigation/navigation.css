@@ -89,13 +89,14 @@
 .sm-shell__foot { margin-top: auto; padding-top: 12px; }
 .sm-shell__main { min-width: 0; display: flex; flex-direction: column; }
 .sm-shell__top {
+  --sm-shell-top-height: 68px;
   position: sticky;
   top: 0;
   z-index: var(--sm-z-sticky);
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 68px;
+  height: var(--sm-shell-top-height);
   padding: 0 28px;
   border-bottom: 1px solid var(--sm-hairline);
   background: var(--sm-glass-canvas);

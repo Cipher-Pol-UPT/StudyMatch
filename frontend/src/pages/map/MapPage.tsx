@@ -50,15 +50,17 @@ export function MapPage({ nextClass = false }: { nextClass?: boolean }) {
 
   const all = rooms.data ?? [];
   const active = all.filter(room => room.active);
+  const spaceName = (item: Space) => t(`campusMap.spaceNames.p${item.floor}.${item.id}`);
   const term = normal(query);
   const space = floor ? SPACES.find(item => item.floor === floor && item.id === selected) : undefined;
+  const selectedName = space && spaceName(space);
   const room = selected.startsWith(ROOM) ? all.find(item => `${ROOM}${item.id}` === selected) : space && roomOfSpace(space, all);
   // the rooms that aren't on the model: on a floor that floor's, on the campus the ones on floors the model doesn't have
   const roomsHere = active.filter(item => (floor ? item.floor === floor : item.floor < 1 || item.floor > 6) && !spaceOfRoom(item)).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
   // the floor's spaces that are rooms, for their colour and code on the model
   const onFloor = floor ? SPACES.filter(item => item.floor === floor && item.placed !== false)
     .flatMap(item => { const match = roomOfSpace(item, active) ?? (nextPin?.floor === floor && nextPin.id === item.id ? roomOfSpace(item, all) : undefined); return match ? [{ id: item.id, code: match.code, type: match.type }] : []; }) : [];
-  const found = term ? SPACES.filter(item => normal([item.name, t(`campusMap.notes.${item.note}`), roomOfSpace(item, active)?.code ?? ''].join(' ')).includes(term)) : [];
+  const found = term ? SPACES.filter(item => normal([spaceName(item), t(`campusMap.notes.${item.note}`), roomOfSpace(item, active)?.code ?? ''].join(' ')).includes(term)) : [];
 
   const goTo = (level: number) => {
     setFloor(level);
@@ -123,8 +125,8 @@ export function MapPage({ nextClass = false }: { nextClass?: boolean }) {
   }
 
   const isNext = !!space && nextPin?.floor === space.floor && nextPin.id === space.id;
-  const pin = isNext ? nextPin.label : space?.name ?? '';
-  const caption = space ? t(space.placed === false ? 'campusMap.captionUnplaced' : 'campusMap.captionSelected', { name: space.name }) : t('campusMap.caption');
+  const pin = isNext ? nextPin.label : selectedName ?? '';
+  const caption = space ? t(space.placed === false ? 'campusMap.captionUnplaced' : 'campusMap.captionSelected', { name: selectedName }) : t('campusMap.caption');
   const listed: (Space | typeof BUILDINGS[number])[] = term ? found : floor ? SPACES.filter(item => item.floor === floor) : BUILDINGS.filter(key => surroundings || key === 'main');
 
   return (
@@ -188,7 +190,7 @@ export function MapPage({ nextClass = false }: { nextClass?: boolean }) {
             <Card className="campus-map__card" aria-labelledby="campus-map-picked">
               <div className="campus-map__card-head">
                 <h2 id="campus-map-picked" className="sm-h3">
-                  {space?.name ?? (room ? room.code : t(`campusMap.buildings.${selected}`))}
+                  {selectedName ?? (room ? room.code : t(`campusMap.buildings.${selected}`))}
                 </h2>
                 <IconButton size="sm" variant="ghost" icon={X} label={t('campusMap.close')} onClick={() => setSelected('')} />
               </div>
@@ -235,7 +237,7 @@ export function MapPage({ nextClass = false }: { nextClass?: boolean }) {
                 ) : (
                   <li key={`${item.floor}/${item.id}`}>
                     <button type="button" aria-pressed={floor === item.floor && selected === item.id} onClick={() => choose(item, true)}>
-                      <strong>{item.name}</strong>
+                      <strong>{spaceName(item)}</strong>
                       <span>
                         {term && `${t('campusMap.floorN', { floor: item.floor })} · `}
                         {t(item.placed === false ? 'campusMap.unplaced' : 'campusMap.estimated')}

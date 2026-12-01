@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getCalendar } from '../src/api/calendar';
 import { getRooms } from '../src/api/rooms';
 import { getRoomTimetable } from '../src/api/timetables';
 import i18n from '../src/i18n';
+import { SPACES } from '../src/pages/map/atlas/spaces';
 import type { CampusSceneProps } from '../src/pages/map/CampusScene';
 import { MapPage } from '../src/pages/map/MapPage';
 import { StudyMatchProvider } from '../src/studymatch-ui';
@@ -64,14 +65,43 @@ describe('campus map', () => {
     // its rooms are coloured by type with their code over them, the legend says which colour is which
     expect(scene().dataset.rooms).toBe('s401:401:CLASSROOM');
     expect(within(screen.getByRole('list', { name: 'Room types' })).getByText('Lab')).toBeTruthy();
-    expect(within(list()).getByRole('button', { name: /Sala 401.*· 401/ })).toBeTruthy();
-    expect(within(list()).getByRole('button', { name: /Retiro dos professores/ })).toBeTruthy();
-    expect(within(list()).getByRole('button', { name: /Laboratório de Informática.*Position to be confirmed/ })).toBeTruthy();
+    expect(within(list()).getByRole('button', { name: /Room 401.*· 401/ })).toBeTruthy();
+    expect(within(list()).getByRole('button', { name: /Teachers’ lounge/ })).toBeTruthy();
+    expect(within(list()).getByRole('button', { name: /Computer Lab.*Position to be confirmed/ })).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText('Search spaces'), { target: { value: 'biblioteca' } });
+    fireEvent.change(screen.getByLabelText('Search spaces'), { target: { value: 'library' } });
 
-    expect(within(list()).getByRole('button', { name: /Biblioteca · entrada este.*Floor 1/ })).toBeTruthy();
-    expect(within(list()).getByRole('button', { name: /Biblioteca · galeria superior.*Floor 2/ })).toBeTruthy();
+    expect(within(list()).getByRole('button', { name: /Library · east entrance.*Floor 1/ })).toBeTruthy();
+    expect(within(list()).getByRole('button', { name: /Library · upper gallery.*Floor 2/ })).toBeTruthy();
+  });
+
+  it('updates the search, selected space, caption and pin when the language changes', async () => {
+    renderPage();
+    const search = await screen.findByRole('searchbox', { name: 'Search spaces' });
+    fireEvent.change(search, { target: { value: 'auditorium a' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Auditorium A/ }));
+
+    expect(screen.getByRole('heading', { name: 'Auditorium A' })).toBeTruthy();
+    expect(screen.getByText('Auditorium A · Selected')).toBeTruthy();
+    await waitFor(() => expect(scene().dataset.pin).toBe('Auditorium A'));
+
+    await act(() => i18n.changeLanguage('pt'));
+
+    expect(screen.getByRole('heading', { name: 'Auditório A' })).toBeTruthy();
+    expect(screen.getByText('Auditório A · Selecionado')).toBeTruthy();
+    expect(scene().dataset.pin).toBe('Auditório A');
+    expect(scene().dataset.selected).toBe('s101');
+    expect(screen.queryByRole('button', { name: /^Auditório A/ })).toBeNull();
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Pesquisar espaços' }), { target: { value: 'auditorio a' } });
+    expect(screen.getByRole('button', { name: /^Auditório A/, pressed: true })).toBeTruthy();
+  });
+
+  it.each(['en', 'pt'])('has a name for every atlas space in %s without using fallback translations', language => {
+    for (const { id, floor } of SPACES) {
+      const key = `campusMap.spaceNames.p${floor}.${id}`;
+      expect(i18n.getResource(language, 'translation', key), key).toMatch(/\S/);
+    }
   });
 
   it("a space that is a room shows its card with what's on now and next, and the camera goes to it", async () => {
@@ -82,9 +112,9 @@ describe('campus map', () => {
     renderPage();
     fireEvent.click(await screen.findByRole('radio', { name: 'F4' }));
 
-    fireEvent.click(within(list()).getByRole('button', { name: /Sala 401/ }));
+    fireEvent.click(within(list()).getByRole('button', { name: /Room 401/ }));
 
-    const card = screen.getByRole('heading', { name: 'Sala 401', level: 2 }).closest('.campus-map__card') as HTMLElement;
+    const card = screen.getByRole('heading', { name: 'Room 401', level: 2 }).closest('.campus-map__card') as HTMLElement;
     expect(within(card).getByText('Classroom')).toBeTruthy();
     expect(within(card).getByText('30 seats')).toBeTruthy();
     expect(await within(card).findByText(/^BD · Databases \(T1\), until/)).toBeTruthy();
@@ -100,9 +130,9 @@ describe('campus map', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'pick s421 on the model' }));
 
-    const card = screen.getByRole('heading', { name: 'Sala 421', level: 2 }).closest('.campus-map__card') as HTMLElement;
+    const card = screen.getByRole('heading', { name: 'Room 421', level: 2 }).closest('.campus-map__card') as HTMLElement;
     expect(within(card).getByText(/Computer room in the former shared space/)).toBeTruthy();
-    expect(screen.getByText('Sala 421 · Selected')).toBeTruthy();
+    expect(screen.getByText('Room 421 · Selected')).toBeTruthy();
     fireEvent.click(within(card).getByRole('button', { name: 'Close' }));
     expect(scene().dataset.selected).toBe('');
   });
@@ -145,10 +175,10 @@ describe('campus map', () => {
 
     // only the active rooms get a colour and their code in the list
     expect(scene().dataset.rooms).toBe('s401:401:CLASSROOM');
-    expect(within(list()).queryByRole('button', { name: /Sala 421.*· 421/ })).toBeNull();
+    expect(within(list()).queryByRole('button', { name: /Room 421.*· 421/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'pick s421 on the model' }));
 
-    const card = screen.getByRole('heading', { name: 'Sala 421', level: 2 }).closest('.campus-map__card') as HTMLElement;
+    const card = screen.getByRole('heading', { name: 'Room 421', level: 2 }).closest('.campus-map__card') as HTMLElement;
     expect(within(card).getByText('24 seats')).toBeTruthy();
     expect(within(card).getByText(i18n.t('campusMap.unavailable'))).toBeTruthy();
     await waitFor(() => expect(getRoomTimetable).toHaveBeenCalledWith(3, '2026-11-25'));

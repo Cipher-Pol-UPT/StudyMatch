@@ -1,4 +1,176 @@
 {
+  "landing": {
+    "navigation": "Explorar o StudyMatch",
+    "nav": {
+      "groups": "Grupos",
+      "study-rooms": "StudyRooms",
+      "for-schools": "Para escolas",
+      "updates": "Novidades"
+    },
+    "login": "Iniciar sessão",
+    "start": "Começar",
+    "hero": {
+      "title": "Trabalhos de grupo com um bom começo",
+      "body": "Crie grupos de projeto equilibrados com base na personalidade, nas notas e na assiduidade, e dê aos estudantes um espaço para estudar com um tutor.",
+      "groups": "Ver como se formam os grupos"
+    },
+    "groups": {
+      "title": "Uma ferramenta que organiza os grupos por si",
+      "body": "Os docentes podem preparar equipas em minutos. Os estudantes sabem com quem vão trabalhar e os serviços académicos gerem os registos dos cursos."
+    },
+    "highlights": {
+      "balanced": {
+        "title": "Grupos equilibrados",
+        "body": "O StudyMatch considera a personalidade, as notas e a assiduidade em conjunto ao formar as equipas."
+      },
+      "roles": {
+        "title": "Um espaço para cada função",
+        "body": "Estudantes, tutores, docentes e serviços académicos trabalham com os mesmos registos do curso."
+      },
+      "fast": {
+        "title": "Menos trabalho manual",
+        "body": "Encontre um estudante, registe presenças a partir do horário ou faça uma inscrição no mesmo espaço."
+      }
+    },
+    "features": {
+      "matching": {
+        "title": "Grupos que pode rever antes de publicar",
+        "body": "Defina o tamanho dos grupos, escolha os critérios e gere um rascunho. Reveja os grupos ou mova os membros antes de publicar. Os estudantes recebem uma notificação e um chat de grupo após a publicação.",
+        "link": "Ver os critérios dos grupos"
+      },
+      "study-rooms": {
+        "title": "StudyRooms com um tutor",
+        "body": "Os tutores organizam sessões online para as suas unidades curriculares. Os estudantes podem consultar as sessões, reservar um lugar e abrir a ligação da reunião após aderirem.",
+        "link": "Aceder às StudyRooms"
+      },
+      "grades": {
+        "title": "Notas e ponderações no mesmo local",
+        "body": "Os estudantes podem consultar as suas notas e a ponderação de cada trabalho. A página da unidade curricular indica quando ainda não é possível calcular a nota final.",
+        "link": "Ver o que os estudantes podem fazer"
+      },
+      "staff-tools": {
+        "title": "Ferramentas para os serviços académicos",
+        "body": "Abra uma aula no horário e registe a assiduidade. Registos, inscrições, horários e estatutos especiais estão disponíveis no espaço dos serviços académicos.",
+        "link": "Explorar as funções dos serviços académicos"
+      }
+    },
+    "schools": {
+      "title": "Para todos os que fazem parte do curso",
+      "body": "Estudantes, tutores, docentes e serviços académicos têm os seus próprios recursos, com os mesmos registos do curso."
+    },
+    "roles": {
+      "students": {
+        "title": "Estudantes",
+        "item1": "Completar o perfil de personalidade",
+        "item2": "Encontrar e aderir a StudyRooms",
+        "item3": "Consultar notas e grupos"
+      },
+      "tutors": {
+        "title": "Tutores",
+        "item1": "Candidatar-se a tutor de uma unidade curricular",
+        "item2": "Organizar StudyRooms",
+        "item3": "Confirmar presenças"
+      },
+      "teachers": {
+        "title": "Docentes",
+        "item1": "Criar trabalhos e definir ponderações",
+        "item2": "Gerar e publicar grupos",
+        "item3": "Analisar candidaturas a tutor"
+      },
+      "staff": {
+        "title": "Serviços académicos",
+        "item1": "Registar e inscrever estudantes",
+        "item2": "Registar a assiduidade",
+        "item3": "Criar e publicar horários"
+      }
+    },
+    "updates": {
+      "483": {
+        "title": "Salas alinhadas com o campus",
+        "body": "As salas estão organizadas por edifício e piso."
+      },
+      "496": {
+        "title": "A semana na página inicial",
+        "body": "Os próximos eventos aparecem na página inicial."
+      },
+      "499": {
+        "title": "Docentes por turma",
+        "body": "Cada turma mostra quem a leciona."
+      },
+      "title": "Novidades recentes"
+    },
+    "closing": "Tudo pronto para o próximo trabalho de grupo?",
+    "credit": "Um projeto de estudantes da Cipher Pol na UPT.",
+    "product": "Produto",
+    "people": "Funções",
+    "grades": "Notas",
+    "help": "Ajuda",
+    "onboard": {
+      "back": "← Voltar ao StudyMatch",
+      "title": "Começar a usar o StudyMatch",
+      "body": "A sua escola fornece a sua conta StudyMatch. Quando receber as credenciais, inicie sessão com o seu email institucional.",
+      "account": {
+        "title": "Pedir acesso",
+        "body": "Peça acesso aos serviços académicos. Podem fornecer o email institucional e uma palavra-passe temporária."
+      },
+      "login": {
+        "title": "Iniciar sessão",
+        "body": "Use o email institucional e a palavra-passe temporária. O StudyMatch pede-lhe para escolher uma nova palavra-passe."
+      },
+      "workspace": {
+        "title": "Abrir o seu espaço",
+        "body": "Os estudantes podem completar o perfil de personalidade e ver as unidades curriculares. Os docentes e os serviços académicos acedem ao seu espaço após a configuração."
+      }
+    },
+    "preview": {
+      "workspace": "Exemplo de espaço de trabalho · Programação I",
+      "sidebar": {
+        "home": "Início",
+        "students": "Estudantes",
+        "subjects": "As minhas UC",
+        "availability": "Disponibilidade",
+        "chats": "Conversas"
+      },
+      "project": "As minhas UC › Programação I › Projeto de grupo",
+      "teamProject": "Projeto de grupo",
+      "draft": "Rascunho",
+      "classSize": "6 grupos · 24 estudantes",
+      "groupCount": "6 grupos",
+      "group": "Grupo {{number}}",
+      "groups": {
+        "1": "Um organizador e notas variadas",
+        "2": "Elementos experientes com um colega novo",
+        "3": "Um elemento com assiduidade baixa"
+      },
+      "member": {
+        "organiser": "Organizador",
+        "ideas": "Ideias",
+        "team": "Equipa"
+      },
+      "ready": "Pronto",
+      "review": "Rever",
+      "upcoming": "Próximas · as suas UC",
+      "rooms": {
+        "1": "Programação I · ciclos",
+        "2": "Bases de dados · formas normais",
+        "3": "Cálculo · limites",
+        "4": "Estatística · preparação para o exame"
+      },
+      "programming": "Programação I",
+      "available": "Com vagas",
+      "full": "Cheia",
+      "inProgress": "Em curso",
+      "grades": {
+        "1": "Mini-teste",
+        "2": "Projeto de grupo",
+        "3": "Exame"
+      },
+      "exampleGrade": "15,5",
+      "attendance": "Assiduidade",
+      "present": "Presente",
+      "absent": "Ausente"
+    }
+  },
   "workspace": {
     "welcome": "Escolha uma área para começar.",
     "open": "Abrir",
@@ -15,17 +187,13 @@
       "students": "Estudantes",
       "registerStudent": "Registar estudante",
       "enrolments": "Inscrições",
-      "studentClasses": "Turmas dos estudantes",
-      "statutes": "Estatutos especiais",
       "attendance": "Assiduidade",
       "subjects": "Unidades curriculares",
       "degrees": "Cursos",
       "categories": "Categorias",
       "academicYear": "Ano letivo",
       "analytics": "Análise de dados",
-      "mySubjects": "As minhas unidades curriculares",
       "assignments": "Avaliações",
-      "groups": "Grupos de trabalho",
       "grades": "Classificações",
       "chats": "Conversas",
       "tutorApplications": "Candidaturas a tutor",
@@ -44,17 +212,13 @@
       "students": "Pesquisar estudantes e consultar os seus perfis, inscrições e registos académicos.",
       "registerStudent": "Registar estudantes individualmente ou importar um ficheiro CSV.",
       "enrolments": "Inscrever estudantes numa edição de uma unidade curricular.",
-      "studentClasses": "Mudar estudantes de turma numa edição de uma unidade curricular.",
-      "statutes": "Adicionar, substituir ou remover estatutos especiais de estudantes.",
       "attendance": "Registar a assiduidade e as faltas justificadas.",
       "subjects": "Registar e atualizar unidades curriculares e as suas edições.",
       "degrees": "Registar cursos e alterar os seus nomes.",
       "categories": "Registar categorias de unidades curriculares e alterar os seus nomes.",
       "academicYear": "Iniciar o próximo ano letivo.",
       "analytics": "Explorar indicadores de estudantes e grupos.",
-      "mySubjects": "Abrir as edições das unidades curriculares que leciona.",
       "assignments": "Criar e gerir avaliações das unidades curriculares.",
-      "groups": "Consultar, gerar, editar, importar e exportar grupos de trabalho.",
       "grades": "Registar classificações nas suas unidades curriculares.",
       "chats": "Envie mensagens aos seus estudantes e colegas.",
       "tutorApplications": "Consultar e decidir candidaturas a tutor nas suas unidades curriculares.",
@@ -784,7 +948,6 @@
       "chats": "Envie mensagens aos seus colegas e professores.",
       "subjects": "Explore as suas unidades curriculares e aprofunde cada uma.",
       "groups": "Consulte os seus grupos e conheça a sua equipa.",
-      "assignments": "Veja o que está para entregar e acompanhe as suas entregas.",
       "grades": "Todas as suas notas, por unidade curricular.",
       "help": "Fale com o apoio e acompanhe as respostas.",
       "calendar": "As suas aulas, prazos e StudyRooms por mês, semana ou dia.",
@@ -830,6 +993,11 @@
   "profile": {
     "saved": "Perfil atualizado.",
     "tryAgain": "Tentar novamente"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "Esta página pode ter mudado de lugar ou o endereço pode estar incorreto.",
+    "home": "Voltar ao início"
   },
   "placeholder": {
     "comingSoon": "Esta página ainda não está disponível."
@@ -1220,7 +1388,6 @@
     "chats": "Conversas",
     "subjects": "Unidades curriculares",
     "groups": "Grupos de estudo",
-    "assignments": "Trabalhos",
     "profile": "O meu perfil",
     "studentInformation": "Informação do estudante",
     "notifications": "Notificações",
@@ -2333,6 +2500,164 @@
     "roomOf": "Sala {{room}}"
   },
   "campusMap": {
+    "spaceNames": {
+      "p1": {
+        "s101": "Auditório A",
+        "s102": "Auditório B",
+        "s103": "Auditório C",
+        "s104": "Auditório D",
+        "s105": "Auditório 105 · Sala 105",
+        "s106": "Auditório F",
+        "s107": "Auditório G",
+        "s108": "Auditório H",
+        "s109": "Auditório I",
+        "s110": "Auditório J",
+        "s111": "Auditório K",
+        "s112": "Auditório L",
+        "s113": "Auditório M",
+        "s114": "Auditório N",
+        "park1": "Parque coberto",
+        "upt1": "Átrio do Infante",
+        "upt4": "Passos Perdidos",
+        "upt5": "Gabinetes de Docentes e Investigação",
+        "upt6": "Aula Magna",
+        "bib": "Biblioteca · entrada este",
+        "sec": "Secretaria Académica",
+        "wcO": "WC · entrada da biblioteca"
+      },
+      "p2": {
+        "s201": "Auditório 201",
+        "s202": "Compartimento B",
+        "s205": "Compartimento E",
+        "s207": "Sala 207",
+        "s210": "Sala 210",
+        "s211": "Compartimento K",
+        "s212": "Compartimento L",
+        "s213": "Compartimento M",
+        "s214": "Compartimento N",
+        "s215": "Compartimento O",
+        "com0": "Espaço coletivo",
+        "com1": "Zona de estudo",
+        "com2": "Espaço de apoio",
+        "park1": "Parque descoberto",
+        "park2": "Parque de dois níveis",
+        "upt4": "Gabinete de Ingresso",
+        "s203v0": "Sala de aula · C",
+        "s204v0": "Sala de aula · D",
+        "s208v0": "Sala de aula · H",
+        "s209v0": "Sala de aula · I",
+        "wcestem": "WC Masculino · este",
+        "wcestef": "WC Feminino · este",
+        "wccentralm": "WC Masculino · central",
+        "wccentralf": "WC Feminino · central",
+        "bib": "Biblioteca · galeria superior",
+        "bar": "Bar Bernardino de Almeida",
+        "terr": "Esplanada coberta do bar"
+      },
+      "p3": {
+        "s301": "Compartimento A",
+        "s302": "Compartimento B",
+        "s304": "Compartimento D",
+        "s305": "Compartimento E",
+        "s308": "Compartimento H",
+        "s309": "Compartimento I",
+        "s310": "Compartimento J",
+        "s311": "Compartimento K",
+        "s312": "Compartimento L",
+        "com0": "Espaço coletivo",
+        "com1": "Zona de estudo",
+        "com2": "Espaço de apoio",
+        "gar": "Garagem · piso 3",
+        "upt0": "Gabinete de Apoio ao Estudante",
+        "upt1": "Núcleo de Estudantes",
+        "s306v0": "Sala de aula · F",
+        "s307v0": "Sala de aula · G",
+        "wcestem": "WC Masculino · este",
+        "wcestef": "WC Feminino · este",
+        "wccentralm": "WC Masculino · central",
+        "wccentralf": "WC Feminino · central"
+      },
+      "p4": {
+        "s401": "Sala 401",
+        "s402": "Sala 402",
+        "s403": "Sala 403",
+        "s404": "Sala 404",
+        "s405": "Sala 405",
+        "s406": "Sala 406",
+        "s407": "Sala 407",
+        "s410": "Sala 410",
+        "s411": "Sala 411",
+        "s412": "Sala 412",
+        "s413": "Sala 413",
+        "s414": "Sala 414",
+        "s415": "Sala 415",
+        "s416": "Sala 416",
+        "s417": "Sala 417",
+        "s418": "Sala 418",
+        "s419": "Sala 419",
+        "s420": "Sala 420",
+        "upt0": "Laboratório de Informática",
+        "retiro": "Retiro dos professores",
+        "s408": "Sala 408 · Estudo",
+        "s409": "Sala 409 · Estudo",
+        "mesas": "Zona de mesas em espaço aberto",
+        "escada": "Escadas · lado oeste da zona de mesas",
+        "wccentralm": "WC Masculino · central",
+        "wccentralf": "WC Feminino · central",
+        "s421": "Sala 421",
+        "aulaO0": "Sala de aula · oeste 1",
+        "aulaO1": "Sala de aula · oeste 2",
+        "servicos": "Bloco de serviços · Segurança",
+        "ent": "Entrada este · piso 4"
+      },
+      "p5": {
+        "upt0": "Sala CEMPA",
+        "upt1": "Sala C&M | UPT Junior Consulting",
+        "s501v0": "Gabinete administrativo · A",
+        "s502v0": "Gabinete administrativo · B",
+        "s504v0": "Gabinete administrativo · D",
+        "s505v0": "Gabinete administrativo · E",
+        "s506v0": "Gabinete administrativo · F",
+        "s507v0": "Gabinete administrativo · G",
+        "s508v0": "Gabinete administrativo · H",
+        "s509v0": "Gabinete administrativo · I",
+        "s510v0": "Gabinete administrativo · J",
+        "s511v0": "Gabinete administrativo · K",
+        "s512v0": "Gabinete administrativo · L",
+        "s513v0": "Gabinete administrativo · M",
+        "wcestem": "WC Masculino · este",
+        "wcestef": "WC Feminino · este",
+        "wccentralm": "WC Masculino · central",
+        "wccentralf": "WC Feminino · central",
+        "ala0": "Gabinete administrativo · Ala oeste 1",
+        "ala1": "Gabinete administrativo · Ala oeste 2",
+        "ala2": "Gabinete administrativo · Ala oeste 3"
+      },
+      "p6": {
+        "upt0": "Gabinete de Qualidade de Avaliação",
+        "upt1": "Sala de Atos",
+        "upt2": "Sala do Conselho",
+        "upt3": "Sala de Reuniões",
+        "s601v0": "Laboratório de investigação · A",
+        "s602v0": "Laboratório de investigação · B",
+        "s603v0": "Laboratório de investigação · C",
+        "s604v0": "Laboratório de investigação · D",
+        "s605v0": "Laboratório de investigação · E",
+        "s606v0": "Laboratório de investigação · F",
+        "s607v0": "Laboratório de investigação · G",
+        "s608v0": "Laboratório de investigação · H",
+        "s609v0": "Laboratório de investigação · I",
+        "s610v0": "Laboratório de investigação · J",
+        "s611v0": "Laboratório de investigação · K",
+        "wcestem": "WC Masculino · este",
+        "wcestef": "WC Feminino · este",
+        "wccentralm": "WC Masculino · central",
+        "wccentralf": "WC Feminino · central",
+        "ala0": "Laboratório de investigação · Ala oeste 1",
+        "ala1": "Laboratório de investigação · Ala oeste 2",
+        "ala2": "Laboratório de investigação · Ala oeste 3"
+      }
+    },
     "title": "Mapa",
     "eyebrow": "Universidade Portucalense",
     "intro": "Escolha um piso ou pesquise um espaço da universidade.",

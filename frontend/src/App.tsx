@@ -1,10 +1,12 @@
 import { AnimatePresence } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { getCurrentUser } from './api/auth';
 import { connectChatSocket, disconnectChatSocket } from './api/chatSocket';
 import { forgetConversations } from './pages/chats/conversations';
 import { LoginPage } from './pages/login/LoginPage';
+import { GetStartedPage, LandingPage } from './pages/landing/LandingPage';
+import { NotFoundPage } from './pages/notFound/NotFoundPage';
 import { ChangePasswordPage } from './pages/password/ChangePasswordPage';
 import { HelpBeforeTest, HelpLink } from './pages/help/HelpBeforeTest';
 import { PersonalityTestPage } from './pages/personality/PersonalityTestPage';
@@ -16,6 +18,7 @@ import { GuestTicketPage } from './pages/support/GuestTicketPage';
 import { VerifyCertificatePage } from './pages/verify/VerifyCertificatePage';
 import { LoadingScreen } from './studymatch-ui';
 import type { CurrentUser } from './types/currentUser';
+import { isWorkspacePath } from './workspacePaths';
 
 export default function App() {
   // a certificate's QR code and the link a guest gets for their ticket work for anyone, so they're outside the session
@@ -69,13 +72,38 @@ interface SessionPageProps {
 }
 
 function SessionPage({ currentUser, setCurrentUser }: SessionPageProps) {
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const isPublicEntry = pathname === '/' || pathname === '/login' || pathname === '/get-started';
+
+  useEffect(() => {
+    if (isPublicEntry && !window.location.hash) {
+      document.documentElement.scrollTo?.({ top: 0, behavior: 'instant' });
+    }
+  }, [isPublicEntry, pathname]);
+
   if (currentUser === null) {
-    return <LoginPage onLoggedIn={setCurrentUser} />;
+    if (pathname === '/') {
+      return new URLSearchParams(search).has('contact')
+        ? <Navigate to={{ pathname: '/login', search }} replace />
+        : <LandingPage />;
+    }
+    if (pathname === '/get-started') return <GetStartedPage />;
+    // Explicit public routes go before this workspace deep-link check.
+    return pathname === '/login' || isWorkspacePath(pathname) ? <LoginPage onLoggedIn={setCurrentUser} /> : <NotFoundPage standalone />;
+  }
+
+  if (pathname === '/login' || pathname === '/get-started') return <Navigate to="/" replace />;
+
+  const needsPersonalityTest = currentUser.role === 'STUDENT' && currentUser.personalityTestRequired;
+  if ((currentUser.mustChangePassword || needsPersonalityTest) && !isWorkspacePath(pathname)) {
+    return <NotFoundPage standalone />;
   }
 
   const onLoggedOut = () => {
     forgetConversations();
     setCurrentUser(null);
+    navigate('/login', { replace: true });
   };
 
   if (currentUser.mustChangePassword) {
@@ -83,7 +111,7 @@ function SessionPage({ currentUser, setCurrentUser }: SessionPageProps) {
   }
 
   // Help works before the test too (#363)
-  if (currentUser.role === 'STUDENT' && currentUser.personalityTestRequired) {
+  if (needsPersonalityTest) {
     return (
       <Routes>
         <Route path="/help/*" element={<HelpBeforeTest me={currentUser.number} myName={currentUser.name} />} />

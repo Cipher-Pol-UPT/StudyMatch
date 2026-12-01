@@ -1,7 +1,7 @@
 import { House } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell, Logo, type NavItem, type NavSection } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
 import type { NavigationSection } from '../../types/navigation';
@@ -10,11 +10,13 @@ import { FeaturePlaceholder } from '../feedback/FeaturePlaceholder';
 import { AccountActions } from '../navigation/AccountActions';
 import { NotificationsPage } from '../../pages/notifications/NotificationsPage';
 import { NotificationsProvider } from '../../pages/notifications/NotificationsProvider';
+import { NotFoundPage } from '../../pages/notFound/NotFoundPage';
 import { RoleHomePage } from './RoleHomePage';
 import '../../styles/appShell.css';
 import '../../styles/roleLayout.css';
 import { HelpdeskOpenContext, useHelpdeskOpenCount } from '../../pages/help/helpdeskOpen';
 import { useUnreadChats } from '../../hooks/useUnreadChats';
+import { matchesNotFoundRoute } from '../../workspacePaths';
 
 interface RoleLayoutProps {
   currentUser: CurrentUser;
@@ -57,28 +59,31 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
     : pathname === '/change-password' ? t('auth.changePassword')
     : pathname === '/notifications' ? t('nav.notifications') : t('nav.home');
 
+  const routes = <>
+    <Route path="/" element={<RoleHomePage currentUser={currentUser} sections={sections} />} />
+    {children}
+    {sections.filter(section => !section.ready).map(section => (
+      <Route key={section.path} path={section.path} element={<FeaturePlaceholder section={section} />} />
+    ))}
+    <Route path="/change-password" element={<AccountPasswordPage />} />
+    <Route path="/notifications" element={<NotificationsPage />} />
+    <Route path="*" element={<NotFoundPage />} />
+  </>;
+  const notFound = matchesNotFoundRoute(routes, pathname);
+
   return (
     <NotificationsProvider role={currentUser.role}>
     <HelpdeskOpenContext.Provider value={open}>
     <AppShell
       brand={<Logo size={28} />}
       nav={nav}
-      title={title}
+      title={notFound ? t('notFound.title') : title}
       actions={<AccountActions user={currentUser} onLoggedOut={onLoggedOut} />}
       linkAs={Link}
       className="app-shell"
       routeKey={pathname}
     >
-      <Routes>
-        <Route path="/" element={<RoleHomePage currentUser={currentUser} sections={sections} />} />
-        {children}
-        {sections.filter(section => !section.ready).map(section => (
-          <Route key={section.path} path={section.path} element={<FeaturePlaceholder section={section} />} />
-        ))}
-        <Route path="/change-password" element={<AccountPasswordPage />} />
-        <Route path="/notifications" element={<NotificationsPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Routes>{routes}</Routes>
     </AppShell>
     </HelpdeskOpenContext.Provider>
     </NotificationsProvider>
