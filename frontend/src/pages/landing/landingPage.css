@@ -30,9 +30,8 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--sm-glass-canvas);
+  background: var(--sm-canvas);
   border-bottom: 1px solid var(--landing-line);
-  backdrop-filter: blur(14px);
 }
 .landing-header__inner { min-height: 64px; display: flex; align-items: center; gap: clamp(18px, 3vw, 36px); }
 .landing-brand, .landing-nav, .landing-header__actions { display: flex; align-items: center; }

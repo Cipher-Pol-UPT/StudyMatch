@@ -68,9 +68,10 @@ const MAIN_SURFACES: Token[] = ['--sm-canvas', '--sm-surface', '--sm-surface-2']
 // White and black stay white and black: the white button and the black toast keep their meaning
 const FIXED: Token[] = ['--sm-white', '--sm-black'];
 
-// The glass colours are the canvas or a surface you can see through (the sticky headers), so the safety net
-// can't check them on their own. After it, each takes back the colour it's made of, with its own transparency
-export const GLASS: [Token, Token][] = [['--sm-glass-canvas', '--sm-canvas'], ['--sm-glass', '--sm-surface'], ['--sm-glass-strong', '--sm-surface']];
+// The glass colours are a surface you can see through, so the safety net can't check them on their own.
+// After it, each takes back the colour it's made of, with its own transparency. The sticky headers have
+// whatever is scrolling under them, so they use the solid canvas instead
+export const GLASS: [Token, Token][] = [['--sm-glass', '--sm-surface'], ['--sm-glass-strong', '--sm-surface']];
 
 // The safety net: each rule keeps a text colour readable on the colours it sits on.
 // text: the text colour moves towards black or white, then the backgrounds if that isn't enough

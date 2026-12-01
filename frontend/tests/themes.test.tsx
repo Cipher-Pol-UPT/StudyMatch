@@ -1,4 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { DARK_PALETTE, LIGHT_PALETTE, StudyMatchProvider, ThemeEditor, ThemeSwitcher, THEME_STORAGE_KEY, buildTheme, readThemeSettings, type ThemeSettings } from '../src/studymatch-ui';
@@ -96,25 +98,31 @@ describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => 
     expect(dimmed['--sm-on-exec']).toBe('#ffffff');
   });
 
-  it('keeps the header links readable on the see-through header over the canvas at the slider limits', () => {
-    // Arrange: the glass on top of the canvas, the colour the header really shows
-    const header = (theme: Record<string, string>) => {
-      const glass = parseColour(theme['--sm-glass-canvas'])!;
-      const canvas = parseColour(theme['--sm-canvas'])!;
-      const mix = (channel: 'r' | 'g' | 'b') => glass[channel] * glass.a + canvas[channel] * (1 - glass.a);
-      return `rgb(${mix('r')}, ${mix('g')}, ${mix('b')})`;
+  it('keeps the links readable on both sticky headers whatever scrolls under them, at the slider limits', () => {
+    // Arrange: the colour each header is painted with, read from its CSS
+    const background = (file: string, selector: string) => {
+      const css = readFileSync(resolve(__dirname, file), 'utf8');
+      const rule = css.slice(css.indexOf(`${selector} {`));
+      return rule.slice(0, rule.indexOf('}')).match(/background: var\((--sm-[\w-]+)\)/)![1];
     };
+    const headers = [
+      background('../src/pages/landing/landingPage.css', '.landing-header'),
+      background('../src/studymatch-ui/components/navigation/navigation.css', '.sm-shell__top'),
+    ];
     const failures: string[] = [];
 
-    // Act: Manu's case (Light, lightness 0.2) is one of these
+    // Act: Manu's cases (Light at lightness 0.2, with hue 0 and saturation 1, and with hue 120 and saturation 2) are in here
     for (const mode of ['light', 'dark'] as const)
-      for (const hue of [HUE_RANGE.min, 0, HUE_RANGE.max])
+      for (const hue of [HUE_RANGE.min, 0, 120, HUE_RANGE.max])
         for (const saturation of [SATURATION_RANGE.min, 1, SATURATION_RANGE.max])
           for (const lightness of [LIGHTNESS_RANGE.min, 1, LIGHTNESS_RANGE.max]) {
             const theme = buildTheme({ hue, saturation, lightness, mode });
-            for (const text of ['--sm-text', '--sm-text-2'] as const) {
-              const ratio = worstContrast(parseColour(theme[text])!, [header(theme)]);
-              if (ratio < TEXT_RATIO) failures.push(`${mode} ${hue} ${saturation} ${lightness}: ${text} ${ratio.toFixed(2)}`);
+            for (const header of headers) {
+              if (parseColour(theme[header])!.a < 1) failures.push(`${mode} ${hue} ${saturation} ${lightness}: ${header} is see-through`);
+              for (const text of ['--sm-text', '--sm-text-2'] as const) {
+                const ratio = worstContrast(parseColour(theme[text])!, [theme[header]]);
+                if (ratio < TEXT_RATIO) failures.push(`${mode} ${hue} ${saturation} ${lightness}: ${text} on ${header} ${ratio.toFixed(2)}`);
+              }
             }
           }
 
