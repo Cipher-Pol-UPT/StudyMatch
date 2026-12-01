@@ -74,6 +74,8 @@ public class GroupService {
   // a student nothing is known about yet: no grades and no attendance
   private static final EnrolmentService.GroupingEvidence NO_EVIDENCE = new EnrolmentService.GroupingEvidence(null,
       null);
+  // a group summary only shows a number at least this many members have, so it's never one student's
+  private static final int FEWEST_SHOWN = 2;
 
   private final GroupRepository groupRepository;
   private final AssignmentService assignmentService;
@@ -544,7 +546,7 @@ public class GroupService {
   }
 
   // what a group's summary is made of, for one student: level, attendance and flags as generate saw them
-  private record Evidence(Double level, Double attendance, int flags) {
+  private record Evidence(Double level, Double attendance, boolean tested, int flags) {
   }
 
   // every student generate would group, ranked against each other like generate does, by student number
@@ -559,7 +561,7 @@ public class GroupService {
     for (int i = 0; i < groupable.size(); i++) {
       Candidate candidate = candidates.get(i);
       evidence.put(groupable.get(i).getStudent().getNumber(),
-          new Evidence(candidate.level(), candidate.attendance(), ranked.get(i).flags()));
+          new Evidence(candidate.level(), candidate.attendance(), candidate.hasTest(), ranked.get(i).flags()));
     }
     return evidence;
   }
@@ -583,16 +585,22 @@ public class GroupService {
     List<Evidence> members = group.getMembers().stream().map(student -> evidence.get(student.getNumber()))
         .filter(Objects::nonNull).toList();
     return new GroupDTO.Summary(range(members, Evidence::level), range(members, Evidence::attendance),
-        count(members, MatchingProblem.LOW_AGREEABLENESS), count(members, MatchingProblem.LOW_EMOTIONAL_STABILITY),
-        count(members, MatchingProblem.LOW_CONSCIENTIOUSNESS), count(members, MatchingProblem.HIGH_CONSCIENTIOUSNESS),
-        count(members, MatchingProblem.HIGH_EXTRAVERSION));
+        personality(members.stream().filter(Evidence::tested).toList()));
   }
 
-  // null when nobody in the group has the number
+  private static GroupDTO.Personality personality(List<Evidence> tested) {
+    if (tested.size() < FEWEST_SHOWN) {
+      return null;
+    }
+    return new GroupDTO.Personality(count(tested, MatchingProblem.LOW_AGREEABLENESS),
+        count(tested, MatchingProblem.LOW_EMOTIONAL_STABILITY), count(tested, MatchingProblem.LOW_CONSCIENTIOUSNESS),
+        count(tested, MatchingProblem.HIGH_CONSCIENTIOUSNESS), count(tested, MatchingProblem.HIGH_EXTRAVERSION));
+  }
+
   private static GroupDTO.Range range(List<Evidence> members, Function<Evidence, Double> value) {
     DoubleSummaryStatistics numbers = members.stream().map(value).filter(Objects::nonNull)
         .mapToDouble(Double::doubleValue).summaryStatistics();
-    return numbers.getCount() == 0 ? null : new GroupDTO.Range(numbers.getMin(), numbers.getMax());
+    return numbers.getCount() < FEWEST_SHOWN ? null : new GroupDTO.Range(numbers.getMin(), numbers.getMax());
   }
 
   private static int count(List<Evidence> members, int flag) {

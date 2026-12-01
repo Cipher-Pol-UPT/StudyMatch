@@ -262,31 +262,31 @@ class ViewGroupsIntegrationTest {
         .andExpect(jsonPath("$.published[0].summary.level.highest").value(16.0))
         .andExpect(jsonPath("$.published[0].summary.attendance.lowest").value(0.0))
         .andExpect(jsonPath("$.published[0].summary.attendance.highest").value(100.0))
-        .andExpect(jsonPath("$.published[0].summary.lowAgreeableness").value(1))
-        .andExpect(jsonPath("$.published[0].summary.lowEmotionalStability").value(0))
-        .andExpect(jsonPath("$.published[0].summary.lowConscientiousness").value(1))
-        .andExpect(jsonPath("$.published[0].summary.highConscientiousness").value(1))
-        .andExpect(jsonPath("$.published[0].summary.extraverts").value(1))
-        // Duarte has no grades and Carla no attendance, each range is the one member who has it
-        .andExpect(jsonPath("$.draft[0].summary.level.lowest").value(11.0))
-        .andExpect(jsonPath("$.draft[0].summary.level.highest").value(11.0))
-        .andExpect(jsonPath("$.draft[0].summary.attendance.lowest").value(100.0))
-        .andExpect(jsonPath("$.draft[0].summary.attendance.highest").value(100.0))
-        .andExpect(jsonPath("$.draft[0].summary.lowEmotionalStability").value(1))
-        .andExpect(jsonPath("$.draft[0].summary.lowAgreeableness").value(0))
-        .andExpect(jsonPath("$.draft[0].summary.extraverts").value(0))
+        .andExpect(jsonPath("$.published[0].summary.personality.lowAgreeableness").value(1))
+        .andExpect(jsonPath("$.published[0].summary.personality.lowEmotionalStability").value(0))
+        .andExpect(jsonPath("$.published[0].summary.personality.lowConscientiousness").value(1))
+        .andExpect(jsonPath("$.published[0].summary.personality.highConscientiousness").value(1))
+        .andExpect(jsonPath("$.published[0].summary.personality.extraverts").value(1))
+        // only Carla has grades and only Duarte attendance, so a range would be that one student's number
+        .andExpect(jsonPath("$.draft[0].summary.level").isEmpty())
+        .andExpect(jsonPath("$.draft[0].summary.attendance").isEmpty())
+        // both took the test, so the flags still show
+        .andExpect(jsonPath("$.draft[0].summary.personality.lowEmotionalStability").value(1))
+        .andExpect(jsonPath("$.draft[0].summary.personality.lowAgreeableness").value(0))
+        .andExpect(jsonPath("$.draft[0].summary.personality.extraverts").value(0))
         // never one student's numbers
         .andExpect(jsonPath("$.published[0].members[0].level").doesNotExist())
         .andExpect(jsonPath("$.published[0].members[0].attendance").doesNotExist());
   }
 
   @Test
-  @DisplayName("Nobody with grades or the test leaves the level empty and no flags; a statute leaves attendance out")
-  void emptySummary() throws Exception {
-    // Arrange - a lesson both attended, but Ana has a statute (GR7)
+  @DisplayName("A number only one member has stays out of the summary, so it's never one student's (boundary, two show)")
+  void summaryNeverShowsOneStudent() throws Exception {
+    // Arrange - a lesson both attended, but Ana has a statute (GR7), and only Ana took the test
     lessonMissedBy();
     ana.assignStatute(StatuteType.WORKING_STUDENT, LocalDate.now().plusYears(1));
     studentRepository.save(ana);
+    tested(ana, 0.9, 0.9, 0.8, 0.2);
     Assignment assignment = project();
     group(assignment, 1, true, ana, bruno);
     group(assignment, 2, true, carla);
@@ -294,15 +294,14 @@ class ViewGroupsIntegrationTest {
     // Act + Assert
     viewGroups(assignment)
         .andExpect(status().isOk())
-        // Ana's statute leaves only Bruno's attendance
+        // nobody has grades, Ana's statute leaves only Bruno's attendance and only Ana has flags
         .andExpect(jsonPath("$.published[0].summary.level").isEmpty())
-        .andExpect(jsonPath("$.published[0].summary.attendance.lowest").value(100.0))
-        .andExpect(jsonPath("$.published[0].summary.attendance.highest").value(100.0))
-        .andExpect(jsonPath("$.published[0].summary.lowAgreeableness").value(0))
-        .andExpect(jsonPath("$.published[0].summary.extraverts").value(0))
-        // Carla's T2 has had no lessons, so that range has nobody in it either
+        .andExpect(jsonPath("$.published[0].summary.attendance").isEmpty())
+        .andExpect(jsonPath("$.published[0].summary.personality").isEmpty())
+        // Carla on her own, whose T2 has had no lessons
+        .andExpect(jsonPath("$.published[1].summary.level").isEmpty())
         .andExpect(jsonPath("$.published[1].summary.attendance").isEmpty())
-        .andExpect(jsonPath("$.published[1].summary.level").isEmpty());
+        .andExpect(jsonPath("$.published[1].summary.personality").isEmpty());
   }
 
   @Test
