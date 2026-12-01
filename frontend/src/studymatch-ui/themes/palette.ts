@@ -108,6 +108,7 @@ export const LIGHT_PALETTE: Palette = {
   '--sm-creative': '#eb6834',
   '--sm-exec': '#1baf7a',
   '--sm-neuro': '#6b7a99',
+  '--sm-on-exec': '#06291c', // what sits on --sm-exec, white only gets 2.8:1 there
 
   // Achievement rarity
   '--sm-rarity-common': '#8f8fa3',

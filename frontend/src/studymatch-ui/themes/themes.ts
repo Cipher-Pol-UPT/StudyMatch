@@ -91,6 +91,7 @@ export const READABILITY_RULES: Rule[] = [
   { text: '--sm-inverse-text', on: ['--sm-inverse', '--sm-inverse-hover'], adjust: 'flip' },
   { text: '--sm-white', on: ['--sm-ink'], adjust: 'background' },
   { text: '--sm-on-live', on: ['--sm-grad-live'], adjust: 'flip' },
+  { text: '--sm-on-exec', on: ['--sm-exec'], adjust: 'flip' },
   { text: '--sm-gold-ink', on: ['--sm-gold'], adjust: 'text' },
   { text: '--sm-black', on: ['--sm-paper'], adjust: 'background' },
   ...[1, 2, 3, 4, 5, 6, 7].map((n): Rule => ({ text: `--sm-on-avatar-${n}`, on: [`--sm-avatar-${n}`], adjust: 'flip' })),

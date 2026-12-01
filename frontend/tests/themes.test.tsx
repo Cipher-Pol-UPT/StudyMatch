@@ -82,6 +82,20 @@ describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => 
     expect(worstContrast(parseColour('#000000')!, [theme['--sm-violet'], theme['--sm-violet-press']])).toBeGreaterThanOrEqual(TEXT_RATIO);
   });
 
+  it('keeps the check on a done step readable on its green, and turns it light when the green gets dark', () => {
+    // Act
+    const light = buildTheme(DEFAULT_THEME);
+    const dark = buildTheme({ ...DEFAULT_THEME, mode: 'dark' });
+    const dimmed = buildTheme({ ...DEFAULT_THEME, lightness: 0.4 });
+
+    // Assert
+    for (const theme of [light, dark, dimmed]) {
+      expect(worstContrast(parseColour(theme['--sm-on-exec'])!, [theme['--sm-exec']])).toBeGreaterThanOrEqual(TEXT_RATIO);
+    }
+    expect(light['--sm-on-exec']).toBe(LIGHT_PALETTE['--sm-on-exec']);
+    expect(dimmed['--sm-on-exec']).toBe('#ffffff');
+  });
+
   it('leaves white, black and pure greys alone at any slider position', () => {
     // Arrange: the far end of every slider
     const extremes = { hue: HUE_RANGE.max, saturation: SATURATION_RANGE.max, lightness: LIGHTNESS_RANGE.min, mode: 'light' as const };
