@@ -53,7 +53,9 @@ beforeEach(async () => {
 });
 
 describe('export certificate', () => {
-  it('exports the achievement it was opened from, in the current language', async () => {
+  it.each(['en', 'it-IT'])('exports the selected achievement in English when the app language is %s', async language => {
+    // i18next normalizes unsupported tags before the dialog can see them.
+    i18n.language = language;
     vi.mocked(exportCertificate).mockResolvedValue(new Blob(['%PDF-']));
     renderAchievements();
     const dialog = await exportFrom(/Mentor/);

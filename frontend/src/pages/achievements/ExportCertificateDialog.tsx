@@ -63,10 +63,7 @@ function ExportCertificateForm({ earned, chosen, onClose }: Omit<ExportCertifica
       {selected.length === 0 && <p className="export-certificate__hint">{t('achievements.chooseOne')}</p>}
       <fieldset className="export-certificate__options" disabled={feedback.busy}>
         <Select label={t('achievements.pdfLanguage')} value={language}
-          onChange={event => {
-            const selectedLanguage = appLanguage(event.target.value);
-            if (selectedLanguage) setLanguage(selectedLanguage.value);
-          }}
+          onChange={event => setLanguage(event.target.value as Language)}
           options={LANGUAGES.map(({ value, label }) => ({ value, label }))} />
       </fieldset>
       <div className="export-certificate__actions">
