@@ -1,5 +1,6 @@
 import { useEffect,type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { appLanguage, LANGUAGES } from '../i18n/language';
 import { ToastProvider } from './components/overlay/Toast';
 import { ThemeProvider } from './themes/ThemeProvider';
 import type { ThemeSettings } from './themes/themes';
@@ -14,7 +15,7 @@ export interface StudyMatchProviderProps {
 export function StudyMatchProvider({ children, applyBodyClass = true, maxToasts = 3, defaultTheme }: StudyMatchProviderProps) {
   const { i18n } = useTranslation();
   useEffect(() => {
-    document.documentElement.lang = i18n.language === 'pt' ? 'pt-PT' : 'en-GB';
+    document.documentElement.lang = (appLanguage(i18n.language) ?? LANGUAGES[0]).locale;
   }, [i18n.language]);
   useEffect(() => {
     if (!applyBodyClass) return;

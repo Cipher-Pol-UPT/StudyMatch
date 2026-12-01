@@ -1,8 +1,10 @@
-import { House, LogOut } from 'lucide-react';
+import { House, LogOut, Settings } from 'lucide-react';
+import { useState } from 'react';
 import { MapPage } from '../map/MapPage';
 import { useTranslation } from 'react-i18next';
 import { Link, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSignOut } from '../../components/navigation/useSignOut';
+import { SettingsDialog } from '../../components/navigation/SettingsDialog';
 import { AppShell, Avatar, EmptyState, Logo, Menu, ThemeSwitcher, type MenuEntry, type NavItem, type NavSection } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
 import { AchievementsPage } from '../achievements/AchievementsPage';
@@ -127,23 +129,28 @@ function ProfileMenu({ user, avatarUrl, onLoggedOut }: ProfileMenuProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { signOut, busy } = useSignOut(onLoggedOut);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const items: MenuEntry[] = [
     { type: 'label', label: user.name },
+    { label: t('nav.settings'), icon: Settings, onSelect: () => setSettingsOpen(true) },
     ...ACCOUNT.map((a): MenuEntry => ({ label: t(`nav.${a.key}`), icon: a.icon, onSelect: () => navigate(a.path) })),
     { type: 'separator' },
     { label: t('nav.logout'), icon: LogOut, danger: true, disabled: busy, onSelect: () => { void signOut(); } },
   ];
 
   return (
-    <Menu
-      label={t('nav.accountMenu')}
-      items={items}
-      trigger={
-        <button type="button" className="profile-menu__trigger" aria-label={t('nav.accountMenu')}>
-          <Avatar name={user.name} src={avatarUrl} size={36} />
-        </button>
-      }
-    />
+    <>
+      <Menu
+        label={t('nav.accountMenu')}
+        items={items}
+        trigger={
+          <button type="button" className="profile-menu__trigger" aria-label={t('nav.accountMenu')}>
+            <Avatar name={user.name} src={avatarUrl} size={36} />
+          </button>
+        }
+      />
+      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+    </>
   );
 }
