@@ -9,7 +9,6 @@ export const LANGUAGES = [
 ] as const;
 
 export type AppLanguage = (typeof LANGUAGES)[number]['value'];
-
 export function appLanguage(tag: string | null | undefined) {
   const code = tag?.split('-')[0].toLowerCase();
   return LANGUAGES.find(language => language.value === code);
