@@ -78,6 +78,8 @@ public class AssignmentService {
 
   @Transactional
   public void deleteAssignment(Long subjectEditionId, Long assignmentId) {
+    // the edition first, like grading, so a grade being saved can't slip in after the check
+    subjectEditionService.getLockedEdition(subjectEditionId);
     assignmentRepository.delete(getUnusedAssignment(subjectEditionId, assignmentId));
   }
 

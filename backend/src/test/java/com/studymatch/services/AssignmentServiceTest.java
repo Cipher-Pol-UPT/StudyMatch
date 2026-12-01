@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.studymatch.dtos.AssignmentResponseDTO;
@@ -322,6 +324,23 @@ class AssignmentServiceTest {
 
     // Act + Assert
     assertEquals(full, assignmentService.hasFullWeight(edition));
+  }
+
+  @Test
+  @DisplayName("Deleting locks the edition before the assignment, like grading, so a grade being saved can't slip in")
+  void deleteLocksTheEditionFirst() {
+    // Arrange
+    Assignment exam = saved("Exam", DATE);
+    when(assignmentRepository.findLockedByIdAndSubjectEditionId(3L, EDITION_ID)).thenReturn(Optional.of(exam));
+
+    // Act
+    assignmentService.deleteAssignment(EDITION_ID, 3L);
+
+    // Assert
+    InOrder order = inOrder(subjectEditionService, assignmentRepository);
+    order.verify(subjectEditionService).getLockedEdition(EDITION_ID);
+    order.verify(assignmentRepository).findLockedByIdAndSubjectEditionId(3L, EDITION_ID);
+    order.verify(assignmentRepository).delete(exam);
   }
 
 }
