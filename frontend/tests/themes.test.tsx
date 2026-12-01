@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { DARK_PALETTE, LIGHT_PALETTE, StudyMatchProvider, ThemeEditor, ThemeSwitcher, THEME_STORAGE_KEY, buildTheme, readThemeSettings, type ThemeSettings } from '../src/studymatch-ui';
 import { contrast, parseColour, toHsl, type Rgba } from '../src/studymatch-ui/themes/colour';
-import { DEFAULT_THEME, GLASS, GLASS_TEXT, HUE_RANGE, LIGHTNESS_RANGE, READABILITY_RULES, SATURATION_RANGE, TEXT_RATIO, worstContrast } from '../src/studymatch-ui/themes/themes';
+import { DEFAULT_THEME, GLASS, HUE_RANGE, LIGHTNESS_RANGE, READABILITY_RULES, SATURATION_RANGE, TEXT_RATIO, worstContrast } from '../src/studymatch-ui/themes/themes';
 
 const root = document.documentElement;
 const token = (name: string) => root.style.getPropertyValue(name);
@@ -114,8 +114,8 @@ describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => 
         for (const saturation of [SATURATION_RANGE.min, 1, SATURATION_RANGE.max])
           for (const lightness of [LIGHTNESS_RANGE.min, 1, LIGHTNESS_RANGE.max]) {
             const theme = buildTheme({ hue, saturation, lightness, mode });
-            for (const [glassToken] of GLASS)
-              for (const textToken of GLASS_TEXT) {
+            for (const [glassToken, , texts] of GLASS)
+              for (const textToken of texts) {
                 const glass = parseColour(theme[glassToken])!;
                 const text = parseColour(theme[textToken])!;
                 const backdrops = [solid(0, 0, 0), solid(255, 255, 255), solid(128, 128, 128), solid(255, 0, 0), solid(0, 255, 0), solid(0, 0, 255), text];

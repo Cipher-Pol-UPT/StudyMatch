@@ -71,13 +71,13 @@ const FIXED: Token[] = ['--sm-white', '--sm-black'];
 // The glass colours are the canvas or a surface you can see through (sticky headers, sidebars, the tab bar), with
 // whatever is under them. After the safety net each takes back the colour it's made of, just opaque enough for the
 // text on it to keep 4.5:1 over anything, and never less than the palette's own (#570)
-export const GLASS: [Token, Token][] = [
-  ['--sm-glass-canvas', '--sm-canvas'],
-  ['--sm-glass', '--sm-surface'],
-  ['--sm-glass-strong', '--sm-surface'],
+// Each with the texts that sit on it over content. The muted text is on the sidebar, which on a desktop only has the
+// page behind it, but on a phone it slides over the page in the strong glass
+export const GLASS: [Token, Token, Token[]][] = [
+  ['--sm-glass-canvas', '--sm-canvas', ['--sm-text', '--sm-text-2']],
+  ['--sm-glass', '--sm-surface', ['--sm-text', '--sm-text-2']],
+  ['--sm-glass-strong', '--sm-surface', ['--sm-text', '--sm-text-2', '--sm-text-3']],
 ];
-// the text on the bars things scroll under; the muted text is only on the sidebar, which has just the page behind it
-export const GLASS_TEXT: Token[] = ['--sm-text', '--sm-text-2'];
 
 // the glass over a black (0) or white (255) backdrop: per channel, the darkest and lightest it can ever look
 export function overBackdrop(glass: Rgba, backdrop: 0 | 255): Rgba {
@@ -93,9 +93,9 @@ export function readableOverAnything(text: Rgba, glass: Rgba) {
 }
 
 // a step of 1% at a time from the palette's opacity; fully opaque is the solid colour, which the safety net checked
-function glassOf(theme: Palette, solid: Token, opacity: number) {
+function glassOf(theme: Palette, solid: Token, onIt: Token[], opacity: number) {
   const colour = parseColour(theme[solid])!;
-  const texts = GLASS_TEXT.map((text) => parseColour(theme[text])!);
+  const texts = onIt.map((text) => parseColour(theme[text])!);
   let a = opacity;
   while (a < 1 && !texts.every((text) => readableOverAnything(text, { ...colour, a }))) a = Math.min(1, (Math.round(a * 100) + 1) / 100);
   return formatColour({ ...colour, a });
@@ -202,7 +202,7 @@ export function buildTheme(settings: ThemeSettings): Palette {
   const theme: Palette = {};
   for (const [token, value] of Object.entries(base) as [Token, string][]) theme[token] = unchanged ? value : adjustColour(value, settings);
   READABILITY_RULES.forEach((rule) => applyRule(theme, rule));
-  for (const [glass, solid] of GLASS) theme[glass] = glassOf(theme, solid, parseColour(base[glass])!.a);
+  for (const [glass, solid, texts] of GLASS) theme[glass] = glassOf(theme, solid, texts, parseColour(base[glass])!.a);
   return theme;
 }
 
