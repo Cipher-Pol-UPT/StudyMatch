@@ -44,13 +44,15 @@ async function openForm() {
   await waitFor(() => expect((newButton as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(newButton);
   const dialog = within(await screen.findByRole('dialog'));
-  fireEvent.change(dialog.getByLabelText(i18n.t('assignments.name')), { target: { value: 'Final exam' } });
-  fireEvent.change(dialog.getByLabelText(i18n.t('assignments.date')), { target: { value: '2099-12-18' } });
+  fireEvent.change(assignmentName(dialog), { target: { value: 'Final exam' } });
+  fireEvent.change(assignmentDate(dialog), { target: { value: '2099-12-18' } });
   return dialog;
 }
 
 const create = (dialog: ReturnType<typeof within>) => fireEvent.click(dialog.getByRole('button', { name: i18n.t('assignments.create') }));
 const weight = (dialog: ReturnType<typeof within>) => dialog.getByRole('spinbutton', { name: i18n.t('assignments.weight') });
+const assignmentName = (dialog: ReturnType<typeof within>) => dialog.getByLabelText(`${i18n.t('assignments.name')} *`);
+const assignmentDate = (dialog: ReturnType<typeof within>) => dialog.getByLabelText(`${i18n.t('assignments.date')} *`);
 
 beforeEach(async () => { await i18n.changeLanguage('en'); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -89,8 +91,10 @@ describe('create an assignment (teacher)', () => {
   it('shows all invalid fields on Create even when the weight is too high', async () => {
     const created = backend([sheet([project])], () => reply({}, 201));
     const dialog = await openForm();
-    const name = dialog.getByLabelText(i18n.t('assignments.name'));
-    const date = dialog.getByLabelText(i18n.t('assignments.date'));
+    const name = assignmentName(dialog);
+    expect(name).toHaveProperty('required', true);
+    const date = assignmentDate(dialog);
+    expect(date).toHaveProperty('required', true);
     fireEvent.change(name, { target: { value: '   ' } });
     fireEvent.change(date, { target: { value: '2000-01-01' } });
     fireEvent.keyDown(weight(dialog), { key: 'End' });
