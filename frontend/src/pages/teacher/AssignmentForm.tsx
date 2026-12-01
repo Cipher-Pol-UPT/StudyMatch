@@ -99,7 +99,8 @@ export function AssignmentForm({ remaining, students, onSubmit, onCancel, today 
       <Segmented<AssignmentType> label={t('assignments.type')} value={type} block onValueChange={setType}
         options={AssignmentType.map(value => ({ value, label: t(`assignments.types.${value}`) }))} />
       <div className="assignment-form__row">
-        <TextField label={t('assignments.date')} type="date" value={date} min={minDate} disabled={feedback.busy}
+        <TextField label={<>{t('assignments.date')} <span aria-hidden="true">*</span></>} type="date" required
+          value={date} min={minDate} disabled={feedback.busy}
           error={errorFor('date', 'date')} onChange={event => setDate(event.target.value)} />
         <div className="assignment-form__box">
           <NumberStepper label={t('assignments.weight')} value={weight} min={1} max={100} onValueChange={setWeight} disabled={feedback.busy}

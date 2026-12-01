@@ -29,9 +29,13 @@ export function GroupCard<M extends GroupMemberData>({ number, members, status, 
         {warning && <Banner tone="warning">{warning}</Banner>}
         <ul className="group-card__members">
           {members.map(member => (
-            <li key={member.number}>
-              <Avatar name={member.name} size={28} />
-              <span className="group-card__name">{member.name} <span className="sm-caption">· {member.classSection}</span></span>
+            <li key={member.number} className="group-card__member">
+              <span className="group-card__identity">
+                <Avatar name={member.name} size={28} />
+                <span className="group-card__name" title={`${member.name} · ${member.classSection}`}>
+                  {member.name} <span className="sm-caption">· {member.classSection}</span>
+                </span>
+              </span>
               {memberAction?.(member)}
             </li>
           ))}

@@ -106,7 +106,7 @@ export function StudentPass({ name, number, year, group, traits, teammates = [],
               ))}
             </div>
           )}
-          <div style={{ fontFamily: 'var(--sm-mono)', fontSize: 11, opacity: 0.5 }}> {i18n.t('ui.tap_to_flip_back')} </div>
+          <div style={{ fontFamily: 'var(--sm-mono)', fontSize: 11, opacity: 0.5 }}>{i18n.t('ui.flip_back')}</div>
         </div>
       </motion.button>
     </div>

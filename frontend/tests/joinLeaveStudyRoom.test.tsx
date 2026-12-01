@@ -63,7 +63,7 @@ describe('join and leave a StudyRoom', () => {
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Join' }));
 
-    expect(await screen.findByText('You joined Test regression tests. Your inscriptions have been updated.')).toBeTruthy();
+    expect(await screen.findByText('You joined Test regression tests. It’s in Joined.')).toBeTruthy();
     expect(within(dialog).getByText('Joined')).toBeTruthy();
     expect(within(dialog).getByRole('button', { name: 'Leave' })).toBeTruthy();
     expect(within(dialog).getByText('4/8 · 4 left')).toBeTruthy();
@@ -93,7 +93,7 @@ describe('join and leave a StudyRoom', () => {
 
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Leave this StudyRoom?' })).getByRole('button', { name: 'Leave' }));
 
-    expect(await screen.findByText('You left Test regression tests. Your inscriptions have been updated.')).toBeTruthy();
+    expect(await screen.findByText('You left Test regression tests.')).toBeTruthy();
     expect(leaveStudyRoom).toHaveBeenCalledWith(1);
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Test regression tests' })).toBeNull());
   });
@@ -184,7 +184,7 @@ describe('join and leave a StudyRoom', () => {
     fireEvent.click(within(await screen.findByRole('article', { name: 'Test clashing room' })).getByRole('button', { name: 'Leave' }));
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Leave this StudyRoom?' })).getByRole('button', { name: 'Leave' }));
 
-    expect(await screen.findByText('You left Test clashing room. Your inscriptions have been updated.')).toBeTruthy();
+    expect(await screen.findByText('You left Test clashing room.')).toBeTruthy();
     expect(screen.queryByText(/This overlaps/)).toBeNull();
   });
 
