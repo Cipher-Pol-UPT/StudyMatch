@@ -1505,6 +1505,7 @@
     "new": "New assignment",
     "weightColumn": "Weight",
     "weightsTotal": "Weights total {{total}}%",
+    "weightFull": "New assignments can’t be added because the subject’s assignment weights have reached 100%.",
     "none": "No assignments yet",
     "noneBody": "Create the first one. The weights should add up to 100%.",
     "created": "{{name}} was created."

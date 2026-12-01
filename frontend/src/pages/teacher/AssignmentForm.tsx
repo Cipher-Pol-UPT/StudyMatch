@@ -45,13 +45,25 @@ export function AssignmentForm({ remaining, students, onSubmit, onCancel, today 
   const [separations, setSeparations] = useState<SeparationData[]>([]);
   const [pair, setPair] = useState<{ first: string; second: string } | null>(null);
   const [codeError, setCodeError] = useState<{ field: string; message: string } | null>(null);
+  const [submitted, setSubmitted] = useState(false);
   const grouped = type === 'PROJECT' && groupWork;
   const overWeight = weight > remaining;
+  const trimmedName = name.trim();
+  const minDate = dateInput(today);
+  const errors: Record<string, string | undefined> = {
+    name: !trimmedName ? t('validation.NOT_BLANK') : trimmedName.length > 100 ? t('validation.SIZE_MAX', { max: 100 }) : undefined,
+    date: !date ? t('validation.NOT_NULL') : date < minDate ? t('validation.FUTURE_OR_PRESENT') : undefined,
+    weight: overWeight ? t('assignments.weightOver', { remaining }) : undefined,
+    groups: grouped && (sizes.minSize > sizes.optimalSize || sizes.optimalSize > sizes.maxSize)
+      ? t('errors.INVALID_GROUP_SIZES') : undefined,
+    separations: grouped && separations.length > 50 ? t('validation.SIZE_MAX', { max: 50 }) : undefined,
+  };
   const nameOf = (number: number) => students.find(student => student.number === number)?.name ?? String(number);
 
-  const errorFor = (field: string, ...backendFields: string[]) => codeError?.field === field
-    ? codeError.message
-    : backendFields.map(feedback.fieldError).filter(Boolean).join(' ') || undefined;
+  const errorFor = (field: string, ...backendFields: string[]) =>
+    ((submitted || field === 'weight') ? errors[field] : undefined)
+    ?? (codeError?.field === field ? codeError.message
+      : backendFields.map(feedback.fieldError).filter(Boolean).join(' ') || undefined);
 
   function addPair() {
     if (!pair) return;
@@ -64,11 +76,12 @@ export function AssignmentForm({ remaining, students, onSubmit, onCancel, today 
   }
 
   async function save() {
+    setSubmitted(true);
     setCodeError(null);
-    if (overWeight) return;
+    if (Object.values(errors).some(Boolean)) return;
     try {
       await onSubmit({
-        name: name.trim(), type, date: date || null, weight,
+        name: trimmedName, type, date, weight,
         grouping: grouped ? { ...sizes, sameClass, separations } : null,
       });
     } catch (error) {
@@ -86,12 +99,12 @@ export function AssignmentForm({ remaining, students, onSubmit, onCancel, today 
       <Segmented<AssignmentType> label={t('assignments.type')} value={type} block onValueChange={setType}
         options={AssignmentType.map(value => ({ value, label: t(`assignments.types.${value}`) }))} />
       <div className="assignment-form__row">
-        <TextField label={t('assignments.date')} type="date" value={date} min={dateInput(today)} disabled={feedback.busy}
+        <TextField label={t('assignments.date')} type="date" value={date} min={minDate} disabled={feedback.busy}
           error={errorFor('date', 'date')} onChange={event => setDate(event.target.value)} />
         <div className="assignment-form__box">
           <NumberStepper label={t('assignments.weight')} value={weight} min={1} max={100} onValueChange={setWeight} disabled={feedback.busy}
             hint={t('assignments.weightLeft', { remaining })}
-            error={overWeight ? t('assignments.weightOver', { remaining }) : errorFor('weight', 'weight')} />
+            error={errorFor('weight', 'weight')} />
         </div>
       </div>
       <div>

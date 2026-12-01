@@ -34,8 +34,12 @@ function backend(sheets: GradeSheetData[], onCreate: () => Response) {
   return created;
 }
 
-async function openForm() {
+function openAssignments() {
   render(<StudyMatchProvider><MemoryRouter initialEntries={['/subject-editions/7/assignments']}><TeacherArea currentUser={{ number: 9, name: 'Teacher', institutionalEmail: 'teacher@school.pt', role: 'TEACHER', mustChangePassword: false, personalityTestRequired: false }} onLoggedOut={vi.fn()} /></MemoryRouter></StudyMatchProvider>);
+}
+
+async function openForm() {
+  openAssignments();
   const newButton = await screen.findByRole('button', { name: i18n.t('assignments.new') });
   await waitFor(() => expect((newButton as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(newButton);
@@ -67,6 +71,37 @@ describe('create an assignment (teacher)', () => {
     expect(created).toEqual([{ name: 'Final exam', type: 'EXAM', date: '2099-12-18', weight: 30, grouping: null }]);
     expect(await screen.findByRole('cell', { name: 'Final exam' })).toBeTruthy();
     expect(screen.getByText(i18n.t('assignments.weightsTotal', { total: 100 }))).toBeTruthy();
+    const newButton = screen.getByRole('button', { name: i18n.t('assignments.new'), description: i18n.t('assignments.weightFull') });
+    expect((newButton as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('explains why a subject already at 100% cannot open the form', async () => {
+    const created = backend([sheet([project, { ...project, id: 2, weight: 30 }])], () => reply({}, 201));
+    openAssignments();
+
+    const button = await screen.findByRole('button', { name: i18n.t('assignments.new'), description: i18n.t('assignments.weightFull') });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(button);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(created).toEqual([]);
+  });
+
+  it('shows all invalid fields on Create even when the weight is too high', async () => {
+    const created = backend([sheet([project])], () => reply({}, 201));
+    const dialog = await openForm();
+    const name = dialog.getByLabelText(i18n.t('assignments.name'));
+    const date = dialog.getByLabelText(i18n.t('assignments.date'));
+    fireEvent.change(name, { target: { value: '   ' } });
+    fireEvent.change(date, { target: { value: '2000-01-01' } });
+    fireEvent.keyDown(weight(dialog), { key: 'End' });
+    create(dialog);
+
+    expect(name.getAttribute('aria-invalid')).toBe('true');
+    expect(date.getAttribute('aria-invalid')).toBe('true');
+    expect(dialog.getByText(i18n.t('validation.NOT_BLANK'))).toBeTruthy();
+    expect(dialog.getByText(i18n.t('validation.FUTURE_OR_PRESENT'))).toBeTruthy();
+    expect(dialog.getByText(i18n.t('assignments.weightOver', { remaining: 30 }))).toBeTruthy();
+    expect(created).toEqual([]);
   });
 
   it('creates a group project with its sizes, same class and a pair kept apart', async () => {

@@ -1,5 +1,5 @@
 import { CalendarClock, ClipboardList, Plus, Users } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useOutletContext } from 'react-router-dom';
 import { createAssignment } from '../../api/assignments';
@@ -25,6 +25,8 @@ export function TeacherAssignmentsPage() {
   const loadStudents = useCallback(() => getEditionStudents(edition.id), [edition.id]);
   const students = useRemoteData(`edition:${edition.id}:pairs`, loadStudents);
   const total = sheet.data?.assignments.reduce((sum, assignment) => sum + assignment.weight, 0) ?? 0;
+  const weightFull = total >= 100;
+  const weightReasonId = useId();
 
   async function create(assignment: AssignmentRequest) {
     const created = await createAssignment(edition.id, assignment);
@@ -60,8 +62,10 @@ export function TeacherAssignmentsPage() {
         <div>
           <h2 className="sm-visually-hidden">{t('workspace.sections.assignments')}</h2>
           {sheet.data && <p className="sm-caption">{t('assignments.weightsTotal', { total })}</p>}
+          {weightFull && <p className="sm-caption" id={weightReasonId}>{t('assignments.weightFull')}</p>}
         </div>
-        <Button icon={Plus} disabled={!sheet.data} onClick={() => setCreating(true)}>{t('assignments.new')}</Button>
+        <Button icon={Plus} disabled={!sheet.data || weightFull} aria-describedby={weightFull ? weightReasonId : undefined}
+          onClick={() => setCreating(true)}>{t('assignments.new')}</Button>
       </div>
       {sheet.loading || sheet.error !== undefined ? (
         <DataLoadState error={sheet.error} retry={sheet.retry} />
