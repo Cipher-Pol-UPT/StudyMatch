@@ -39,7 +39,7 @@ export function CreateStudyRoomForm({ subjects, onSubmit, onCancel, now = new Da
   const [from, setFrom] = useState(room ? room.startsAt.slice(11, 16) : '18:00');
   const [to, setTo] = useState(room ? room.endsAt.slice(11, 16) : '19:00');
   const [capacity, setCapacity] = useState(room?.capacity ?? 8);
-  const [linkMode, setLinkMode] = useState<'auto' | 'own'>(room ? 'own' : 'auto');
+  const [linkMode, setLinkMode] = useState<'auto' | 'own'>('own');
   const [link, setLink] = useState(room?.link ?? '');
   const [description, setDescription] = useState(room?.description ?? '');
   const at = (time: string) => date && time ? `${date}T${time}` : null;

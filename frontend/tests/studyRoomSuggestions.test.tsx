@@ -98,7 +98,7 @@ describe('StudyRoom suggestions', () => {
 
     fireEvent.click(within(fits).getByRole('button', { name: 'Join' }));
 
-    expect(await screen.findByText('You joined Test regression tests. Your inscriptions have been updated.')).toBeTruthy();
+    expect(await screen.findByText('You joined Test regression tests. It’s in Joined.')).toBeTruthy();
     expect(joinStudyRoom).toHaveBeenCalledWith(1);
     expect(within(fits).getByText('Joined')).toBeTruthy();
     expect(within(fits).getByRole('button', { name: 'Leave' })).toBeTruthy();

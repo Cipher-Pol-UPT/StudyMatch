@@ -36,6 +36,7 @@ import com.studymatch.repositories.EarnedAchievementRepository;
 import com.studymatch.utils.CertificatePdfWriter;
 import com.studymatch.utils.CertificatePdfWriter.Entry;
 import com.studymatch.utils.CertificatePdfWriter.Holder;
+import com.studymatch.utils.ExportLocales;
 
 @Service
 public class EarnedAchievementService {
@@ -97,7 +98,7 @@ public class EarnedAchievementService {
 
     Holder holder = new Holder(student.getName(), student.getNumber(),
         student.getDegree() == null ? null : student.getDegree().getName());
-    Locale locale = Locale.forLanguageTag("pt".equals(request.language()) ? "pt-PT" : "en-GB");
+    Locale locale = ExportLocales.forLanguage(request.language());
     if (chosen.size() == 1) {
       EarnedAchievement only = chosen.get(0);
       // the first export's date, the one the verify page shows, so a later export prints the same paper

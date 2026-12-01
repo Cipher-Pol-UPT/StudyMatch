@@ -63,10 +63,24 @@ describe('join and leave a StudyRoom', () => {
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Join' }));
 
-    expect(await screen.findByText('You joined Test regression tests. Your inscriptions have been updated.')).toBeTruthy();
+    expect(await screen.findByText('You joined Test regression tests. It’s in Joined.')).toBeTruthy();
     expect(within(dialog).getByText('Joined')).toBeTruthy();
     expect(within(dialog).getByRole('button', { name: 'Leave' })).toBeTruthy();
     expect(within(dialog).getByText('4/8 · 4 left')).toBeTruthy();
+  });
+
+  it('names the Portuguese registrations tab in the join notice', async () => {
+    await i18n.changeLanguage('pt');
+    vi.mocked(joinStudyRoom).mockResolvedValue(open({ link: LINK }));
+    renderPage();
+    const topic = 'Test regression tests';
+    const roomButton = await screen.findByRole('button', { name: name => name.includes(topic) });
+    fireEvent.click(roomButton);
+    const dialog = within(await screen.findByRole('dialog', { name: i18n.t('studyRooms.selectedRoom') }));
+    fireEvent.click(dialog.getByRole('button', { name: i18n.t('rooms.join') }));
+
+    expect(await screen.findByText(`Inscreveu-se em ${topic}. A sessão está no separador «As minhas inscrições».`)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^As minhas inscrições/ })).toBeTruthy();
   });
 
   it('asks before leaving, and Stay keeps the place', async () => {
@@ -93,7 +107,7 @@ describe('join and leave a StudyRoom', () => {
 
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Leave this StudyRoom?' })).getByRole('button', { name: 'Leave' }));
 
-    expect(await screen.findByText('You left Test regression tests. Your inscriptions have been updated.')).toBeTruthy();
+    expect(await screen.findByText('You left Test regression tests.')).toBeTruthy();
     expect(leaveStudyRoom).toHaveBeenCalledWith(1);
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Test regression tests' })).toBeNull());
   });
@@ -184,7 +198,7 @@ describe('join and leave a StudyRoom', () => {
     fireEvent.click(within(await screen.findByRole('article', { name: 'Test clashing room' })).getByRole('button', { name: 'Leave' }));
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Leave this StudyRoom?' })).getByRole('button', { name: 'Leave' }));
 
-    expect(await screen.findByText('You left Test clashing room. Your inscriptions have been updated.')).toBeTruthy();
+    expect(await screen.findByText('You left Test clashing room.')).toBeTruthy();
     expect(screen.queryByText(/This overlaps/)).toBeNull();
   });
 

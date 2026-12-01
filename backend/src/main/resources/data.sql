@@ -1800,6 +1800,7 @@ FROM new_chat n JOIN cohort c ON c.code = n.code AND c.y = n.y;
 
 -- the messages, only in chats that don't have any yet. DMs alternate between the two, group chats go round the
 -- members. This semester's project groups talk in about two of three chats
+-- Insert each script in line order so message ids follow sent_at for chat history.
 INSERT INTO message (chat_id, author_number, text, sent_at, reply)
 SELECT d.id,
   CASE WHEN (l.line + pg_temp.pick(d.id || 'starts', 2)) % 2 = 1 THEN d.first_user_number ELSE d.second_user_number END,
@@ -1812,7 +1813,8 @@ JOIN chat c ON c.id = d.id
 JOIN users a ON a.number = d.first_user_number AND a.personal_email LIKE '%@example.com'
 JOIN users b ON b.number = d.second_user_number AND b.personal_email LIKE '%@example.com'
 JOIN gen_script l ON l.kind = 'dm' AND l.script = pg_temp.pick(d.id || 'script', 10) + 1
-WHERE NOT EXISTS (SELECT 1 FROM message m WHERE m.chat_id = d.id);
+WHERE NOT EXISTS (SELECT 1 FROM message m WHERE m.chat_id = d.id)
+ORDER BY d.id, l.line;
 
 INSERT INTO message (chat_id, author_number, text, sent_at, reply)
 SELECT gc.id, m.members_number, l.text,
@@ -1830,7 +1832,8 @@ CROSS JOIN LATERAL (
   OFFSET (l.line - 1) % (SELECT count(*) FROM student_group_members x WHERE x.group_id = g.id) LIMIT 1
 ) AS m
 WHERE pg_temp.pick(gc.id || 'talks', 3) > 0
-  AND NOT EXISTS (SELECT 1 FROM message x WHERE x.chat_id = gc.id);
+  AND NOT EXISTS (SELECT 1 FROM message x WHERE x.chat_id = gc.id)
+ORDER BY gc.id, l.line;
 
 INSERT INTO message (chat_id, author_number, text, sent_at, reply)
 SELECT cc.id, m.user_number, l.text,
@@ -1842,7 +1845,8 @@ JOIN users o ON o.number = cc.owner_number AND o.personal_email LIKE '%@example.
 JOIN gen_script l ON l.kind = 'cohort' AND l.script = pg_temp.pick(cc.id || 'script', 3) + 1
 JOIN custom_chat_member m ON m.chat_id = cc.id
   AND m.position = (l.line - 1) % least(6, (SELECT count(*) FROM custom_chat_member x WHERE x.chat_id = cc.id))
-WHERE NOT EXISTS (SELECT 1 FROM message x WHERE x.chat_id = cc.id);
+WHERE NOT EXISTS (SELECT 1 FROM message x WHERE x.chat_id = cc.id)
+ORDER BY cc.id, l.line;
 
 ANALYZE chat, direct_chat, group_chat, custom_chat_member, message;
 

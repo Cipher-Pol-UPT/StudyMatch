@@ -1,4 +1,5 @@
 import { useCallback,useEffect,useId,useRef,useState,type ElementType } from 'react';
+import i18n from '../../i18n';
 
 export type IconComponent = ElementType;
 export const EASE_OUT = [0.16, 1, 0.3, 1] as const;
@@ -46,5 +47,6 @@ export function nextIndex(key: string, index: number, count: number, vertical = 
 export function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  const amount = new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return `${amount.format(bytes / 1024 / 1024)} MB`;
 }
