@@ -52,7 +52,7 @@ public class EarnedAchievementController {
   @PostMapping(value = "certificate", produces = MediaType.APPLICATION_PDF_VALUE)
   @PreAuthorize("hasRole('STUDENT')")
   @Operation(summary = "Your certificate as a PDF: one achievement on its own page, several on one record. "
-      + "Each has a QR code to its public verify page")
+      + "Each has a QR code to its public verify page. Supported languages: en, pt, es, fr and de")
   @ErrorCodes(ErrorCode.ACHIEVEMENT_NOT_EARNED)
   public ResponseEntity<byte[]> exportCertificate(@Valid @RequestBody ExportCertificateRequestDTO request,
       Authentication authentication) {

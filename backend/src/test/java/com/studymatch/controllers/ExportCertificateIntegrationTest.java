@@ -22,6 +22,8 @@ import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -187,12 +189,42 @@ class ExportCertificateIntegrationTest {
   }
 
   @Test
-  @DisplayName("A language other than en or pt is refused")
+  @DisplayName("An unsupported language is refused")
   void unknownLanguage() throws Exception {
     // Act + Assert
-    export(session, "{\"achievements\":[\"MENTOR\"],\"language\":\"fr\"}")
+    export(session, "{\"achievements\":[\"MENTOR\"],\"language\":\"it\"}")
         .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.fieldErrors[0].field").value("language"));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+      "es, Certificado de logros, Registro de logros, 10 de enero de 2026",
+      "fr, Certificat de réussite, Relevé des réussites, 10 janvier 2026",
+      "de, Leistungszertifikat, Leistungsübersicht, 10. Januar 2026"
+  })
+  void localizesCertificatesAndRecords(String language, String certificateTitle, String recordTitle, String date)
+      throws Exception {
+    mentor.recordEvidence(new CertificateEvidence(3L, 15L, 4.5, "Test Subject", LocalDate.of(2026, 1, 10)));
+    earnedAchievementRepository.saveAndFlush(mentor);
+
+    byte[] certificate = export(session, "{\"achievements\":[\"MENTOR\"],\"language\":\"%s\"}".formatted(language))
+        .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+    try (PDDocument document = Loader.loadPDF(certificate)) {
+      String text = new PDFTextStripper().getText(document).replaceAll("\\s+", " ");
+      assertTrue(text.contains(certificateTitle), text);
+      assertTrue(text.contains(date), text);
+      assertTrue(text.contains("4,5"), text);
+    }
+
+    byte[] record = export(session,
+        "{\"achievements\":[\"MENTOR\",\"FIRST_STUDYROOM\"],\"language\":\"%s\"}".formatted(language))
+        .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+    try (PDDocument document = Loader.loadPDF(record)) {
+      String text = new PDFTextStripper().getText(document).replaceAll("\\s+", " ");
+      assertTrue(text.contains(recordTitle), text);
+    }
   }
 
   @Test
