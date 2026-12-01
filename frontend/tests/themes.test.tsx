@@ -71,7 +71,7 @@ describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => 
 
     // Assert
     expect(failures).toEqual([]);
-  });
+  }, 20_000); // 1458 themes, past the default 5 s on CI with coverage
 
   it('switches the text on the accent to dark when the accent gets too light for white', () => {
     // Act
