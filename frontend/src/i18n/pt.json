@@ -1494,6 +1494,7 @@
     "new": "Nova avaliação",
     "weightColumn": "Peso",
     "weightsTotal": "Os pesos somam {{total}}%",
+    "weightFull": "Não é possível adicionar avaliações porque os pesos das avaliações da unidade curricular atingiram 100%.",
     "none": "Ainda sem avaliações",
     "noneBody": "Crie a primeira. Os pesos devem somar 100%.",
     "created": "{{name}} foi criada."
