@@ -2,7 +2,7 @@ import { ArrowDown, ArrowRight, BookOpen, CalendarDays, GraduationCap, Layers3, 
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Logo } from '../../studymatch-ui';
+import { Logo, ThemeSwitcher } from '../../studymatch-ui';
 import { AttendancePreview, GradesPreview, GroupsPreview, RoomsPreview, WorkspacePreview } from './LandingPreviews';
 import './landingPage.css';
 
@@ -20,14 +20,15 @@ function LandingHeader({ home = false }: { home?: boolean }) {
   return (
     <header className="landing-header">
       <div className="landing-wrap landing-header__inner">
-        {home ? <a href="#top" className="landing-brand" aria-label="StudyMatch"><Logo size={28} inverted /></a>
-          : <Link to="/" className="landing-brand" aria-label="StudyMatch"><Logo size={28} inverted /></Link>}
+        {home ? <a href="#top" className="landing-brand" aria-label="StudyMatch"><Logo size={28} /></a>
+          : <Link to="/" className="landing-brand" aria-label="StudyMatch"><Logo size={28} /></Link>}
         {home && (
           <nav className="landing-nav" aria-label={t('landing.navigation')}>
             {sections.map(section => <a key={section} href={`#${section}`}>{t(`landing.nav.${section}`)}</a>)}
           </nav>
         )}
         <div className="landing-header__actions">
+          <ThemeSwitcher />
           <Link className="landing-button" to="/login">{t('landing.login')}</Link>
           {home && <Link className="landing-button landing-button--primary" to="/get-started">{t('landing.start')}</Link>}
         </div>
