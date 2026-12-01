@@ -59,6 +59,8 @@
 }
 .sm-auth__link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .sm-auth__link:focus-visible { outline: none; box-shadow: var(--sm-focus-ring); }
+/* its own line under Log in, with room to tap it without hitting the button (#560) */
+.sm-auth__forgot { display: block; min-height: 44px; margin-top: 12px; }
 .sm-auth__muted { font-size: 14px; color: var(--sm-text-2); line-height: 1.45; }
 .sm-auth__muted b { color: var(--sm-text); font-weight: 500; }
 .sm-auth__divider { display: flex; align-items: center; gap: 12px; font: 400 12px var(--sm-mono); text-transform: uppercase; color: var(--sm-text-3); }
