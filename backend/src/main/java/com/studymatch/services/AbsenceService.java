@@ -27,6 +27,16 @@ public class AbsenceService {
     return absenceRepository.findByEnrolmentInAndJustifiedFalse(enrolments);
   }
 
+  // grouping evidence: countUnjustifiedAbsences for many enrolments in one query, by enrolment id
+  public Map<Long, Long> countUnjustifiedAbsencesByEnrolment(Collection<Enrolment> enrolments) {
+    if (enrolments.isEmpty()) {
+      return Map.of();
+    }
+    return absenceRepository.countUnjustifiedByEnrolments(enrolments).stream()
+        .collect(Collectors.toMap(AbsenceRepository.EnrolmentCount::getEnrolmentId,
+            AbsenceRepository.EnrolmentCount::getAbsences));
+  }
+
   public long countUnjustifiedAbsences(Enrolment enrolment) {
     return absenceRepository.countByEnrolmentAndJustifiedFalseAndLesson_ClassSection(enrolment,
         enrolment.getClassSection());

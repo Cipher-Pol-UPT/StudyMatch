@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.function.ToLongFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -192,8 +193,28 @@ public class EnrolmentService {
   }
 
   // the category first, everything when the category has nothing yet (GR6); no attendance with a statute (GR7)
-  public GroupingEvidence getGroupingEvidence(Student student, Long categoryId) {
-    List<Enrolment> enrolments = enrolmentRepository.findByStudent(student);
+  // for many students in three selects, not a few per student, by student number
+  public Map<Long, GroupingEvidence> getGroupingEvidence(Collection<Student> students, Long categoryId) {
+    if (students.isEmpty()) {
+      return Map.of();
+    }
+    List<Enrolment> enrolments = enrolmentRepository.findWithSubjectByStudentIn(students);
+    Map<Long, Long> lessons = lessonService.countLessonsByClass(enrolments.stream()
+        .map(Enrolment::getClassSection).distinct().toList());
+    Map<Long, Long> absences = absenceService.countUnjustifiedAbsencesByEnrolment(enrolments);
+    Map<Long, List<Enrolment>> byStudent = enrolments.stream()
+        .collect(Collectors.groupingBy(enrolment -> enrolment.getStudent().getNumber()));
+    Map<Long, GroupingEvidence> evidence = new HashMap<>();
+    for (Student student : students) {
+      evidence.put(student.getNumber(), groupingEvidence(student, byStudent.getOrDefault(student.getNumber(),
+          List.of()), categoryId, enrolment -> lessons.getOrDefault(enrolment.getClassSection().getId(), 0L),
+          enrolment -> absences.getOrDefault(enrolment.getId(), 0L)));
+    }
+    return evidence;
+  }
+
+  private static GroupingEvidence groupingEvidence(Student student, List<Enrolment> enrolments, Long categoryId,
+      ToLongFunction<Enrolment> lessons, ToLongFunction<Enrolment> absences) {
     List<Enrolment> inCategory = enrolments.stream()
         .filter(enrolment -> categoryOf(enrolment).getId().equals(categoryId)).toList();
     OptionalDouble categoryLevel = inCategory.stream().filter(Enrolment::isFinished)
@@ -202,20 +223,26 @@ public class EnrolmentService {
         : weightedAverage(enrolments.stream().filter(Enrolment::isFinished).toList());
     Double attendance = null;
     if (!student.hasActiveStatute()) {
-      attendance = attendanceRate(inCategory);
-      attendance = attendance != null ? attendance : attendanceRate(enrolments);
+      attendance = attendanceRate(inCategory, lessons, absences);
+      attendance = attendance != null ? attendance : attendanceRate(enrolments, lessons, absences);
     }
     return new GroupingEvidence(level, attendance);
   }
 
   private Double attendanceRate(List<Enrolment> enrolments) {
-    long lessons = 0;
-    long absences = 0;
+    return attendanceRate(enrolments, enrolment -> lessonService.countLessons(enrolment.getClassSection()),
+        absenceService::countUnjustifiedAbsences);
+  }
+
+  private static Double attendanceRate(List<Enrolment> enrolments, ToLongFunction<Enrolment> lessons,
+      ToLongFunction<Enrolment> absences) {
+    long lessonCount = 0;
+    long absenceCount = 0;
     for (Enrolment enrolment : enrolments) {
-      lessons += lessonService.countLessons(enrolment.getClassSection());
-      absences += absenceService.countUnjustifiedAbsences(enrolment);
+      lessonCount += lessons.applyAsLong(enrolment);
+      absenceCount += absences.applyAsLong(enrolment);
     }
-    return attendanceRate(lessons, absences);
+    return attendanceRate(lessonCount, absenceCount);
   }
 
   // attendance in one subject only (what the teacher sees)

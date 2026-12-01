@@ -28,6 +28,17 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
 
   long countByClassSectionAndStartsAtLessThanEqual(ClassSection classSection, LocalDateTime now);
 
+  interface ClassCount {
+    Long getClassSectionId();
+
+    long getLessons();
+  }
+
+  // grouping evidence: the same count for many classes in the database; a class without lessons isn't there
+  @Query("select l.classSection.id as classSectionId, count(l) as lessons from Lesson l"
+      + " where l.classSection in :classSections and l.startsAt <= :now group by l.classSection.id")
+  List<ClassCount> countByClassSections(Collection<ClassSection> classSections, LocalDateTime now);
+
   List<Lesson> findByClassSectionInAndStartsAtLessThanEqual(Collection<ClassSection> classSections,
       LocalDateTime now);
 

@@ -41,6 +41,11 @@ public interface EnrolmentRepository extends JpaRepository<Enrolment, Long> {
   @EntityGraph(attributePaths = { "student", "subjectEdition", "subjectEdition.subject" })
   List<Enrolment> findByStudentInAndFinalGradeIsNotNull(Collection<Student> students);
 
+  // grouping evidence: every enrolment of these students with its class and category
+  @EntityGraph(attributePaths = { "classSection", "subjectEdition", "subjectEdition.subject",
+      "subjectEdition.subject.category" })
+  List<Enrolment> findWithSubjectByStudentIn(Collection<Student> students);
+
   List<Enrolment> findByClassSection(ClassSection classSection);
 
   // publish schedule: the students of the classes that changed, in one select
