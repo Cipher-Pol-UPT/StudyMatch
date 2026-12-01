@@ -237,6 +237,33 @@ public class SubjectEditionController {
     return ResponseEntity.ok(assignmentService.viewAssignment(id, assignmentId));
   }
 
+  // the same body as adding it, every field again
+  @PutMapping("{id}/assignments/{assignmentId}")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "Change an assignment with the same checks as adding it. Not once it has grades, groups or "
+      + "evaluation sessions")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ASSIGNMENT_IN_USE, ErrorCode.ASSIGNMENT_ALREADY_EXISTS,
+      ErrorCode.ASSIGNMENT_WEIGHT_EXCEEDED, ErrorCode.GROUP_WORK_NOT_ALLOWED_FOR_EXAMS, ErrorCode.INVALID_GROUP_SIZES,
+      ErrorCode.STUDENT_NOT_ENROLLED, ErrorCode.SEPARATION_SAME_STUDENT, ErrorCode.SEPARATION_ALREADY_EXISTS })
+  public ResponseEntity<AssignmentResponseDTO> updateAssignment(@PathVariable Long id, @PathVariable Long assignmentId,
+      @Valid @RequestBody CreateAssignmentRequestDTO request, Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    return ResponseEntity.ok(assignmentService.updateAssignment(id, assignmentId, request));
+  }
+
+  @DeleteMapping("{id}/assignments/{assignmentId}")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "Delete an assignment. Not once it has grades, groups or evaluation sessions")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ASSIGNMENT_IN_USE })
+  public ResponseEntity<Void> deleteAssignment(@PathVariable Long id, @PathVariable Long assignmentId,
+      Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    subjectEditionService.checkTaughtBy(id, teacher.getNumber());
+    assignmentService.deleteAssignment(id, assignmentId);
+    return ResponseEntity.noContent().build();
+  }
+
   // grade student: the sheet the teacher picks from
   @GetMapping("{id}/grades")
   @PreAuthorize("hasRole('TEACHER')")
