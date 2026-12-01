@@ -6,6 +6,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.DoubleSummaryStatistics;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -45,6 +46,7 @@ import com.studymatch.enums.NotificationType;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.matching.Candidate;
+import com.studymatch.matching.EditionScores;
 import com.studymatch.matching.GroupGenerator;
 import com.studymatch.matching.MatchingProblem;
 import com.studymatch.matching.NoValidSplitException;
@@ -68,6 +70,10 @@ import com.studymatch.utils.GroupPdfWriter;
 
 @Service
 public class GroupService {
+
+  // a student nothing is known about yet: no grades and no attendance
+  private static final EnrolmentService.GroupingEvidence NO_EVIDENCE = new EnrolmentService.GroupingEvidence(null,
+      null);
 
   private final GroupRepository groupRepository;
   private final AssignmentService assignmentService;
@@ -119,18 +125,19 @@ public class GroupService {
     if (enrolments.size() < rule.getMinSize()) {
       throw new StudyMatchException(ErrorCode.NOT_ENOUGH_STUDENTS_FOR_GROUPS);
     }
-    List<Candidate> candidates = candidates(assignment, enrolments);
+    List<Candidate> candidates = candidates(assignment, enrolments, true);
     List<List<Integer>> groups = generate(candidates, separations(rule, enrolments), rule);
 
     groupRepository.deleteByAssignmentAndStatus(assignment, GroupStatus.DRAFT);
     // the old drafts have to be gone before the new ones take their numbers
     groupRepository.flush();
     Map<Long, String> classOf = classSections(enrolments);
+    Map<Long, Evidence> evidence = evidence(enrolments, candidates);
     List<GroupDTO> previews = new ArrayList<>();
     for (int index = 0; index < groups.size(); index++) {
       Group group = new Group(assignment, index + 1);
       groups.get(index).forEach(student -> group.addMember(enrolments.get(student).getStudent()));
-      previews.add(toDTO(groupRepository.save(group), classOf));
+      previews.add(toDTO(groupRepository.save(group), classOf, evidence));
     }
     return previews;
   }
@@ -205,14 +212,15 @@ public class GroupService {
     // the old drafts have to be gone before the new ones take their numbers
     groupRepository.flush();
     Map<Long, String> classOf = classSections(enrolments);
+    Map<Long, Evidence> evidence = evidence(assignment, enrolments);
     List<GroupImportDTO.ImportedGroup> groups = new ArrayList<>();
     for (List<Student> members : imported) {
       groups.add(new GroupImportDTO.ImportedGroup(GroupImportDTO.Origin.IMPORTED,
-          toDTO(saveDraft(assignment, groups.size() + 1, members), classOf)));
+          toDTO(saveDraft(assignment, groups.size() + 1, members), classOf, evidence)));
     }
     for (List<Student> members : leftoverGroups) {
       groups.add(new GroupImportDTO.ImportedGroup(GroupImportDTO.Origin.LEFTOVER,
-          toDTO(saveDraft(assignment, groups.size() + 1, members), classOf)));
+          toDTO(saveDraft(assignment, groups.size() + 1, members), classOf, evidence)));
     }
     return new GroupImportDTO(grouped.size(), skipped, leftover.size(),
         placed.stream().map(Student::getNumber).toList(), groups);
@@ -254,9 +262,12 @@ public class GroupService {
     if (assignment.getGroupingRule() == null) {
       throw new StudyMatchException(ErrorCode.ASSIGNMENT_NOT_GROUP_WORK);
     }
-    Map<Long, String> classOf = classSections(enrolmentService.listEnrolments(subjectEditionId));
+    // the enrolments first, so each student comes with their personality profile before the groups load them
+    List<Enrolment> enrolments = enrolmentService.listEnrolments(subjectEditionId);
+    Map<Long, String> classOf = classSections(enrolments);
+    Map<Long, Evidence> evidence = evidence(assignment, enrolments);
     Map<GroupStatus, List<GroupDTO>> byStatus = groupRepository.findByAssignmentOrderByNumber(assignment).stream()
-        .map(group -> toDTO(group, classOf))
+        .map(group -> toDTO(group, classOf, evidence))
         .collect(Collectors.groupingBy(GroupDTO::status));
     return new AssignmentGroupsDTO(byStatus.getOrDefault(GroupStatus.DRAFT, List.of()),
         byStatus.getOrDefault(GroupStatus.PUBLISHED, List.of()));
@@ -411,7 +422,9 @@ public class GroupService {
           .forEach(group -> notifyMembers(group, NotificationType.GROUP_UPDATED));
     }
     Map<Long, String> classOf = classSections(enrolments);
-    return saved.stream().sorted(Comparator.comparing(Group::getNumber)).map(group -> toDTO(group, classOf)).toList();
+    Map<Long, Evidence> evidence = evidence(assignment, enrolments);
+    return saved.stream().sorted(Comparator.comparing(Group::getNumber))
+        .map(group -> toDTO(group, classOf, evidence)).toList();
   }
 
   // every enrolled student who isn't blocked in exactly one group, a blocked one can stay or go (GR5)
@@ -468,22 +481,30 @@ public class GroupService {
 
   // blocked accounts aren't placed in new groups (GR5)
   private List<Enrolment> groupable(Long subjectEditionId) {
-    return enrolmentService.listEnrolments(subjectEditionId).stream()
+    return groupable(enrolmentService.listEnrolments(subjectEditionId));
+  }
+
+  private static List<Enrolment> groupable(List<Enrolment> enrolments) {
+    return enrolments.stream()
         .filter(enrolment -> !enrolment.getStudent().isBlocked())
         .sorted(Comparator.comparing(enrolment -> enrolment.getStudent().getNumber()))
         .toList();
   }
 
-  private List<Candidate> candidates(Assignment assignment, List<Enrolment> enrolments) {
+  // the summary leaves the languages out: no number in it depends on them, and they'd load one student at a time
+  private List<Candidate> candidates(Assignment assignment, List<Enrolment> enrolments, boolean withLanguages) {
     Long categoryId = assignment.getSubjectEdition().getSubject().getCategory().getId();
-    return enrolments.stream().map(enrolment -> toCandidate(enrolment, categoryId)).toList();
+    Map<Long, EnrolmentService.GroupingEvidence> evidence = enrolmentService.getGroupingEvidence(
+        enrolments.stream().map(Enrolment::getStudent).toList(), categoryId);
+    return enrolments.stream().map(enrolment -> toCandidate(enrolment,
+        evidence.getOrDefault(enrolment.getStudent().getNumber(), NO_EVIDENCE), withLanguages)).toList();
   }
 
-  private Candidate toCandidate(Enrolment enrolment, Long categoryId) {
+  private static Candidate toCandidate(Enrolment enrolment, EnrolmentService.GroupingEvidence evidence,
+      boolean withLanguages) {
     Student student = enrolment.getStudent();
-    EnrolmentService.GroupingEvidence evidence = enrolmentService.getGroupingEvidence(student, categoryId);
     int languages = 0;
-    for (Language language : student.getLanguages()) {
+    for (Language language : withLanguages ? student.getLanguages() : Set.<Language>of()) {
       languages |= 1 << language.ordinal();
     }
     return new Candidate(traits(student.getPersonalityProfile()), evidence.level(), evidence.attendance(),
@@ -522,8 +543,29 @@ public class GroupService {
         enrolment -> enrolment.getClassSection().getCode()));
   }
 
-  // never the statute type or any grade or attendance figure, only whether attendance applies (GR7)
-  private static GroupDTO toDTO(Group group, Map<Long, String> classOf) {
+  // what a group's summary is made of, for one student: level, attendance and flags as generate saw them
+  private record Evidence(Double level, Double attendance, int flags) {
+  }
+
+  // every student generate would group, ranked against each other like generate does, by student number
+  private Map<Long, Evidence> evidence(Assignment assignment, List<Enrolment> enrolments) {
+    List<Enrolment> groupable = groupable(enrolments);
+    return evidence(groupable, candidates(assignment, groupable, false));
+  }
+
+  private static Map<Long, Evidence> evidence(List<Enrolment> groupable, List<Candidate> candidates) {
+    List<MatchingProblem.Member> ranked = EditionScores.members(candidates);
+    Map<Long, Evidence> evidence = new HashMap<>();
+    for (int i = 0; i < groupable.size(); i++) {
+      Candidate candidate = candidates.get(i);
+      evidence.put(groupable.get(i).getStudent().getNumber(),
+          new Evidence(candidate.level(), candidate.attendance(), ranked.get(i).flags()));
+    }
+    return evidence;
+  }
+
+  // never the statute type or any one student's grade or attendance, only whether attendance applies (GR7)
+  private static GroupDTO toDTO(Group group, Map<Long, String> classOf, Map<Long, Evidence> evidence) {
     Set<Language> shared = EnumSet.allOf(Language.class);
     List<GroupDTO.Member> members = new ArrayList<>();
     for (Student student : group.getMembers()) {
@@ -533,7 +575,28 @@ public class GroupService {
     }
     members.sort(Comparator.comparing(GroupDTO.Member::name).thenComparing(GroupDTO.Member::number));
     return new GroupDTO(group.getId(), group.getNumber(), group.getStatus(), members.size(), List.copyOf(shared),
-        members);
+        members, summary(group, evidence));
+  }
+
+  // blocked members aren't grouped by generate, so like a member without grades they're left out
+  private static GroupDTO.Summary summary(Group group, Map<Long, Evidence> evidence) {
+    List<Evidence> members = group.getMembers().stream().map(student -> evidence.get(student.getNumber()))
+        .filter(Objects::nonNull).toList();
+    return new GroupDTO.Summary(range(members, Evidence::level), range(members, Evidence::attendance),
+        count(members, MatchingProblem.LOW_AGREEABLENESS), count(members, MatchingProblem.LOW_EMOTIONAL_STABILITY),
+        count(members, MatchingProblem.LOW_CONSCIENTIOUSNESS), count(members, MatchingProblem.HIGH_CONSCIENTIOUSNESS),
+        count(members, MatchingProblem.HIGH_EXTRAVERSION));
+  }
+
+  // null when nobody in the group has the number
+  private static GroupDTO.Range range(List<Evidence> members, Function<Evidence, Double> value) {
+    DoubleSummaryStatistics numbers = members.stream().map(value).filter(Objects::nonNull)
+        .mapToDouble(Double::doubleValue).summaryStatistics();
+    return numbers.getCount() == 0 ? null : new GroupDTO.Range(numbers.getMin(), numbers.getMax());
+  }
+
+  private static int count(List<Evidence> members, int flag) {
+    return (int) members.stream().filter(member -> (member.flags() & flag) != 0).count();
   }
 
   // view my groups: drafts can still change, so students only see published groups, latest assignment first

@@ -9,6 +9,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -53,6 +54,16 @@ public class LessonService {
   // a published schedule stores lessons ahead (#347), only the ones that started count for attendance
   public long countLessons(ClassSection classSection) {
     return lessonRepository.countByClassSectionAndStartsAtLessThanEqual(classSection, LocalDateTime.now());
+  }
+
+  // grouping evidence: countLessons for many classes in one query, by class id
+  public Map<Long, Long> countLessonsByClass(Collection<ClassSection> classSections) {
+    if (classSections.isEmpty()) {
+      return Map.of();
+    }
+    return lessonRepository.countByClassSections(classSections, LocalDateTime.now()).stream()
+        .collect(Collectors.toMap(LessonRepository.ClassCount::getClassSectionId,
+            LessonRepository.ClassCount::getLessons));
   }
 
   // analytics: every lesson of these classes that started, in one query

@@ -62,6 +62,18 @@ The test measures the Big Five. What we use from the research:
 
 The weights are constants at the top of `MatchingCost`, so they're easy to change after seeing real classes.
 
+## What the teacher sees
+
+Each group comes with a summary of what made it, so the teacher can see why it looks the way it does. It's worked out every time the groups are listed and never stored, so imported and edited groups get one from their current members too. It only has numbers for the group as a whole:
+
+- the lowest and highest level among the members (the same average grade the matching uses, from the category first)
+- the lowest and highest attendance, without students who have a statute (GR7)
+- how many members are low in agreeableness, low in emotional stability, low in conscientiousness, high in conscientiousness and high in extraversion
+
+The flags are ranked against the edition the same way as when generating, so right after generating the summary shows what the matching saw. Members without grades, attendance or the test are left out of that number, and a range with nobody in it is empty. Blocked students are left out of everything, since generate doesn't group them either.
+
+Generating and listing load the evidence the same way: three selects for the whole edition (enrolments, lessons per class, absences per enrolment). Before, generating asked for each student separately. Now a bigger class doesn't mean more queries.
+
 ## How the code is organised
 
 - `MatchingProblem`: one pool as plain numbers (traits, level, languages, flags, separations, sizes). No entities, no Spring.
