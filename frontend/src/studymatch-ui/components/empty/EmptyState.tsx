@@ -15,11 +15,11 @@ export interface EmptyStateProps {
 
 const TONE: Record<NonNullable<EmptyStateProps['tone']>, [string, string]> = {
   lavender: ['var(--sm-tint-lavender)', 'var(--sm-violet-ink)'],
-  sky: ['var(--sm-tint-sky)', '#1f86c0'],
-  peach: ['var(--sm-tint-peach)', '#d4561f'],
-  mint: ['var(--sm-tint-mint)', '#13915f'],
-  lemon: ['var(--sm-tint-lemon)', '#6b7a00'],
-  rose: ['var(--sm-tint-rose)', '#c63d7c'],
+  sky: ['var(--sm-tint-sky)', 'var(--sm-sky-ink)'],
+  peach: ['var(--sm-tint-peach)', 'var(--sm-peach-ink)'],
+  mint: ['var(--sm-tint-mint)', 'var(--sm-mint-ink)'],
+  lemon: ['var(--sm-tint-lemon)', 'var(--sm-lemon-ink)'],
+  rose: ['var(--sm-tint-rose)', 'var(--sm-rose-ink)'],
 };
 
 export function EmptyState({ icon: Icon, title, body, action, tone = 'lavender', compact, className }: EmptyStateProps) {

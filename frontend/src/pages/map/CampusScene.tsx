@@ -45,7 +45,7 @@ function useAccent() {
   const [accent, setAccent] = useState(read);
   useEffect(() => {
     const observer = new MutationObserver(() => setAccent(read()));
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-sm-theme', 'class'] });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
     return () => observer.disconnect();
   }, []);
   return accent;

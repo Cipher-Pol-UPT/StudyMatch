@@ -83,7 +83,7 @@ export function StudentPass({ name, number, year, group, traits, teammates = [],
         </div>
         <div className="sm-pass sm-pass--back">
           <div className="sm-pass__row">
-            <span className="sm-eyebrow" style={{ color: 'rgba(255,255,255,.6)' }}>
+            <span className="sm-eyebrow" style={{ color: 'color-mix(in srgb, currentColor 60%, transparent)' }}>
               {showTraits ? i18n.t('ui.personality_profile') : group && `${group} ${i18n.t('ui.teammates')}`}
             </span>
           </div>

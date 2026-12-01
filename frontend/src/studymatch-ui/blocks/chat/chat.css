@@ -378,7 +378,7 @@
 .sm-stickers__item .sm-sticker { transition: transform var(--sm-dur-2) var(--sm-ease-out), filter var(--sm-dur-2); }
 /* pointed at: a soft violet tile, and the sticker grows a little and lifts */
 .sm-stickers__item:hover, .sm-stickers__item:focus-visible { background: var(--sm-tint-lavender); }
-.sm-stickers__item:hover .sm-sticker, .sm-stickers__item:focus-visible .sm-sticker { transform: scale(1.1) translateY(-2px); filter: drop-shadow(0 6px 8px rgba(74, 61, 245, 0.22)); }
+.sm-stickers__item:hover .sm-sticker, .sm-stickers__item:focus-visible .sm-sticker { transform: scale(1.1) translateY(-2px); filter: var(--sm-art-filter) drop-shadow(0 6px 8px var(--sm-violet-a18)); }
 .sm-stickers__item:active { transform: scale(0.9); }
 .sm-stickers__item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--sm-violet); }
 .sm-stickers__badge { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--sm-surface); color: var(--sm-violet); box-shadow: var(--sm-shadow-sm); }

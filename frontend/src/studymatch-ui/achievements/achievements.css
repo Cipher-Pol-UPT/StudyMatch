@@ -47,16 +47,20 @@
   z-index: -1;
   background:
     radial-gradient(55% 45% at 50% 42%, rgba(255, 255, 255, 0.75), transparent 70%),
-    radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1.2px) 0 0 / 14px 14px;
+    radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1.2px) 0 0 / 14px 14px,
+    radial-gradient(120% 95% at 28% 12%, var(--t1) 0%, var(--t2) 100%);
+  filter: var(--sm-art-filter); /* the tint is part of the art, the theme turns it like the drawing (#557) */
 }
 /* The object scales with its stage */
 .sm-ach-tile > .sm-ach-art { width: var(--sm-ach-art-scale, 72%); height: auto; }
+.sm-ach-tile > .sm-ach-art:not(.sm-ach-art--locked), .sm-ach-badge__disc { filter: var(--sm-art-filter); }
 .sm-ach-tile--dark::before {
   background:
     radial-gradient(55% 45% at 50% 42%, rgba(122, 107, 255, 0.45), transparent 70%),
-    radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1.2px) 0 0 / 14px 14px;
+    radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1.2px) 0 0 / 14px 14px,
+    radial-gradient(120% 95% at 28% 12%, var(--t1) 0%, var(--t2) 100%);
 }
-.sm-ach-tile--locked { background: radial-gradient(120% 95% at 28% 12%, #f7f7f5, #e9e9e6); }
+.sm-ach-tile--locked { background: radial-gradient(120% 95% at 28% 12%, var(--sm-gray-25), var(--sm-gray-100)); }
 .sm-ach-tile--locked::before { background: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1.2px) 0 0 / 14px 14px; }
 .sm-ach-tile__glare {
   position: absolute;
@@ -78,7 +82,7 @@
   inset: -50%;
   z-index: 2;
   pointer-events: none;
-  background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 214, 102, 0.35) 40deg, transparent 80deg, rgba(122, 107, 255, 0.3) 160deg, transparent 200deg, rgba(79, 227, 165, 0.3) 280deg, transparent 320deg);
+  background: conic-gradient(from 0deg, transparent 0deg, color-mix(in srgb, var(--sm-gold) 35%, transparent) 40deg, transparent 80deg, color-mix(in srgb, var(--sm-mesh-1) 30%, transparent) 160deg, transparent 200deg, color-mix(in srgb, var(--sm-exec) 30%, transparent) 280deg, transparent 320deg);
   mix-blend-mode: overlay;
   animation: sm-ach-holo 9s linear infinite;
 }
@@ -168,8 +172,8 @@ button.sm-ach-card:focus-visible { outline: none; box-shadow: var(--sm-focus-rin
   flex-shrink: 0;
   border-radius: 50%;
   padding: 3px;
-  background: conic-gradient(from 210deg, var(--ring), color-mix(in srgb, var(--ring) 35%, white), var(--ring));
-  box-shadow: 0 6px 16px -8px rgba(30, 20, 80, 0.45);
+  background: conic-gradient(from 210deg, var(--ring), color-mix(in srgb, var(--ring) 35%, var(--sm-white)), var(--ring));
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--sm-ink) 45%, transparent);
 }
 .sm-ach-badge__disc { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 95% at 28% 12%, var(--t1), var(--t2)); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.8); }
 .sm-ach-badge--locked { background: var(--sm-gray-200); box-shadow: none; }
@@ -201,7 +205,7 @@ button.sm-ach-badge:focus-visible { outline: none; box-shadow: var(--sm-focus-ri
 .sm-ach-detail__status { width: 100%; text-align: left; }
 
 /* ─── Unlocked celebration ───────────────────────────────── */
-.sm-ach-unlock-scrim { position: fixed; inset: 0; z-index: var(--sm-z-overlay); background: radial-gradient(70% 60% at 50% 40%, rgba(74, 61, 245, 0.55), rgba(13, 11, 36, 0.92) 70%); }
+.sm-ach-unlock-scrim { position: fixed; inset: 0; z-index: var(--sm-z-overlay); background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, var(--sm-violet) 55%, transparent), color-mix(in srgb, var(--sm-ink) 92%, transparent) 70%); }
 .sm-ach-unlock { position: fixed; inset: 0; z-index: var(--sm-z-overlay); display: grid; place-items: center; padding: 24px; overflow: hidden; font-family: var(--sm-font); color: var(--sm-white); outline: none; }
 .sm-ach-unlock__inner { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; max-width: 420px; }
 .sm-ach-unlock__stage { position: relative; width: 240px; height: 240px; display: grid; place-items: center; margin-bottom: 8px; }
@@ -229,18 +233,20 @@ button.sm-ach-badge:focus-visible { outline: none; box-shadow: var(--sm-focus-ri
   aspect-ratio: 1.414;
   padding: 6%;
   border-radius: 20px;
+  /* paper in both modes, so its grey text is mixed from black and the paper instead of the page's */
+  --sm-text-2: color-mix(in srgb, var(--sm-black) 65%, var(--sm-paper));
   background:
-    radial-gradient(60% 50% at 100% 0%, rgba(122, 107, 255, 0.18), transparent 70%),
-    radial-gradient(50% 50% at 0% 100%, rgba(42, 159, 214, 0.14), transparent 70%),
-    #fffdf8;
-  box-shadow: var(--sm-shadow-lg), inset 0 0 0 1px rgba(60, 60, 90, 0.08);
+    radial-gradient(60% 50% at 100% 0%, color-mix(in srgb, var(--sm-mesh-1) 18%, transparent), transparent 70%),
+    radial-gradient(50% 50% at 0% 100%, color-mix(in srgb, var(--sm-mesh-2) 14%, transparent), transparent 70%),
+    var(--sm-paper);
+  box-shadow: var(--sm-shadow-lg), inset 0 0 0 1px color-mix(in srgb, var(--sm-ink) 8%, transparent);
   font-family: var(--sm-font);
   color: var(--sm-black);
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
-.sm-cert::before { content: ''; position: absolute; inset: 14px; border-radius: 12px; border: 1.5px solid rgba(74, 61, 245, 0.25); pointer-events: none; }
+.sm-cert::before { content: ''; position: absolute; inset: 14px; border-radius: 12px; border: 1.5px solid color-mix(in srgb, var(--sm-violet) 25%, transparent); pointer-events: none; }
 .sm-cert__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .sm-cert__title { margin: 5% 0 0; font-size: clamp(26px, 4.4vw, 44px); font-weight: 400; letter-spacing: -0.03em; line-height: 1; }
 .sm-cert__lead { margin: 2% 0 0; font-size: clamp(13px, 1.6vw, 16px); line-height: 1.5; color: var(--sm-text-2); max-width: 62ch; }
@@ -249,7 +255,7 @@ button.sm-ach-badge:focus-visible { outline: none; box-shadow: var(--sm-focus-ri
 .sm-cert__list li { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .sm-cert__list b { display: block; font-size: 14px; font-weight: 500; }
 .sm-cert__list small { display: block; font-size: 12px; color: var(--sm-text-2); }
-.sm-cert__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 3%; padding-top: 3%; border-top: 1px solid rgba(60, 60, 90, 0.12); font-size: 12px; color: var(--sm-text-2); }
+.sm-cert__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 3%; padding-top: 3%; border-top: 1px solid color-mix(in srgb, var(--sm-ink) 12%, transparent); font-size: 12px; color: var(--sm-text-2); }
 .sm-cert__code { font: 500 13px var(--sm-mono); color: var(--sm-black); letter-spacing: 0.06em; }
 @media print {
   .sm-cert { box-shadow: none; border-radius: 0; max-width: none; }

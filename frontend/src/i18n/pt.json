@@ -373,20 +373,31 @@
   },
   "appearance": {
     "title": "Aparência",
-    "description": "Escolha o aspeto do StudyMatch. A escolha é aplicada de imediato e guardada neste navegador.",
-    "chooseTheme": "Escolher um tema",
+    "description": "Escolha uma predefinição ou ajuste as cores do StudyMatch com os controlos. A escolha é guardada neste navegador.",
+    "mode": "Claro ou escuro",
+    "presetsLabel": "Predefinições",
+    "morePresets": "Mostrar mais predefinições",
+    "hidePresets": "Esconder predefinições",
+    "presets": {
+      "hue-120": "Tom (-120°)",
+      "hue-60": "Tom (-60°)",
+      "hue+60": "Tom (+60°)",
+      "hue+120": "Tom (+120°)",
+      "invert": "Inverter tom",
+      "grayscale": "Tons de cinzento",
+      "muted": "Suave",
+      "vibrant": "Vibrante",
+      "dimmer": "Mais escuro",
+      "brighter": "Mais claro"
+    },
+    "hue": "Tom",
+    "saturation": "Saturação",
+    "lightness": "Luminosidade",
+    "reset": "Repor predefinições",
     "done": "Concluído",
     "modes": {
       "light": "Claro",
       "dark": "Escuro"
-    },
-    "descriptions": {
-      "studymatch": "Violeta, fundo suave e um toque de lima.",
-      "wine": "Vinho sobre um fundo rosa claro.",
-      "wine-night": "Superfícies ameixa com apontamentos de framboesa.",
-      "cyan-night": "Azul profundo, ciano luminoso e âmbar.",
-      "discord": "Tons de cinzento com azul-violeta e amarelo.",
-      "spotify": "Superfícies quase pretas com apontamentos verdes."
     }
   },
   "auth": {

@@ -26,7 +26,7 @@
   border: 2.5px solid var(--sm-surface);
   display: grid;
   place-items: center;
-  color: #fff;
+  color: var(--sm-white);
 }
 .sm-avatar__presence {
   position: absolute;

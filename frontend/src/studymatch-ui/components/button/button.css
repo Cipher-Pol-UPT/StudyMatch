@@ -53,9 +53,9 @@
 .sm-btn--ghost { background: transparent; color: var(--sm-text); padding: 0 calc(var(--h) * 0.3); }
 .sm-btn--ghost:hover:not(:disabled) { background: var(--sm-fill); }
 .sm-btn--danger { background: var(--sm-danger-50); color: var(--sm-danger-ink); }
-.sm-btn--danger:hover:not(:disabled) { background: var(--sm-danger-100, #fbdcda); }
-.sm-btn--danger-solid { background: var(--sm-danger); color: var(--sm-white); }
-.sm-btn--danger-solid:hover:not(:disabled) { background: #cc2622; }
+.sm-btn--danger:hover:not(:disabled) { background: var(--sm-danger-100); }
+.sm-btn--danger-solid { background: var(--sm-danger); color: var(--sm-on-danger); }
+.sm-btn--danger-solid:hover:not(:disabled) { background: var(--sm-danger-press); }
 
 .sm-btn__label { display: inline-flex; align-items: center; }
 .sm-btn__spin {

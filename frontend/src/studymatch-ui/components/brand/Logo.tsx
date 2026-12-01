@@ -11,7 +11,7 @@ export interface MarkProps {
   animate?: boolean;
 }
 
-export function Mark({ size = 40, bg = 'var(--sm-inverse)', dots = ['#7a70ff', '#2a9fd6', '#eb6834', '#1baf7a'], animate }: MarkProps) {
+export function Mark({ size = 40, bg = 'var(--sm-inverse)', dots = ['var(--sm-mesh-1)', 'var(--sm-tech)', 'var(--sm-creative)', 'var(--sm-exec)'], animate }: MarkProps) {
   useTranslation();
   return (
     <motion.span

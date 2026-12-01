@@ -20,9 +20,9 @@
 .sm-banner__close:hover { opacity: 1; background: rgba(0, 0, 0, 0.06); }
 .sm-banner__close:focus-visible { outline: none; box-shadow: var(--sm-focus-ring); }
 .sm-banner--info { background: var(--sm-violet-50); color: var(--sm-violet-ink); }
-.sm-banner--success { background: var(--sm-success-50); color: var(--sm-success-text, #006b34); }
+.sm-banner--success { background: var(--sm-success-50); color: var(--sm-success-text); }
 .sm-banner--warning { background: var(--sm-warning-50); color: var(--sm-warning-ink); }
-.sm-banner--danger { background: var(--sm-danger-50); color: var(--sm-danger-text, #a31d19); }
+.sm-banner--danger { background: var(--sm-danger-50); color: var(--sm-danger-text); }
 .sm-banner--neutral { background: var(--sm-fill); color: var(--sm-text); }
 
 /* ─── Toast ──────────────────────────────────────────────── */
@@ -70,7 +70,7 @@
 }
 
 /* ─── Scrim + dialog + sheet ─────────────────────────────── */
-.sm-scrim { position: fixed; inset: 0; z-index: var(--sm-z-overlay); background: rgba(13, 11, 36, 0.42); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+.sm-scrim { position: fixed; inset: 0; z-index: var(--sm-z-overlay); background: color-mix(in srgb, var(--sm-ink) 42%, transparent); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
 .sm-dialog-wrap { position: fixed; inset: 0; z-index: var(--sm-z-overlay); display: grid; place-items: center; padding: 16px; pointer-events: none; overflow-y: auto; }
 .sm-dialog {
   position: relative;
@@ -176,7 +176,7 @@
   padding: 6px;
   border-radius: 18px;
   background: var(--sm-surface);
-  box-shadow: 0 0 0 1px var(--sm-hairline, rgba(60, 60, 90, .08)),var(--sm-shadow-lg);
+  box-shadow: 0 0 0 1px var(--sm-hairline),var(--sm-shadow-lg);
   font-family: var(--sm-font);
   color: var(--sm-text);
   outline: none;

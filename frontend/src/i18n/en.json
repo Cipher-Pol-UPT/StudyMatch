@@ -373,20 +373,31 @@
   },
   "appearance": {
     "title": "Appearance",
-    "description": "Choose a look for StudyMatch. Your choice is applied immediately and saved in this browser.",
-    "chooseTheme": "Choose a theme",
+    "description": "Pick a preset or turn StudyMatch's colours with the sliders. Your choice is saved in this browser.",
+    "mode": "Light or dark",
+    "presetsLabel": "Presets",
+    "morePresets": "Show more presets",
+    "hidePresets": "Hide presets",
+    "presets": {
+      "hue-120": "Hue (-120°)",
+      "hue-60": "Hue (-60°)",
+      "hue+60": "Hue (+60°)",
+      "hue+120": "Hue (+120°)",
+      "invert": "Hue Invert",
+      "grayscale": "Grayscale",
+      "muted": "Muted",
+      "vibrant": "Vibrant",
+      "dimmer": "Dimmer",
+      "brighter": "Brighter"
+    },
+    "hue": "Hue",
+    "saturation": "Saturation",
+    "lightness": "Lightness",
+    "reset": "Restore defaults",
     "done": "Done",
     "modes": {
       "light": "Light",
       "dark": "Dark"
-    },
-    "descriptions": {
-      "studymatch": "Violet accents, a soft canvas and a lime spark.",
-      "wine": "Wine accents on a light blush canvas.",
-      "wine-night": "Plum surfaces with raspberry accents.",
-      "cyan-night": "Deep blue surfaces, bright cyan and amber.",
-      "discord": "Layered greys with blurple and yellow.",
-      "spotify": "Near-black surfaces with bright green accents."
     }
   },
   "auth": {

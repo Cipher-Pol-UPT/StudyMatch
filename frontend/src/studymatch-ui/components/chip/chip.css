@@ -12,7 +12,7 @@
 .sm-chip--sm { height: 30px; font-size: 13px; }
 .sm-chip:has(.sm-chip__main:active) { transform: scale(0.95); }
 .sm-chip:hover { background: var(--sm-fill-hover); }
-.sm-chip[data-selected='true'] { background: var(--sm-violet); color: var(--sm-white); box-shadow: var(--sm-shadow-violet); }
+.sm-chip[data-selected='true'] { background: var(--sm-violet); color: var(--sm-on-accent); box-shadow: var(--sm-shadow-violet); }
 .sm-chip--static { cursor: default; }
 .sm-chip__main {
   display: inline-flex;
@@ -44,7 +44,7 @@
   color: inherit;
   cursor: pointer;
 }
-.sm-chip[data-selected='true'] .sm-chip__remove { background: rgba(255, 255, 255, 0.22); }
+.sm-chip[data-selected='true'] .sm-chip__remove { background: color-mix(in srgb, currentColor 22%, transparent); }
 .sm-chip__remove:hover { background: rgba(0, 0, 0, 0.22); }
 
 .sm-chip-group { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -65,7 +65,7 @@ export function ProfileTag({ profile, short, size = 'md', className }: ProfileTa
   return (
     <span
       className={cx('sm-status', 'sm-profile-tag', size === 'sm' && 'sm-status--sm', className)}
-      style={{ background: `color-mix(in srgb, ${p.color} 12%, white)` }}
+      style={{ background: `color-mix(in srgb, ${p.color} 12%, var(--sm-surface))` }}
     >
       <span className="sm-profile-tag__icon" style={{ background: p.color }}>
         <Icon size={11} strokeWidth={2.5} aria-hidden />
@@ -75,7 +75,7 @@ export function ProfileTag({ profile, short, size = 'md', className }: ProfileTa
   );
 }
 
-export function ProfileDot({ profile, size = 26, ring = '#fff' }: { profile: ProfileKey; size?: number; ring?: string }) {
+export function ProfileDot({ profile, size = 26, ring = 'var(--sm-surface)' }: { profile: ProfileKey; size?: number; ring?: string }) {
   useTranslation();
   const p = PROFILES[profile];
   const Icon = p.icon;
@@ -84,7 +84,7 @@ export function ProfileDot({ profile, size = 26, ring = '#fff' }: { profile: Pro
       title={p.label}
       aria-label={p.label}
       role="img"
-      style={{ width: size, height: size, borderRadius: '50%', background: p.color, color: '#fff', display: 'inline-grid', placeItems: 'center', boxShadow: `0 0 0 2px ${ring}`, flexShrink: 0 }}
+      style={{ width: size, height: size, borderRadius: '50%', background: p.color, color: 'var(--sm-white)', display: 'inline-grid', placeItems: 'center', boxShadow: `0 0 0 2px ${ring}`, flexShrink: 0 }}
     >
       <Icon size={size * 0.5} strokeWidth={2.5} aria-hidden />
     </span>

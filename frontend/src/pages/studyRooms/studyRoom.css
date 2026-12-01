@@ -51,7 +51,7 @@
 .study-rooms-mini__grid > button[data-event='true']::after { position: absolute; bottom: 1px; width: 3px; height: 3px; border-radius: 50%; background: var(--sm-violet); content: ''; }
 .study-rooms-mini__grid > button:hover { background: var(--sm-fill); }
 .study-rooms-mini__grid > button[aria-pressed='true'] { background: var(--sm-violet); color: var(--sm-on-accent); }
-.study-rooms-mini__grid > button[aria-pressed='true']::after { background: white; }
+.study-rooms-mini__grid > button[aria-pressed='true']::after { background: var(--sm-on-accent); }
 
 .study-rooms-calendar { min-width: 0; overflow: hidden; border: 1px solid var(--sm-border); border-radius: 22px; background: var(--sm-surface); box-shadow: var(--sm-shadow-sm); }
 .study-rooms-calendar__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 84px; padding: 16px 18px; }
@@ -61,9 +61,9 @@
 .study-rooms-calendar__navigation > .sm-btn { margin-right: 7px; }
 .study-rooms-calendar__scroll { overflow-x: auto; }
 .study-rooms-calendar__table { width: 100%; min-width: 620px; table-layout: fixed; border-collapse: collapse; }
-.study-rooms-calendar__table th { padding: 12px 8px; border-top: 1px solid rgb(150 155 170 / 24%); color: var(--sm-text-2); font: 400 11px var(--sm-mono); text-align: left; text-transform: uppercase; }
-.study-rooms-calendar__table td { height: 105px; padding: 8px 5px; border-top: 1px solid rgb(150 155 170 / 27%); vertical-align: top; }
-.study-rooms-calendar__table td + td { border-left: 1px solid rgb(150 155 170 / 27%); }
+.study-rooms-calendar__table th { padding: 12px 8px; border-top: 1px solid color-mix(in srgb, var(--sm-gray-400) 24%, transparent); color: var(--sm-text-2); font: 400 11px var(--sm-mono); text-align: left; text-transform: uppercase; }
+.study-rooms-calendar__table td { height: 105px; padding: 8px 5px; border-top: 1px solid color-mix(in srgb, var(--sm-gray-400) 27%, transparent); vertical-align: top; }
+.study-rooms-calendar__table td + td { border-left: 1px solid color-mix(in srgb, var(--sm-gray-400) 27%, transparent); }
 .study-rooms-calendar__table td[data-outside='true'] { background: var(--sm-gray-25); }
 .study-rooms-calendar__day { display: grid; place-items: center; width: 22px; height: 22px; margin-bottom: 5px; border-radius: 50%; color: var(--sm-text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
 td[data-outside='true'] .study-rooms-calendar__day { color: var(--sm-text-3); }

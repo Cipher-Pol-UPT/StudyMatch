@@ -1,19 +1,24 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
-import { StudyMatchProvider, ThemeSelector, THEME_STORAGE_KEY, useTheme } from '../src/studymatch-ui';
+import { DARK_PALETTE, LIGHT_PALETTE, StudyMatchProvider, ThemeEditor, ThemeSwitcher, THEME_STORAGE_KEY, buildTheme, readThemeSettings, type ThemeSettings } from '../src/studymatch-ui';
+import { parseColour, toHsl } from '../src/studymatch-ui/themes/colour';
+import { DEFAULT_THEME, HUE_RANGE, LIGHTNESS_RANGE, READABILITY_RULES, SATURATION_RANGE, TEXT_RATIO, worstContrast } from '../src/studymatch-ui/themes/themes';
 
-function CurrentTheme() {
-  const { theme } = useTheme();
-  return <output aria-label="Current theme">{theme}</output>;
-}
+const root = document.documentElement;
+const token = (name: string) => root.style.getPropertyValue(name);
+const saved = () => JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) ?? 'null') as ThemeSettings | null;
+const hslOf = (colour: string) => toHsl(parseColour(colour)!);
 
 let themeColor: HTMLMetaElement;
 
 beforeEach(async () => {
   await i18n.changeLanguage('en');
   localStorage.clear();
-  document.documentElement.removeAttribute('data-sm-theme');
+  root.removeAttribute('style');
+  root.removeAttribute('data-sm-mode');
   themeColor = document.createElement('meta');
   themeColor.name = 'theme-color';
   themeColor.content = '#ffffff';
@@ -24,63 +29,276 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   localStorage.clear();
-  document.documentElement.removeAttribute('data-sm-theme');
+  root.removeAttribute('style');
+  root.removeAttribute('data-sm-mode');
   themeColor.remove();
 });
 
-describe('themes', () => {
-  it('applies the default theme through the app provider and updates the browser color', () => {
-    render(<StudyMatchProvider defaultTheme="wine-night"><CurrentTheme /></StudyMatchProvider>);
+describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => {
+  it('keeps StudyMatch\'s own colours at the default, light and dark', () => {
+    // Arrange
+    const ruled = new Set<string>(READABILITY_RULES.flatMap((rule) => [rule.text, ...rule.on]));
 
-    expect(screen.getByLabelText('Current theme').textContent).toBe('wine-night');
-    expect(document.documentElement.getAttribute('data-sm-theme')).toBe('wine-night');
-    expect(themeColor.content).toBe('#14060d');
+    // Act
+    const light = buildTheme(DEFAULT_THEME);
+    const dark = buildTheme({ ...DEFAULT_THEME, mode: 'dark' });
+
+    // Assert: only colours the safety net had to fix may differ from the palette
+    for (const [palette, theme] of [[LIGHT_PALETTE, light], [DARK_PALETTE, dark]] as const) {
+      for (const [name, value] of Object.entries(palette)) {
+        if (!ruled.has(name)) expect(theme[name as keyof typeof theme], name).toBe(value);
+      }
+      expect(theme['--sm-violet']).toBe(palette['--sm-violet']);
+      expect(theme['--sm-text']).toBe(palette['--sm-text']);
+      expect(theme['--sm-canvas']).toBe(palette['--sm-canvas']);
+    }
   });
 
-  it('remembers the chosen theme after a fresh app mount', () => {
-    const firstMount = render(<StudyMatchProvider><ThemeSelector /></StudyMatchProvider>);
-    fireEvent.click(screen.getByRole('radio', { name: 'Spotify, Dark' }));
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('spotify');
+  it('keeps every text at least 4.5:1 (icons 3:1) at the limits of every slider and in between', () => {
+    // Arrange: each range's limits, one step inside them and some points in between
+    const points = ({ min, max, step }: { min: number; max: number; step: number }) => [min, min + step, 0.5, 0.8, 1, 1.2, 1.6, max - step, max];
+    const failures: string[] = [];
 
-    firstMount.unmount();
-    // Simulate a reload: retain browser storage, but discard the old React state and DOM theme.
-    document.documentElement.removeAttribute('data-sm-theme');
-    themeColor.content = '#ffffff';
-    render(<StudyMatchProvider><CurrentTheme /></StudyMatchProvider>);
+    // Act
+    for (const mode of ['light', 'dark'] as const)
+      for (const hue of [HUE_RANGE.min, -135, -90, -45, 0, 45, 90, 135, HUE_RANGE.max])
+        for (const saturation of points(SATURATION_RANGE))
+          for (const lightness of points(LIGHTNESS_RANGE)) {
+            const theme = buildTheme({ hue, saturation, lightness, mode });
+            for (const rule of READABILITY_RULES) {
+              const ratio = worstContrast(parseColour(theme[rule.text])!, rule.on.map((name) => theme[name]));
+              if (ratio < (rule.ratio ?? TEXT_RATIO)) failures.push(`${mode} ${hue} ${saturation} ${lightness}: ${rule.text} ${ratio.toFixed(3)}`);
+            }
+          }
 
-    expect(screen.getByLabelText('Current theme').textContent).toBe('spotify');
-    expect(document.documentElement.getAttribute('data-sm-theme')).toBe('spotify');
-    expect(themeColor.content).toBe('#121212');
+    // Assert
+    expect(failures).toEqual([]);
+  }, 20_000); // 1458 themes, past the default 5 s on CI with coverage
+
+  it('switches the text on the accent to dark when the accent gets too light for white', () => {
+    // Act
+    const theme = buildTheme({ ...DEFAULT_THEME, lightness: 1.5 });
+
+    // Assert
+    expect(theme['--sm-on-accent']).toBe('#000000');
+    expect(worstContrast(parseColour('#000000')!, [theme['--sm-violet'], theme['--sm-violet-press']])).toBeGreaterThanOrEqual(TEXT_RATIO);
   });
 
-  it('changes the applied theme and radio selection when a theme is clicked', () => {
-    render(<StudyMatchProvider><ThemeSelector /><CurrentTheme /></StudyMatchProvider>);
-    const original = screen.getByRole('radio', { name: 'StudyMatch, Light' });
-    const selected = screen.getByRole('radio', { name: 'Wine Night, Dark' });
-    expect(original.getAttribute('aria-checked')).toBe('true');
+  it('keeps the check on a done step readable on its green, and turns it light when the green gets dark', () => {
+    // Act
+    const light = buildTheme(DEFAULT_THEME);
+    const dark = buildTheme({ ...DEFAULT_THEME, mode: 'dark' });
+    const dimmed = buildTheme({ ...DEFAULT_THEME, lightness: 0.4 });
 
-    fireEvent.click(selected);
-
-    expect(selected.getAttribute('aria-checked')).toBe('true');
-    expect(selected.tabIndex).toBe(0);
-    expect(original.getAttribute('aria-checked')).toBe('false');
-    expect(original.tabIndex).toBe(-1);
-    expect(screen.getByLabelText('Current theme').textContent).toBe('wine-night');
-    expect(document.documentElement.getAttribute('data-sm-theme')).toBe('wine-night');
-    expect(themeColor.content).toBe('#14060d');
+    // Assert
+    for (const theme of [light, dark, dimmed]) {
+      expect(worstContrast(parseColour(theme['--sm-on-exec'])!, [theme['--sm-exec']])).toBeGreaterThanOrEqual(TEXT_RATIO);
+    }
+    expect(light['--sm-on-exec']).toBe(LIGHT_PALETTE['--sm-on-exec']);
+    expect(dimmed['--sm-on-exec']).toBe('#ffffff');
   });
 
-  it('still applies a selected theme for the session when storage is blocked', () => {
+  it('keeps the links readable on both sticky headers whatever scrolls under them, at the slider limits', () => {
+    // Arrange: the colour each header is painted with, read from its CSS
+    const background = (file: string, selector: string) => {
+      const css = readFileSync(resolve(__dirname, file), 'utf8');
+      const rule = css.slice(css.indexOf(`${selector} {`));
+      return rule.slice(0, rule.indexOf('}')).match(/background: var\((--sm-[\w-]+)\)/)![1];
+    };
+    const headers = [
+      background('../src/pages/landing/landingPage.css', '.landing-header'),
+      background('../src/studymatch-ui/components/navigation/navigation.css', '.sm-shell__top'),
+    ];
+    const failures: string[] = [];
+
+    // Act: Manu's cases (Light at lightness 0.2, with hue 0 and saturation 1, and with hue 120 and saturation 2) are in here
+    for (const mode of ['light', 'dark'] as const)
+      for (const hue of [HUE_RANGE.min, 0, 120, HUE_RANGE.max])
+        for (const saturation of [SATURATION_RANGE.min, 1, SATURATION_RANGE.max])
+          for (const lightness of [LIGHTNESS_RANGE.min, 1, LIGHTNESS_RANGE.max]) {
+            const theme = buildTheme({ hue, saturation, lightness, mode });
+            for (const header of headers) {
+              if (parseColour(theme[header])!.a < 1) failures.push(`${mode} ${hue} ${saturation} ${lightness}: ${header} is see-through`);
+              for (const text of ['--sm-text', '--sm-text-2'] as const) {
+                const ratio = worstContrast(parseColour(theme[text])!, [theme[header]]);
+                if (ratio < TEXT_RATIO) failures.push(`${mode} ${hue} ${saturation} ${lightness}: ${text} on ${header} ${ratio.toFixed(2)}`);
+              }
+            }
+          }
+
+    // Assert
+    expect(failures).toEqual([]);
+  });
+
+  it('leaves white, black and pure greys alone at any slider position', () => {
+    // Arrange: the far end of every slider
+    const extremes = { hue: HUE_RANGE.max, saturation: SATURATION_RANGE.max, lightness: LIGHTNESS_RANGE.min, mode: 'light' as const };
+
+    // Act
+    const theme = buildTheme(extremes);
+
+    // Assert
+    expect(theme['--sm-surface']).toBe('#ffffff');
+    expect(theme['--sm-text']).toBe('#000000');
+    expect(theme['--sm-glass']).toBe('rgba(255, 255, 255, 0.78)');
+    expect(theme['--sm-gray-900']).toBe('#111111');
+  });
+
+  it('turns every colour by the same angle', () => {
+    // Act
+    const theme = buildTheme({ ...DEFAULT_THEME, hue: 120 });
+
+    // Assert
+    for (const name of ['--sm-violet', '--sm-mesh-2', '--sm-creative'] as const) {
+      const turned = (hslOf(LIGHT_PALETTE[name]).h + 120) % 360;
+      expect(Math.abs(hslOf(theme[name]).h - turned)).toBeLessThan(2);
+    }
+  });
+
+  it('turns every colour of a gradient, keeping each one\'s transparency', () => {
+    // Act
+    const theme = buildTheme({ ...DEFAULT_THEME, hue: 180 });
+
+    // Assert
+    expect(theme['--sm-grad-brand']).toMatch(/^linear-gradient\(135deg, #[0-9a-f]{6} 0%, #[0-9a-f]{6} 45%, #[0-9a-f]{6} 100%\)$/);
+    expect(theme['--sm-grad-brand']).not.toBe(LIGHT_PALETTE['--sm-grad-brand']);
+    expect(theme['--sm-violet-a12']).toMatch(/, 0\.12\)$/);
+  });
+
+  it('makes the colours grey when the saturation is 0', () => {
+    // Act
+    const theme = buildTheme({ ...DEFAULT_THEME, saturation: SATURATION_RANGE.min });
+
+    // Assert
+    expect(hslOf(theme['--sm-violet']).s).toBe(0);
+    expect(hslOf(theme['--sm-mesh-3']).s).toBe(0);
+  });
+
+  it('never takes a colour\'s lightness under 10%, like TweakCN', () => {
+    // Act: the ink is about 9% light, the violet about 60%
+    const theme = buildTheme({ ...DEFAULT_THEME, lightness: LIGHTNESS_RANGE.min });
+
+    // Assert
+    expect(hslOf(theme['--sm-ink']).l).toBeCloseTo(0.1, 2);
+    expect(hslOf(theme['--sm-violet']).l).toBeCloseTo(hslOf(LIGHT_PALETTE['--sm-violet']).l * LIGHTNESS_RANGE.min, 2);
+  });
+
+  it('reads saved values safely: old theme ids, bad JSON and values out of range', () => {
+    // Act + Assert
+    expect(readThemeSettings('wine-night')).toEqual(DEFAULT_THEME);
+    expect(readThemeSettings('{not json')).toEqual(DEFAULT_THEME);
+    expect(readThemeSettings(JSON.stringify({ hue: 500, saturation: -1, lightness: 9, mode: 'sepia' })))
+      .toEqual({ hue: HUE_RANGE.max, saturation: SATURATION_RANGE.min, lightness: LIGHTNESS_RANGE.max, mode: 'light' });
+    expect(readThemeSettings(JSON.stringify({ hue: -40, mode: 'dark' }))).toEqual({ ...DEFAULT_THEME, hue: -40, mode: 'dark' });
+  });
+
+  it('writes the colours on the page and the browser bar when the app starts', () => {
+    // Act
+    render(<StudyMatchProvider><span /></StudyMatchProvider>);
+
+    // Assert
+    expect(token('--sm-violet')).toBe('#4a3df5');
+    expect(token('--sm-art-filter')).toBe('hue-rotate(0deg) saturate(1) brightness(1)');
+    expect(root.getAttribute('data-sm-mode')).toBe('light');
+    expect(themeColor.content).toBe('#f6f6fb');
+  });
+
+  it('follows the sliders and remembers them after the app starts again', () => {
+    // Arrange
+    const first = render(<StudyMatchProvider><ThemeEditor /></StudyMatchProvider>);
+
+    // Act
+    fireEvent.change(screen.getByRole('slider', { name: 'Hue' }), { target: { value: '90' } });
+    fireEvent.change(screen.getByRole('slider', { name: 'Saturation' }), { target: { value: '1.5' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+    const violet = token('--sm-violet');
+    first.unmount();
+    root.removeAttribute('style');
+    render(<StudyMatchProvider><ThemeEditor /></StudyMatchProvider>);
+
+    // Assert
+    expect(saved()).toEqual({ hue: 90, saturation: 1.5, lightness: 1, mode: 'dark' });
+    expect(violet).not.toBe(DARK_PALETTE['--sm-violet']);
+    expect(token('--sm-violet')).toBe(violet);
+    expect(root.getAttribute('data-sm-mode')).toBe('dark');
+    expect((screen.getByRole('spinbutton', { name: 'Hue' }) as HTMLInputElement).value).toBe('90');
+  });
+
+  it('takes a typed value, kept inside the slider\'s range', () => {
+    // Arrange
+    render(<StudyMatchProvider><ThemeEditor /></StudyMatchProvider>);
+
+    // Act
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Hue' }), { target: { value: '45' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Lightness' }), { target: { value: '7' } });
+
+    // Assert
+    expect(saved()).toEqual({ ...DEFAULT_THEME, hue: 45, lightness: LIGHTNESS_RANGE.max });
+    expect((screen.getByRole('slider', { name: 'Hue' }) as HTMLInputElement).value).toBe('45');
+  });
+
+  it('applies TweakCN\'s presets and marks the one in use', () => {
+    // Arrange
+    render(<StudyMatchProvider><ThemeEditor /></StudyMatchProvider>);
+    const more = screen.getByRole('button', { name: 'Show more presets' });
+
+    // Act
+    fireEvent.click(more);
+    fireEvent.click(screen.getByRole('button', { name: 'Grayscale' }));
+
+    // Assert
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    expect(saved()).toEqual({ ...DEFAULT_THEME, saturation: 0 });
+    expect(screen.getByRole('button', { name: 'Grayscale' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Muted' }).getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getAllByRole('button', { name: /^(Hue|Grayscale|Muted|Vibrant|Dimmer|Brighter|H\()/ })).toHaveLength(15);
+  });
+
+  it('goes back to StudyMatch\'s colours with Restore defaults', () => {
+    // Arrange
+    render(<StudyMatchProvider><ThemeSwitcher /></StudyMatchProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Appearance' }));
+    fireEvent.change(screen.getByRole('slider', { name: 'Lightness' }), { target: { value: '0.6' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: 'Restore defaults' }));
+
+    // Assert
+    expect(saved()).toEqual(DEFAULT_THEME);
+    expect(token('--sm-violet')).toBe(LIGHT_PALETTE['--sm-violet']);
+    expect(root.getAttribute('data-sm-mode')).toBe('light');
+    expect(screen.getByRole('radio', { name: 'Light' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('opens again after switching between light and dark and pressing Done', async () => {
+    // Arrange
+    render(<StudyMatchProvider><ThemeSwitcher /></StudyMatchProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Appearance' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(document.querySelector('.sm-scrim')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Appearance' }));
+
+    // Assert
+    expect(screen.getByRole('dialog', { name: 'Appearance' })).toBeTruthy();
+  });
+
+  it('still applies the sliders for the session when storage is blocked', () => {
+    // Arrange
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('Storage is blocked', 'SecurityError');
     });
-    render(<StudyMatchProvider><ThemeSelector /><CurrentTheme /></StudyMatchProvider>);
+    render(<StudyMatchProvider><ThemeEditor /></StudyMatchProvider>);
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Discord, Dark' }));
+    // Act
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
 
-    expect(screen.getByLabelText('Current theme').textContent).toBe('discord');
-    expect(document.documentElement.getAttribute('data-sm-theme')).toBe('discord');
-    expect(themeColor.content).toBe('#313338');
+    // Assert
+    expect(root.getAttribute('data-sm-mode')).toBe('dark');
+    expect(themeColor.content).toBe(DARK_PALETTE['--sm-canvas']);
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
   });
 });
