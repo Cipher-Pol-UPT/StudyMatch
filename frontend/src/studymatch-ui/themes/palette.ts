@@ -81,6 +81,7 @@ export const LIGHT_PALETTE: Palette = {
   '--sm-fill-strong': 'rgba(60, 60, 90, 0.18)',
   '--sm-hairline': 'rgba(60, 60, 90, 0.08)',
   '--sm-glass': 'rgba(255, 255, 255, 0.78)',
+  '--sm-glass-canvas': 'rgba(246, 246, 251, 0.75)',
   '--sm-glass-strong': 'rgba(255, 255, 255, 0.96)',
   '--sm-white-hover': '#f4f4f2',
   '--sm-mesh-1': '#7a6bff',
@@ -237,6 +238,7 @@ export const DARK_PALETTE: Palette = {
   '--sm-fill-strong': 'rgba(220, 215, 255, 0.16)',
   '--sm-hairline': 'rgba(220, 215, 255, 0.08)',
   '--sm-glass': 'rgba(22, 21, 43, 0.8)',
+  '--sm-glass-canvas': 'rgba(13, 12, 26, 0.8)',
   '--sm-glass-strong': 'rgba(22, 21, 43, 0.92)',
   '--sm-white-hover': '#e4e2f2',
 

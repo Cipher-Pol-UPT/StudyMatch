@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { DARK_PALETTE, LIGHT_PALETTE, StudyMatchProvider, ThemeEditor, ThemeSwitcher, THEME_STORAGE_KEY, buildTheme, readThemeSettings, type ThemeSettings } from '../src/studymatch-ui';
-import { parseColour, toHsl } from '../src/studymatch-ui/themes/colour';
-import { DEFAULT_THEME, HUE_RANGE, LIGHTNESS_RANGE, READABILITY_RULES, SATURATION_RANGE, TEXT_RATIO, worstContrast } from '../src/studymatch-ui/themes/themes';
+import { contrast, parseColour, toHsl, type Rgba } from '../src/studymatch-ui/themes/colour';
+import { DEFAULT_THEME, GLASS, GLASS_TEXT, HUE_RANGE, LIGHTNESS_RANGE, READABILITY_RULES, SATURATION_RANGE, TEXT_RATIO, worstContrast } from '../src/studymatch-ui/themes/themes';
 
 const root = document.documentElement;
 const token = (name: string) => root.style.getPropertyValue(name);
@@ -37,13 +37,13 @@ afterEach(() => {
 describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => {
   it('keeps StudyMatch\'s own colours at the default, light and dark', () => {
     // Arrange
-    const ruled = new Set<string>(READABILITY_RULES.flatMap((rule) => [rule.text, ...rule.on]));
+    const ruled = new Set<string>([...READABILITY_RULES.flatMap((rule) => [rule.text, ...rule.on]), ...GLASS.map(([glass]) => glass)]);
 
     // Act
     const light = buildTheme(DEFAULT_THEME);
     const dark = buildTheme({ ...DEFAULT_THEME, mode: 'dark' });
 
-    // Assert: only colours the safety net had to fix may differ from the palette
+    // Assert: only colours the safety net had to fix may differ from the palette, the glass included (#570)
     for (const [palette, theme] of [[LIGHT_PALETTE, light], [DARK_PALETTE, dark]] as const) {
       for (const [name, value] of Object.entries(palette)) {
         if (!ruled.has(name)) expect(theme[name as keyof typeof theme], name).toBe(value);
@@ -98,36 +98,49 @@ describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => 
     expect(dimmed['--sm-on-exec']).toBe('#ffffff');
   });
 
-  it('keeps the links readable on both sticky headers whatever scrolls under them, at the slider limits', () => {
-    // Arrange: the colour each header is painted with, read from its CSS
-    const background = (file: string, selector: string) => {
-      const css = readFileSync(resolve(__dirname, file), 'utf8');
-      const rule = css.slice(css.indexOf(`${selector} {`));
-      return rule.slice(0, rule.indexOf('}')).match(/background: var\((--sm-[\w-]+)\)/)![1];
+  it('keeps the text on every see-through colour at 4.5:1 over whatever is under it, at the slider limits', () => {
+    // Arrange: the glass on top of a backdrop, the colour the bar really shows
+    const over = (glass: Rgba, backdrop: Rgba) => {
+      const mix = (channel: 'r' | 'g' | 'b') => glass[channel] * glass.a + backdrop[channel] * (1 - glass.a);
+      return { r: mix('r'), g: mix('g'), b: mix('b'), a: 1 };
     };
-    const headers = [
-      background('../src/pages/landing/landingPage.css', '.landing-header'),
-      background('../src/studymatch-ui/components/navigation/navigation.css', '.sm-shell__top'),
-    ];
+    const solid = (r: number, g: number, b: number) => ({ r, g, b, a: 1 });
     const failures: string[] = [];
 
-    // Act: Manu's cases (Light at lightness 0.2, with hue 0 and saturation 1, and with hue 120 and saturation 2) are in here
+    // Act: black, white, grey, the three primaries and the text's own colour, the worst thing to scroll under it.
+    // Manu's cases (Light at lightness 0.2, with hue 0 and saturation 1, and with hue 120 and saturation 2) are in here
     for (const mode of ['light', 'dark'] as const)
       for (const hue of [HUE_RANGE.min, 0, 120, HUE_RANGE.max])
         for (const saturation of [SATURATION_RANGE.min, 1, SATURATION_RANGE.max])
           for (const lightness of [LIGHTNESS_RANGE.min, 1, LIGHTNESS_RANGE.max]) {
             const theme = buildTheme({ hue, saturation, lightness, mode });
-            for (const header of headers) {
-              if (parseColour(theme[header])!.a < 1) failures.push(`${mode} ${hue} ${saturation} ${lightness}: ${header} is see-through`);
-              for (const text of ['--sm-text', '--sm-text-2'] as const) {
-                const ratio = worstContrast(parseColour(theme[text])!, [theme[header]]);
-                if (ratio < TEXT_RATIO) failures.push(`${mode} ${hue} ${saturation} ${lightness}: ${text} on ${header} ${ratio.toFixed(2)}`);
+            for (const [glassToken] of GLASS)
+              for (const textToken of GLASS_TEXT) {
+                const glass = parseColour(theme[glassToken])!;
+                const text = parseColour(theme[textToken])!;
+                const backdrops = [solid(0, 0, 0), solid(255, 255, 255), solid(128, 128, 128), solid(255, 0, 0), solid(0, 255, 0), solid(0, 0, 255), text];
+                const ratio = Math.min(...backdrops.map((backdrop) => contrast(text, over(glass, backdrop))));
+                if (ratio < TEXT_RATIO) failures.push(`${mode} ${hue} ${saturation} ${lightness}: ${textToken} on ${glassToken} ${ratio.toFixed(2)}`);
               }
-            }
           }
 
     // Assert
     expect(failures).toEqual([]);
+  });
+
+  it('only uses see-through colours in the CSS that the theme checks', () => {
+    // Arrange
+    const checked = new Set<string>(GLASS.map(([glass]) => glass));
+    const source = resolve(__dirname, '../src');
+    const css = readdirSync(source, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.css'))
+      .map((file) => readFileSync(resolve(source, file), 'utf8')).join('\n');
+
+    // Act
+    const used = new Set(css.match(/--sm-glass[\w-]*/g));
+
+    // Assert: the headers are in there again (#570)
+    expect(used).toContain('--sm-glass-canvas');
+    expect([...used].filter((token) => !checked.has(token))).toEqual([]);
   });
 
   it('leaves white, black and pure greys alone at any slider position', () => {
@@ -140,7 +153,9 @@ describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => 
     // Assert
     expect(theme['--sm-surface']).toBe('#ffffff');
     expect(theme['--sm-text']).toBe('#000000');
-    expect(theme['--sm-glass']).toBe('rgba(255, 255, 255, 0.78)');
+    // still white glass, at least as opaque as the palette's, more when the text on it needs it (#570)
+    expect(parseColour(theme['--sm-glass'])).toMatchObject({ r: 255, g: 255, b: 255 });
+    expect(parseColour(theme['--sm-glass'])!.a).toBeGreaterThanOrEqual(0.78);
     expect(theme['--sm-gray-900']).toBe('#111111');
   });
 
