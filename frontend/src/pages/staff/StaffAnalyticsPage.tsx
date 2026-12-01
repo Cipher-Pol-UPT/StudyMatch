@@ -120,10 +120,11 @@ function AnalyticsCards({ data }: { data?: AnalyticsData }) {
 
 // how far each group's average grade is from the average of its assignment's groups
 function GroupBalance({ data }: { data: AnalyticsData }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (data.firstYearOnly) return <p className="sm-caption">{t('analytics.noGradeHistory')}</p>;
   const graded = data.groupBalance.filter(group => group.averageGrade !== null);
   if (graded.length === 0) return <p className="sm-caption">{t('analytics.noGroups')}</p>;
+  const deviation = new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   // by id: two subjects can each have a "Project"
   const means = new Map<number, number>();
   for (const assignmentId of new Set(graded.map(group => group.assignmentId))) {
@@ -136,7 +137,7 @@ function GroupBalance({ data }: { data: AnalyticsData }) {
     return means.size > 1 ? `${group.assignment} G${group.number}` : `G${group.number}`;
   };
   return (
-    <BarChart label={t('analytics.groupBalance')} format={value => `±${value.toFixed(1)}`}
+    <BarChart label={t('analytics.groupBalance')} format={value => `±${deviation.format(value)}`}
       data={graded.map(group => ({
         label: label(group),
         value: Math.abs((group.averageGrade ?? 0) - (means.get(group.assignmentId) ?? 0)),
