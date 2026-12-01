@@ -199,6 +199,7 @@ class ExportCertificateIntegrationTest {
   }
 
   @ParameterizedTest
+  @DisplayName("Certificate and record PDFs use localized titles and dates")
   @CsvSource({
       "es, Certificado de logros, Registro de logros, 10 de enero de 2026",
       "fr, Certificat de réussite, Relevé des réussites, 10 janvier 2026",

@@ -199,6 +199,7 @@ class ExportGroupsIntegrationTest {
   }
 
   @ParameterizedTest
+  @DisplayName("Group PDFs use localized headings and student counts with English fallback")
   @CsvSource({
       "es, Grupo 1, Número de estudiante, 1 estudiante, 2 estudiantes",
       "fr, Groupe 1, Numéro étudiant, 1 étudiant, 2 étudiants",
