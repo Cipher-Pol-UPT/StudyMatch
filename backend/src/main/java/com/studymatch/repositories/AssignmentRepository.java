@@ -30,10 +30,25 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
 
   boolean existsBySubjectEditionAndNameIgnoreCase(SubjectEdition subjectEdition, String name);
 
+  // edit: the same, leaving the assignment itself out
+  boolean existsBySubjectEditionAndNameIgnoreCaseAndIdNot(SubjectEdition subjectEdition, String name, Long id);
+
   long countBySubjectEdition(SubjectEdition subjectEdition);
 
   @Query("select coalesce(sum(a.weight), 0) from Assignment a where a.subjectEdition = :subjectEdition")
   BigDecimal sumWeightBySubjectEdition(SubjectEdition subjectEdition);
+
+  // edit: the weight the other assignments already take
+  @Query("select coalesce(sum(a.weight), 0) from Assignment a where a.subjectEdition = :subjectEdition"
+      + " and a.id <> :except")
+  BigDecimal sumWeightBySubjectEditionExcept(SubjectEdition subjectEdition, Long except);
+
+  // edit and delete: once it's graded, has groups or has evaluation sessions it stays as it is
+  @Query("select count(a) > 0 from Assignment a where a = :assignment"
+      + " and (exists (select 1 from Grade g where g.assignment = a)"
+      + " or exists (select 1 from Group gr where gr.assignment = a)"
+      + " or exists (select 1 from EvaluationSession s where s.assignment = a))")
+  boolean isInUse(Assignment assignment);
 
   // the calendar (#357): the editions' assignments dated from..to, both included
   @Query("select a from Assignment a join fetch a.subjectEdition e join fetch e.subject"
