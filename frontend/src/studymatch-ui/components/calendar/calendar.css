@@ -31,7 +31,7 @@
 .sm-cal__day[data-selected='true'] { background: var(--sm-violet); color: var(--sm-on-accent); box-shadow: var(--sm-shadow-violet); }
 .sm-cal__day[data-selected='true']:hover { background: var(--sm-violet-press); }
 /* text-3 drops just under 4.5:1 on the hover fill, so a hovered day from the next month reads in text-2 */
-.sm-cal__day[data-outside='true']:hover:not(:disabled) { color: var(--sm-text-2); }
+.sm-cal__day[data-outside='true']:hover:not(:disabled, [data-selected='true']) { color: var(--sm-text-2); }
 .sm-cal__day:disabled { opacity: 0.3; cursor: not-allowed; }
 /* the dots sit right under the number, measured from the middle of the day like the number is,
    instead of from the bottom edge, which left them hanging away from it (#509) */
