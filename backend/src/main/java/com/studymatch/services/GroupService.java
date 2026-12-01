@@ -74,7 +74,7 @@ public class GroupService {
   // a student nothing is known about yet: no grades and no attendance
   private static final EnrolmentService.GroupingEvidence NO_EVIDENCE = new EnrolmentService.GroupingEvidence(null,
       null);
-  // a group summary only shows a number at least this many members have, so it's never one student's
+  // a group summary only shows a number at least this many members have, so it never comes from a single student
   private static final int FEWEST_SHOWN = 2;
 
   private final GroupRepository groupRepository;

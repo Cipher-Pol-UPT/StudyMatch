@@ -15,7 +15,7 @@ public record GroupDTO(Long id, int number, GroupStatus status, int size, List<L
   public record Summary(Range level, Range attendance, Personality personality) {
   }
 
-  // null in the summary with fewer than two members who have the number, so it's never one student's
+  // null in the summary with fewer than two members who have the number, so it never comes from a single student
   public record Range(double lowest, double highest) {
   }
 

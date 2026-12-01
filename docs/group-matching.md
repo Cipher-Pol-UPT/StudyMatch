@@ -70,7 +70,7 @@ Each group comes with a summary of what made it, so the teacher can see why it l
 - the lowest and highest attendance, without students who have a statute (GR7)
 - how many members are low in agreeableness, low in emotional stability, low in conscientiousness, high in conscientiousness and high in extraversion
 
-The flags are ranked against the edition the same way as when generating, so right after generating the summary shows what the matching saw. Members without grades, attendance or the test are left out of that number. A range or the flag counts only show when at least two members have them, so the summary never gives away one student's grade, attendance or traits. Blocked students are left out of everything, since generate doesn't group them either.
+The flags are ranked against the edition the same way as when generating, so right after generating the summary shows what the matching saw. Members without grades, attendance or the test are left out of that number. A range or the flag counts only show when at least two members have them, so no number in the summary comes from a single student. That's all the rule promises. The counts are exact, so a count of 0, or one equal to the number of tested members, still says each of them does or doesn't have that flag, and with two members a range is their two values. Blocked students are left out of everything, since generate doesn't group them either.
 
 Generating and listing load the evidence the same way: three selects for the whole edition (enrolments, lessons per class, absences per enrolment). Before, generating asked for each student separately. Now a bigger class doesn't mean more queries.
 
