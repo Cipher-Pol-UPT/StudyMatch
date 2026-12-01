@@ -69,6 +69,20 @@ describe('join and leave a StudyRoom', () => {
     expect(within(dialog).getByText('4/8 · 4 left')).toBeTruthy();
   });
 
+  it('names the Portuguese registrations tab in the join notice', async () => {
+    await i18n.changeLanguage('pt');
+    vi.mocked(joinStudyRoom).mockResolvedValue(open({ link: LINK }));
+    renderPage();
+    const topic = 'Test regression tests';
+    const roomButton = await screen.findByRole('button', { name: name => name.includes(topic) });
+    fireEvent.click(roomButton);
+    const dialog = within(await screen.findByRole('dialog', { name: i18n.t('studyRooms.selectedRoom') }));
+    fireEvent.click(dialog.getByRole('button', { name: i18n.t('rooms.join') }));
+
+    expect(await screen.findByText(`Inscreveu-se em ${topic}. A sessão está no separador «As minhas inscrições».`)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^As minhas inscrições/ })).toBeTruthy();
+  });
+
   it('asks before leaving, and Stay keeps the place', async () => {
     vi.mocked(getStudyRooms).mockResolvedValue([open({ link: LINK })]);
     renderPage();

@@ -757,7 +757,7 @@
     "yourRoom": "Your room",
     "open": "Open",
     "full": "Full",
-    "joinedNotice": "You joined {{topic}}. It’s in Joined.",
+    "joinedNotice": "You joined {{topic}}. It’s in $t(studyRooms.inscriptions).",
     "leftNotice": "You left {{topic}}.",
     "noRooms": "No study rooms to show",
     "noRoomsBody": "Try another month or choose Show all subjects.",

@@ -757,7 +757,7 @@
     "yourRoom": "A sua sala",
     "open": "Aberta",
     "full": "Lotada",
-    "joinedNotice": "Inscreveu-se em {{topic}}. A sessão está no separador «Inscrito».",
+    "joinedNotice": "Inscreveu-se em {{topic}}. A sessão está no separador «$t(studyRooms.inscriptions)».",
     "leftNotice": "Saiu de {{topic}}.",
     "noRooms": "Não há salas de estudo para mostrar",
     "noRoomsBody": "Experimente outro mês ou escolha Mostrar todas as unidades curriculares.",

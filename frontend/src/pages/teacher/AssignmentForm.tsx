@@ -94,7 +94,8 @@ export function AssignmentForm({ remaining, students, onSubmit, onCancel, today 
   return (
     <form className="assignment-form" noValidate onSubmit={event => { event.preventDefault(); void feedback.submit(save); }}>
       {feedback.message && <Banner tone="danger">{feedback.message}</Banner>}
-      <TextField label={t('assignments.name')} value={name} disabled={feedback.busy} error={errorFor('name', 'name')}
+      <TextField label={<>{t('assignments.name')} <span aria-hidden="true">*</span></>} required
+        value={name} disabled={feedback.busy} error={errorFor('name', 'name')}
         onChange={event => setName(event.target.value)} />
       <Segmented<AssignmentType> label={t('assignments.type')} value={type} block onValueChange={setType}
         options={AssignmentType.map(value => ({ value, label: t(`assignments.types.${value}`) }))} />

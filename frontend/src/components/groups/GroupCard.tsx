@@ -32,8 +32,8 @@ export function GroupCard<M extends GroupMemberData>({ number, members, status, 
             <li key={member.number} className="group-card__member">
               <span className="group-card__identity">
                 <Avatar name={member.name} size={28} />
-                <span className="group-card__name" title={`${member.name} · ${member.classSection}`}>
-                  {member.name} <span className="sm-caption">· {member.classSection}</span>
+                <span className="group-card__name">
+                  {member.name} <span className="sm-caption group-card__section">· {member.classSection}</span>
                 </span>
               </span>
               {memberAction?.(member)}
