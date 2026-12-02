@@ -134,6 +134,16 @@ describe('view an assignment\'s groups (teacher)', () => {
     expect(await screen.findByText('Grades 14', {}, { timeout: 3000 })).toBeTruthy();
   });
 
+  it('starts the line with a capital when there are no grades', async () => {
+    const summary: GroupSummaryData = { level: null, attendance: { lowest: 95, highest: 100 }, personality: { ...flags, lowAgreeableness: 1 } };
+    backend({ draft: [], published: [group(11, 1, [ana, rui], 'PUBLISHED', { summary })] });
+    open();
+
+    expect(await screen.findByText('Attendance 95–100% · 1 low in agreeableness', {}, { timeout: 3000 })).toBeTruthy();
+    await i18n.changeLanguage('pt');
+    expect(await screen.findByText('Assiduidade 95–100% · 1 pouco amável')).toBeTruthy();
+  });
+
   it('opens Edit groups from the no-common-language warning', async () => {
     const calls = backend({ draft: [], published: [group(11, 1, [ana, rui], 'PUBLISHED', { sharedLanguages: [] }), group(12, 2, [eva, leo], 'PUBLISHED')] });
     open();

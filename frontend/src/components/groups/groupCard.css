@@ -8,6 +8,9 @@
 .group-card__why { display: flex; align-items: center; gap: 8px; margin: 0; }
 /* the group's summary (#540), one line under why it was formed */
 .group-card__summary { margin: 0; }
+/* a card is too narrow for the warning's action beside it, so it goes under the text like on a phone */
+.group-card .sm-banner:has(.sm-banner__action) { flex-wrap: wrap; }
+.group-card .sm-banner__action { flex-basis: 100%; padding-left: 32px; }
 /* editing (#62): the member's button at the end of the row, the card's next to its status */
 .group-card__name { flex: 1; min-width: 0; }
 .group-card__actions { display: flex; align-items: center; gap: 8px; }
