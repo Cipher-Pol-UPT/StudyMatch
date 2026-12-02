@@ -100,4 +100,16 @@ describe('the Meet link on the StudyRooms page', () => {
     expect(dialog.queryByRole('link', { name: i18n.t('rooms.joinMeet') })).toBeNull();
     expect(screen.getByRole('dialog', { name: 'Selected study room' })).toBeTruthy();
   });
+
+  it('still opens right at the start when the rooms load after the page opened', async () => {
+    vi.mocked(getStudyRooms).mockReturnValue(new Promise(resolve => { setTimeout(() => resolve([joined]), 10_000); }));
+    render(<StudyMatchProvider><StudyRoomsPage currentUser={user} initialDate={initialDate} /></StudyMatchProvider>);
+    await act(async () => { vi.advanceTimersByTime(10_000); });
+    fireEvent.click(await screen.findByRole('button', { name: /^View Loops/ }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Selected study room' }));
+    expect(dialog.queryByRole('link', { name: i18n.t('rooms.joinMeet') })).toBeNull();
+
+    await act(async () => { vi.advanceTimersByTime(20_000); });
+    expect(dialog.getByRole('link', { name: i18n.t('rooms.joinMeet') })).toBeTruthy();
+  });
 });
