@@ -14,7 +14,7 @@
 .sm-chat__list { display: flex; flex-direction: column; min-height: 0; background: var(--sm-glass); border-right: 1px solid var(--sm-hairline); }
 /* the page's name is in the top bar, so the head only holds the actions */
 .sm-chat__list-head { display: flex; align-items: center; gap: 8px; padding: 16px 16px 12px; }
-.sm-chat__new { display: flex; flex: 1; gap: 6px; }
+.sm-chat__new { display: flex; flex: 1; align-items: center; gap: 6px; }
 .sm-chat__new > .sm-btn { flex: 1; }
 .sm-chat__rows { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 8px 8px; }
 .sm-chat__rows:has(> .sm-empty:only-child) { display: grid; align-content: center; }
@@ -252,6 +252,12 @@
   /* a long message fills the width, so there's no room on its left: Edit and Delete sit above its corner */
   .sm-msg__tools { top: auto; bottom: 100%; right: 0; transform: none; }
   .sm-msg:not(.sm-msg--mine) .sm-msg__tools { right: auto; left: 0; }
+  /* iOS zooms the page into any field with text under 16px */
+  .sm-composer__input { font-size: 16px; }
+  /* at 16px "Message <long chat name>" would take three lines and grow the box before anything's typed */
+  .sm-composer__input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* search and members cover the whole chat, a strip of messages beside them doesn't line up with anything */
+  .sm-chat__sheet { width: 100%; border-left: 0; }
 }
 
 /* the foot of the chat list, with the Blocked users link (#225) */
