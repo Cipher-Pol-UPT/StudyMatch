@@ -17,10 +17,11 @@ import type { GroupData, GroupGenerationData, GroupMemberData, GroupPreviewData,
 import type { SubjectEditionData } from '../../types/studentDirectory';
 import { EditGroups } from './EditGroups';
 import { ExportGroupsDialog } from './ExportGroupsDialog';
+import { warningsOf, warningText } from './groupEdit';
 import { ImportGroupsDialog } from './ImportGroupsDialog';
 import './assignments.css';
 
-type Busy = 'generating' | 'publishing' | 'discarding' | 'opening';
+type Busy = 'generating' | 'publishing' | 'discarding' | 'opening' | 'checking';
 // what the backend keeps: until a regeneration is confirmed there can be both
 interface SavedGroups { draft: GroupPreviewData[]; published: GroupPreviewData[] }
 
@@ -56,6 +57,8 @@ export function TeacherGroupsPage() {
   // editing (#62): the saved groups with their ids and the rule the warnings follow
   const [editing, setEditing] = useState<{ groups: GroupData[]; rule: GroupingData }>();
   const [transfer, setTransfer] = useState<'import' | 'export'>();
+  // publishing tells every student and makes the chats (#526), so it asks first: the groups that break a rule, by number
+  const [confirming, setConfirming] = useState<{ number: number; warnings: string[] }[]>();
   const run = useRef(0);
 
   const message = (caught: unknown) => isBackendError(caught) ? t(`errors.${caught.code}`, caught.params ?? {}) : t('common.unexpectedError');
@@ -124,12 +127,35 @@ export function TeacherGroupsPage() {
     toast.success(t('groupImport.cancelled'));
   }
 
-  async function act(action: Exclude<Busy, 'generating' | 'opening'>) {
+  // the rule comes with the assignment, like editing; a fresh preview doesn't say who's blocked, generate leaves them out
+  async function confirmPublish() {
+    setBusy('checking');
+    setError(undefined);
+    try {
+      const assignmentData = await getAssignment(edition.id, id);
+      if (!assignmentData.grouping) throw { code: 'ASSIGNMENT_NOT_GROUP_WORK' };
+      const rule = assignmentData.grouping;
+      setConfirming((saved?.draft ?? []).map(group => ({
+        number: group.number,
+        warnings: warningsOf({
+          key: '', id: null, sharedLanguages: group.sharedLanguages,
+          members: group.members.map(member => ({ attendanceApplicable: true, blocked: false, ...member })),
+        }, rule).map(warning => warningText(t, warning)),
+      })).filter(group => group.warnings.length > 0));
+    } catch (caught) {
+      setError(message(caught));
+    } finally {
+      setBusy(undefined);
+    }
+  }
+
+  async function act(action: Exclude<Busy, 'generating' | 'opening' | 'checking'>) {
     setBusy(action);
     setError(undefined);
     try {
       if (action === 'publishing') {
         await publishGroups(edition.id, id);
+        setConfirming(undefined);
         setChanged({ draft: [], published: saved?.draft ?? [] });
         toast.success(t('groups.published'));
       } else {
@@ -185,10 +211,10 @@ export function TeacherGroupsPage() {
             )}
             {draft && (
               <>
-                <Button variant="secondary" icon={Trash2} disabled={busy !== undefined} loading={busy === 'discarding'}
+                <Button variant="danger" icon={Trash2} disabled={busy !== undefined} loading={busy === 'discarding'}
                   onClick={() => act('discarding')}>{t('groups.discard')}</Button>
-                <Button icon={Check} disabled={busy !== undefined} loading={busy === 'publishing'}
-                  onClick={() => act('publishing')}>{t('groups.publish')}</Button>
+                <Button icon={Check} disabled={busy !== undefined} loading={busy === 'checking'}
+                  onClick={() => void confirmPublish()}>{t('groups.publish')}</Button>
               </>
             )}
           </div>
@@ -229,6 +255,26 @@ export function TeacherGroupsPage() {
           </>
         )}>
         <Banner tone="warning">{t('groups.replaceWarning')}</Banner>
+      </Dialog>
+      <Dialog open={confirming !== undefined} onClose={() => { if (busy !== 'publishing') setConfirming(undefined); }}
+        title={t('groups.publishTitle')}
+        description={t('groups.publishDescription', { count: groups?.length ?? 0, students })}
+        footer={(
+          <>
+            <Button variant="secondary" disabled={busy === 'publishing'} onClick={() => setConfirming(undefined)}>{t('common.cancel')}</Button>
+            <Button icon={Check} loading={busy === 'publishing'} onClick={() => act('publishing')}>{t('groups.publish')}</Button>
+          </>
+        )}>
+        {error && <Banner tone="danger">{error}</Banner>}
+        {confirming?.length ? (
+          <Banner tone="warning" title={t('groups.publishWarnings', { count: confirming.length })}>
+            <ul className="edit-groups__warnings">
+              {confirming.map(group => (
+                <li key={group.number}>{t('groups.groupNumber', { number: group.number })}: {group.warnings.join(' ')}</li>
+              ))}
+            </ul>
+          </Banner>
+        ) : null}
       </Dialog>
       <ImportGroupsDialog open={transfer === 'import'} editionId={edition.id} assignmentId={id} name={name}
         hasDraft={Boolean(saved?.draft.length)} hasPublished={Boolean(saved?.published.length)}

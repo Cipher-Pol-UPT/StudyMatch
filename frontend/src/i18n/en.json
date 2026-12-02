@@ -1657,6 +1657,11 @@
     "replaceWarning": "Students may have already seen their groups. New groups replace them and any manual edits when you confirm.",
     "keep": "Keep them",
     "replace": "Generate new groups",
+    "publishTitle": "Publish these groups?",
+    "publishDescription_one": "{{count}} group, {{students}} students. Every student is told and each group gets its chat.",
+    "publishDescription_other": "{{count}} groups, {{students}} students. Every student is told and each group gets its chat.",
+    "publishWarnings_one": "{{count}} group has warnings",
+    "publishWarnings_other": "{{count}} groups have warnings",
     "publishedStay": "Students still see the published groups until you confirm this draft.",
     "attendanceNotApplicable": "Attendance not applicable",
     "summary": {
