@@ -13,8 +13,10 @@ const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 
 const project: GradeColumn = { id: 1, name: 'Test Project', type: 'PROJECT', weight: 60, groupWork: true };
 const exam: GradeColumn = { id: 2, name: 'Test Exam', type: 'EXAM', weight: 40, groupWork: false };
 const draft: GroupPreviewData[] = [
-  { number: 1, size: 2, sharedLanguages: ['PORTUGUESE', 'ENGLISH'], members: [{ number: 50001, name: 'Test Ana', classSection: 'T1' }, { number: 50002, name: 'Test Rui', classSection: 'T1' }] },
-  { number: 2, size: 2, sharedLanguages: [], members: [{ number: 50003, name: 'Test Eva', classSection: 'T1' }, { number: 50004, name: 'Test Leo', classSection: 'T1' }] },
+  { number: 1, size: 2, sharedLanguages: ['PORTUGUESE', 'ENGLISH'], members: [{ number: 50001, name: 'Test Ana', classSection: 'T1' }, { number: 50002, name: 'Test Rui', classSection: 'T1' }],
+    summary: { level: { lowest: 11.4, highest: 15.6 }, attendance: { lowest: 78, highest: 95 }, personality: { lowAgreeableness: 0, lowEmotionalStability: 0, lowConscientiousness: 0, highConscientiousness: 0, extraverts: 1 } } },
+  { number: 2, size: 2, sharedLanguages: [], members: [{ number: 50003, name: 'Test Eva', classSection: 'T1' }, { number: 50004, name: 'Test Leo', classSection: 'T1' }],
+    summary: { level: null, attendance: null, personality: null } },
 ];
 // a small class: two groups of two, nothing to search
 const smallClass: GroupGenerationData = { students: 4, groups: 2, optimalSize: 2, searchMillis: 0 };
@@ -79,6 +81,8 @@ describe('generate groups (teacher)', () => {
     expect(screen.getByText('Shares Portuguese, English.')).toBeTruthy();
     // no language in common is pointed out
     expect(screen.getByText('These students have no language in common.')).toBeTruthy();
+    // and each group says what made it (#540)
+    expect(screen.getByText('Grades 11–16 · attendance 78–95% · 1 extravert')).toBeTruthy();
     expect(screen.getAllByText('Draft')).toHaveLength(2);
   });
 

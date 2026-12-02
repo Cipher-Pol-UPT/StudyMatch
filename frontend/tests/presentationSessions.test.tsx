@@ -19,6 +19,7 @@ const members = [[student(50001, 'Test Ana'), student(50002, 'Test Rui')], [stud
 const group = (number: number): GroupData => ({
   id: 100 + number, number, status: 'PUBLISHED', size: members[number - 1].length, sharedLanguages: [],
   members: members[number - 1].map(member => ({ ...member, attendanceApplicable: true, blocked: false })),
+  summary: { level: null, attendance: null, personality: null },
 });
 const slot = (number: number, start: string, end: string): PresentationSlotData => ({
   groupId: 100 + number, groupNumber: number, startsAt: `2027-01-15T${start}:00`, endsAt: `2027-01-15T${end}:00`, students: members[number - 1],

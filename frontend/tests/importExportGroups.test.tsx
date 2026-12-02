@@ -14,7 +14,7 @@ const project: GradeColumn = { id: 1, name: 'Test Project', type: 'PROJECT', wei
 const assignment: AssignmentData = { id: 1, name: 'Test Project', type: 'PROJECT', date: '2026-12-10', weight: 60, grouping: { minSize: 3, optimalSize: 3, maxSize: 4, sameClass: false, separations: [] } };
 const member = (number: number, name: string): SavedGroupMemberData => ({ number, name, classSection: 'T1', attendanceApplicable: true, blocked: false });
 const group = (id: number, number: number, members: SavedGroupMemberData[], status: GroupData['status']): GroupData =>
-  ({ id, number, status, size: members.length, sharedLanguages: ['ENGLISH'], members });
+  ({ id, number, status, size: members.length, sharedLanguages: ['ENGLISH'], members, summary: { level: null, attendance: null, personality: null } });
 const ana = member(50001, 'Test Ana');
 const rui = member(50002, 'Test Rui');
 const eva = member(50003, 'Test Eva');

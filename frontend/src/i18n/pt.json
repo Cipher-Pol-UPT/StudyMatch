@@ -1654,7 +1654,23 @@
     "keep": "Mantê-los",
     "replace": "Gerar novos grupos",
     "publishedStay": "Os estudantes continuam a ver os grupos publicados até confirmar este rascunho.",
-    "attendanceNotApplicable": "Assiduidade não aplicável"
+    "attendanceNotApplicable": "Assiduidade não aplicável",
+    "summary": {
+      "level": "Notas {{lowest}}–{{highest}}",
+      "levelOne": "Notas {{value}}",
+      "attendance": "assiduidade {{lowest}}–{{highest}}%",
+      "attendanceOne": "assiduidade {{value}}%",
+      "lowAgreeableness_one": "{{count}} pouco amável",
+      "lowAgreeableness_other": "{{count}} pouco amáveis",
+      "lowEmotionalStability_one": "{{count}} com pouca estabilidade emocional",
+      "lowEmotionalStability_other": "{{count}} com pouca estabilidade emocional",
+      "lowConscientiousness_one": "{{count}} pouco consciencioso",
+      "lowConscientiousness_other": "{{count}} pouco conscienciosos",
+      "highConscientiousness_one": "{{count}} muito consciencioso",
+      "highConscientiousness_other": "{{count}} muito conscienciosos",
+      "extraverts_one": "{{count}} extrovertido",
+      "extraverts_other": "{{count}} extrovertidos"
+    }
   },
   "groupImport": {
     "import": "Importar",
