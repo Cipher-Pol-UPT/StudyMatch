@@ -1514,7 +1514,17 @@
     "weightFull": "No se pueden añadir actividades porque su ponderación total en esta asignatura ya es del 100 %.",
     "none": "Aún no hay actividades",
     "noneBody": "Crea la primera actividad. Las ponderaciones deben sumar el 100 %.",
-    "created": "{{name}} fue creado."
+    "created": "{{name}} fue creado.",
+    "edit": "Editar {{name}}",
+    "editTitle": "Editar actividad",
+    "save": "Guardar cambios",
+    "updated": "Se han guardado los cambios en «{{name}}».",
+    "delete": "Eliminar {{name}}",
+    "deleteTitle": "¿Eliminar «{{name}}»?",
+    "deleteDescription": "Podrás repartir el peso de esta actividad entre las demás. Esta acción es irreversible.",
+    "deleteConfirm": "Eliminar actividad",
+    "deleted": "Se ha eliminado «{{name}}».",
+    "inUse": "Las actividades con calificaciones, grupos o sesiones de evaluación no se pueden editar ni eliminar."
   },
   "subjectTabs": {
     "label": "Páginas de la asignatura",

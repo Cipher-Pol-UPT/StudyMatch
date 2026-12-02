@@ -1514,7 +1514,17 @@
     "weightFull": "Impossible d’ajouter une évaluation : la somme des coefficients de cette matière atteint déjà 100 %.",
     "none": "Aucune évaluation pour le moment",
     "noneBody": "Créez la première. Les poids doivent s'additionner jusqu'à 100%.",
-    "created": "{{name}} a été créé."
+    "created": "{{name}} a été créé.",
+    "edit": "Modifier {{name}}",
+    "editTitle": "Modifier l’évaluation",
+    "save": "Enregistrer les modifications",
+    "updated": "Les modifications apportées à « {{name}} » ont été enregistrées.",
+    "delete": "Supprimer {{name}}",
+    "deleteTitle": "Supprimer « {{name}} » ?",
+    "deleteDescription": "Le coefficient pourra être réattribué à d’autres évaluations. Cette action est irréversible.",
+    "deleteConfirm": "Supprimer l’évaluation",
+    "deleted": "L’évaluation « {{name}} » a été supprimée.",
+    "inUse": "Les évaluations qui ont des notes, des groupes ou des séances d’évaluation ne peuvent être ni modifiées ni supprimées."
   },
   "subjectTabs": {
     "label": "Pages de la matière",

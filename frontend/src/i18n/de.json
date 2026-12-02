@@ -1514,7 +1514,17 @@
     "weightFull": "Sie können keine weitere Aufgabe anlegen, da die Aufgaben in diesem Fach bereits mit insgesamt 100 % gewichtet sind.",
     "none": "Noch keine Aufgaben",
     "noneBody": "Erstellen Sie die erste. Die Gewichte sollten bis zu 100% addieren.",
-    "created": "{{name}} wurde erstellt."
+    "created": "{{name}} wurde erstellt.",
+    "edit": "{{name}} bearbeiten",
+    "editTitle": "Aufgabe bearbeiten",
+    "save": "Änderungen speichern",
+    "updated": "Die Änderungen an „{{name}}“ wurden gespeichert.",
+    "delete": "{{name}} löschen",
+    "deleteTitle": "„{{name}}“ löschen?",
+    "deleteDescription": "Die Gewichtung wird für andere Aufgaben frei. Das Löschen lässt sich nicht rückgängig machen.",
+    "deleteConfirm": "Aufgabe löschen",
+    "deleted": "„{{name}}“ wurde gelöscht.",
+    "inUse": "Aufgaben mit Noten, Gruppen oder Bewertungsterminen können weder bearbeitet noch gelöscht werden."
   },
   "subjectTabs": {
     "label": "Fachseiten",
