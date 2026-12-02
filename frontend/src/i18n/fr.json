@@ -2102,7 +2102,7 @@
     "days": "Jours",
     "remove": "Supprimer",
     "removeOf": "Supprimer {{days}}",
-    "added": "La période {{days}} a été enregistrée comme période sans cours.",
+    "added": "Jours sans cours ajoutés : {{days}}.",
     "removed": "{{days}} a de nouveau des cours.",
     "none": "Pas encore de jours sans cours",
     "noneBody": "Marquez les vacances et les saisons d'examen, ou choisissez une journée sur le calendrier.",
