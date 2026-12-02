@@ -29,7 +29,7 @@
       },
       "fast": {
         "title": "Menos trabajo manual para el personal",
-        "body": "Encuentra un estudiante, registra la asistencia del horario o gestiona una inscripción en un solo lugar."
+        "body": "Busca a un estudiante, registra la asistencia desde el horario o gestiona matrículas desde el mismo lugar."
       }
     },
     "features": {
@@ -44,7 +44,7 @@
         "link": "Obtener acceso a StudyRooms"
       },
       "grades": {
-        "title": "Calificaciones y ponderaciones en un solo lugar",
+        "title": "Notas y ponderaciones en un solo lugar",
         "body": "El alumnado puede consultar sus calificaciones y el peso de cada evaluación. La vista de la asignatura explica cuándo aún no hay datos suficientes para calcular una nota final.",
         "link": "Ver qué pueden hacer los estudiantes"
       },
@@ -514,7 +514,7 @@
     "noDegreesBody": "Registra la primera titulación para poder matricular a estudiantes en ella."
   },
   "subjects": {
-    "intro": "Registrar temas y su primera edición, y editar su nombre, ECTS, plan semanal y los profesores de este año.",
+    "intro": "Registra asignaturas y su primera edición. Puedes cambiar el nombre, los créditos ECTS, el plan semanal y el profesorado de este año.",
     "newSubject": "Nueva asignatura",
     "newSubjectDescription": "Crea la asignatura y su primera edición. El curso académico actual se selecciona por defecto.",
     "registerSubject": "Registrar asignatura",
@@ -757,8 +757,8 @@
     "yourRoom": "Tu StudyRoom",
     "open": "Abrir",
     "full": "Completo",
-    "joinedNotice": "Te has inscrito en {{topic}}. Se han actualizado tus inscripciones.",
-    "leftNotice": "Has salido de {{topic}}. Se han actualizado tus inscripciones.",
+    "joinedNotice": "Te has inscrito en {{topic}}. Lo encontrarás en «$t(studyRooms.inscriptions)».",
+    "leftNotice": "Has salido de {{topic}}.",
     "noRooms": "No hay salas de estudio para mostrar",
     "noRoomsBody": "Prueba con otro mes o selecciona «Mostrar todas las asignaturas».",
     "noPersonalRoomsBody": "Selecciona «Mostrar todas las asignaturas» o busca una sesión en el calendario.",
@@ -946,7 +946,7 @@
     "actions": {
       "rooms": "Un espacio compartido para enfocar, intercambiar ideas y avanzar juntos.",
       "chats": "Escribe a tus compañeros y docentes.",
-      "subjects": "Explora tus clases matriculadas y sumérgete en cada tema.",
+      "subjects": "Consulta los grupos en los que estás matriculado y explora cada asignatura.",
       "groups": "Revisa tus cerillas y conoce a tu grupo de estudio.",
       "grades": "Todas tus notas, por asignatura.",
       "help": "Envía preguntas al equipo de asistencia y consulta sus respuestas.",
@@ -1068,6 +1068,7 @@
     "GROUP_FILE_NOT_THIS_EDITION": "Ningún estudiante en este archivo está inscrito en esta asignatura, así que no parece ser por ello.",
     "ASSIGNMENT_ALREADY_EXISTS": "Ya existe una actividad con ese nombre en esta asignatura.",
     "ASSIGNMENT_WEIGHT_EXCEEDED": "La ponderación total de las actividades superaría el 100 %. Queda un {{remaining}} % disponible.",
+    "ASSIGNMENT_IN_USE": "Esta actividad ya tiene notas, grupos o sesiones de evaluación, así que no se puede modificar ni eliminar.",
     "STUDENT_NOT_ENROLLED": "El estudiante {{number}} no está matriculado en esta asignatura.",
     "APPLICATION_ALREADY_DECIDED": "Ya se ha tomado una decisión sobre esta solicitud.",
     "STUDYROOM_CLOSED": "Este StudyRoom está cerrado.",
@@ -1117,9 +1118,9 @@
     "MESSAGE_EMPTY": "El mensaje no puede quedar vacío. Elimínalo si quieres quitarlo.",
     "MESSAGE_NOT_EDITABLE": "Este mensaje no tiene texto que editar.",
     "TOO_MANY_ATTACHMENTS": "Cada mensaje admite como máximo {{max}} archivos.",
-    "ATTACHMENT_TOO_LARGE": "{{name}} es más de {{max}} MB.",
+    "ATTACHMENT_TOO_LARGE": "{{name}} supera el límite de {{max}} MB.",
     "ATTACHMENT_TYPE_NOT_ALLOWED": "No se puede enviar {{name}}. Usa un archivo PNG, JPG, GIF, WebP, PDF, Word, Excel, PowerPoint o de texto.",
-    "ATTACHMENT_CONTENT_MISMATCH": "{{name}} está vacío, dañado o no es el tipo de archivo que su nombre dice.",
+    "ATTACHMENT_CONTENT_MISMATCH": "{{name}} está vacío, dañado o su formato no coincide con la extensión del nombre.",
     "NOT_ENOUGH_GROUP_CHAT_MEMBERS": "Elige al menos {{min}} personas para crear un chat de grupo.",
     "TOO_MANY_GROUP_CHAT_MEMBERS": "Un chat de grupo admite hasta {{max}} personas, incluyéndote.",
     "INVALID_GROUP_CHAT_PICTURE": "Usa una imagen JPG o PNG de hasta 1 MB para el chat de grupo.",
@@ -1484,7 +1485,7 @@
       "EXAM": "Examen",
       "PRACTICAL_EXAM": "Examen práctico"
     },
-    "weightLeft": "{{remaining}}% a la izquierda",
+    "weightLeft": "Queda un {{remaining}} %",
     "weightOver": "Solo queda un {{remaining}} % disponible en esta asignatura.",
     "groupWork": "Trabajo en grupo",
     "groupWorkHint": "Los estudiantes son colocados en grupos por personalidad.",
@@ -1529,9 +1530,9 @@
     "status": "Situación",
     "grade": "Calificación",
     "range": "0 a 20",
-    "final": "Final",
+    "final": "Nota final",
     "cellLabel": "Nota de {{name}} en {{assignment}}",
-    "incompleteTitle": "Pesos totales {{total}}%",
+    "incompleteTitle": "Ponderación total: {{total}} %",
     "incompleteBody": "Las notas se guardan, pero la nota final solo se calcula cuando las ponderaciones suman el 100 %.",
     "noAssignments": "Aún no hay actividades que calificar",
     "noAssignmentsBody": "Créalas primero en la pestaña Actividades.",
@@ -1547,7 +1548,7 @@
     "date": "Fecha",
     "weight": "Peso",
     "grade": "Calificación",
-    "notGraded": "No calificado todavía",
+    "notGraded": "Sin calificar",
     "ofSubject": "Notas de {{subject}}",
     "noAssignments": "Aún no hay actividades",
     "noAssignmentsBody": "Tus docentes aún no han añadido actividades a esta asignatura.",
@@ -1585,7 +1586,7 @@
     "noStudentsBody": "Los estudiantes matriculados en esta clase aparecen aquí.",
     "recordedTitle": "Ya se ha registrado la asistencia de esta clase",
     "recordedBody": "{{lesson}}. Lo estás corrigiendo; guardar reemplaza las ausencias.",
-    "save": "Ahorre asistencia · {{count}} ausente · AA de la A",
+    "save": "Guardar asistencia · Ausencias: {{count}}",
     "saved_one": "Asistencia guardada: {{count}} ausencia.",
     "saved_other": "Asistencia guardada: {{count}} ausencias."
   },
@@ -1799,8 +1800,8 @@
     "addMembers": "Añadir miembros",
     "addMembersTitle": "Añadir miembros a {{name}}",
     "addMembersDescription": "Ellos ven toda la conversación, incluyendo lo que se dijo antes de unirse.",
-    "placesLeft_one": "{{count}} lugar a la izquierda",
-    "placesLeft_other": "{{count}} plazas restantes",
+    "placesLeft_one": "Queda {{count}} plaza",
+    "placesLeft_other": "Quedan {{count}} plazas",
     "addCount_one": "Añadir persona {{count}}",
     "addCount_other": "Añadir personas {{count}}",
     "membersAdded_one": "Se añadió {{name}}.",
@@ -2106,7 +2107,7 @@
       },
       "STUDYROOM_LEFT": {
         "title": "Alguien dejó tu StudyRoom",
-        "body": "{{student}} izquierda {{subject}} el {{startsAt}}."
+        "body": "{{student}} salió del StudyRoom de {{subject}} del {{startsAt}}."
       },
       "STUDYROOM_UPDATED": {
         "title": "Una StudyRoom cambiada",
@@ -2188,7 +2189,7 @@
       },
       "ATTENDANCE_BELOW_MINIMUM": {
         "title": "Tu asistencia en {{subject}} está por debajo del mínimo",
-        "body": "Ha asistido al {{attendance}}% de las lecciones en {{subject}}, por debajo del mínimo de {{minimum}}%."
+        "body": "Has asistido al {{attendance}} % de las clases de {{subject}}. El mínimo es del {{minimum}} %."
       }
     },
     "preferences": {
@@ -2409,8 +2410,8 @@
     "noMatchesBody": "Prueba otro estado o categoría.",
     "clear": "Limpiar filtros",
     "askedBy": "{{who}} · {{category}} · Abierta el {{date}}",
-    "resolve": ". - ¡No!",
-    "resolved": "Se le dijo al autor.",
+    "resolve": "Resolver",
+    "resolved": "Se ha resuelto la solicitud y se ha avisado a quien la envió.",
     "answered": "Se envió una respuesta, se informó al autor.",
     "answeredGuest": "El invitado lo recibe por correo electrónico.",
     "resolvedNote": "Esta solicitud está resuelta. Si respondes, volverá a estar en curso.",

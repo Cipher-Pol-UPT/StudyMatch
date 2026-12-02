@@ -21,7 +21,7 @@
     "highlights": {
       "balanced": {
         "title": "Équilibré par la conception",
-        "body": "StudyMatch considère la personnalité, les grades et la fréquentation lorsqu'elle rassemble les équipes."
+        "body": "StudyMatch tient compte de la personnalité, des notes et de l’assiduité pour former les équipes."
       },
       "roles": {
         "title": "Un espace de travail pour chaque rôle",
@@ -29,7 +29,7 @@
       },
       "fast": {
         "title": "Travaux manuels pour le personnel",
-        "body": "Trouvez un étudiant, enregistrez la fréquentation à partir de l'horaire ou gérez une inscription en un seul endroit."
+        "body": "Recherchez un étudiant, relevez les présences depuis l’emploi du temps ou gérez une inscription au même endroit."
       }
     },
     "features": {
@@ -44,7 +44,7 @@
         "link": "Accédez à StudyRooms"
       },
       "grades": {
-        "title": "Grades et poids en un seul endroit",
+        "title": "Notes et coefficients au même endroit",
         "body": "Les étudiants peuvent consulter leurs notes et le coefficient de chaque évaluation. La page de la matière indique quand les données sont insuffisantes pour calculer la note finale.",
         "link": "Voyez ce que les étudiants peuvent faire"
       },
@@ -138,7 +138,7 @@
       "groupCount": "6 groupes",
       "group": "Groupe {{number}}",
       "groups": {
-        "1": "Un thème et une gamme de grades",
+        "1": "Une personne organisée et des notes variées",
         "2": "Des coéquipiers expérimentés avec un nouveau venu",
         "3": "Un membre peu nombreux"
       },
@@ -514,7 +514,7 @@
     "noDegreesBody": "Créez le premier cursus pour pouvoir y inscrire des étudiants."
   },
   "subjects": {
-    "intro": "Inscrivez les sujets et leur première édition, et modifiez leur nom, ECTS, plan hebdomadaire et les enseignants de cette année.",
+    "intro": "Créez des matières et leur première édition. Modifiez leur nom, leurs crédits ECTS, le programme hebdomadaire et les enseignants de l’année.",
     "newSubject": "Nouvelle matière",
     "newSubjectDescription": "La matière et sa première édition seront créées. L’année universitaire en cours est sélectionnée par défaut.",
     "registerSubject": "Créer une matière",
@@ -546,7 +546,7 @@
     "chooseTeacher": "Choisir un professeur",
     "removeTeacher": "Supprimer {{name}}",
     "codeExistsTitle": "{{code}} est déjà enregistré",
-    "codeExistsBody": "{{name}} existe. Vous pouvez ajouter une édition pour cette année à la place.",
+    "codeExistsBody": "La matière {{name}} existe déjà. Vous pouvez ajouter une édition pour cette année.",
     "createEdition": "Créer l'édition {{year}}",
     "edit": "Modifier",
     "editSubject": "Modifier la matière",
@@ -757,8 +757,8 @@
     "yourRoom": "Votre StudyRoom",
     "open": "Ouvrir",
     "full": "Complète",
-    "joinedNotice": "Vous avez rejoint {{topic}}. Votre inscription a été mise à jour.",
-    "leftNotice": "Vous avez quitté {{topic}}. Votre inscription a été mise à jour.",
+    "joinedNotice": "Vous avez rejoint {{topic}}. Le StudyRoom figure dans « $t(studyRooms.inscriptions) ».",
+    "leftNotice": "Vous avez quitté {{topic}}.",
     "noRooms": "Pas de salles d'étude à montrer",
     "noRoomsBody": "Essayez un autre mois ou sélectionnez « Afficher toutes les matières ».",
     "noPersonalRoomsBody": "Sélectionnez « Afficher toutes les matières » ou cherchez une session dans le calendrier.",
@@ -946,7 +946,7 @@
     "actions": {
       "rooms": "Un espace partagé pour se concentrer, échanger des idées et faire des progrès ensemble.",
       "chats": "Messagez vos camarades de classe et vos professeurs.",
-      "subjects": "Explorez vos cours et plongez dans chaque sujet.",
+      "subjects": "Retrouvez les groupes auxquels vous êtes inscrit et consultez chaque matière.",
       "groups": "Vérifiez vos matchs et rencontrez votre groupe d'étude.",
       "grades": "Toutes vos notes par matière.",
       "help": "Demandez au helpdesk et suivez les réponses.",
@@ -1045,8 +1045,8 @@
     "SUBJECT_EDITION_ALREADY_EXISTS": "Cette matière a déjà une édition pour cette année universitaire.",
     "AT_LEAST_ONE_TEACHER_REQUIRED": "Choisissez au moins un professeur.",
     "CLASS_SECTION_ALREADY_EXISTS": "Cette section de classe existe déjà.",
-    "CLASS_SECTION_NOT_IN_SUBJECT_EDITION": "La section de classe n'appartient pas à cette édition thématique.",
-    "TEACHER_NOT_IN_SUBJECT_EDITION": "Seul un des enseignants de cette édition thématique peut enseigner ses sections de classe.",
+    "CLASS_SECTION_NOT_IN_SUBJECT_EDITION": "Ce groupe ne fait pas partie de cette édition de la matière.",
+    "TEACHER_NOT_IN_SUBJECT_EDITION": "Seuls les enseignants affectés à cette édition de la matière peuvent assurer les cours de ses groupes.",
     "TEACHER_STILL_TEACHES_SECTION": "Un enseignant que vous avez supprimé enseigne encore {{classSections}}. Donnez à ces sections de classe un autre professeur d'abord.",
     "SUBJECT_EDITION_NOT_CURRENT": "Seules les éditions de matières de l’année universitaire en cours peuvent être modifiées.",
     "GROUP_WORK_NOT_ALLOWED_FOR_EXAMS": "Le travail en groupe n'est pas autorisé pour les examens.",
@@ -1068,6 +1068,7 @@
     "GROUP_FILE_NOT_THIS_EDITION": "Aucun étudiant du fichier n’est inscrit à cette matière. Vérifiez que vous avez sélectionné le bon fichier.",
     "ASSIGNMENT_ALREADY_EXISTS": "Cette matière comporte déjà une évaluation portant ce nom.",
     "ASSIGNMENT_WEIGHT_EXCEEDED": "La somme des coefficients dépasserait 100 %. Il reste {{remaining}} % à attribuer.",
+    "ASSIGNMENT_IN_USE": "Cette évaluation a déjà des notes, des groupes ou des sessions d’évaluation. Elle ne peut plus être modifiée ni supprimée.",
     "STUDENT_NOT_ENROLLED": "L'étudiant {{number}} n'est pas inscrit dans cette matière.",
     "APPLICATION_ALREADY_DECIDED": "Cette demande a déjà été tranchée.",
     "STUDYROOM_CLOSED": "Ce StudyRoom est fermé.",
@@ -1117,9 +1118,9 @@
     "MESSAGE_EMPTY": "Un message ne peut pas être vide. Supprimez-le si vous souhaitez le retirer.",
     "MESSAGE_NOT_EDITABLE": "Ce message n'a pas de texte à modifier.",
     "TOO_MANY_ATTACHMENTS": "Un message peut avoir au plus des fichiers {{max}}.",
-    "ATTACHMENT_TOO_LARGE": "{{name}} est supérieur à {{max}} MB.",
+    "ATTACHMENT_TOO_LARGE": "{{name}} dépasse la limite de {{max}} Mo.",
     "ATTACHMENT_TYPE_NOT_ALLOWED": "{{name}} ne peut pas être envoyé. Utilisez un fichier PNG, JPG, GIF, WebP, PDF, Word, Excel, PowerPoint ou texte.",
-    "ATTACHMENT_CONTENT_MISMATCH": "{{name}} est vide, endommagé ou n'est pas le type de fichier dont son nom dit.",
+    "ATTACHMENT_CONTENT_MISMATCH": "{{name}} est vide, endommagé ou son format ne correspond pas à son extension.",
     "NOT_ENOUGH_GROUP_CHAT_MEMBERS": "Choisissez au moins {{min}} personnes pour un chat de groupe.",
     "TOO_MANY_GROUP_CHAT_MEMBERS": "Une discussion de groupe peut avoir au plus des membres {{max}}, en vous comptant.",
     "INVALID_GROUP_CHAT_PICTURE": "Utilisez une image JPG ou PNG jusqu'à 1 Mo pour l'image du chat de groupe.",
@@ -1484,7 +1485,7 @@
       "EXAM": "Examen",
       "PRACTICAL_EXAM": "Examen pratique"
     },
-    "weightLeft": "{{remaining}}% gauche",
+    "weightLeft": "Il reste {{remaining}} %",
     "weightOver": "Il ne reste que {{remaining}} % de la pondération à attribuer dans cette matière.",
     "groupWork": "Travaux en groupe",
     "groupWorkHint": "Les élèves sont mis en groupes par personnalité.",
@@ -1529,17 +1530,17 @@
     "status": "État",
     "grade": "Note",
     "range": "0 à 20",
-    "final": "Finale",
-    "cellLabel": "La qualité de {{name}} dans {{assignment}}",
-    "incompleteTitle": "Poids total {{total}}%",
+    "final": "Note finale",
+    "cellLabel": "Note de {{name}} pour {{assignment}}",
+    "incompleteTitle": "Somme des coefficients : {{total}} %",
     "incompleteBody": "Les notes sont enregistrées. La note finale est calculée lorsque la somme des coefficients atteint 100 %.",
     "noAssignments": "Aucune évaluation à noter pour le moment",
     "noAssignmentsBody": "Créez-les d’abord dans l’onglet Évaluations.",
     "noStudents": "Aucun élève n'est inscrit",
     "noStudentsBody": "Les étudiants inscrits à cette édition sont ici.",
-    "changeTitle": "Changer la note de {{name}}?",
+    "changeTitle": "Modifier la note de {{name}} ?",
     "changeBody": "{{assignment}} · de {{from}} à {{to}}. La note finale est recalculée.",
-    "change": "Changement de classe"
+    "change": "Modifier la note"
   },
   "myGrades": {
     "assignment": "Évaluation",
@@ -1547,8 +1548,8 @@
     "date": "Date",
     "weight": "Poids",
     "grade": "Note",
-    "notGraded": "Pas encore classé",
-    "ofSubject": "Classes en {{subject}}",
+    "notGraded": "Pas encore noté",
+    "ofSubject": "Notes en {{subject}}",
     "noAssignments": "Aucune évaluation pour le moment",
     "noAssignmentsBody": "Vos enseignants n’ont pas encore ajouté d’évaluations à cette matière.",
     "weightsIncomplete": "La note finale ne s’affiche pas encore : la somme des coefficients n’atteint pas 100 %.",
@@ -1559,7 +1560,7 @@
     "intro": "Toutes vos notes par matière, de l’année la plus récente à la plus ancienne. Les matières en cours sont dépliées par défaut.",
     "status": "État",
     "all": "Tous",
-    "none": "Pas encore de grades",
+    "none": "Aucune note pour le moment",
     "noneBody": "Une fois inscrit à une matière, vous verrez ses évaluations et vos notes ici.",
     "noMatches": "Aucune matière ne correspond aux filtres.",
     "noMatchesBody": "Essayez une autre année ou statut."
@@ -1585,9 +1586,9 @@
     "noStudentsBody": "Les étudiants inscrits à cette classe se présentent ici.",
     "recordedTitle": "Cette leçon a déjà un record",
     "recordedBody": "{{lesson}}. Vous corrigez cela ; l'enregistrement remplace les absences.",
-    "save": "Enregistrer les présences · {{count}} absences",
-    "saved_one": "Présence enregistrée : {{count}} absent.",
-    "saved_other": "Présence enregistrée : {{count}} absent."
+    "save": "Enregistrer les présences · Absences : {{count}}",
+    "saved_one": "Présences enregistrées : {{count}} absence.",
+    "saved_other": "Présences enregistrées : {{count}} absences."
   },
   "analytics": {
     "intro": "Données agrégées sur les étudiants et les groupes. Les types de statut particulier ne sont jamais affichés.",
@@ -1799,8 +1800,8 @@
     "addMembers": "Ajouter des membres",
     "addMembersTitle": "Ajouter des membres à {{name}}",
     "addMembersDescription": "Ils voient toute la conversation, y compris ce qui a été dit avant qu'ils ne se joignent.",
-    "placesLeft_one": "{{count}} place gauche",
-    "placesLeft_other": "{{count}} places gauche",
+    "placesLeft_one": "{{count}} place restante",
+    "placesLeft_other": "{{count}} places restantes",
     "addCount_one": "Ajouter une personne {{count}}",
     "addCount_other": "Ajouter des personnes {{count}}",
     "membersAdded_one": "{{name}} a été ajouté.",
@@ -1931,7 +1932,7 @@
     "loadingNewer": "Chargement de nouveaux messages",
     "gif": "GIF",
     "gifs": {
-      "open": "FPG",
+      "open": "GIFs",
       "pick": "Choisir un FPG",
       "search": "Recherche GIPHY",
       "poweredBy": "Propulsé par GIPHY",
@@ -2106,7 +2107,7 @@
       },
       "STUDYROOM_LEFT": {
         "title": "Quelqu'un a quitté votre StudyRoom",
-        "body": "{{student}} a laissé {{subject}} sur {{startsAt}}."
+        "body": "{{student}} a quitté le StudyRoom de {{subject}} prévu le {{startsAt}}."
       },
       "STUDYROOM_UPDATED": {
         "title": "Un StudyRoom modifié",
@@ -2147,15 +2148,15 @@
         "body_other": "Ouvrez la discussion pour les lire."
       },
       "GRADE_GIVEN": {
-        "title": "Nouvelle catégorie en {{assignment}}",
-        "body": "Votre note pour {{assignment}} dans {{subject}} est en."
+        "title": "Nouvelle note pour {{assignment}}",
+        "body": "Votre note pour {{assignment}} en {{subject}} est disponible."
       },
       "GRADE_CHANGED": {
-        "title": "Catégorie changée en {{assignment}}",
+        "title": "Note modifiée pour {{assignment}}",
         "body": "Votre note pour {{assignment}} en {{subject}} a été modifiée."
       },
       "FINAL_GRADE_SET": {
-        "title": "Niveau final en {{subject}}",
+        "title": "Note finale en {{subject}}",
         "body": "Votre note finale en {{subject}} est {{finalGrade}}."
       },
       "SCHEDULE_PUBLISHED": {
@@ -2176,11 +2177,11 @@
       },
       "CLASS_MOVED": {
         "title": "{{subject}} a déplacé",
-        "body": "La classe {{classSection}} de {{subject}} est maintenant sur {{day}} à {{start}}, en {{room}}, à partir de cette semaine."
+        "body": "À partir de cette semaine, le cours de {{subject}} du groupe {{classSection}} a lieu le {{day}} à {{start}}, en salle {{room}}."
       },
       "CLASS_MOVE_REJECTED": {
         "title": "{{subject}} reste où il est",
-        "body": "Le personnel a gardé la classe {{classSection}} de {{subject}} sur {{day}} à {{start}}."
+        "body": "Le personnel a maintenu le cours de {{subject}} du groupe {{classSection}} le {{day}} à {{start}}."
       },
       "ATTENDANCE_WARNING": {
         "title": "Votre présence dans {{subject}} est faible",
@@ -2188,7 +2189,7 @@
       },
       "ATTENDANCE_BELOW_MINIMUM": {
         "title": "Votre présence en {{subject}} est inférieure au minimum",
-        "body": "Vous avez assisté à {{attendance}}% des cours dans {{subject}}, en dessous du minimum de {{minimum}}%."
+        "body": "Vous avez assisté à {{attendance}} % des cours de {{subject}}, en dessous du minimum de {{minimum}} %."
       }
     },
     "preferences": {
@@ -2368,7 +2369,7 @@
     "noneBody": "Si quelque chose ne va pas, ouvrez un ticket et le service d'assistance répondra ici.",
     "categories": {
       "ACCOUNT": "Compte",
-      "GRADES_AND_ENROLMENT": "Les classes et l'inscription",
+      "GRADES_AND_ENROLMENT": "Notes et inscriptions",
       "TECHNICAL": "Problème technique",
       "OTHER": "Autres"
     },
@@ -2410,10 +2411,10 @@
     "clear": "Effacer les filtres",
     "askedBy": "{{who}} · {{category}} · ouvert {{date}}",
     "resolve": "Résoudre",
-    "resolved": "Le billet a été réglé.",
+    "resolved": "La demande a été résolue et son auteur a été averti.",
     "answered": "Réponse envoyée. L'auteur a été informé.",
     "answeredGuest": "Réponse envoyée. L'invité l'obtient par email.",
-    "resolvedNote": "Ce ticket est résolu. Répondez-le en cours de réinitialisation.",
+    "resolvedNote": "Cette demande est résolue. Si vous répondez, elle repassera en cours.",
     "guestNote": "Cette personne n'est pas connectée. Votre réponse se trouve sur {{email}} avec un lien vers le ticket.",
     "replyPlaceholder": "Réécrivez à la personne qui a demandé"
   },
@@ -2424,7 +2425,7 @@
     "yearOf": "Année {{year}}",
     "averageNote": "Moyenne pondérée par les crédits des matières ayant une note finale.",
     "noAverage": "Pas encore de moyenne. Il montre une fois que vous avez votre première note finale.",
-    "noLevels": "Pas encore de niveaux. Le niveau de chaque catégorie vient des notes finales de ses sujets, donc ils montrent une fois que vous avez votre premier.",
+    "noLevels": "Aucun niveau pour le moment. Le niveau d’une catégorie est calculé à partir des notes finales de ses matières et s’affiche dès la première note.",
     "status": "État",
     "history": "Histoire académique",
     "historyNote": "Toutes les matières terminées, validées ou non, avec leur note finale.",

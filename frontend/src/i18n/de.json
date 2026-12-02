@@ -29,7 +29,7 @@
       },
       "fast": {
         "title": "Weniger manuelle Arbeit für Mitarbeiter",
-        "body": "Finden Sie einen Schüler, Rekordbesuch aus dem Zeitplan oder verwalten Sie eine Anmeldung an einem Ort."
+        "body": "Suchen Sie nach Studierenden, erfassen Sie Anwesenheit direkt aus dem Stundenplan oder verwalten Sie Einschreibungen an einem Ort."
       }
     },
     "features": {
@@ -44,7 +44,7 @@
         "link": "Zugriff auf StudyRooms erhalten"
       },
       "grades": {
-        "title": "Grade und Gewichte an einem Ort",
+        "title": "Noten und Gewichtungen auf einen Blick",
         "body": "Studierende sehen ihre Noten und die Gewichtung der einzelnen Leistungsnachweise. Die Fachansicht erklärt, wenn die Angaben für eine Abschlussnote noch fehlen.",
         "link": "Sehen Sie, was Schüler tun können"
       },
@@ -138,7 +138,7 @@
       "groupCount": "6 Gruppen",
       "group": "Gruppe {{number}}",
       "groups": {
-        "1": "Ein Organisator und eine Reihe von Besoldungsgruppen",
+        "1": "Eine Person mit Organisationstalent und unterschiedliche Noten",
         "2": "Erfahrene Teamkollegen mit einem Neuling",
         "3": "Ein Mitglied mit geringer Anwesenheit"
       },
@@ -159,7 +159,7 @@
       "programming": "Programmierung I",
       "available": "Offene Plätze",
       "full": "Voll",
-      "inProgress": "Laufende Arbeiten",
+      "inProgress": "In Bearbeitung",
       "grades": {
         "1": "Kurztest",
         "2": "Teamprojekt",
@@ -324,7 +324,7 @@
     "noSubjectsBody": "Die Ausgaben, die Sie unterrichten, erscheinen hier, wenn Ihnen Mitarbeiter diese zuweisen.",
     "viewStudents": "Schüler ansehen",
     "noEnrolled": "Keine Studenten eingeschrieben",
-    "noEnrolledBody": "Die Studierenden werden hier erscheinen, wenn sie in dieser Fachausgabe eingeschrieben sind.",
+    "noEnrolledBody": "Hier erscheinen die Studierenden, sobald sie in dieser Fachveranstaltung eingeschrieben sind.",
     "categoryLevel": "Kategorieniveau",
     "subjectAttendance": "Anwesenheit in diesem Fach",
     "subjectEvidence": "Diese Fachveranstaltung"
@@ -514,7 +514,7 @@
     "noDegreesBody": "Legen Sie den ersten Studiengang an, damit Studierende darin eingeschrieben werden können."
   },
   "subjects": {
-    "intro": "Registrieren Sie Themen und ihre erste Ausgabe, und bearbeiten Sie ihren Namen, ECTS, Wochenplan und dieses Jahr Lehrer.",
+    "intro": "Legen Sie Fächer und deren erste Fachveranstaltung an. Bearbeiten Sie Namen, ECTS-Punkte, Wochenplan und Lehrkräfte des laufenden Studienjahres.",
     "newSubject": "Neues Fach",
     "newSubjectDescription": "Legt das Fach und seine erste Fachveranstaltung an. Das aktuelle Studienjahr ist vorausgewählt.",
     "registerSubject": "Fach anlegen",
@@ -546,26 +546,26 @@
     "chooseTeacher": "Wählen Sie einen Lehrer",
     "removeTeacher": "{{name}} entfernen",
     "codeExistsTitle": "{{code}} ist bereits registriert",
-    "codeExistsBody": "{{name}} existiert. Sie können stattdessen eine Ausgabe für dieses Jahr hinzufügen.",
+    "codeExistsBody": "Das Fach {{name}} gibt es bereits. Für dieses Jahr können Sie eine Fachveranstaltung hinzufügen.",
     "createEdition": "Erstellen Sie die {{year}}-Edition",
     "edit": "Bearbeiten",
     "editSubject": "Fach bearbeiten",
     "editSubjectOf": "{{name}} bearbeiten",
     "editSubjectDescription": "Name und ECTS können sich ändern. Code und Kategorie bleiben, weil sie die Kategorienstufen der Schüler definieren.",
     "editionTeachers": "Lehrer in {{year}} · mindestens einer",
-    "keepOneTeacher": "Halten Sie mindestens einen Lehrer in dieser Ausgabe.",
+    "keepOneTeacher": "Lassen Sie mindestens eine Lehrkraft dieser Fachveranstaltung zugewiesen.",
     "noEditionThisYear": "Für dieses Jahr gibt es keine Fachveranstaltung. Hier können nur der Name und die ECTS-Punkte geändert werden.",
     "subjectSaved": "Das Fach {{name}} wurde gespeichert.",
     "plan": {
       "title": "Wochenplan",
       "hint": "Die Sitzungen jeder Klasse haben jede Woche, höchstens {{max}}. Der Zeitplan wird aus ihnen generiert.",
-      "empty": "Noch keine Sitzungen, also kann dieses Thema nicht geplant werden.",
+      "empty": "Ohne Unterrichtstermine kann dieses Fach noch nicht eingeplant werden.",
       "length": "Sitzungslänge {{number}}",
       "roomType": "Raumtyp für Termin {{number}}",
       "remove": "Sitzung {{number}} entfernen",
       "add": "Sitzung hinzufügen",
       "total": "{{hours}} pro Woche",
-      "full": "{{hours}} pro Woche · {{max}}-Sitzungen, die meisten ein Thema haben kann"
+      "full": "{{hours}} pro Woche · {{max}} Unterrichtstermine, das Maximum pro Fach"
     },
     "sections": {
       "title": "Unterricht und ihre Lehrer",
@@ -757,8 +757,8 @@
     "yourRoom": "Ihr StudyRoom",
     "open": "Öffnen",
     "full": "Voll",
-    "joinedNotice": "Sie sind {{topic}} beigetreten. Ihre Inschriften wurden aktualisiert.",
-    "leftNotice": "Sie haben {{topic}} verlassen. Ihre Inschriften wurden aktualisiert.",
+    "joinedNotice": "Sie haben sich für {{topic}} angemeldet. Den StudyRoom finden Sie unter „$t(studyRooms.inscriptions)“.",
+    "leftNotice": "Sie haben {{topic}} verlassen.",
     "noRooms": "Keine Lernräume zu zeigen",
     "noRoomsBody": "Versuchen Sie es mit einem anderen Monat oder wählen Sie „Alle Fächer anzeigen“.",
     "noPersonalRoomsBody": "Wählen Sie „Alle Fächer anzeigen“ oder suchen Sie im Kalender nach einem Termin.",
@@ -946,7 +946,7 @@
     "actions": {
       "rooms": "Ein gemeinsamer Raum zum Fokus, zum Austausch und zum gemeinsamen Fortschritt.",
       "chats": "Schreiben Sie anderen Studierenden und Ihren Lehrkräften.",
-      "subjects": "Erkunden Sie Ihre eingeschriebenen Klassen und tauchen Sie in jedes Fach ein.",
+      "subjects": "Sehen Sie Ihre Kursgruppen und öffnen Sie die zugehörigen Fächer.",
       "groups": "Prüfen Sie Ihre Streichhölzer und treffen Sie Ihre Lerngruppe.",
       "grades": "Ihre Noten nach Fach.",
       "help": "Fragen Sie den Helpdesk und folgen Sie den Antworten.",
@@ -1041,12 +1041,12 @@
     "SUBJECT_ALREADY_EXISTS": "Ein Fach mit diesem Code existiert bereits.",
     "CURRICULAR_YEAR_OUT_OF_RANGE": "Das Lehrjahr ist über die Dauer des Studiums hinaus.",
     "INVALID_SESSION_LENGTH": "Eine Sitzung dauert 60, 90, 120, 150 oder 180 Minuten.",
-    "TOO_MANY_WEEKLY_SESSIONS": "Ein Thema kann höchstens {{max}} Sitzungen pro Woche haben.",
+    "TOO_MANY_WEEKLY_SESSIONS": "Pro Fach sind höchstens {{max}} Unterrichtstermine pro Woche möglich.",
     "SUBJECT_EDITION_ALREADY_EXISTS": "Für dieses Studienjahr gibt es bereits eine Fachveranstaltung zu diesem Fach.",
     "AT_LEAST_ONE_TEACHER_REQUIRED": "Wählen Sie mindestens einen Lehrer aus.",
     "CLASS_SECTION_ALREADY_EXISTS": "Dieser Klassenabschnitt existiert bereits.",
-    "CLASS_SECTION_NOT_IN_SUBJECT_EDITION": "Der Klassenbereich gehört nicht zu dieser Fachausgabe.",
-    "TEACHER_NOT_IN_SUBJECT_EDITION": "Nur einer der Lehrer dieser Fachausgabe kann seine Klassenabschnitte unterrichten.",
+    "CLASS_SECTION_NOT_IN_SUBJECT_EDITION": "Die Gruppe gehört nicht zu dieser Fachveranstaltung.",
+    "TEACHER_NOT_IN_SUBJECT_EDITION": "Nur zugewiesene Lehrkräfte dürfen die Gruppen dieser Fachveranstaltung unterrichten.",
     "TEACHER_STILL_TEACHES_SECTION": "Eine entfernte Lehrkraft unterrichtet noch in {{classSections}}. Weisen Sie diesen Gruppen zuerst eine andere Lehrkraft zu.",
     "SUBJECT_EDITION_NOT_CURRENT": "Sie können nur Fachveranstaltungen des laufenden Studienjahres ändern.",
     "GROUP_WORK_NOT_ALLOWED_FOR_EXAMS": "Gruppenarbeit ist für Prüfungen nicht erlaubt.",
@@ -1065,9 +1065,10 @@
     "BLOCKED_STUDENT_MOVED": "Das Konto mit der Matrikelnummer {{number}} ist gesperrt. Die Person kann nur in ihrer bisherigen Gruppe bleiben.",
     "NO_GROUPS_TO_EXPORT": "Für diese Aufgabe gibt es noch keine veröffentlichten Gruppen zum Exportieren.",
     "GROUP_IMPORT_INVALID_ROWS": "Einige Zeilen der Datei müssen repariert werden, so dass nichts importiert wurde.",
-    "GROUP_FILE_NOT_THIS_EDITION": "Kein Student in dieser Datei ist in diesem Thema eingeschrieben, so dass es nicht zu sein scheint.",
-    "ASSIGNMENT_ALREADY_EXISTS": "Dieses Thema hat bereits eine Zuordnung mit diesem Namen.",
+    "GROUP_FILE_NOT_THIS_EDITION": "Keine Person in dieser Datei ist in diesem Fach eingeschrieben. Prüfen Sie, ob Sie die richtige Datei ausgewählt haben.",
+    "ASSIGNMENT_ALREADY_EXISTS": "In diesem Fach gibt es bereits eine Aufgabe mit diesem Namen.",
     "ASSIGNMENT_WEIGHT_EXCEEDED": "Die Gewichte würden über 100% gehen. Gewicht verfügbar: {{remaining}}%.",
+    "ASSIGNMENT_IN_USE": "Für diese Aufgabe gibt es bereits Noten, Gruppen oder Prüfungstermine. Sie kann daher nicht geändert oder gelöscht werden.",
     "STUDENT_NOT_ENROLLED": "Student {{number}} ist nicht in diesem Fach eingeschrieben.",
     "APPLICATION_ALREADY_DECIDED": "Diese Bewerbung wurde bereits entschieden.",
     "STUDYROOM_CLOSED": "Dieses StudyRoom ist geschlossen.",
@@ -1083,11 +1084,11 @@
     "CAPACITY_BELOW_PARTICIPANTS": "Die Kapazität kann nicht unter {{participants}}-Teilnehmern liegen.",
     "ATTENDANCE_NOT_CONFIRMED": "Die Teilnahme wurde nicht bestätigt.",
     "RATING_WINDOW_CLOSED": "Die Bewertungsfrist ist geschlossen.",
-    "LESSON_IN_FUTURE": "Diese Lektion ist noch nicht passiert, Besucher können erst registriert werden, nachdem es begonnen hat.",
+    "LESSON_IN_FUTURE": "Dieser Unterrichtstermin hat noch nicht begonnen. Sie können die Anwesenheit erst nach Beginn erfassen.",
     "ADMIN_CANNOT_BE_BLOCKED": "Admin-Konten können nicht blockiert werden.",
     "ACCOUNT_ALREADY_BLOCKED": "Dieses Konto ist bereits gesperrt.",
     "ACCOUNT_NOT_BLOCKED": "Dieses Konto ist nicht blockiert.",
-    "GRADE_OUT_OF_RANGE": "Die Grade gehen von 0 bis 20",
+    "GRADE_OUT_OF_RANGE": "Die Noten liegen zwischen 0 und 20.",
     "STUDENT_HAS_NO_STATUTE": "Dieser Student hat kein spezielles Statut.",
     "ACADEMIC_YEAR_NOT_NEXT": "Das ist nicht mehr das nächste akademische Jahr. Laden Sie die Seite neu und überprüfen Sie es erneut.",
     "ACADEMIC_YEAR_NOT_CURRENT": "Nur die Termine des aktuellen akademischen Jahres können geändert werden.",
@@ -1117,9 +1118,9 @@
     "MESSAGE_EMPTY": "Eine Nachricht kann nicht leer sein. Löschen Sie sie stattdessen.",
     "MESSAGE_NOT_EDITABLE": "Diese Nachricht hat keinen Text zu bearbeiten.",
     "TOO_MANY_ATTACHMENTS": "Eine Nachricht kann höchstens {{max}}-Dateien haben.",
-    "ATTACHMENT_TOO_LARGE": "{{name}} ist über {{max}} MB.",
+    "ATTACHMENT_TOO_LARGE": "{{name}} überschreitet die Grenze von {{max}} MB.",
     "ATTACHMENT_TYPE_NOT_ALLOWED": "{{name}} kann nicht gesendet werden. Verwenden Sie eine PNG, JPG, GIF, WebP, PDF, Word, Excel, PowerPoint oder Textdatei.",
-    "ATTACHMENT_CONTENT_MISMATCH": "{{name}} ist leer, beschädigt oder ist nicht die Art der Datei, die ihr Name sagt.",
+    "ATTACHMENT_CONTENT_MISMATCH": "{{name}} ist leer oder beschädigt, oder das Dateiformat stimmt nicht mit der Dateiendung überein.",
     "NOT_ENOUGH_GROUP_CHAT_MEMBERS": "Wählen Sie mindestens {{min}}-Leute für einen Gruppenchat aus.",
     "TOO_MANY_GROUP_CHAT_MEMBERS": "Ein Gruppen-Chat kann höchstens {{max}}-Mitglieder haben, die Sie zählen.",
     "INVALID_GROUP_CHAT_PICTURE": "Verwenden Sie ein JPG oder PNG Bild bis zu 1 MB für das Gruppen-Chat Bild.",
@@ -1142,9 +1143,9 @@
     "SCHEDULE_ALREADY_GENERATING": "Für dieses Semester wird bereits ein Stundenplan erstellt.",
     "INVALID_SCHEDULE_SECONDS": "Die Frist muss zwischen {{min}} und {{max}} Sekunden liegen.",
     "SUBJECT_WITHOUT_WEEKLY_PLAN": "{{subject}} hat keinen Wochenplan.",
-    "SECTION_WITHOUT_TEACHER": "Klasse {{classSection}} von {{subject}} hat keinen Lehrer.",
+    "SECTION_WITHOUT_TEACHER": "Der Gruppe {{classSection}} in {{subject}} ist keine Lehrkraft zugewiesen.",
     "NO_ROOM_OF_TYPE": "Es gibt keinen aktiven Raum vom Typ {{roomType}}.",
-    "NO_ROOM_BIG_ENOUGH": "Kein {{roomType}}-Raum passt zu den {{students}}-Studenten der Klasse {{classSection}} von {{subject}}.",
+    "NO_ROOM_BIG_ENOUGH": "Kein Raum vom Typ {{roomType}} bietet Platz für die {{students}} Studierenden der Gruppe {{classSection}} in {{subject}}.",
     "NOT_ENOUGH_FREE_SLOTS": "Eine Person benötigt {{neededMinutes}} Minuten Unterricht pro Woche, ist jedoch nur {{freeMinutes}} Minuten verfügbar.",
     "NOT_ENOUGH_ROOM_SLOTS": "Räume vom Typ {{roomType}} werden pro Woche für {{neededMinutes}} Minuten benötigt. Verfügbar sind nur {{freeMinutes}} Minuten.",
     "NO_SCHEDULE_IN_TIME": "Innerhalb der Frist wurde kein Stundenplan gefunden.",
@@ -1379,7 +1380,7 @@
     "pink": "Rosa",
     "blue": "Blau",
     "green": "Grün",
-    "orange": "Orangen",
+    "orange": "Orange",
     "violet": "Violett"
   },
   "nav": {
@@ -1467,7 +1468,7 @@
     "enrolMore": "Weitere Studierende einschreiben",
     "results": {
       "ENROLLED": "Eingeschrieben",
-      "ALREADY_ENROLLED": "Bereits in dieser Ausgabe angemeldet",
+      "ALREADY_ENROLLED": "Bereits in dieser Fachveranstaltung eingeschrieben",
       "ALREADY_PASSED": "Dieses Fach wurde bereits bestanden.",
       "NOT_FOUND": "Kein Student mit dieser Nummer",
       "INVALID_NUMBER": "Ungültige Matrikelnummer",
@@ -1484,7 +1485,7 @@
       "EXAM": "Prüfung",
       "PRACTICAL_EXAM": "Praktische Prüfung"
     },
-    "weightLeft": "{{remaining}}% übrig",
+    "weightLeft": "Noch {{remaining}} % verfügbar",
     "weightOver": "In diesem Fach sind nur noch {{remaining}} % der Gewichtung verfügbar.",
     "groupWork": "Gruppenarbeit",
     "groupWorkHint": "Die Schüler werden in Gruppen nach Persönlichkeit gestellt.",
@@ -1506,7 +1507,7 @@
     "new": "Neue Aufgabe",
     "weightColumn": "Gewicht",
     "weightsTotal": "Gewichte insgesamt {{total}}%",
-    "weightFull": "Neue Aufgaben können nicht hinzugefügt werden, weil das Thema, die Zuordnung Gewichte haben 100% erreicht.",
+    "weightFull": "Sie können keine weitere Aufgabe anlegen, da die Aufgaben in diesem Fach bereits mit insgesamt 100 % gewichtet sind.",
     "none": "Noch keine Aufgaben",
     "noneBody": "Erstellen Sie die erste. Die Gewichte sollten bis zu 100% addieren.",
     "created": "{{name}} wurde erstellt."
@@ -1529,17 +1530,17 @@
     "status": "Status",
     "grade": "Note",
     "range": "0 bis 20",
-    "final": "Schluß",
-    "cellLabel": "{{name}}-Grad in {{assignment}}",
-    "incompleteTitle": "Gewichte insgesamt {{total}}%",
+    "final": "Abschlussnote",
+    "cellLabel": "Note von {{name}} für {{assignment}}",
+    "incompleteTitle": "Gesamtgewichtung: {{total}} %",
     "incompleteBody": "Die Noten werden gespeichert. Die Abschlussnote wird berechnet, sobald die Aufgaben insgesamt 100 % Gewichtung erreichen.",
     "noAssignments": "Noch keine Aufgaben zu benoten",
     "noAssignmentsBody": "Legen Sie sie zuerst unter „Aufgaben“ an.",
     "noStudents": "Keine Studenten eingeschrieben",
-    "noStudentsBody": "Hier zeigen sich Studenten, die in dieser Ausgabe eingeschrieben sind.",
-    "changeTitle": "{{name}}'s Klasse ändern?",
+    "noStudentsBody": "Hier erscheinen die Studierenden, die in dieser Fachveranstaltung eingeschrieben sind.",
+    "changeTitle": "Note von {{name}} ändern?",
     "changeBody": "{{assignment}} · von {{from}} auf {{to}}. Die Abschlussnote wird neu berechnet.",
-    "change": "Änderungsklasse"
+    "change": "Note ändern"
   },
   "myGrades": {
     "assignment": "Leistungsnachweis",
@@ -1547,12 +1548,12 @@
     "date": "Zeitpunkt",
     "weight": "Gewicht",
     "grade": "Note",
-    "notGraded": "Noch nicht bewertet",
-    "ofSubject": "Grade in {{subject}}",
+    "notGraded": "Noch nicht benotet",
+    "ofSubject": "Noten in {{subject}}",
     "noAssignments": "Noch keine Aufgaben",
     "noAssignmentsBody": "Ihre Lehrkräfte haben für dieses Fach noch keine Aufgaben angelegt.",
-    "weightsIncomplete": "Noch keine letzte Note: Die Gewichte der Aufgaben summieren sich noch nicht auf 100%.",
-    "notAllGraded": "Die letzte Note zeigt, wenn jede Aufgabe bewertet wird."
+    "weightsIncomplete": "Die Abschlussnote steht noch aus, weil die Aufgaben zusammen noch keine Gewichtung von 100 % erreichen.",
+    "notAllGraded": "Die Abschlussnote erscheint, sobald alle Aufgaben benotet sind."
   },
   "allGrades": {
     "title": "Noten",
@@ -1560,7 +1561,7 @@
     "status": "Status",
     "all": "Alle",
     "none": "Noch keine Noten",
-    "noneBody": "Sobald Sie in einem Fach eingeschrieben sind, zeigen seine Aufgaben und Noten hier.",
+    "noneBody": "Sobald Sie in einem Fach eingeschrieben sind, erscheinen hier die Aufgaben und Ihre Noten.",
     "noMatches": "Keine Fächer entsprechen den Filtern.",
     "noMatchesBody": "Versuchen Sie es noch ein Jahr oder Status."
   },
@@ -1585,9 +1586,9 @@
     "noStudentsBody": "Hier sind Studenten, die in dieser Klasse eingeschrieben sind.",
     "recordedTitle": "Diese Lektion hat bereits einen Rekord",
     "recordedBody": "{{lesson}}. Sie korrigieren es; das Speichern ersetzt die Abwesenheiten.",
-    "save": "Anwesenheit speichern · {{count}} fehlen",
-    "saved_one": "Besuch gespeichert: {{count}} fehlt.",
-    "saved_other": "Besuch gespeichert: {{count}} fehlt."
+    "save": "Anwesenheit speichern · Abwesend: {{count}}",
+    "saved_one": "Anwesenheit gespeichert: {{count}} Person fehlt.",
+    "saved_other": "Anwesenheit gespeichert: {{count}} Personen fehlen."
   },
   "analytics": {
     "intro": "Zusammengefasste Daten zu Studierenden und Gruppen. Die Art einer Sonderregelung wird nicht angezeigt.",
@@ -1610,7 +1611,7 @@
     "studentsCaption_other": "Schüler",
     "noProfiles": "Niemand in dieser Auswahl hat den Persönlichkeitstest gemacht.",
     "groupBalance": "Ausgewogenheit der Gruppen",
-    "groupBalanceDescription": "Wie weit die Durchschnittsnote jeder Gruppe vom Durchschnitt der Gruppen ihrer Zuordnung abweicht.",
+    "groupBalanceDescription": "Zeigt, wie stark die Durchschnittsnote jeder Gruppe vom Durchschnitt aller Gruppen derselben Aufgabe abweicht.",
     "noGradeHistory": "Noch kein Notenverlauf. Die Auswahl enthält nur Studierende im ersten Studienjahr.",
     "noGroups": "Keine veröffentlichten Gruppen mit Noten in dieser Auswahl.",
     "noData": "Keine Daten für diese Auswahl",
@@ -1799,8 +1800,8 @@
     "addMembers": "Mitglieder hinzufügen",
     "addMembersTitle": "Mitglieder zu {{name}} hinzufügen",
     "addMembersDescription": "Sie sehen die ganze Unterhaltung, einschließlich der Worte, die vor ihrer Teilnahme gesagt wurden.",
-    "placesLeft_one": "{{count}} Platz links",
-    "placesLeft_other": "{{count}} Plätze links",
+    "placesLeft_one": "Noch {{count}} Platz frei",
+    "placesLeft_other": "Noch {{count}} Plätze frei",
     "addCount_one": "{{count}}-Person hinzufügen",
     "addCount_other": "{{count}} Personen hinzufügen",
     "membersAdded_one": "{{name}} wurde hinzugefügt.",
@@ -2067,7 +2068,7 @@
     "remove": "Entfernen",
     "removeOf": "{{days}} entfernen",
     "added": "{{days}} ohne Klassen markiert.",
-    "removed": "{{days}} hat wieder Klassen.",
+    "removed": "Am {{days}} findet wieder Unterricht statt.",
     "none": "Noch keine Tage ohne Unterricht",
     "noneBody": "Markieren Sie die Feiertage und Prüfungssaison, oder wählen Sie einen Tag im Kalender.",
     "noSemesters": "Legen Sie die Semestertermine für dieses Studienjahr fest, bevor Sie unterrichtsfreie Tage markieren.",
@@ -2106,7 +2107,7 @@
       },
       "STUDYROOM_LEFT": {
         "title": "Jemand hat Ihren StudyRoom verlassen",
-        "body": "{{student}} hat {{subject}} auf {{startsAt}} verlassen."
+        "body": "{{student}} hat den StudyRoom für {{subject}} am {{startsAt}} verlassen."
       },
       "STUDYROOM_UPDATED": {
         "title": "Ein StudyRoom wurde geändert",
@@ -2147,16 +2148,16 @@
         "body_other": "Öffnen Sie den Chat, um sie zu lesen."
       },
       "GRADE_GIVEN": {
-        "title": "Neue Klasse in {{assignment}}",
-        "body": "Ihre Note für {{assignment}} in {{subject}} ist in."
+        "title": "Neue Note für {{assignment}}",
+        "body": "Ihre Note für {{assignment}} in {{subject}} ist verfügbar."
       },
       "GRADE_CHANGED": {
-        "title": "Gradwechsel in {{assignment}}",
+        "title": "Note für {{assignment}} geändert",
         "body": "Ihre Note für {{assignment}} in {{subject}} wurde geändert."
       },
       "FINAL_GRADE_SET": {
         "title": "Abschlussnote in {{subject}}",
-        "body": "Ihre letzte Note in {{subject}} ist {{finalGrade}}."
+        "body": "Ihre Abschlussnote in {{subject}} ist {{finalGrade}}."
       },
       "SCHEDULE_PUBLISHED": {
         "title": "Ihr Zeitplan ist abgelaufen.",
@@ -2176,19 +2177,19 @@
       },
       "CLASS_MOVED": {
         "title": "{{subject}} hat sich bewegt",
-        "body": "Die Klasse {{classSection}} von {{subject}} ist ab dieser Woche auf {{day}} bei {{start}}, in {{room}}."
+        "body": "Der Unterricht in {{subject}} für Gruppe {{classSection}} findet ab dieser Woche am {{day}} um {{start}} in Raum {{room}} statt."
       },
       "CLASS_MOVE_REJECTED": {
         "title": "{{subject}} bleibt, wo es ist",
-        "body": "Das Personal hielt die Klasse {{classSection}} von {{subject}} auf {{day}} bei {{start}}."
+        "body": "Die Verwaltung hat den Unterricht in {{subject}} für Gruppe {{classSection}} am {{day}} um {{start}} beibehalten."
       },
       "ATTENDANCE_WARNING": {
-        "title": "Ihr Besuch in {{subject}} ist gering",
+        "title": "Ihre Anwesenheitsquote in {{subject}} ist niedrig",
         "body": "Sie haben {{attendance}}% der Lektionen in {{subject}} besucht. Das Minimum ist {{minimum}}%."
       },
       "ATTENDANCE_BELOW_MINIMUM": {
         "title": "Ihre Teilnahme an {{subject}} liegt unter dem Minimum",
-        "body": "Sie haben {{attendance}}% der Lektionen in {{subject}} besucht, unter dem Minimum von {{minimum}}%."
+        "body": "Sie haben {{attendance}} % der Unterrichtstermine in {{subject}} besucht. Der Mindestwert beträgt {{minimum}} %."
       }
     },
     "preferences": {
@@ -2368,13 +2369,13 @@
     "noneBody": "Wenn etwas nicht stimmt, öffnen Sie ein Ticket und der Helpdesk wird hier antworten.",
     "categories": {
       "ACCOUNT": "Konto",
-      "GRADES_AND_ENROLMENT": "Grade und Einschreibung",
+      "GRADES_AND_ENROLMENT": "Noten und Einschreibung",
       "TECHNICAL": "Technisches Problem",
       "OTHER": "Sonstige"
     },
     "statuses": {
       "OPEN": "Öffnen",
-      "IN_PROGRESS": "Laufende Arbeiten",
+      "IN_PROGRESS": "In Bearbeitung",
       "RESOLVED": "Aufgelöst"
     },
     "roles": {
@@ -2409,17 +2410,17 @@
     "noMatchesBody": "Versuchen Sie es mit einem anderen Status oder einer anderen Kategorie.",
     "clear": "Filter löschen",
     "askedBy": "{{who}} · {{category}} · geöffnet {{date}}",
-    "resolve": "Lösung",
-    "resolved": "Der Autor wurde informiert.",
+    "resolve": "Als gelöst markieren",
+    "resolved": "Die Anfrage wurde gelöst. Die Person, die sie gestellt hat, wurde benachrichtigt.",
     "answered": "Antwort gesendet. Der Autor wurde gesagt.",
     "answeredGuest": "Antwort gesendet. Der Gast bekommt es per E-Mail.",
-    "resolvedNote": "Dieses Ticket ist aufgelöst. Antwortet es legt es zurück In Bearbeitung.",
+    "resolvedNote": "Die Anfrage ist gelöst. Durch eine Antwort wird sie wieder in Bearbeitung gesetzt.",
     "guestNote": "Diese Person ist nicht eingeloggt. Ihre Antwort geht an {{email}} mit einem Link zum Ticket.",
     "replyPlaceholder": "Schreiben Sie zurück an die Person, die fragte"
   },
   "studentInformation": {
     "title": "Informationen für Studenten",
-    "intro": "Ihr Abschluss, Ihr Durchschnitt und wie Sie in jeder Kategorie, mit jedem Thema, das Sie genommen haben, tun.",
+    "intro": "Hier sehen Sie Ihren Studiengang, Ihre Durchschnittsnote, Ihren Stand in jeder Kategorie und alle bisher belegten Fächer.",
     "course": "Ihr Abschluss",
     "yearOf": "Jahr {{year}}",
     "averageNote": "Gewichtet durch Gutschriften, über die Fächer mit einer Abschlussnote.",
@@ -2427,7 +2428,7 @@
     "noLevels": "Noch keine Einstufungen. Sie werden aus den Abschlussnoten der Fächer einer Kategorie berechnet und erscheinen nach der ersten Abschlussnote.",
     "status": "Status",
     "history": "Wissenschaftliche Geschichte",
-    "historyNote": "Jedes Thema, das Sie beendet haben, bestanden oder gescheitert, mit seiner letzten Klasse.",
+    "historyNote": "Alle abgeschlossenen Fächer mit der jeweiligen Abschlussnote, ob bestanden oder nicht.",
     "noHistory": "Noch keine abgeschlossenen Fächer."
   },
   "calendarSubscription": {
