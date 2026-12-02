@@ -257,7 +257,11 @@
     "rejectDescription": "{{name}} pode voltar a candidatar-se enquanto reunir os requisitos. Se indicar um motivo, este será enviado ao estudante.",
     "reason": "Motivo (opcional)",
     "approved": "Candidatura a tutor aprovada.",
-    "rejected": "Candidatura a tutor rejeitada."
+    "rejected": "Candidatura a tutor rejeitada.",
+    "allSubjects_one": "Todas as unidades curriculares · {{count}} pendente",
+    "allSubjects_other": "Todas as unidades curriculares · {{count}} pendentes",
+    "subjectPending_one": "{{subject}} · {{count}} pendente",
+    "subjectPending_other": "{{subject}} · {{count}} pendentes"
   },
   "directory": {
     "number": "Número",

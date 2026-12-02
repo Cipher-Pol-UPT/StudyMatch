@@ -42,6 +42,8 @@ function backend(saved: AssignmentGroupsData, imported: () => Response = () => r
     if (path === '/api/subject-editions/') return reply([edition]);
     if (path === '/api/subject-editions/7/grades') return reply({ assignments: [project], students: [], weightsComplete: true });
     if (path === '/api/chats/unread-count') return reply(0);
+    // the side menu's waiting tutor applications, none here
+    if (path === '/api/academic-years/') return reply([]);
     calls.push(`${method} ${path}${url.search}`);
     if (method === 'GET' && path === GROUPS) return reply(saved);
     if (method === 'GET' && path === '/api/subject-editions/7/assignments/1') return rule();

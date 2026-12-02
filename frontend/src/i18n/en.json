@@ -257,7 +257,11 @@
     "rejectDescription": "{{name}} can apply again while eligible. If you give a reason, the student will receive it.",
     "reason": "Reason (optional)",
     "approved": "Tutor application approved.",
-    "rejected": "Tutor application rejected."
+    "rejected": "Tutor application rejected.",
+    "allSubjects_one": "All subjects · {{count}} pending",
+    "allSubjects_other": "All subjects · {{count}} pending",
+    "subjectPending_one": "{{subject}} · {{count}} pending",
+    "subjectPending_other": "{{subject}} · {{count}} pending"
   },
   "directory": {
     "number": "Number",

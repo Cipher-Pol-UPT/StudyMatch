@@ -16,6 +16,7 @@ import '../../styles/appShell.css';
 import '../../styles/roleLayout.css';
 import { HelpdeskOpenContext, useHelpdeskOpenCount } from '../../pages/help/helpdeskOpen';
 import { useUnreadChats } from '../../hooks/useUnreadChats';
+import { TutorApplicationsPendingContext, useTutorApplicationsPendingCount } from '../../pages/teacher/tutorApplicationsPending';
 import { matchesNotFoundRoute } from '../../workspacePaths';
 
 interface RoleLayoutProps {
@@ -37,12 +38,15 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
   const unread = useUnreadChats(sections.some(section => section.key === 'chats'));
   // and the Open tickets on Helpdesk, for Staff and the administrators (#365)
   const open = useHelpdeskOpenCount(sections.some(section => section.key === 'helpdesk'));
+  // and the tutor applications waiting on Tutor applications, for teachers (#527)
+  const pending = useTutorApplicationsPendingCount(sections.some(section => section.key === 'tutorApplications'));
   const toItem = (section: NavigationSection): NavItem => ({
     label: t(`workspace.sections.${section.key}`),
     icon: section.icon,
     href: section.path,
     active: section === current,
-    badge: section.key === 'chats' ? unread : section.key === 'helpdesk' ? open.count : undefined,
+    badge: section.key === 'chats' ? unread : section.key === 'helpdesk' ? open.count
+      : section.key === 'tutorApplications' ? pending.count : undefined,
   });
   const comingSoon = sections.filter(section => !section.ready);
   const nav: NavSection[] = [
@@ -74,6 +78,7 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
   return (
     <NotificationsProvider role={currentUser.role}>
     <HelpdeskOpenContext.Provider value={open}>
+    <TutorApplicationsPendingContext.Provider value={pending}>
     <AppShell
       brand={<Logo size={28} />}
       nav={nav}
@@ -85,6 +90,7 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
     >
       <Routes>{routes}</Routes>
     </AppShell>
+    </TutorApplicationsPendingContext.Provider>
     </HelpdeskOpenContext.Provider>
     </NotificationsProvider>
   );

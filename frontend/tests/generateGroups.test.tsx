@@ -34,6 +34,8 @@ function backend(answers: Record<string, (url: URL) => Response> = {}) {
     if (method === 'GET' && url.pathname.endsWith('/groups') && !answers[`GET ${url.pathname}`]) return reply({ draft: [], published: [] });
     // the side menu's unread count, none here
     if (url.pathname === '/api/chats/unread-count') return reply(0);
+    // the side menu's waiting tutor applications, none here
+    if (url.pathname === '/api/academic-years/') return reply([]);
     const key = `${method} ${url.pathname}`;
     calls.push(`${key}${url.search}`);
     const answer = answers[key];
