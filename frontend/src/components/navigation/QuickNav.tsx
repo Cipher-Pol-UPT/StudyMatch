@@ -219,8 +219,8 @@ function QuickMenu({ role, pages, open, onClose, onHelp }: QuickMenuProps) {
       <p className="quick-nav__status sm-caption" role="status">
         {searching ? t('quickNav.searching')
           : findFailed ? t('quickNav.findFailed')
-          : typed && !flat.length ? t('quickNav.noResults', { query: typed })
-          : failed ? t('quickNav.loadFailed') : ''}
+          : failed ? t('quickNav.loadFailed')
+          : typed && !flat.length ? t('quickNav.noResults', { query: typed }) : ''}
       </p>
       <div className="quick-nav__footer">
         <span className="quick-nav__keys sm-caption">

@@ -246,6 +246,10 @@ describe('quick way to move around (#537)', () => {
     fireEvent.change(search(), { target: { value: 'home' } });
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain("Only pages are listed"));
     expect(options()).toEqual(['Home']);
+    // with no page matching either, the failure still shows instead of "Nothing matches"
+    fireEvent.change(search(), { target: { value: 'software' } });
+    expect(options()).toEqual([]);
+    expect(screen.getByRole('status').textContent).toContain('Only pages are listed');
   });
 });
 
