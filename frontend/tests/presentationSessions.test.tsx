@@ -11,8 +11,8 @@ import type { PresentationPlanData, PresentationSlotData, SessionStudentData } f
 import type { SubjectEditionData } from '../src/types/studentDirectory';
 
 const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [], weeklySessions: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1'] };
-const project: GradeColumn = { id: 2, name: 'Test Project', type: 'PROJECT', weight: 60, groupWork: true };
-const exam: GradeColumn = { id: 2, name: 'Test Exam', type: 'EXAM', weight: 40, groupWork: false };
+const project: GradeColumn = { id: 2, name: 'Test Project', type: 'PROJECT', weight: 60, groupWork: true, inUse: false };
+const exam: GradeColumn = { id: 2, name: 'Test Exam', type: 'EXAM', weight: 40, groupWork: false, inUse: false };
 const rooms: RoomData[] = [{ id: 1, code: 'B101', building: 'B', floor: 1, type: 'CLASSROOM', capacity: 30, space: null, active: true }];
 const student = (number: number, name: string): SessionStudentData => ({ number, name, classSection: 'T1' });
 const members = [[student(50001, 'Test Ana'), student(50002, 'Test Rui')], [student(50003, 'Test Eva')], [student(50004, 'Test Luis')]];
