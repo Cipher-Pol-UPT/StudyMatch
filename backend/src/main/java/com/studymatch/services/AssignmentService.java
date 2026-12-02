@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -138,6 +139,11 @@ public class AssignmentService {
   // in the order they happen, the grade sheet's columns
   public List<Assignment> listAssignments(SubjectEdition edition) {
     return assignmentRepository.findBySubjectEdition(edition).stream().sorted(IN_ORDER).toList();
+  }
+
+  // the grade sheet: the ids of the ones edit and delete would refuse
+  public Set<Long> listInUseIds(SubjectEdition edition) {
+    return assignmentRepository.findInUseIds(edition);
   }
 
   // my grades: each edition's assignments by edition id, in the same order, editions without any left out

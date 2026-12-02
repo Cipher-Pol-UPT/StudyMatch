@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -266,18 +267,19 @@ class GradeServiceTest {
   @Test
   @DisplayName("The sheet has a column per assignment and a row per student, each with only their own grades")
   void gradeSheet() {
-    // Arrange - the project is group work, the exam isn't
+    // Arrange - the project is group work and graded, so in use; the exam is neither
     ReflectionTestUtils.setField(project, "groupingRule", new GroupingRule(2, 3, 4, false));
     Enrolment rui = enrolment(2L, "Rui", 1002L);
     when(enrolmentService.listEnrolments(EDITION_ID)).thenReturn(List.of(ana, rui));
+    when(assignmentService.listInUseIds(edition)).thenReturn(Set.of(1L));
     grade(project, "14");
 
     // Act
     GradeSheetDTO sheet = gradeService.getGradeSheet(EDITION_ID);
 
     // Assert
-    assertEquals(List.of(new GradeSheetDTO.Column(1L, "Project", AssignmentType.PROJECT, 40, true),
-        new GradeSheetDTO.Column(2L, "Exam", AssignmentType.EXAM, 60, false)), sheet.assignments());
+    assertEquals(List.of(new GradeSheetDTO.Column(1L, "Project", AssignmentType.PROJECT, 40, true, true),
+        new GradeSheetDTO.Column(2L, "Exam", AssignmentType.EXAM, 60, false, false)), sheet.assignments());
     assertEquals(new GradeSheetDTO.Row(1001L, "Ana", "T1", Map.of(1L, 14.0), null, EnrolmentStatus.IN_PROGRESS),
         sheet.students().get(0));
     assertEquals(Map.of(), sheet.students().get(1).grades());

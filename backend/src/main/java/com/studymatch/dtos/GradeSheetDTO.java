@@ -14,12 +14,13 @@ import com.studymatch.models.Grade;
 // one column per assignment, one row per student; weightsComplete false means no final grades yet
 public record GradeSheetDTO(List<Column> assignments, List<Row> students, boolean weightsComplete) {
 
-  // groupWork: it has a grouping rule, so its groups can be generated
-  public record Column(Long id, String name, AssignmentType type, int weight, boolean groupWork) {
+  // groupWork: it has a grouping rule, so its groups can be generated. inUse: it has grades, groups or evaluation
+  // sessions, so it can't be changed or deleted
+  public record Column(Long id, String name, AssignmentType type, int weight, boolean groupWork, boolean inUse) {
 
-    public static Column from(Assignment assignment) {
+    public static Column from(Assignment assignment, boolean inUse) {
       return new Column(assignment.getId(), assignment.getName(), assignment.getType(),
-          assignment.getWeight().movePointRight(2).intValue(), assignment.getGroupingRule() != null);
+          assignment.getWeight().movePointRight(2).intValue(), assignment.getGroupingRule() != null, inUse);
     }
 
   }

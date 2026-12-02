@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -43,12 +44,18 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
       + " and a.id <> :except")
   BigDecimal sumWeightBySubjectEditionExcept(SubjectEdition subjectEdition, Long except);
 
-  // edit and delete: once it's graded, has groups or has evaluation sessions it stays as it is
-  @Query("select count(a) > 0 from Assignment a where a = :assignment"
-      + " and (exists (select 1 from Grade g where g.assignment = a)"
+  // once it's graded, has groups or has evaluation sessions it stays as it is
+  String IN_USE = "(exists (select 1 from Grade g where g.assignment = a)"
       + " or exists (select 1 from Group gr where gr.assignment = a)"
-      + " or exists (select 1 from EvaluationSession s where s.assignment = a))")
+      + " or exists (select 1 from EvaluationSession s where s.assignment = a))";
+
+  // edit and delete
+  @Query("select count(a) > 0 from Assignment a where a = :assignment and " + IN_USE)
   boolean isInUse(Assignment assignment);
+
+  // the grade sheet: the edition's assignments in use, in one select
+  @Query("select a.id from Assignment a where a.subjectEdition = :subjectEdition and " + IN_USE)
+  Set<Long> findInUseIds(SubjectEdition subjectEdition);
 
   // the calendar (#357): the editions' assignments dated from..to, both included
   @Query("select a from Assignment a join fetch a.subjectEdition e join fetch e.subject"

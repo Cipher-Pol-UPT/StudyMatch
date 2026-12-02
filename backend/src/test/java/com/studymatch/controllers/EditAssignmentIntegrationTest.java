@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -311,6 +312,29 @@ class EditAssignmentIntegrationTest {
     remove(TEACHER, exam.getId())
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("ASSIGNMENT_IN_USE"));
+  }
+
+  @Test
+  @DisplayName("The grade sheet marks graded, grouped and scheduled assignments inUse, and only those")
+  void sheetSaysWhichAreInUse() throws Exception {
+    // Arrange - the exam is graded, the final exam scheduled, the project grouped, the quiz untouched
+    gradeRepository.save(new Grade(anaEnrolment, exam, 14));
+    Room room = roomRepository.save(new Room("ITEDIT-2", "A", 0, RoomType.CLASSROOM, 30, "it-edit"));
+    evaluationSessionRepository.save(new EvaluationSession(otherExam, LocalDate.of(2095, 1, 30).atTime(9, 0),
+        LocalDate.of(2095, 1, 30).atTime(11, 0), room, List.of(ana)));
+    Assignment project = assignmentRepository.save(new Assignment(edition, "Project", AssignmentType.PROJECT,
+        LocalDate.of(2095, 3, 1), new BigDecimal("0.05"), new GroupingRule(2, 2, 3, false)));
+    groupRepository.save(new Group(project, 1));
+    assignmentRepository.save(new Assignment(edition, "Quiz", AssignmentType.PRACTICAL_EXAM,
+        LocalDate.of(2095, 3, 5), new BigDecimal("0.05"), null));
+
+    // Act + Assert
+    mockMvc.perform(get("/subject-editions/" + edition.getId() + "/grades").session(loginAs(TEACHER)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.assignments[?(@.name == 'Exam')].inUse").value(true))
+        .andExpect(jsonPath("$.assignments[?(@.name == 'Final exam')].inUse").value(true))
+        .andExpect(jsonPath("$.assignments[?(@.name == 'Project')].inUse").value(true))
+        .andExpect(jsonPath("$.assignments[?(@.name == 'Quiz')].inUse").value(false));
   }
 
   // deleting
