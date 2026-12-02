@@ -257,7 +257,11 @@
     "rejectDescription": "{{name}} peut postuler à nouveau tant que les conditions sont remplies. Si vous indiquez un motif, la personne le recevra.",
     "reason": "Motif (facultatif)",
     "approved": "Candidature au tutorat acceptée.",
-    "rejected": "Candidature au tutorat refusée."
+    "rejected": "Candidature au tutorat refusée.",
+    "allSubjects_one": "Toutes les matières · {{count}} candidature en attente",
+    "allSubjects_other": "Toutes les matières · {{count}} candidatures en attente",
+    "subjectPending_one": "{{subject}} · {{count}} candidature en attente",
+    "subjectPending_other": "{{subject}} · {{count}} candidatures en attente"
   },
   "directory": {
     "number": "Numéro",
@@ -1654,7 +1658,28 @@
     "keep": "Gardez-les.",
     "replace": "Générer de nouveaux groupes",
     "publishedStay": "Les étudiants continuent de voir les groupes publiés jusqu'à ce que vous confirmiez cette ébauche.",
-    "attendanceNotApplicable": "Assiduité non applicable"
+    "attendanceNotApplicable": "Assiduité non applicable",
+    "publishTitle": "Publier ces groupes ?",
+    "publishDescription_one": "{{count}} groupe, {{students}} étudiants. Chaque étudiant recevra une notification et chaque groupe aura sa propre conversation.",
+    "publishDescription_other": "{{count}} groupes, {{students}} étudiants. Chaque étudiant recevra une notification et chaque groupe aura sa propre conversation.",
+    "publishWarnings_one": "{{count}} groupe avec des avertissements",
+    "publishWarnings_other": "{{count}} groupes avec des avertissements",
+    "summary": {
+      "level": "Notes de {{lowest}} à {{highest}}",
+      "levelOne": "Note de {{value}}",
+      "attendance": "présence de {{lowest}} à {{highest}} %",
+      "attendanceOne": "présence de {{value}} %",
+      "lowAgreeableness_one": "{{count}} avec un faible niveau d’agréabilité",
+      "lowAgreeableness_other": "{{count}} avec un faible niveau d’agréabilité",
+      "lowEmotionalStability_one": "{{count}} avec une faible stabilité émotionnelle",
+      "lowEmotionalStability_other": "{{count}} avec une faible stabilité émotionnelle",
+      "lowConscientiousness_one": "{{count}} avec un faible niveau de conscienciosité",
+      "lowConscientiousness_other": "{{count}} avec un faible niveau de conscienciosité",
+      "highConscientiousness_one": "{{count}} avec un niveau élevé de conscienciosité",
+      "highConscientiousness_other": "{{count}} avec un niveau élevé de conscienciosité",
+      "extraverts_one": "{{count}} étudiant extraverti",
+      "extraverts_other": "{{count}} étudiants extravertis"
+    }
   },
   "groupImport": {
     "import": "Importer",

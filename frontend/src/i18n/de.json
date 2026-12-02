@@ -257,7 +257,11 @@
     "rejectDescription": "{{name}} kann sich erneut bewerben, solange die Voraussetzungen erfüllt sind. Wenn Sie einen Grund angeben, wird er der Person mitgeteilt.",
     "reason": "Begründung (fakultativ)",
     "approved": "Die Bewerbung für das Tutorium wurde angenommen.",
-    "rejected": "Die Bewerbung für das Tutorium wurde abgelehnt."
+    "rejected": "Die Bewerbung für das Tutorium wurde abgelehnt.",
+    "allSubjects_one": "Alle Fächer · {{count}} offene Bewerbung",
+    "allSubjects_other": "Alle Fächer · {{count}} offene Bewerbungen",
+    "subjectPending_one": "{{subject}} · {{count}} offene Bewerbung",
+    "subjectPending_other": "{{subject}} · {{count}} offene Bewerbungen"
   },
   "directory": {
     "number": "Matrikelnummer",
@@ -1654,7 +1658,28 @@
     "keep": "Behalten Sie sie.",
     "replace": "Neue Gruppen generieren",
     "publishedStay": "Die Studierenden sehen weiterhin die veröffentlichten Gruppen, bis Sie den Entwurf bestätigen.",
-    "attendanceNotApplicable": "Anwesenheitspflicht entfällt"
+    "attendanceNotApplicable": "Anwesenheitspflicht entfällt",
+    "publishTitle": "Diese Gruppen veröffentlichen?",
+    "publishDescription_one": "{{count}} Gruppe, {{students}} Studierende. Alle Studierenden werden benachrichtigt und jede Gruppe erhält einen eigenen Chat.",
+    "publishDescription_other": "{{count}} Gruppen, {{students}} Studierende. Alle Studierenden werden benachrichtigt und jede Gruppe erhält einen eigenen Chat.",
+    "publishWarnings_one": "{{count}} Gruppe mit Warnhinweisen",
+    "publishWarnings_other": "{{count}} Gruppen mit Warnhinweisen",
+    "summary": {
+      "level": "Noten von {{lowest}} bis {{highest}}",
+      "levelOne": "Note {{value}}",
+      "attendance": "Anwesenheit von {{lowest}} bis {{highest}} %",
+      "attendanceOne": "Anwesenheit {{value}} %",
+      "lowAgreeableness_one": "{{count}} mit geringer Verträglichkeit",
+      "lowAgreeableness_other": "{{count}} mit geringer Verträglichkeit",
+      "lowEmotionalStability_one": "{{count}} mit geringer emotionaler Stabilität",
+      "lowEmotionalStability_other": "{{count}} mit geringer emotionaler Stabilität",
+      "lowConscientiousness_one": "{{count}} mit geringer Gewissenhaftigkeit",
+      "lowConscientiousness_other": "{{count}} mit geringer Gewissenhaftigkeit",
+      "highConscientiousness_one": "{{count}} mit hoher Gewissenhaftigkeit",
+      "highConscientiousness_other": "{{count}} mit hoher Gewissenhaftigkeit",
+      "extraverts_one": "{{count}} extravertierte studierende Person",
+      "extraverts_other": "{{count}} extravertierte Studierende"
+    }
   },
   "groupImport": {
     "import": "Importieren",

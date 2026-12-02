@@ -257,7 +257,11 @@
     "rejectDescription": "{{name}} can apply again while eligible. If you give a reason, the student will receive it.",
     "reason": "Reason (optional)",
     "approved": "Tutor application approved.",
-    "rejected": "Tutor application rejected."
+    "rejected": "Tutor application rejected.",
+    "allSubjects_one": "All subjects · {{count}} pending",
+    "allSubjects_other": "All subjects · {{count}} pending",
+    "subjectPending_one": "{{subject}} · {{count}} pending",
+    "subjectPending_other": "{{subject}} · {{count}} pending"
   },
   "directory": {
     "number": "Number",
@@ -1653,8 +1657,29 @@
     "replaceWarning": "Students may have already seen their groups. New groups replace them and any manual edits when you confirm.",
     "keep": "Keep them",
     "replace": "Generate new groups",
+    "publishTitle": "Publish these groups?",
+    "publishDescription_one": "{{count}} group, {{students}} students. Every student is told and each group gets its chat.",
+    "publishDescription_other": "{{count}} groups, {{students}} students. Every student is told and each group gets its chat.",
+    "publishWarnings_one": "{{count}} group has warnings",
+    "publishWarnings_other": "{{count}} groups have warnings",
     "publishedStay": "Students still see the published groups until you confirm this draft.",
-    "attendanceNotApplicable": "Attendance not applicable"
+    "attendanceNotApplicable": "Attendance not applicable",
+    "summary": {
+      "level": "Grades {{lowest}}–{{highest}}",
+      "levelOne": "Grades {{value}}",
+      "attendance": "attendance {{lowest}}–{{highest}}%",
+      "attendanceOne": "attendance {{value}}%",
+      "lowAgreeableness_one": "{{count}} low in agreeableness",
+      "lowAgreeableness_other": "{{count}} low in agreeableness",
+      "lowEmotionalStability_one": "{{count}} low in emotional stability",
+      "lowEmotionalStability_other": "{{count}} low in emotional stability",
+      "lowConscientiousness_one": "{{count}} not very conscientious",
+      "lowConscientiousness_other": "{{count}} not very conscientious",
+      "highConscientiousness_one": "{{count}} very conscientious",
+      "highConscientiousness_other": "{{count}} very conscientious",
+      "extraverts_one": "{{count}} extravert",
+      "extraverts_other": "{{count}} extraverts"
+    }
   },
   "groupImport": {
     "import": "Import",

@@ -257,7 +257,11 @@
     "rejectDescription": "{{name}} puede volver a solicitarlo mientras cumpla los requisitos. Si indicas un motivo, se le enviará.",
     "reason": "Motivo (opcional)",
     "approved": "Solicitud de tutoría aprobada.",
-    "rejected": "Solicitud de tutoría rechazada."
+    "rejected": "Solicitud de tutoría rechazada.",
+    "allSubjects_one": "Todas las asignaturas · {{count}} solicitud pendiente",
+    "allSubjects_other": "Todas las asignaturas · {{count}} solicitudes pendientes",
+    "subjectPending_one": "{{subject}} · {{count}} solicitud pendiente",
+    "subjectPending_other": "{{subject}} · {{count}} solicitudes pendientes"
   },
   "directory": {
     "number": "Número",
@@ -1654,7 +1658,28 @@
     "keep": "Guárdalos.",
     "replace": "Generar nuevos grupos",
     "publishedStay": "Los estudiantes siguen viendo los grupos publicados hasta que confirmes este borrador.",
-    "attendanceNotApplicable": "No se aplica el requisito de asistencia"
+    "attendanceNotApplicable": "No se aplica el requisito de asistencia",
+    "publishTitle": "¿Publicar estos grupos?",
+    "publishDescription_one": "{{count}} grupo, {{students}} estudiantes. Se avisará a cada estudiante y se creará un chat para cada grupo.",
+    "publishDescription_other": "{{count}} grupos, {{students}} estudiantes. Se avisará a cada estudiante y se creará un chat para cada grupo.",
+    "publishWarnings_one": "{{count}} grupo con advertencias",
+    "publishWarnings_other": "{{count}} grupos con advertencias",
+    "summary": {
+      "level": "Notas de {{lowest}} a {{highest}}",
+      "levelOne": "Nota de {{value}}",
+      "attendance": "asistencia del {{lowest}} al {{highest}} %",
+      "attendanceOne": "asistencia del {{value}} %",
+      "lowAgreeableness_one": "{{count}} con baja amabilidad",
+      "lowAgreeableness_other": "{{count}} con baja amabilidad",
+      "lowEmotionalStability_one": "{{count}} con baja estabilidad emocional",
+      "lowEmotionalStability_other": "{{count}} con baja estabilidad emocional",
+      "lowConscientiousness_one": "{{count}} con baja responsabilidad",
+      "lowConscientiousness_other": "{{count}} con baja responsabilidad",
+      "highConscientiousness_one": "{{count}} con alta responsabilidad",
+      "highConscientiousness_other": "{{count}} con alta responsabilidad",
+      "extraverts_one": "{{count}} estudiante extrovertido",
+      "extraverts_other": "{{count}} estudiantes extrovertidos"
+    }
   },
   "groupImport": {
     "import": "Importar",
