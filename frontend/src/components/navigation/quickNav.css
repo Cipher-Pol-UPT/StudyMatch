@@ -1,0 +1,71 @@
+/* the header button looks like a search field; on a phone it's just the icon (#537) */
+.quick-nav__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 14px;
+  border: 0;
+  border-radius: var(--sm-r-pill);
+  background: var(--sm-fill);
+  color: var(--sm-text-2);
+  font: 500 14px var(--sm-font);
+  cursor: pointer;
+  transition: background var(--sm-dur-1), box-shadow var(--sm-dur-2);
+  -webkit-tap-highlight-color: transparent;
+}
+.quick-nav__trigger:hover { background: var(--sm-fill-hover); }
+.quick-nav__trigger:focus-visible { outline: none; box-shadow: var(--sm-focus-ring); }
+.quick-nav__trigger-label { min-width: 72px; text-align: left; }
+
+/* near the top, so the field stays put while the list grows and shrinks */
+.sm-dialog.quick-nav { align-self: start; margin-top: 10vh; }
+
+.quick-nav kbd,
+.quick-nav__trigger kbd,
+.quick-nav-help kbd {
+  font: 500 11px var(--sm-mono);
+  color: var(--sm-text-3);
+  border: 1px solid var(--sm-border);
+  border-radius: 6px;
+  padding: 2px 6px;
+  background: var(--sm-surface);
+}
+
+.quick-nav__list { list-style: none; margin: 12px 0 0; padding: 0; max-height: min(52vh, 420px); overflow-y: auto; }
+.quick-nav__list ul { list-style: none; margin: 0; padding: 0; }
+.quick-nav__group { padding: 10px 12px 4px; font: 400 11px var(--sm-mono); text-transform: uppercase; color: var(--sm-text-3); }
+.quick-nav__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  color: var(--sm-text);
+}
+.quick-nav__option[aria-selected='true'] { background: var(--sm-fill); }
+.quick-nav__option svg { flex-shrink: 0; color: var(--sm-text-2); }
+.quick-nav__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-nav__hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--sm-text-3); }
+.quick-nav__shortcut { display: inline-flex; gap: 4px; margin-left: auto; }
+.quick-nav__status:empty { display: none; }
+.quick-nav__status { margin: 8px 12px 0; }
+.quick-nav__footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.quick-nav__keys { display: inline-flex; align-items: center; gap: 14px; }
+.quick-nav__keys > span { display: inline-flex; align-items: center; gap: 4px; }
+
+.quick-nav-help__list { display: grid; grid-template-columns: max-content 1fr; gap: 10px 16px; align-items: center; margin: 0; }
+.quick-nav-help__list dt { display: inline-flex; gap: 4px; }
+.quick-nav-help__list dd { margin: 0; }
+.quick-nav-help__list .quick-nav__shortcut { margin-left: 0; }
+
+@media (max-width: 720px) {
+  .quick-nav__trigger { width: 40px; padding: 0; justify-content: center; border-radius: 50%; }
+  .quick-nav__trigger-label,
+  .quick-nav__trigger kbd { display: none; }
+  /* no keyboard on a phone, so the shortcut hints and the sheet's button go too */
+  .quick-nav__footer,
+  .quick-nav__shortcut { display: none; }
+}

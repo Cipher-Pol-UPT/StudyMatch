@@ -1,4 +1,4 @@
-import { House } from 'lucide-react';
+import { Bell, House, KeyRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
@@ -8,6 +8,7 @@ import type { NavigationSection } from '../../types/navigation';
 import { AccountPasswordPage } from '../../pages/password/AccountPasswordPage';
 import { FeaturePlaceholder } from '../feedback/FeaturePlaceholder';
 import { AccountActions } from '../navigation/AccountActions';
+import { QuickNav, type QuickPage } from '../navigation/QuickNav';
 import { NotificationsPage } from '../../pages/notifications/NotificationsPage';
 import { NotificationsProvider } from '../../pages/notifications/NotificationsProvider';
 import { NotFoundPage } from '../../pages/notFound/NotFoundPage';
@@ -59,6 +60,13 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
     },
     ...(comingSoon.length ? [{ title: t('nav.comingSoon'), items: comingSoon.map(toItem), muted: true }] : []),
   ];
+  // what the search and the G shortcuts can open (#537)
+  const quickPages: QuickPage[] = [
+    { key: 'home', label: t('nav.home'), icon: House, path: '/' },
+    ...sections.filter(section => section.ready).map(section => ({ key: section.key, label: t(`workspace.sections.${section.key}`), icon: section.icon, path: section.path })),
+    { key: 'notifications', label: t('nav.notifications'), icon: Bell, path: '/notifications' },
+    { key: 'changePassword', label: t('auth.changePassword'), icon: KeyRound, path: '/change-password' },
+  ];
   const title = current ? t(`workspace.sections.${current.key}`)
     : pathname === '/change-password' ? t('auth.changePassword')
     : pathname === '/notifications' ? t('nav.notifications') : t('nav.home');
@@ -83,7 +91,7 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
       brand={<Logo size={28} />}
       nav={nav}
       title={notFound ? t('notFound.title') : title}
-      actions={<AccountActions user={currentUser} onLoggedOut={onLoggedOut} />}
+      actions={<><QuickNav role={currentUser.role} pages={quickPages} /><AccountActions user={currentUser} onLoggedOut={onLoggedOut} /></>}
       linkAs={Link}
       className="app-shell"
       routeKey={pathname}

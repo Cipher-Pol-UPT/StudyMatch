@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSignOut } from '../../components/navigation/useSignOut';
 import { SettingsDialog } from '../../components/navigation/SettingsDialog';
+import { QuickNav, type QuickPage } from '../../components/navigation/QuickNav';
 import { AppShell, Avatar, EmptyState, Logo, Menu, ThemeSwitcher, type MenuEntry, type NavItem, type NavSection } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
 import { AchievementsPage } from '../achievements/AchievementsPage';
@@ -72,6 +73,12 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
     ...(comingSoon.length ? [{ title: t('nav.comingSoon'), items: comingSoon.map(toItem), muted: true }] : []),
   ];
 
+  // what the search and the G shortcuts can open (#537)
+  const quickPages: QuickPage[] = [
+    { key: 'home', label: t('nav.home'), icon: House, path: '/' },
+    ...[...SECTIONS.filter((s) => s.ready), ...ACCOUNT].map((s) => ({ key: s.key, label: t(`nav.${s.key}`), icon: s.icon, path: s.path })),
+  ];
+
   const routes = <>
     <Route path="/" element={<HomePage currentUser={currentUser} profile={profile} failed={failed} />} />
     <Route path={PROFILE_PATH} element={<ProfilePage onSaved={showSavedProfile} />} />
@@ -107,7 +114,7 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
       brand={<Logo size={28} />}
       nav={nav}
       title={notFound ? t('notFound.title') : t(current ? `nav.${current.key}` : pathname === '/achievements' ? 'achievements.title' : pathname.startsWith('/classmates/') ? 'classmate.title' : 'nav.home')}
-      actions={<><NotificationsBell /><ThemeSwitcher /><ProfileMenu user={currentUser} avatarUrl={profile?.avatarUrl ?? undefined} onLoggedOut={onLoggedOut} /></>}
+      actions={<><QuickNav role={currentUser.role} pages={quickPages} /><NotificationsBell /><ThemeSwitcher /><ProfileMenu user={currentUser} avatarUrl={profile?.avatarUrl ?? undefined} onLoggedOut={onLoggedOut} /></>}
       linkAs={Link}
       className="app-shell"
       routeKey={pathname}

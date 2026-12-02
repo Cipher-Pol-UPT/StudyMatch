@@ -1406,6 +1406,32 @@
     "calendar": "Calendar",
     "map": "Map"
   },
+  "quickNav": {
+    "search": "Search",
+    "title": "Go to",
+    "placeholders": {
+      "ADMIN": "Search pages",
+      "STAFF": "Search pages, students and subjects",
+      "TEACHER": "Search pages, your subjects and their students",
+      "STUDENT": "Search pages and your subjects"
+    },
+    "groups": {
+      "pages": "Pages",
+      "subjects": "Subjects",
+      "students": "Students"
+    },
+    "searching": "Searching…",
+    "noResults": "Nothing matches “{{query}}”.",
+    "loadFailed": "Only pages are listed, the rest didn't load. Close and open the search to try again.",
+    "findFailed": "Students couldn't be searched. Change what you typed to try again.",
+    "move": "move",
+    "open": "open",
+    "then": "then",
+    "shortcuts": "Keyboard shortcuts",
+    "goToHint": "Press G, then the letter of the page.",
+    "openSearch": "Open the search",
+    "showShortcuts": "Show these shortcuts"
+  },
   "passwordRules": {
     "length": "At least 8 characters",
     "letter": "At least one letter",
