@@ -1510,7 +1510,17 @@
     "weightFull": "Não é possível adicionar avaliações porque os pesos das avaliações da unidade curricular atingiram 100%.",
     "none": "Ainda sem avaliações",
     "noneBody": "Crie a primeira. Os pesos devem somar 100%.",
-    "created": "{{name}} foi criada."
+    "created": "{{name}} foi criada.",
+    "edit": "Editar {{name}}",
+    "editTitle": "Editar avaliação",
+    "save": "Guardar alterações",
+    "updated": "{{name}} foi guardada.",
+    "delete": "Apagar {{name}}",
+    "deleteTitle": "Apagar {{name}}?",
+    "deleteDescription": "O peso fica livre para outras avaliações. Não é possível desfazer.",
+    "deleteConfirm": "Apagar avaliação",
+    "deleted": "{{name}} foi apagada.",
+    "inUse": "As avaliações com notas, grupos ou sessões de avaliação não podem ser alteradas nem apagadas."
   },
   "subjectTabs": {
     "label": "Páginas da unidade curricular",

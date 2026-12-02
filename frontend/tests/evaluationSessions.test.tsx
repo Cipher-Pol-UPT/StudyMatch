@@ -10,7 +10,7 @@ import type { AssignmentSessionsData, EvaluationSessionData, SessionStudentData 
 import type { SubjectEditionData } from '../src/types/studentDirectory';
 
 const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [], weeklySessions: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1', 'T2'] };
-const exam: GradeColumn = { id: 2, name: 'Test Exam', type: 'EXAM', weight: 40, groupWork: false };
+const exam: GradeColumn = { id: 2, name: 'Test Exam', type: 'EXAM', weight: 40, groupWork: false, inUse: false };
 const room = (id: number, code: string, capacity: number, active = true): RoomData =>
   ({ id, code, building: 'B', floor: 1, type: 'CLASSROOM', capacity, space: null, active });
 const rooms = [room(1, 'B101', 30), room(2, 'B102', 20), room(3, 'B103', 40, false)];

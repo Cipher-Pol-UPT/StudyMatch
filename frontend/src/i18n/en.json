@@ -1510,7 +1510,17 @@
     "weightFull": "New assignments can’t be added because the subject’s assignment weights have reached 100%.",
     "none": "No assignments yet",
     "noneBody": "Create the first one. The weights should add up to 100%.",
-    "created": "{{name}} was created."
+    "created": "{{name}} was created.",
+    "edit": "Edit {{name}}",
+    "editTitle": "Edit assignment",
+    "save": "Save changes",
+    "updated": "{{name}} was saved.",
+    "delete": "Delete {{name}}",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteDescription": "Its weight is freed for other assignments. This can’t be undone.",
+    "deleteConfirm": "Delete assignment",
+    "deleted": "{{name}} was deleted.",
+    "inUse": "Assignments with grades, groups or evaluation sessions can’t be changed or deleted."
   },
   "subjectTabs": {
     "label": "Subject pages",
