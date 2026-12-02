@@ -87,7 +87,7 @@ export function AccountsPage() {
           {t('accounts.unblock')}
         </Button>
       ) : (
-        <Button size="sm" variant="danger" icon={ShieldOff} aria-label={t('accounts.blockOf', { name: row.name })}
+        <Button size="sm" variant="secondary" icon={ShieldOff} aria-label={t('accounts.blockOf', { name: row.name })}
           onClick={() => setBlocking(row)}>
           {t('accounts.block')}
         </Button>

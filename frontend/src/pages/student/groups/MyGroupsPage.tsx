@@ -39,6 +39,10 @@ export function MyGroupsPage({ me, profilePath }: MyGroupsPageProps) {
   );
 }
 
+// in a narrow card a long e-mail goes onto the next line after the @ or a dot, not in the middle of a word
+const emailLines = (email: string) =>
+  email.split(/(?<=[@.])/).flatMap((part, index) => (index ? [<wbr key={index} />, part] : [part]));
+
 // each member opens their profile, yours opens My profile
 function GroupOfMine({ group, me, profilePath }: { group: MyGroupData; me: number; profilePath: string }) {
   const { t } = useTranslation();
@@ -53,7 +57,7 @@ function GroupOfMine({ group, me, profilePath }: { group: MyGroupData; me: numbe
             href={member.number === me ? profilePath : `/classmates/${member.number}`}
             leading={<Avatar name={member.name} src={`/api/students/${member.number}/pfp`} size={40} />}
             title={member.name}
-            subtitle={member.institutionalEmail}
+            subtitle={emailLines(member.institutionalEmail)}
             trailing={member.blocked ? <StatusPill size="sm" tone="danger">{t('myGroups.blocked')}</StatusPill>
               : member.number === me ? <StatusPill size="sm">{t('help.you')}</StatusPill> : undefined} />
         ))}
