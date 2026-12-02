@@ -1,2 +1,4 @@
 /* My groups (#15) */
 .my-groups__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px; align-items: start; }
+/* the e-mail is how you reach a member, so in a narrow card it wraps instead of being cut */
+.my-groups .sm-row__sub { white-space: normal; overflow-wrap: anywhere; }

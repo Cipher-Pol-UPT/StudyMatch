@@ -171,9 +171,10 @@ export function TeacherGroupsPage() {
         </div>
         {!editing && (
           <div className="groups__actions">
-            <Button variant="secondary" icon={Upload} disabled={busy !== undefined} onClick={() => setTransfer('import')}>{t('groupImport.import')}</Button>
+            {/* the files are occasional, so they're quieter than working on the groups, and Publish is the one main action */}
+            <Button variant="ghost" icon={Upload} disabled={busy !== undefined} onClick={() => setTransfer('import')}>{t('groupImport.import')}</Button>
             {/* only the published groups go out, a draft can still change */}
-            <Button variant="secondary" icon={Download} disabled={busy !== undefined || !saved?.published.length}
+            <Button variant="ghost" icon={Download} disabled={busy !== undefined || !saved?.published.length}
               onClick={() => setTransfer('export')}>{t('groupExport.export')}</Button>
             {groups && (
               <>
