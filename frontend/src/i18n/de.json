@@ -21,11 +21,11 @@
     "highlights": {
       "balanced": {
         "title": "Ausgewogen nach Design",
-        "body": "StudyMatch berücksichtigt Persönlichkeit, Noten und Teilnahme zusammen, wenn es Teams zusammenbringt."
+        "body": "StudyMatch berücksichtigt bei der Gruppenbildung Persönlichkeit, Noten und Anwesenheit."
       },
       "roles": {
         "title": "Ein Arbeitsbereich für jede Rolle",
-        "body": "Schüler, Tutoren, Lehrer und Mitarbeiter können aus den gleichen Kursunterlagen arbeiten."
+        "body": "Studierende, Tutoren, Lehrkräfte und Mitarbeitende arbeiten mit denselben Kursdaten."
       },
       "fast": {
         "title": "Weniger manuelle Arbeit für Mitarbeiter",
@@ -35,7 +35,7 @@
     "features": {
       "matching": {
         "title": "Gruppen, die Sie vor der Veröffentlichung überprüfen können",
-        "body": "Lege Gruppengröße und Kriterien fest und erstelle einen Entwurf. Prüfe die Gruppen oder verschiebe Mitglieder vor der Veröffentlichung. Danach erhalten die Studierenden eine Benachrichtigung und einen Gruppenchat.",
+        "body": "Legen Sie die Gruppengröße fest, wählen Sie die Kriterien und erstellen Sie einen Entwurf. Prüfen Sie die Gruppenzusammensetzung und verschieben Sie bei Bedarf Mitglieder, bevor Sie die Gruppen veröffentlichen. Bei der Veröffentlichung werden die Studierenden benachrichtigt und erhalten einen Gruppenchat.",
         "link": "Sehen Sie, was in eine Gruppe eingeht"
       },
       "study-rooms": {
@@ -56,7 +56,7 @@
     },
     "schools": {
       "title": "Für jeden im Kurs gebaut",
-      "body": "Schüler, Tutoren, Lehrer und Mitarbeiter haben jeweils Werkzeuge für ihre Arbeit, die auf den gleichen Kursunterlagen aufgebaut sind."
+      "body": "Studierende, Tutoren, Lehrkräfte und Mitarbeitende haben eigene Werkzeuge für ihre Aufgaben und greifen auf dieselben Kursdaten zu."
     },
     "roles": {
       "students": {
@@ -278,7 +278,7 @@
     "clear": "Filter löschen",
     "degreeId": "Studiengang Nr. {{id}}",
     "filterLoadFailed": "Die Studiengangsfilter konnten nicht geladen werden.",
-    "staffIntro": "Suchen Sie registrierte Studenten und öffnen Sie einen Schüler, um ihre vollständige Aufzeichnung zu sehen.",
+    "staffIntro": "Suchen Sie nach registrierten Studierenden und öffnen Sie einen Eintrag, um alle Daten zur Person zu sehen.",
     "noGrade": "Noch keine Noten",
     "noAttendance": "Noch nicht zutreffend / noch keine Lektionen",
     "noPersonality": "Test noch nicht abgelegt",
@@ -287,7 +287,7 @@
     "noStudentsBody": "Hier werden registrierte Studenten erscheinen.",
     "clearHint": "Versuchen Sie, die Filter zu löschen oder nach einem anderen Namen oder einer anderen Nummer zu suchen.",
     "total": "Schüler: {{count}}",
-    "attendanceNote": "Die Teilnahme gilt nicht für aktive Sondergesetze und ist vor der ersten Unterrichtsstunde nicht verfügbar.",
+    "attendanceNote": "Für Studierende mit einer gültigen Sonderregelung entfällt die Anwesenheitspflicht. Anwesenheitsdaten stehen nach dem ersten Unterrichtstermin zur Verfügung.",
     "subject": "Fach",
     "academicYear": "Studienjahr",
     "class": "Klasse",
@@ -305,7 +305,7 @@
     "statuteStartsToday": "Es beginnt heute und ersetzt die aktuelle, sogar vom gleichen Typ.",
     "statuteSaved": "Sonderregelung gespeichert.",
     "editStudent": "Bearbeiten",
-    "editStudentDescription": "Name, persönliche E-Mail, Studien- und Lehrplanjahr. Grades und das eigene Profil des Schülers werden anderswo geändert.",
+    "editStudentDescription": "Hier können Sie Name, private E-Mail-Adresse, Studiengang und Studienjahr ändern. Noten und das eigene Profil der Person werden an anderer Stelle bearbeitet.",
     "studentSaved": "Studierendendaten gespeichert.",
     "statuteEnded": "Das Sonderstatut ist beendet.",
     "endStatuteTitle": "Dieses Sonderstatut beenden?",
@@ -457,9 +457,9 @@
     "createSubmit": "Konto erstellen",
     "created": "{{type}}-Konto erstellt",
     "employeeNumber": "Personalnummer",
-    "credentialsSent": "Die institutionelle E-Mail und ein einmaliges Passwort wurden an die persönliche E-Mail geschickt.",
+    "credentialsSent": "Die Hochschul-E-Mail-Adresse und ein Einmalpasswort wurden an die private E-Mail-Adresse gesendet.",
     "createAnother": "Ein anderes Konto erstellen",
-    "listIntro": "Jedes Konto, jede Rolle. Suchen Sie einen, um zu sehen, ob es blockiert ist, und blockieren oder entsperren.",
+    "listIntro": "Hier finden Sie Konten aller Rollen. Suchen Sie ein Konto, um seinen Sperrstatus zu prüfen und es zu sperren oder zu entsperren.",
     "filters": "Kontofilter",
     "search": "Suche nach Name, Nummer oder E-Mail",
     "role": "Rolle",
@@ -482,7 +482,7 @@
     "reasonPlaceholder": "Warum das Konto gesperrt ist",
     "blocked": "{{name}} ist blockiert.",
     "unblockTitle": "{{name}} entsperren?",
-    "unblockBody": "Das Konto kann sich erneut einloggen. StudyRooms und Tutoren-Anwendungen werden vom Blockaufenthalt abgesagt.",
+    "unblockBody": "Die Anmeldung ist wieder möglich. Beim Sperren abgesagte StudyRooms und zurückgezogene Bewerbungen bleiben abgesagt beziehungsweise zurückgezogen.",
     "unblocked": "{{name}} kann sich erneut anmelden.",
     "none": "Noch keine Konten",
     "noMatches": "Keine Konten entsprechen diesen Filtern",
@@ -551,14 +551,14 @@
     "edit": "Bearbeiten",
     "editSubject": "Fach bearbeiten",
     "editSubjectOf": "{{name}} bearbeiten",
-    "editSubjectDescription": "Name und ECTS können sich ändern. Code und Kategorie bleiben, weil sie die Kategorienstufen der Schüler definieren.",
+    "editSubjectDescription": "Name und ECTS-Punkte lassen sich ändern. Code und Kategorie bleiben gleich, da sie die Einstufung der Studierenden nach Kategorie bestimmen.",
     "editionTeachers": "Lehrer in {{year}} · mindestens einer",
     "keepOneTeacher": "Lassen Sie mindestens eine Lehrkraft dieser Fachveranstaltung zugewiesen.",
     "noEditionThisYear": "Für dieses Jahr gibt es keine Fachveranstaltung. Hier können nur der Name und die ECTS-Punkte geändert werden.",
     "subjectSaved": "Das Fach {{name}} wurde gespeichert.",
     "plan": {
       "title": "Wochenplan",
-      "hint": "Die Sitzungen jeder Klasse haben jede Woche, höchstens {{max}}. Der Zeitplan wird aus ihnen generiert.",
+      "hint": "Jede Gruppe hat höchstens {{max}} Unterrichtstermine pro Woche. Aus diesen Terminen wird der Stundenplan erstellt.",
       "empty": "Ohne Unterrichtstermine kann dieses Fach noch nicht eingeplant werden.",
       "length": "Sitzungslänge {{number}}",
       "roomType": "Raumtyp für Termin {{number}}",
@@ -569,7 +569,7 @@
     },
     "sections": {
       "title": "Unterricht und ihre Lehrer",
-      "hint": "Jede Klasse braucht einen der geretteten Lehrer dieses Jahres, bevor der Zeitplan generiert werden kann. Eine Auswahl wird sofort gespeichert.",
+      "hint": "Weisen Sie jeder Gruppe vor der Stundenplanerstellung eine der bereits für dieses Jahr hinterlegten Lehrkräfte zu. Die Auswahl wird sofort gespeichert.",
       "none": "Diese Ausgabe hat noch keine Klassen.",
       "missing": "Kein Lehrer",
       "teacherOf": "Lehrer von {{classSection}}",
@@ -779,7 +779,7 @@
     "progress": "{{answered}} von {{total}}",
     "submit": "Antworten einreichen",
     "yourProfile": "Ihr Profil",
-    "privacy": "Ihr Profil wird verwendet, um Gruppen in diesem akademischen Jahr auszugleichen. Nur Sie, Ihre Lehrer und Mitarbeiter können es sehen.",
+    "privacy": "Ihr Profil wird verwendet, um die Gruppen dieses Studienjahres auszugleichen. Nur Sie, Ihre Lehrkräfte und die Mitarbeitenden können es sehen.",
     "continue": "Weiter zu StudyMatch",
     "questions": {
       "1": "Ich bin der Mittelpunkt auf Partys.",
@@ -1054,7 +1054,7 @@
     "SEPARATION_SAME_STUDENT": "Wählen Sie zwei verschiedene Schüler aus.",
     "SEPARATION_ALREADY_EXISTS": "Diese Trennung existiert bereits.",
     "ASSIGNMENT_NOT_GROUP_WORK": "Diese Aufgabe ist keine Gruppenarbeit.",
-    "NOT_ENOUGH_STUDENTS_FOR_GROUPS": "Es gibt weniger Schüler als die minimale Gruppengröße, so dass Gruppen nicht generiert werden können.",
+    "NOT_ENOUGH_STUDENTS_FOR_GROUPS": "Es gibt weniger Studierende, als für eine Gruppe mindestens nötig sind. Daher können keine Gruppen erstellt werden.",
     "NO_VALID_GROUP_SPLIT": "Die Studierenden lassen sich mit diesen Gruppengrößen nicht aufteilen. Erweitern Sie den Größenbereich in den Gruppeneinstellungen der Aufgabe.",
     "SEPARATIONS_CANNOT_BE_MET": "Die Trennungen lassen keine gültige Möglichkeit, die Gruppen zu bilden.",
     "GROUPS_ALREADY_PUBLISHED": "Für diese Aufgabe wurden bereits Gruppen veröffentlicht, die die Studierenden gesehen haben. Durch erneutes Generieren werden die Gruppen und alle manuellen Änderungen ersetzt.",
@@ -1097,7 +1097,7 @@
     "SEMESTERS_OVERLAP": "Das zweite Semester muss nach dem Ende des ersten beginnen.",
     "DAY_OFF_ENDS_BEFORE_START": "Der letzte Tag muss am oder nach dem ersten Tag sein.",
     "DAY_OFF_OUTSIDE_SEMESTERS": "Jeder Tag muss im selben Semester sein.",
-    "DAY_OFF_OVERLAPS": "Es fällt auf {{reason}}, von {{firstDay}} auf {{lastDay}}, das bereits markiert ist.",
+    "DAY_OFF_OVERLAPS": "Das Datum fällt in den bereits eingetragenen Zeitraum für „{{reason}}“ vom {{firstDay}} bis zum {{lastDay}}.",
     "ATTENDEE_NOT_A_PARTICIPANT": "Student {{number}} ist nicht an diesem StudyRoom beteiligt.",
     "ROOM_ALREADY_RATED": "Sie haben diesen StudyRoom bereits bewertet.",
     "NOT_ELIGIBLE_FOR_STUDYROOM": "Nur Studenten, die sich in diesem Fach eingeschrieben haben, die es nicht bestanden haben, können mitmachen.",
@@ -1108,7 +1108,7 @@
     "SUBJECT_NOT_TAUGHT_THIS_YEAR": "Dieses Fach wird in diesem Studienjahr nicht unterrichtet.",
     "ACHIEVEMENT_NOT_EARNED": "Sie haben noch keine dieser Errungenschaften verdient.",
     "MEET_LINK_UNAVAILABLE": "Der Google Meet-Link konnte im Moment nicht erstellt werden. Fügen Sie Ihren eigenen Link ein, um den StudyRoom zu erstellen.",
-    "DIRECT_CHAT_ALREADY_EXISTS": "Dieses Gespräch wurde gerade von der anderen Seite begonnen. Senden Sie Ihre Nachricht wieder.",
+    "DIRECT_CHAT_ALREADY_EXISTS": "Die andere Person hat den Chat gerade begonnen. Senden Sie Ihre Nachricht erneut.",
     "CANNOT_BLOCK_YOURSELF": "Sie können sich nicht selbst blockieren.",
     "UNBLOCK_TO_MESSAGE": "Sie haben diese Person blockiert. Heben Sie die Blockierung auf, um ihr eine Nachricht zu senden.",
     "NOT_MESSAGE_AUTHOR": "Nur die Person, die diese Nachricht geschickt hat, kann sie ändern.",
@@ -1408,7 +1408,7 @@
     "number": "Mindestens eine Zahl"
   },
   "registration": {
-    "intro": "Registrieren Sie einen Schüler oder importieren Sie eine CSV-Datei. Die Studentennummer, die institutionelle E-Mail und das Einmal-Passwort werden automatisch generiert.",
+    "intro": "Registrieren Sie eine studierende Person oder importieren Sie eine CSV-Datei. Matrikelnummer, Hochschul-E-Mail-Adresse und Einmalpasswort werden automatisch erstellt.",
     "oneStudent": "Ein Schüler",
     "csvImport": "Import von CSV",
     "chooseDegree": "Wählen Sie einen Abschluss",
@@ -1417,9 +1417,9 @@
     "submit": "Studierende registrieren",
     "registered": "Eingeschriebener Student",
     "degreeAndYear": "{{degree}} · Jahr {{year}}",
-    "credentialsSent": "Die institutionelle E-Mail und ein einmaliges Passwort wurden an die persönliche E-Mail geschickt.",
-    "emailNotSent": "Das Konto wurde erstellt, aber die E-Mail mit den Anmeldeinformationen konnte nicht geliefert werden. Überprüfen Sie die persönliche E-Mail und senden Sie sie erneut.",
-    "fixEmailHint": "Ändern Sie es, wenn es falsch war. Ein neues Einmal-Passwort ersetzt das vorherige.",
+    "credentialsSent": "Die Hochschul-E-Mail-Adresse und ein Einmalpasswort wurden an die private E-Mail-Adresse gesendet.",
+    "emailNotSent": "Das Konto wurde erstellt, aber die E-Mail mit den Zugangsdaten konnte nicht zugestellt werden. Prüfen Sie die private E-Mail-Adresse und senden Sie die Zugangsdaten erneut.",
+    "fixEmailHint": "Korrigieren Sie die Adresse, falls sie falsch ist. Das neue Einmalpasswort ersetzt das bisherige.",
     "resend": "Anmeldeinformationen erneut senden",
     "credentialsResent": "Neue Anmeldeinformationen gesendet.",
     "registerAnother": "Ein weiterer Student registrieren",
@@ -1445,7 +1445,7 @@
   },
   "password": {
     "firstTitle": "Wählen Sie Ihr Passwort",
-    "firstSubtitle": "Sie haben sich mit einem einmaligen Passwort angemeldet. Wählen Sie ein Passwort, das Sie nur weiterführen können.",
+    "firstSubtitle": "Sie haben sich mit einem Einmalpasswort angemeldet. Wählen Sie ein Passwort, das nur Sie kennen, um fortzufahren.",
     "changed": "Passwort geändert."
   },
   "enrolments": {
@@ -1573,7 +1573,7 @@
     "otherTime": "Andere Zeit (eine zusätzliche Lektion)",
     "registered": "Registriert",
     "extraLesson": "Zusätzliche Lektion",
-    "noLessonsBody": "Diese Klasse hat bisher keine Lektionen im Zeitplan. Geben Sie das Datum und die Startzeit der Lektion ein.",
+    "noLessonsBody": "Für diese Gruppe steht bis heute kein Unterrichtstermin im Stundenplan. Geben Sie das Datum und die Uhrzeit ein, zu der der Unterricht begonnen hat.",
     "noEditionsBody": "Sie können Anwesenheit nur für Fachveranstaltungen des laufenden Studienjahres erfassen.",
     "sheet": "Anwesenheit",
     "student": "Studierende",
@@ -1583,7 +1583,7 @@
     "justifiedLabel": "{{name}}s Abwesenheit ist gerechtfertigt",
     "statute": "Nicht zutreffend · Sonderstatut",
     "noStudents": "Keine Schüler in dieser Klasse",
-    "noStudentsBody": "Hier sind Studenten, die in dieser Klasse eingeschrieben sind.",
+    "noStudentsBody": "Hier erscheinen die Studierenden, die in dieser Gruppe eingeschrieben sind.",
     "recordedTitle": "Diese Lektion hat bereits einen Rekord",
     "recordedBody": "{{lesson}}. Sie korrigieren es; das Speichern ersetzt die Abwesenheiten.",
     "save": "Anwesenheit speichern · Abwesend: {{count}}",
@@ -1625,7 +1625,7 @@
     "count_one": "{{count}} Gruppe, {{students}} Schüler.",
     "count_other": "{{count}} Gruppen, {{students}} Studenten.",
     "generate": "Gruppen generieren",
-    "generateBody": "Der Algorithmus schlägt einen Entwurf vor, den Sie überprüfen können, bevor die Schüler ihn sehen.",
+    "generateBody": "Der Algorithmus schlägt Gruppen vor, die Sie prüfen können, bevor die Studierenden sie sehen.",
     "generating": "Gruppen werden erstellt …",
     "generatingCount_one": "{{count}} Gruppe mit {{size}} Personen wird erstellt …",
     "generatingCount_other": "{{count}} Gruppen mit je {{size}} Personen werden erstellt …",
@@ -1653,7 +1653,7 @@
     "replaceWarning": "Die Studierenden haben ihre Gruppen möglicherweise bereits gesehen. Bei der Bestätigung ersetzen die neuen Gruppen die bisherigen Gruppen samt manueller Änderungen.",
     "keep": "Behalten Sie sie.",
     "replace": "Neue Gruppen generieren",
-    "publishedStay": "Die Schüler sehen die veröffentlichten Gruppen noch, bis Sie diesen Entwurf bestätigen.",
+    "publishedStay": "Die Studierenden sehen weiterhin die veröffentlichten Gruppen, bis Sie den Entwurf bestätigen.",
     "attendanceNotApplicable": "Anwesenheitspflicht entfällt"
   },
   "groupImport": {
@@ -1663,7 +1663,7 @@
     "template": "Vorlage herunterladen",
     "hint": "CSV mit Komma oder Semikolon als Trennzeichen",
     "replaceDraft": "Importieren ersetzt den aktuellen Entwurf.",
-    "replacePublished": "Die Schüler haben vielleicht schon ihre Gruppen gesehen. Die importierten Gruppen ersetzen sie und alle manuellen Änderungen, wenn Sie bestätigen.",
+    "replacePublished": "Die Studierenden haben ihre Gruppen möglicherweise bereits gesehen. Bei der Bestätigung ersetzen die importierten Gruppen die bisherigen Gruppen samt manueller Änderungen.",
     "invalidLabel": "Zu behebende Zeilen",
     "line": "Zeile",
     "studentNumber": "Matrikelnummer",
@@ -1676,7 +1676,7 @@
       "BLOCKED": "Blockiert"
     },
     "previewTitle": "Überprüfen Sie die importierten Gruppen",
-    "summary": "{{imported}} importiert, {{skipped}} übersprungen, {{leftover}} in übrig gebliebenen Gruppen. Schüler sehen sie erst, wenn Sie dies bestätigen.",
+    "summary": "{{imported}} importiert, {{skipped}} übersprungen und {{leftover}} auf die übrigen Gruppen verteilt. Die Studierenden sehen ihre Gruppen erst nach Ihrer Bestätigung.",
     "skipped_one": "{{count}} Zeile übersprungen",
     "skipped_other": "{{count}} Zeilen übersprungen",
     "skippedLabel": "Übersprungene Zeilen",
@@ -1719,7 +1719,7 @@
     "noRooms": "Es gibt noch keine aktiven Räume.",
     "room": "{{code}} · {{building}} · {{capacity}} Sitze",
     "who": "Studierende",
-    "whoHint": "Ganze Klassen, Gruppen oder einzelne Schüler. Jeder, den Sie wählen, wird zusammen addiert.",
+    "whoHint": "Wählen Sie ganze Kursgruppen, Arbeitsgruppen oder einzelne Studierende aus. Alle ausgewählten Personen werden zusammengeführt.",
     "classSection": "Klasse {{classSection}}",
     "student": "{{name}} ({{number}}) · {{classSection}}",
     "overlaps_one": "{{count}}-Student hat eine Lektion zu diesem Zeitpunkt",
@@ -1743,7 +1743,7 @@
   "presentations": {
     "generate": "Präsentationen generieren",
     "periods": "Zeiträume",
-    "periodsHint": "Jeder Zeitraum wird in Slots der Länge unten, eine Gruppe pro Slot, in Gruppennummer Reihenfolge geschnitten.",
+    "periodsHint": "Die Zeiträume werden in Abschnitte der unten angegebenen Dauer eingeteilt. Pro Abschnitt ist eine Gruppe vorgesehen. Die Reihenfolge richtet sich nach den Gruppennummern.",
     "addPeriod": "Zeitraum hinzufügen",
     "removePeriod": "Zeitraum {{number}} entfernen",
     "room": "Raum",
@@ -1754,8 +1754,8 @@
     "reorderHint": "Ziehen Sie eine Gruppe zu einem anderen Slot oder tauschen Sie zwei aus, um die Reihenfolge zu ändern.",
     "swapWith": "Tauschen mit",
     "swapWithOf": "Gruppe {{number}} mit einer anderen Gruppe tauschen",
-    "leftOver_one": "{{count}}-Gruppe passt nicht in diese Perioden: Gruppe {{groups}}. Fügen Sie einen anderen Zeitraum hinzu oder verkürzen Sie die Slots.",
-    "leftOver_other": "{{count}}-Gruppen passen nicht in diese Perioden: Gruppen {{groups}}. Fügen Sie einen anderen Zeitraum hinzu oder verkürzen Sie die Slots.",
+    "leftOver_one": "Für {{count}} Gruppe ist kein Termin frei: Gruppe {{groups}}. Fügen Sie einen Zeitraum hinzu oder kürzen Sie die Zeit pro Gruppe.",
+    "leftOver_other": "Für {{count}} Gruppen sind keine Termine frei: Gruppen {{groups}}. Fügen Sie einen Zeitraum hinzu oder kürzen Sie die Zeit pro Gruppe.",
     "skipped_one": "{{count}}-Slot wurde übersprungen, weil etwas anderes dann im Raum ist.",
     "skipped_other": "{{count}}-Slots wurden übersprungen, weil dann etwas anderes im Raum ist.",
     "nothingLeft": "Jede Gruppe hat bereits eine Sitzung.",
@@ -1767,7 +1767,7 @@
   },
   "editGroups": {
     "edit": "Gruppen bearbeiten",
-    "intro": "Bewegen Sie Schüler zwischen Gruppen, fügen oder entfernen Sie eine Gruppe. Nichts ändert sich, bis Sie speichern, und gemeinsame Sprachen werden dann erneut überprüft.",
+    "intro": "Verschieben Sie Studierende zwischen Gruppen, fügen Sie Gruppen hinzu oder entfernen Sie sie. Beim Speichern werden die Änderungen übernommen und die gemeinsamen Sprachen erneut geprüft.",
     "introPublished": "Diese Gruppen sind veröffentlicht. Beim Speichern werden Studierende benachrichtigt, deren Gruppe sich geändert hat. Gemeinsame Sprachen werden erneut geprüft.",
     "addGroup": "Gruppe hinzufügen",
     "save": "Gruppen speichern",
@@ -1784,13 +1784,13 @@
     "withoutGroup_one": "{{count}}-Studenten ohne Gruppe",
     "withoutGroup_other": "{{count}}-Studenten ohne Gruppe",
     "withoutGroupHint": "Weisen Sie alle Studierenden vor dem Speichern einer Gruppe zu.",
-    "empty": "Noch keine Schüler. Verschieben Sie jemanden oder entfernen Sie es, eine leere Gruppe kann nicht gespeichert werden.",
+    "empty": "Die Gruppe ist leer. Fügen Sie vor dem Speichern eine Person hinzu oder entfernen Sie die Gruppe.",
     "tooSmall": "Kleiner als das Minimum von {{limit}}.",
     "tooBig": "Größer als das Maximum von {{limit}}.",
-    "mixedClasses": "Mischt die Klassen {{classes}}, diese Zuordnung hält jede Gruppe innerhalb einer Klasse.",
+    "mixedClasses": "Diese Gruppe enthält Studierende aus den Kursgruppen {{classes}}. Bei dieser Aufgabe darf jede Gruppe nur Studierende aus einer Kursgruppe enthalten.",
     "keepApart": "{{first}} und {{second}} sollen in unterschiedlichen Gruppen bleiben.",
-    "saved": "Gruppen gerettet.",
-    "savedPublished": "Die Schüler, deren Gruppe geändert wurde, werden informiert."
+    "saved": "Gruppen gespeichert.",
+    "savedPublished": "Gruppen gespeichert. Studierende, deren Gruppe sich geändert hat, wurden benachrichtigt."
   },
   "chats": {
     "title": "Chats",
@@ -1882,7 +1882,7 @@
     "narrowDown": "Zeigt {{shown}} von {{total}}. Geben Sie einen Namen oder eine Zahl ein, um ihn einzugrenzen.",
     "contactLine": "{{role}} · {{number}}",
     "noChats": "Noch keine Gespräche",
-    "noChatsBody": "Nachricht an einen Klassenkameraden oder einen Lehrer. Hier erscheint ein Gespräch nach seiner ersten Nachricht.",
+    "noChatsBody": "Schreiben Sie einer Person aus Ihrer Gruppe oder einer Lehrkraft. Der Chat erscheint hier nach der ersten Nachricht.",
     "pickChat": "Wählen Sie einen Chat aus",
     "pickChatBody": "Wählen Sie links ein Gespräch oder starten Sie ein neues.",
     "conversation": "Gespräch",
@@ -2165,15 +2165,15 @@
       },
       "EVALUATION_SESSION_SCHEDULED": {
         "title": "{{assignment}} ist geplant",
-        "body": "Ihre {{assignment}}-Sitzung in {{subject}} ist auf {{startsAt}} bis {{endsAt}}, in Raum {{room}}."
+        "body": "Ihr Termin für {{assignment}} in {{subject}} findet von {{startsAt}} bis {{endsAt}} in Raum {{room}} statt."
       },
       "EVALUATION_SESSION_CHANGED": {
         "title": "{{assignment}} geändert",
-        "body": "Ihre {{assignment}}-Sitzung in {{subject}} ist jetzt auf {{startsAt}} bis {{endsAt}}, in Raum {{room}}."
+        "body": "Ihr Termin für {{assignment}} in {{subject}} findet jetzt von {{startsAt}} bis {{endsAt}} in Raum {{room}} statt."
       },
       "EVALUATION_SESSION_CANCELLED": {
         "title": "{{assignment}}-Sitzung abgesagt",
-        "body": "Ihre {{assignment}}-Sitzung in {{subject}} auf {{startsAt}} wurde abgesagt. Sie erfahren, wann Sie eine neue haben."
+        "body": "Ihr Termin für {{assignment}} in {{subject}} am {{startsAt}} wurde abgesagt. Sie werden benachrichtigt, sobald ein neuer Termin feststeht."
       },
       "CLASS_MOVED": {
         "title": "{{subject}} hat sich bewegt",
@@ -2185,11 +2185,11 @@
       },
       "ATTENDANCE_WARNING": {
         "title": "Ihre Anwesenheitsquote in {{subject}} ist niedrig",
-        "body": "Sie haben {{attendance}}% der Lektionen in {{subject}} besucht. Das Minimum ist {{minimum}}%."
+        "body": "Sie haben {{attendance}} % der Unterrichtstermine in {{subject}} besucht. Der Mindestwert beträgt {{minimum}} %."
       },
       "ATTENDANCE_BELOW_MINIMUM": {
         "title": "Ihre Teilnahme an {{subject}} liegt unter dem Minimum",
-        "body": "Sie haben {{attendance}} % der Unterrichtstermine in {{subject}} besucht. Der Mindestwert beträgt {{minimum}} %."
+        "body": "Sie haben {{attendance}} % der Unterrichtstermine in {{subject}} besucht und liegen damit unter dem Mindestwert von {{minimum}} %."
       }
     },
     "preferences": {
@@ -2237,10 +2237,10 @@
     "edit": "Datum bearbeiten",
     "set": "Semestertermine festlegen",
     "editTitle": "Bearbeiten der Semesterdaten",
-    "hint": "Jedes Datum liegt zwischen {{from}} und {{to}}. Veröffentlichte Termine folgen den neuen Daten.",
+    "hint": "Alle Daten müssen zwischen {{from}} und {{to}} liegen. Veröffentlichte Stundenpläne richten sich nach den neuen Terminen.",
     "save": "Daten speichern",
     "saved": "Semesterdaten gespeichert.",
-    "none": "Dieses Jahr hat noch keine Semesterdaten. Stellen Sie sie fest, um Tage ohne Unterricht zu markieren und Zeitpläne zu veröffentlichen.",
+    "none": "Für dieses Studienjahr fehlen noch die Semestertermine. Legen Sie sie fest, um unterrichtsfreie Tage einzutragen und Stundenpläne zu veröffentlichen.",
     "semester1Start": "Beginn des 1. Semesters",
     "semester1End": "Ende des 1. Semesters",
     "semester2Start": "Beginn des 2. Semesters",
@@ -2253,7 +2253,7 @@
     "start": "{{year}} starten",
     "hint": "Legen Sie die Semestertermine fest. Alle Daten müssen zwischen {{from}} und {{to}} liegen.",
     "cantUndo": "Das kann nicht rückgängig gemacht werden",
-    "whatHappens": "{{year}} wird zum aktuellen Jahr und jeder Schüler muss den Persönlichkeitstest vor der Verwendung von StudyMatch erneut ablegen.",
+    "whatHappens": "{{year}} wird zum laufenden Studienjahr. Alle Studierenden müssen den Persönlichkeitstest erneut absolvieren, bevor sie StudyMatch nutzen können.",
     "unfinished_one": "{{count}} Einschreibung ohne Abschlussnote",
     "unfinished_other": "{{count}} Einschreibungen ohne Abschlussnote",
     "unfinishedHint": "Die Einschreibungen bleiben in {{current}} bestehen. Sie können das neue Studienjahr trotzdem starten.",
@@ -2297,7 +2297,7 @@
     "link": "Unterstützung der Kontakte",
     "cantLogIn": "Kann ich mich nicht anmelden?",
     "title": "Unterstützung der Kontakte",
-    "intro": "Wir schicken Ihnen einen privaten Link, um Ihrem Ticket zu folgen und unsere Antworten zu lesen.",
+    "intro": "Beschreiben Sie das Problem. Wir senden Ihnen per E-Mail einen privaten Link, über den Sie Ihre Anfrage verfolgen und unsere Antworten lesen können.",
     "email": "Ihre E-Mail",
     "emailHint": "Der Link zu Ihrem Ticket geht hier.",
     "sent": "Versendetes Ticket",
@@ -2305,7 +2305,7 @@
     "backToLogin": "Zurück zu Login",
     "headline": "Ihr Ticket",
     "gone": "Dieser Link funktioniert nicht",
-    "goneBody": "Jede E-Mail, die wir senden, hat einen neuen Link und die älteren hören auf zu arbeiten. Verwenden Sie die in unserer neuesten E-Mail oder kontaktieren Sie den Support erneut."
+    "goneBody": "Jede E-Mail enthält einen neuen Link, der die früheren Links ersetzt. Verwenden Sie den Link in unserer neuesten E-Mail oder wenden Sie sich erneut an den Support."
   },
   "availability": {
     "title": "Verfügbarkeit",
@@ -2329,7 +2329,7 @@
     "details": "{{code}} · {{subject}} · Gruppe {{number}} · Abgabe am {{date}}",
     "blocked": "Konto gesperrt",
     "none": "Noch keine Gruppen",
-    "noneBody": "Ihre Gruppen zeigen hier, wenn ein Lehrer sie veröffentlicht."
+    "noneBody": "Hier erscheinen Ihre Gruppen, sobald eine Lehrkraft sie veröffentlicht."
   },
   "mySubjects": {
     "title": "Meine Fächer",
@@ -2350,7 +2350,7 @@
   },
   "help": {
     "title": "Hilfe",
-    "intro": "Fragen Sie den Helpdesk nach Ihrem Konto, Noten und Anmeldungen oder irgendetwas, das nicht funktioniert.",
+    "intro": "Wenden Sie sich bei Fragen zu Ihrem Konto, Ihren Noten oder Ihrer Einschreibung an den Support. Dort können Sie auch Probleme melden.",
     "new": "Neues Ticket",
     "newHint": "Kontofragen gehen an die Administratoren, der Rest an das Personal.",
     "mine": "Meine Tickets",
@@ -2436,7 +2436,7 @@
     "title": "Ihren Kalender abonnieren",
     "description": "Ihre Unterrichtstermine, Abgabefristen, Prüfungstermine und StudyRooms werden in Google Calendar oder Apple Calendar automatisch aktualisiert.",
     "none": "Sie haben noch keinen Link. Machen Sie einen und fügen Sie ihn zu Ihrer Kalender-App hinzu.",
-    "hidden": "Sie haben bereits einen Link. Es wird nur einmal gezeigt, also, wenn Sie verloren haben, machen Sie einen neuen.",
+    "hidden": "Sie haben bereits einen Link. Er wird nur einmal angezeigt. Wenn Sie ihn verloren haben, erstellen Sie einen neuen.",
     "makeLink": "Link erstellen",
     "newLink": "Neuer Link",
     "link": "Ihr privater Link",
@@ -2449,7 +2449,7 @@
     "apple": "Apple Calendar",
     "appleSteps": "Wählen Sie auf dem Mac im Menü „Datei“ die Option „Neues Kalenderabonnement“ und fügen Sie den Link ein. Öffnen Sie auf dem iPhone „Einstellungen“, „Kalender“, „Kalenderaccounts“, „Account hinzufügen“, „Andere“ und „Kalenderabo hinzufügen“.",
     "confirmTitle": "Neuen Link erstellen?",
-    "confirmBody": "Der alte Link funktioniert nicht mehr, also Kalender, die ihn verwenden, beenden das Aktualisieren, bis Sie den neuen hinzufügen."
+    "confirmBody": "Der alte Link wird ungültig. Kalender, die ihn verwenden, werden erst wieder aktualisiert, wenn Sie den neuen Link hinzufügen."
   },
   "calendar": {
     "title": "Kalender",
@@ -2663,7 +2663,7 @@
     },
     "title": "Karte",
     "eyebrow": "Universidade Portucalense",
-    "intro": "Wählen Sie einen Boden oder suchen Sie nach einem Raum an der Universität.",
+    "intro": "Wählen Sie eine Etage oder suchen Sie nach einem Ort auf dem Campus.",
     "atlas": "Atlas / UPT",
     "campusView": "Campusansicht",
     "floorN": "Etage {{floor}}",
@@ -2710,14 +2710,14 @@
     "nothingElse": "Diese Woche sonst nichts",
     "until": "bis {{time}}",
     "evaluation": "Bewertungssitzung",
-    "credit": "Campus da Asprela · Porto. Inoffizielles Modell, ungefähre Skala. Außenansicht von ArchiMap.",
+    "credit": "Campus da Asprela · Porto. Inoffizielles Modell, ungefährer Maßstab. Außenansicht aus ArchiMap.",
     "next": {
       "button": "Wo ist meine nächste Klasse?",
-      "none": "In den nächsten sechs Wochen gibt es keine Kurse mehr.",
-      "here": "Ihre nächste Klasse ist {{what}}, {{when}}, in {{room}} auf dem Boden {{floor}}. Es ist auf der Karte hervorgehoben.",
-      "notOnMap": "Ihre nächste Klasse ist {{what}}, {{when}}, in {{room}}, was noch nicht auf der Karte ist.",
-      "unknownRoom": "Ihre nächste Klasse ist {{what}}, {{when}}, in {{room}}.",
-      "noRoom": "Ihre nächste Klasse ist {{what}}, {{when}}, und es hat noch keinen Platz.",
+      "none": "Sie haben in den nächsten sechs Wochen keinen Unterricht.",
+      "here": "Ihr nächster Unterrichtstermin ist {{what}}, {{when}}, in Raum {{room}} auf Etage {{floor}}. Der Raum ist auf der Karte hervorgehoben.",
+      "notOnMap": "Ihr nächster Unterrichtstermin ist {{what}}, {{when}}, in Raum {{room}}. Der Raum ist noch nicht auf der Karte eingezeichnet.",
+      "unknownRoom": "Ihr nächster Unterrichtstermin ist {{what}}, {{when}}, in Raum {{room}}.",
+      "noRoom": "Ihr nächster Unterrichtstermin ist {{what}}, {{when}}. Ihm ist noch kein Raum zugewiesen.",
       "pin": "Ihre Klasse · {{room}} · {{time}}"
     },
     "buildings": {
@@ -2725,7 +2725,7 @@
       "context": "Umgebung"
     },
     "buildingNotes": {
-      "main": "Extrusion aus dem ArchiMap 3DM. Die öffentliche Nutzungsschicht, die Ellbogenform und der Fußabdruck identifizieren dieses Volumen als Hauptgebäude.",
+      "main": "Aus dem 3DM-Modell von ArchiMap extrudierter Baukörper. Die Ebene für öffentliche Nutzung, die L-Form und der Grundriss weisen ihn als Hauptgebäude aus.",
       "context": "Gelände, Straßen, Bäume und weitere Körper des exportierten Modells. Die Funktion der einzelnen Körper muss noch bestätigt werden."
     },
     "floorNotes": {

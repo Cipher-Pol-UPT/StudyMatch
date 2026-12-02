@@ -21,7 +21,7 @@
     "highlights": {
       "balanced": {
         "title": "Balanceado por diseño",
-        "body": "StudyMatch considera la personalidad, las calificaciones y la asistencia juntos cuando se ponen equipos juntos."
+        "body": "StudyMatch tiene en cuenta la personalidad, las notas y la asistencia al formar los equipos."
       },
       "roles": {
         "title": "Un espacio de trabajo para cada papel",
@@ -50,7 +50,7 @@
       },
       "staff-tools": {
         "title": "Herramientas para el personal en las tareas del día a día",
-        "body": "Abre una lección del horario y marca la asistencia. Las inscripciones, inscripciones, horarios y estatutos especiales están disponibles en el espacio de trabajo del personal.",
+        "body": "Abre una clase desde el horario y registra la asistencia. El espacio de trabajo del personal permite gestionar el registro de estudiantes, las matrículas, los horarios y los estatutos especiales.",
         "link": "Explore el papel del personal"
       }
     },
@@ -285,9 +285,9 @@
     "noMatches": "Ningún estudiante coincide con los filtros.",
     "noStudents": "No hay estudiantes registrados",
     "noStudentsBody": "Los estudiantes registrados aparecerán aquí.",
-    "clearHint": "Intente borrar los filtros o buscar un nombre o número diferente.",
+    "clearHint": "Prueba a quitar los filtros o busca otro nombre o número.",
     "total": "Estudiantes: {{count}}",
-    "attendanceNote": "La asistencia no es aplicable a los estatutos especiales activos y no está disponible antes de la primera lección.",
+    "attendanceNote": "El requisito de asistencia no se aplica a quienes tienen un estatuto especial vigente. Los datos de asistencia aparecen tras la primera clase.",
     "subject": "Asignatura",
     "academicYear": "Curso académico",
     "class": "Clase",
@@ -305,7 +305,7 @@
     "statuteStartsToday": "Entra en vigor hoy y sustituye al estatuto vigente, incluso si es del mismo tipo.",
     "statuteSaved": "Estatuto especial guardado.",
     "editStudent": "Editar",
-    "editStudentDescription": "El nombre, el correo electrónico personal, el título y el año curricular. Las calificaciones y el perfil del estudiante se cambian en otro lugar.",
+    "editStudentDescription": "Puedes cambiar el nombre, el correo personal, la titulación y el curso. Las notas y el perfil del estudiante se editan por separado.",
     "studentSaved": "Datos del estudiante guardados.",
     "statuteEnded": "Terminó el estatuto especial.",
     "endStatuteTitle": "¿Terminar con este estatuto especial?",
@@ -452,14 +452,14 @@
     "create": "Crear cuenta de personal o docente",
     "registerStudent": "Registrar estudiante",
     "changeStatus": "Cambiar el estado de la cuenta",
-    "intro": "Cree una cuenta para un miembro del personal o un profesor. El número del empleado y una contraseña única se generan automáticamente.",
+    "intro": "Crea una cuenta para personal o docentes. El número de empleado y la contraseña de un solo uso se generan automáticamente.",
     "usernameHint": "Solo minúsculas, números y puntos, por ejemplo, joao.silva.",
     "createSubmit": "Crear cuenta",
     "created": "Creación de una cuenta {{type}}",
     "employeeNumber": "Número de empleado",
-    "credentialsSent": "El correo electrónico institucional y una contraseña única fueron enviados al correo personal.",
+    "credentialsSent": "Hemos enviado la dirección institucional y una contraseña de un solo uso a la dirección de correo personal.",
     "createAnother": "Crear otra cuenta",
-    "listIntro": "Busca uno para ver si está bloqueado y bloquéalo o desbloquealo.",
+    "listIntro": "Aquí puedes consultar las cuentas de todos los roles. Busca una cuenta para comprobar si está bloqueada y bloquearla o desbloquearla.",
     "filters": "Filtros de cuenta",
     "search": "Búsqueda por nombre, número o correo electrónico",
     "role": "Función",
@@ -482,7 +482,7 @@
     "reasonPlaceholder": "Por qué la cuenta está bloqueada",
     "blocked": "{{name}} está bloqueado.",
     "unblockTitle": "¿Desbloquear a {{name}}?",
-    "unblockBody": "La cuenta podrá volver a iniciar sesión. Las StudyRooms y las solicitudes de tutoría canceladas por el bloqueo seguirán canceladas.",
+    "unblockBody": "La cuenta podrá volver a iniciar sesión. Los StudyRooms y las solicitudes de tutoría cancelados por el bloqueo seguirán cancelados.",
     "unblocked": "{{name}} puede iniciar sesión de nuevo.",
     "none": "No hay cuentas todavía",
     "noMatches": "Ninguna cuenta coincide con los filtros.",
@@ -551,14 +551,14 @@
     "edit": "Editar",
     "editSubject": "Editar asignatura",
     "editSubjectOf": "Editar {{name}}",
-    "editSubjectDescription": "El nombre y la ECTS pueden cambiar. Codigo y categoría de estancia, porque definen los niveles de categoría de los estudiantes.",
+    "editSubjectDescription": "Puedes cambiar el nombre y los créditos ECTS. El código y la categoría se mantienen porque determinan los niveles por categoría del alumnado.",
     "editionTeachers": "Docentes en {{year}} · Al menos uno",
     "keepOneTeacher": "Mantenga al menos un profesor en esta edición.",
     "noEditionThisYear": "Esta asignatura no tiene edición este año. Aquí solo puedes cambiar su nombre y sus créditos ECTS.",
     "subjectSaved": "Asignatura {{name}} guardada.",
     "plan": {
       "title": "Plan semanal",
-      "hint": "Las sesiones de cada clase tienen cada semana, como máximo {{max}}. El horario se genera a partir de ellas.",
+      "hint": "Cada grupo tiene hasta {{max}} sesiones por semana. Estas sesiones sirven para generar el horario.",
       "empty": "Aún no hay sesiones, así que no se puede planificar esta asignatura.",
       "length": "Sesión {{number}} longitud",
       "roomType": "Tipo de aula de la sesión {{number}}",
@@ -569,7 +569,7 @@
     },
     "sections": {
       "title": "Clases y sus profesores",
-      "hint": "Cada clase necesita uno de los maestros salvados de este año antes de que se pueda generar el horario. Una selección se guarda inmediatamente.",
+      "hint": "Antes de generar el horario, asigna a cada grupo un docente de los que ya figuran en la asignatura para este año. La selección se guarda al instante.",
       "none": "Esta edición no tiene clases todavía.",
       "missing": "No hay profesor",
       "teacherOf": "Docente del grupo {{classSection}}",
@@ -779,7 +779,7 @@
     "progress": "{{answered}} de {{total}}",
     "submit": "Enviar respuestas",
     "yourProfile": "Tu perfil",
-    "privacy": "Tu perfil se utiliza para equilibrar grupos este año académico. Sólo tú, tus profesores y tu personal pueden verlo.",
+    "privacy": "Tu perfil sirve para equilibrar los grupos de este año académico. Solo puedes verlo tú, junto con tus docentes y el personal.",
     "continue": "Continuar a StudyMatch",
     "questions": {
       "1": "Soy el alma de la fiesta.",
@@ -1065,7 +1065,7 @@
     "BLOCKED_STUDENT_MOVED": "El estudiante {{number}} está bloqueado y solo puede permanecer en el grupo al que ya pertenecía.",
     "NO_GROUPS_TO_EXPORT": "Esta actividad todavía no tiene grupos publicados que exportar.",
     "GROUP_IMPORT_INVALID_ROWS": "Algunas filas del archivo necesitan arreglarse, así que nada fue importado.",
-    "GROUP_FILE_NOT_THIS_EDITION": "Ningún estudiante en este archivo está inscrito en esta asignatura, así que no parece ser por ello.",
+    "GROUP_FILE_NOT_THIS_EDITION": "Ningún estudiante del archivo está matriculado en esta asignatura. Comprueba que has elegido el archivo correcto.",
     "ASSIGNMENT_ALREADY_EXISTS": "Ya existe una actividad con ese nombre en esta asignatura.",
     "ASSIGNMENT_WEIGHT_EXCEEDED": "La ponderación total de las actividades superaría el 100 %. Queda un {{remaining}} % disponible.",
     "ASSIGNMENT_IN_USE": "Esta actividad ya tiene notas, grupos o sesiones de evaluación, así que no se puede modificar ni eliminar.",
@@ -1097,7 +1097,7 @@
     "SEMESTERS_OVERLAP": "El semestre 2 debe empezar después de que termine el semestre 1.",
     "DAY_OFF_ENDS_BEFORE_START": "El último día tiene que ser en o después del primer día.",
     "DAY_OFF_OUTSIDE_SEMESTERS": "Cada día tiene que estar dentro del mismo semestre.",
-    "DAY_OFF_OVERLAPS": "Cae en {{reason}}, de {{firstDay}} a {{lastDay}}, que ya está marcado.",
+    "DAY_OFF_OVERLAPS": "Coincide con un periodo ya marcado por «{{reason}}», del {{firstDay}} al {{lastDay}}.",
     "ATTENDEE_NOT_A_PARTICIPANT": "El estudiante {{number}} no se unió a este StudyRoom.",
     "ROOM_ALREADY_RATED": "Ya has calificado este StudyRoom.",
     "NOT_ELIGIBLE_FOR_STUDYROOM": "Solo pueden unirse los estudiantes matriculados en esta asignatura que aún no la hayan aprobado.",
@@ -1408,7 +1408,7 @@
     "number": "Al menos un número"
   },
   "registration": {
-    "intro": "Registrar un estudiante o importar un archivo CSV. El número de estudiante, el correo electrónico institucional y la contraseña de una sola vez se generan automáticamente.",
+    "intro": "Registra a un estudiante o importa un archivo CSV. El número de estudiante, el correo institucional y la contraseña de un solo uso se generan automáticamente.",
     "oneStudent": "Un estudiante",
     "csvImport": "Importación de CSV",
     "chooseDegree": "Elegir un título",
@@ -1417,9 +1417,9 @@
     "submit": "Registrar estudiante",
     "registered": "Estudiante matriculado",
     "degreeAndYear": "{{degree}} · Año {{year}}",
-    "credentialsSent": "El correo electrónico institucional y una contraseña única fueron enviados al correo personal.",
+    "credentialsSent": "Hemos enviado la dirección institucional y una contraseña de un solo uso a la dirección de correo personal.",
     "emailNotSent": "Se creó la cuenta, pero no se pudo enviar el correo con las credenciales. Comprueba el correo personal y vuelve a enviarlas.",
-    "fixEmailHint": "Cámbialo si estaba mal. Una nueva contraseña de una sola vez reemplaza a la anterior.",
+    "fixEmailHint": "Corrige la dirección si es incorrecta. La nueva contraseña de un solo uso sustituirá a la anterior.",
     "resend": "Enviar credenciales de nuevo",
     "credentialsResent": "Nuevas credenciales enviadas.",
     "registerAnother": "Registrar otro estudiante",
@@ -1573,7 +1573,7 @@
     "otherTime": "Otro tiempo (una lección extra)",
     "registered": "Registrado",
     "extraLesson": "Lección extra",
-    "noLessonsBody": "Esta clase no tiene lecciones en el horario hasta ahora. Ingrese la fecha y hora de inicio de la lección.",
+    "noLessonsBody": "Aún no hay clases de este grupo en el horario hasta hoy. Introduce la fecha y la hora de inicio de la clase.",
     "noEditionsBody": "Solo puedes registrar la asistencia de las ediciones del año académico actual.",
     "sheet": "Asistencia",
     "student": "Estudiante",
@@ -1767,7 +1767,7 @@
   },
   "editGroups": {
     "edit": "Editar grupos",
-    "intro": "Mover estudiantes entre grupos, agregar o eliminar un grupo. Nada cambia hasta que guardes, y los idiomas compartidos se vuelven a revisar.",
+    "intro": "Mueve a estudiantes entre grupos, añade grupos o elimínalos. Al guardar, se aplican los cambios y se vuelven a comprobar los idiomas en común.",
     "introPublished": "Estos grupos se publican: cuando se guarda, se informa a los estudiantes cuyo grupo ha cambiado. Se comprueban los idiomas compartidos de nuevo.",
     "addGroup": "Añadir grupo",
     "save": "Guardar grupos",
@@ -1790,7 +1790,7 @@
     "mixedClasses": "Mezcla los grupos de clase {{classes}}. En esta actividad, cada grupo debe pertenecer a un solo grupo de clase.",
     "keepApart": "{{first}} y {{second}} deben mantenerse separados.",
     "saved": "Grupos guardados.",
-    "savedPublished": "Grupos salvados. Los estudiantes cuyo grupo cambió se les dice."
+    "savedPublished": "Grupos guardados. Se ha avisado a los estudiantes que han cambiado de grupo."
   },
   "chats": {
     "title": "Charlas",
@@ -1882,7 +1882,7 @@
     "narrowDown": "Se muestran {{shown}} de {{total}} resultados. Escribe un nombre o un número para acotar la búsqueda.",
     "contactLine": "{{role}} · {{number}}",
     "noChats": "No hay conversaciones todavía",
-    "noChatsBody": "Mensaje a un compañero de clase o a un profesor. Una conversación aparece aquí después de su primer mensaje.",
+    "noChatsBody": "Escribe a un compañero de clase o a un docente. La conversación aparecerá aquí después del primer mensaje.",
     "pickChat": "Escoge un chat",
     "pickChatBody": "Elige una conversación a la izquierda o inicia otra.",
     "conversation": "Conversación",
@@ -2185,11 +2185,11 @@
       },
       "ATTENDANCE_WARNING": {
         "title": "Tu asistencia en {{subject}} es baja",
-        "body": "Has asistido {{attendance}}% de las lecciones en {{subject}}. El mínimo es {{minimum}}%."
+        "body": "Has asistido al {{attendance}} % de las clases de {{subject}}. El mínimo es del {{minimum}} %."
       },
       "ATTENDANCE_BELOW_MINIMUM": {
         "title": "Tu asistencia en {{subject}} está por debajo del mínimo",
-        "body": "Has asistido al {{attendance}} % de las clases de {{subject}}. El mínimo es del {{minimum}} %."
+        "body": "Has asistido al {{attendance}} % de las clases de {{subject}}, por debajo del mínimo del {{minimum}} %."
       }
     },
     "preferences": {
@@ -2237,10 +2237,10 @@
     "edit": "Editar fechas",
     "set": "Fijar las fechas de los semestres",
     "editTitle": "Editar las fechas del semestre",
-    "hint": "Cada fecha está entre. {{from}} yaA {{to}}. Los horarios publicados siguen las nuevas fechas.",
+    "hint": "Todas las fechas deben estar entre el {{from}} y el {{to}}. Los horarios publicados se ajustan a las nuevas fechas.",
     "save": "Guardar fechas",
     "saved": "Fechas de los semestres guardadas.",
-    "none": "Este año no tiene fechas para el semestre todavía. Establecerlos para marcar días sin clases y publicar horarios.",
+    "none": "Aún no has fijado las fechas de los semestres de este año. Fíjalas para marcar los días sin clases y publicar los horarios.",
     "semester1Start": "Inicio del semestre 1",
     "semester1End": "Fin del semestre 1",
     "semester2Start": "Inicio del semestre 2",
@@ -2297,7 +2297,7 @@
     "link": "Contacto",
     "cantLogIn": "¿No puedes iniciar sesión?",
     "title": "Contacto",
-    "intro": "Dinos qué pasa. Te enviaremos un correo electrónico con un enlace privado para seguir tu ticket y leer nuestras respuestas.",
+    "intro": "Cuéntanos qué ocurre. Te enviaremos un enlace privado por correo para seguir tu solicitud y leer nuestras respuestas.",
     "email": "Tu correo electrónico",
     "emailHint": "Enviaremos a esa dirección el enlace a tu solicitud.",
     "sent": "Ticket enviado",
@@ -2436,7 +2436,7 @@
     "title": "Suscríbete a tu calendario",
     "description": "Consulta en Google Calendar o Apple Calendar tus clases, fechas de entrega, evaluaciones y StudyRooms, siempre al día.",
     "none": "Aún no tienes un enlace. Haz uno y añádelo a tu aplicación de calendario.",
-    "hidden": "Ya tienes un enlace, sólo se muestra una vez, así que si lo pierdes, haz uno nuevo.",
+    "hidden": "Ya tienes un enlace. Solo se muestra una vez. Si lo has perdido, crea otro.",
     "makeLink": "Crear enlace",
     "newLink": "Nuevo enlace",
     "link": "Tu enlace privado",
@@ -2449,7 +2449,7 @@
     "apple": "Apple Calendar",
     "appleSteps": "En un Mac, elige «Archivo» y «Nueva suscripción a calendario», y pega el enlace. En un iPhone, ve a «Ajustes», «Calendario», «Cuentas de calendario», «Añadir cuenta», «Otra» y «Añadir calendario suscrito».",
     "confirmTitle": "¿Crear un enlace nuevo?",
-    "confirmBody": "El antiguo enlace deja de funcionar, por lo que los calendarios que lo utilizan dejan de actualizar hasta que se añade el nuevo."
+    "confirmBody": "El enlace anterior dejará de funcionar. Los calendarios que lo usen dejarán de actualizarse hasta que añadas el enlace nuevo."
   },
   "calendar": {
     "title": "Calendario",
@@ -2725,7 +2725,7 @@
       "context": "Alrededores"
     },
     "buildingNotes": {
-      "main": "Extrusión del ArchiMap 3DM. La capa de uso público, la forma del codo y la huella identifican este volumen como el edificio principal.",
+      "main": "Volumen extruido a partir del archivo 3DM de ArchiMap. La capa de uso público, la forma en L y la planta del edificio permiten identificarlo como el edificio principal.",
       "context": "Terreno, carreteras, árboles y los demás volúmenes del modelo exportado. Queda por confirmar la función de cada volumen."
     },
     "floorNotes": {
@@ -2746,20 +2746,20 @@
       "westProposal": "Propuesto división del ala oeste. Uso, contorno y mobiliario son esquemáticos.",
       "doorUnknown": "Posición de la puerta que se confirmará.",
       "sketchSector": "Área mostrada en el bosquejo. Diseño esquemático.",
-      "library": "Biblioteca extendida hacia el oeste L. Su entrada está en el lado este del piso 1. Ambos niveles comparten la disposición aproximada.",
+      "library": "La biblioteca se extiende hacia el ala oeste en L. La entrada está en el lado este de la planta 1. Los dos niveles comparten una distribución aproximada.",
       "tourNamed": "Distribución esquemática basada en la planta 4. La visita virtual de la UPT confirma el nombre y la planta. Falta confirmar la ubicación exacta.",
       "approximate": "Diseño aproximado desde las direcciones del usuario.",
       "registry": "Servicios Académicos, en el espacio que une las tres zonas anteriores. El perímetro y los mostradores son aproximados.",
       "secondSector": "Segunda área mostrada en el bosquejo. Límites esquemáticos.",
       "openNorth": "El uso se basa en la información facilitada. Los tabiques y el mobiliario son esquemáticos. El lado norte da al pasillo.",
-      "garage": "Plano parcial de la planta 3 garaje. Su enlace al volumen este es aproximado.",
+      "garage": "Plano parcial del garaje de la planta 3. La conexión con el cuerpo este del edificio es aproximada.",
       "retreat": "Aquí se recogen las hojas de asistencia y se recargan las tarjetas de aparcamiento. El lado norte da al pasillo.",
       "room421": "Sala de ordenadores en el antiguo espacio compartido. Su eje norte-sur y su extensión al norte fueron dadas por el usuario.",
       "services": "Bloque paralelo a las aulas, dado por el usuario. La distribución general es aproximada."
     },
     "about": {
       "title": "Sobre el modelo",
-      "model": "El contorno del campus proviene de la exportación de ArchiMap, y su altura de 9,70 m se comparte entre los seis pisos. El suelo está aplanado. Fotos de los planes de emergencia cubren parte de los pisos 3 y 4, el tour virtual UPT pone nombres en los pisos y las direcciones del usuario correctas usos y posiciones.",
+      "model": "El contorno del campus procede de la exportación de ArchiMap. Los 9,70 m de altura se reparten entre las seis plantas y el terreno se representa nivelado. Las fotos de los planos de evacuación cubren parte de las plantas 3 y 4. La visita virtual de la UPT permite identificar espacios por planta y las indicaciones del usuario precisan su uso y ubicación.",
       "floors": "En la planta 1 están los Servicios Académicos, los auditorios y la entrada este de la biblioteca. El bar está en la planta 2, el garaje en la 3 y la entrada este del edificio en la 4, junto a la sala de profesores y las aulas 401 a 421. En la planta 5 hay oficinas administrativas y en la 6, laboratorios de investigación. El modelo sitúa el segundo nivel de la biblioteca en la planta 2 a modo de estimación.",
       "accuracy": "En el resto del modelo, los perímetros, los muebles y las puertas son aproximados. Un espacio puede aparecer en la lista de su planta antes de incorporarse al modelo."
     },
