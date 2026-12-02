@@ -2,8 +2,19 @@ import type { GroupStatus, Language } from './enums';
 
 export interface GroupMemberData { number: number; name: string; classSection: string }
 
+// why a group looks the way it does, for the group as a whole (#539): the lowest and highest level (average grade, 0 to
+// 20) and attendance (%), and how many members have each personality flag the matching weighs. Each is null with fewer
+// than two members who have it, so none comes from a single student
+export interface GroupRangeData { lowest: number; highest: number }
+export interface GroupPersonalityData {
+  lowAgreeableness: number; lowEmotionalStability: number; lowConscientiousness: number; highConscientiousness: number; extraverts: number;
+}
+export interface GroupSummaryData { level: GroupRangeData | null; attendance: GroupRangeData | null; personality: GroupPersonalityData | null }
+
 // one generated group; sharedLanguages empty means its members have no language in common (GR4)
-export interface GroupPreviewData { number: number; size: number; sharedLanguages: Language[]; members: GroupMemberData[] }
+export interface GroupPreviewData {
+  number: number; size: number; sharedLanguages: Language[]; members: GroupMemberData[]; summary: GroupSummaryData;
+}
 
 // what generating will do: groups is 0 when the class can't be split, searchMillis is how long the algorithm searches
 export interface GroupGenerationData { students: number; groups: number; optimalSize: number; searchMillis: number }
@@ -21,6 +32,7 @@ export interface SavedGroupMemberData extends GroupMemberData { attendanceApplic
 // a saved group, with the id editing needs (#62)
 export interface GroupData {
   id: number; number: number; status: GroupStatus; size: number; sharedLanguages: Language[]; members: SavedGroupMemberData[];
+  summary: GroupSummaryData;
 }
 
 // until a regeneration is confirmed, an assignment has both

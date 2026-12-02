@@ -1654,7 +1654,23 @@
     "keep": "Keep them",
     "replace": "Generate new groups",
     "publishedStay": "Students still see the published groups until you confirm this draft.",
-    "attendanceNotApplicable": "Attendance not applicable"
+    "attendanceNotApplicable": "Attendance not applicable",
+    "summary": {
+      "level": "Grades {{lowest}}–{{highest}}",
+      "levelOne": "Grades {{value}}",
+      "attendance": "attendance {{lowest}}–{{highest}}%",
+      "attendanceOne": "attendance {{value}}%",
+      "lowAgreeableness_one": "{{count}} low in agreeableness",
+      "lowAgreeableness_other": "{{count}} low in agreeableness",
+      "lowEmotionalStability_one": "{{count}} low in emotional stability",
+      "lowEmotionalStability_other": "{{count}} low in emotional stability",
+      "lowConscientiousness_one": "{{count}} not very conscientious",
+      "lowConscientiousness_other": "{{count}} not very conscientious",
+      "highConscientiousness_one": "{{count}} very conscientious",
+      "highConscientiousness_other": "{{count}} very conscientious",
+      "extraverts_one": "{{count}} extravert",
+      "extraverts_other": "{{count}} extraverts"
+    }
   },
   "groupImport": {
     "import": "Import",
