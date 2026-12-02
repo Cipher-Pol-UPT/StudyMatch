@@ -6,15 +6,19 @@ import { TeacherArea } from '../src/pages/teacher/TeacherArea';
 import { StudyMatchProvider } from '../src/studymatch-ui';
 import type { AssignmentData } from '../src/types/assignments';
 import type { GradeColumn } from '../src/types/grades';
-import type { AssignmentGroupsData, GroupData, SavedGroupMemberData } from '../src/types/groups';
+import type { AssignmentGroupsData, GroupData, GroupSummaryData, SavedGroupMemberData } from '../src/types/groups';
 import type { SubjectEditionData } from '../src/types/studentDirectory';
 
 const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [], weeklySessions: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1'] };
 const project: GradeColumn = { id: 1, name: 'Test Project', type: 'PROJECT', weight: 60, groupWork: true };
 const member = (number: number, name: string, changes: Partial<SavedGroupMemberData> = {}): SavedGroupMemberData =>
   ({ number, name, classSection: 'T1', attendanceApplicable: true, blocked: false, ...changes });
-const group = (id: number, number: number, members: SavedGroupMemberData[], status: GroupData['status']): GroupData =>
-  ({ id, number, status, size: members.length, sharedLanguages: ['ENGLISH'], members });
+const nothing: GroupSummaryData = { level: null, attendance: null, personality: null };
+const group = (id: number, number: number, members: SavedGroupMemberData[], status: GroupData['status'], changes: Partial<GroupData> = {}): GroupData =>
+  ({ id, number, status, size: members.length, sharedLanguages: ['ENGLISH'], members, summary: nothing, ...changes });
+const flags = { lowAgreeableness: 0, lowEmotionalStability: 0, lowConscientiousness: 0, highConscientiousness: 0, extraverts: 0 };
+// groups of two, the rule publishing checks the draft against (#526)
+const assignment: AssignmentData = { id: 1, name: 'Test Project', type: 'PROJECT', date: '2026-12-10', weight: 60, grouping: { minSize: 2, optimalSize: 2, maxSize: 2, sameClass: true, separations: [] } };
 const ana = member(50001, 'Test Ana');
 const rui = member(50002, 'Test Rui');
 const eva = member(50003, 'Test Eva');
@@ -24,11 +28,8 @@ const draft = [group(21, 1, [ana, eva], 'DRAFT'), group(22, 2, [rui, leo], 'DRAF
 const reply = (body: unknown, status = 200) => new Response(status === 204 ? null : JSON.stringify(body), { status });
 const GROUPS = '/api/subject-editions/7/assignments/1/groups';
 
-// groups of two, the rule publishing checks the draft against (#526)
-const assignment: AssignmentData = { id: 1, name: 'Test Project', type: 'PROJECT', date: '2026-12-10', weight: 60, grouping: { minSize: 2, optimalSize: 2, maxSize: 2, sameClass: true, separations: [] } };
-
-// the page asks for the assignment and its saved groups; discarding a draft and checking it before publishing are the
-// only other calls here
+// the page asks for the assignment and its saved groups; discarding a draft, checking it before publishing and opening
+// Edit groups are the only other calls here
 function backend(saved: AssignmentGroupsData) {
   const calls: string[] = [];
   vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (input, init) => {
@@ -133,5 +134,46 @@ describe('view an assignment\'s groups (teacher)', () => {
     await screen.findByText('Test Max', {}, { timeout: 3000 });
     expect(within(row('Test Max')).getByText('Blocked')).toBeTruthy();
     expect(within(row('Test Ana')).queryByText('Blocked')).toBeNull();
+  });
+
+  it('says what made each group in one line (#540)', async () => {
+    const summary: GroupSummaryData = { level: { lowest: 11.2, highest: 15.8 }, attendance: { lowest: 78.4, highest: 95 }, personality: { ...flags, extraverts: 1, lowAgreeableness: 2 } };
+    backend({ draft: [], published: [group(11, 1, [ana, rui], 'PUBLISHED', { summary }), group(12, 2, [eva, leo], 'PUBLISHED')] });
+    open();
+
+    expect(await screen.findByText('Grades 11–16 · attendance 78–95% · 2 low in agreeableness · 1 extravert', {}, { timeout: 3000 })).toBeTruthy();
+    // a summary with nothing in it has no line
+    expect(within(card('Group 2')).queryByText(/Grades|attendance/)).toBeNull();
+  });
+
+  it('leaves out the parts of the summary that are empty', async () => {
+    const summary: GroupSummaryData = { level: { lowest: 13.6, highest: 14.2 }, attendance: null, personality: flags };
+    backend({ draft: [], published: [group(11, 1, [ana, rui], 'PUBLISHED', { summary })] });
+    open();
+
+    expect(await screen.findByText('Grades 14', {}, { timeout: 3000 })).toBeTruthy();
+  });
+
+  it('starts the line with a capital when there are no grades', async () => {
+    const summary: GroupSummaryData = { level: null, attendance: { lowest: 95, highest: 100 }, personality: { ...flags, lowAgreeableness: 1 } };
+    backend({ draft: [], published: [group(11, 1, [ana, rui], 'PUBLISHED', { summary })] });
+    open();
+
+    expect(await screen.findByText('Attendance 95–100% · 1 low in agreeableness', {}, { timeout: 3000 })).toBeTruthy();
+    await i18n.changeLanguage('pt');
+    expect(await screen.findByText('Assiduidade 95–100% · 1 pouco amável')).toBeTruthy();
+  });
+
+  it('opens Edit groups from the no-common-language warning', async () => {
+    const calls = backend({ draft: [], published: [group(11, 1, [ana, rui], 'PUBLISHED', { sharedLanguages: [] }), group(12, 2, [eva, leo], 'PUBLISHED')] });
+    open();
+
+    await screen.findByText('These students have no language in common.', {}, { timeout: 3000 });
+    // the card's own button, next to the warning; the page's one is in the header
+    expect(within(card('Group 2')).queryByRole('button', { name: 'Edit groups' })).toBeNull();
+    fireEvent.click(within(card('Group 1')).getByRole('button', { name: 'Edit groups' }));
+
+    expect(await screen.findByRole('button', { name: 'Save groups' })).toBeTruthy();
+    expect(calls).toContain('GET /api/subject-editions/7/assignments/1');
   });
 });

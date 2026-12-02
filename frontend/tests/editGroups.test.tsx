@@ -17,7 +17,7 @@ const rui = member(50002, 'Test Rui');
 const eva = member(50003, 'Test Eva');
 const leo = member(50004, 'Test Leo');
 const group = (id: number, number: number, members: SavedGroupMemberData[], status: GroupData['status'] = 'DRAFT'): GroupData =>
-  ({ id, number, status, size: members.length, sharedLanguages: ['ENGLISH'], members });
+  ({ id, number, status, size: members.length, sharedLanguages: ['ENGLISH'], members, summary: { level: null, attendance: null, personality: null } });
 const draft = [group(11, 1, [ana, rui]), group(12, 2, [eva, leo])];
 const rule: GroupingData = { minSize: 2, optimalSize: 2, maxSize: 3, sameClass: true, separations: [] };
 

@@ -8,6 +8,7 @@ import { getGradeSheet } from '../../api/grades';
 import { discardGroups, generateGroups, getGroupGeneration, getGroups, publishGroups } from '../../api/groups';
 import { GeneratingGroups } from '../../components/groups/GeneratingGroups';
 import { GroupCard } from '../../components/groups/GroupCard';
+import { groupSummary } from '../../components/groups/groupSummary';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { Banner, Button, Dialog, EmptyState, StatusPill, useToast } from '../../studymatch-ui';
@@ -234,6 +235,11 @@ export function TeacherGroupsPage() {
           {groups.map(group => (
             <GroupCard key={group.number} number={group.number} members={group.members} status={status} memberAction={marker}
               warning={group.sharedLanguages.length === 0 ? t('groups.noSharedLanguage') : undefined}
+              warningAction={group.sharedLanguages.length === 0 ? (
+                <Button size="sm" variant="secondary" icon={Pencil} disabled={busy !== undefined} loading={busy === 'opening'}
+                  onClick={() => void openEdit()}>{t('editGroups.edit')}</Button>
+              ) : undefined}
+              summary={groupSummary(group.summary, t)}
               explanation={group.sharedLanguages.length > 0
                 ? t('groups.sharedLanguages', { languages: group.sharedLanguages.map(code => t(`languages.${code}`)).join(', ') })
                 : undefined} />
