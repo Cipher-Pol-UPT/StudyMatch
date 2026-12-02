@@ -1,10 +1,10 @@
 import { useThree, type RootState } from '@react-three/fiber';
 import ReactThreeTestRenderer from '@react-three/test-renderer';
 import { useEffect, type ReactElement, type ReactNode } from 'react';
-import { BoxGeometry, Group, InstancedMesh, Mesh, MeshLambertMaterial, Object3D, OrthographicCamera } from 'three';
+import { BoxGeometry, Group, InstancedMesh, Mesh, MeshLambertMaterial, Object3D, OrthographicCamera, TOUCH } from 'three';
 import { OrbitControls } from 'three-stdlib';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Atlas, type CampusSceneProps } from '../src/pages/map/CampusScene';
+import { Atlas, TOUCHES, type CampusSceneProps } from '../src/pages/map/CampusScene';
 import { anchorOf, FLOOR_MODELS, onCampus } from '../src/pages/map/atlas/model';
 
 // The 3D scene of the campus map (#368), drawn by the test renderer without WebGL. The GLB is swapped for a small
@@ -197,5 +197,15 @@ describe('campus scene', () => {
     // narrower, so the same campus takes more height to fit
     expect(camera().top).toBeGreaterThan(top);
     await renderer.unmount();
+  });
+
+  it('on a phone one finger moves the map and two zoom, and the mouse keeps its buttons', () => {
+    const controls = new OrbitControls(new OrthographicCamera(), document.createElement('div'));
+    const mouse = { ...controls.mouseButtons };
+
+    Object.assign(controls.touches, TOUCHES);
+
+    expect(controls.touches).toEqual({ ONE: TOUCH.PAN, TWO: TOUCH.DOLLY_ROTATE });
+    expect(controls.mouseButtons).toEqual(mouse);
   });
 });

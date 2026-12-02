@@ -1,7 +1,7 @@
 import { Html, OrbitControls, useGLTF } from '@react-three/drei';
 import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Suspense, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Color, MathUtils, Vector3, type Group, type OrthographicCamera } from 'three';
+import { Color, MathUtils, TOUCH, Vector3, type Group, type OrthographicCamera } from 'three';
 import type { RoomType } from '../../types/enums';
 import campusUrl from './atlas/campus.glb?url';
 import { anchorOf, buildWorld, ENTRANCE, frameOf, onCampus, type World } from './atlas/model';
@@ -35,6 +35,8 @@ export interface CampusSceneProps {
 const ZOOM_STEP = 1.24;
 // the rooms' codes show from this zoom, further out they'd cover each other
 const CODES_FROM = 1.6;
+// on a phone one finger moves the map and two pinch to zoom or turn to rotate; the mouse keeps its own buttons
+export const TOUCHES = { ONE: TOUCH.PAN, TWO: TOUCH.DOLLY_ROTATE };
 type Orbit = ComponentRef<typeof OrbitControls>;
 // tells the controls' listeners the camera moved, as a drag would
 const announce = (orbit: Orbit | null) => orbit?.dispatchEvent({ type: 'change', target: orbit } as never);
@@ -243,7 +245,7 @@ export default function CampusScene({ label, fallback, plan, ...props }: CampusS
         <Suspense fallback={null}>
           <Atlas plan={plan} {...props} />
         </Suspense>
-        <OrbitControls makeDefault enableDamping={false} enableRotate={!plan} minZoom={0.6} maxZoom={8} maxPolarAngle={Math.PI * 0.484} />
+        <OrbitControls makeDefault enableDamping={false} enableRotate={!plan} touches={TOUCHES} minZoom={0.6} maxZoom={8} maxPolarAngle={Math.PI * 0.484} />
       </Canvas>
     </div>
   );
