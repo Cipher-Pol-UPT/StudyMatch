@@ -229,7 +229,7 @@
       "helpdesk": "Beantworten Sie die Tickets in Ihrer Warteschlange.",
       "availability": "Markieren Sie die halben Stunden der Woche, wenn Sie nicht unterrichten können.",
       "calendar": "Sehen Sie Unterrichtstermine, Abgabefristen und Prüfungstermine nach Monat, Woche oder Tag.",
-      "map": "Der Campus in 3D, seine Etagen und wo Ihre nächste Klasse ist."
+      "map": "Erkunden Sie den Campus mit seinen Etagen in 3D und finden Sie Ihren nächsten Unterrichtstermin."
     }
   },
   "tutorRatings": {
@@ -1582,7 +1582,7 @@
   "attendance": {
     "intro": "Wählen Sie die Lektion, dann markieren Sie, wer sie verpasst hat.",
     "chooseLesson": "Wählen Sie die Lektion",
-    "chooseLessonBody": "Wählen Sie das Datum und Startzeit, um die Klasse zu sehen.",
+    "chooseLessonBody": "Wählen Sie das Datum und die Startzeit aus, um den Unterrichtstermin anzuzeigen.",
     "lesson": "Lektion",
     "otherTime": "Andere Zeit (eine zusätzliche Lektion)",
     "registered": "Registriert",
@@ -2102,7 +2102,7 @@
     "days": "Tage",
     "remove": "Entfernen",
     "removeOf": "{{days}} entfernen",
-    "added": "{{days}} ohne Klassen markiert.",
+    "added": "{{days}} als unterrichtsfrei markiert.",
     "removed": "Am {{days}} findet wieder Unterricht statt.",
     "none": "Noch keine Tage ohne Unterricht",
     "noneBody": "Markieren Sie die Feiertage und Prüfungssaison, oder wählen Sie einen Tag im Kalender.",
@@ -2747,13 +2747,13 @@
     "evaluation": "Bewertungssitzung",
     "credit": "Campus da Asprela · Porto. Inoffizielles Modell, ungefährer Maßstab. Außenansicht aus ArchiMap.",
     "next": {
-      "button": "Wo ist meine nächste Klasse?",
+      "button": "Wo findet mein nächster Unterrichtstermin statt?",
       "none": "Sie haben in den nächsten sechs Wochen keinen Unterricht.",
       "here": "Ihr nächster Unterrichtstermin ist {{what}}, {{when}}, in Raum {{room}} auf Etage {{floor}}. Der Raum ist auf der Karte hervorgehoben.",
       "notOnMap": "Ihr nächster Unterrichtstermin ist {{what}}, {{when}}, in Raum {{room}}. Der Raum ist noch nicht auf der Karte eingezeichnet.",
       "unknownRoom": "Ihr nächster Unterrichtstermin ist {{what}}, {{when}}, in Raum {{room}}.",
       "noRoom": "Ihr nächster Unterrichtstermin ist {{what}}, {{when}}. Ihm ist noch kein Raum zugewiesen.",
-      "pin": "Ihre Klasse · {{room}} · {{time}}"
+      "pin": "Ihr Unterrichtstermin · {{room}} · {{time}}"
     },
     "buildings": {
       "main": "Hauptgebäude",

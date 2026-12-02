@@ -224,7 +224,7 @@
       "tutorApplications": "Revisa las solicitudes para dar tutorías de tus asignaturas y decide si las apruebas.",
       "rooms": "Registra las aulas y ubícalas en su planta.",
       "schedule": "Genera y publica el horario de un semestre.",
-      "timetables": "Consulta el horario semanal de un grupo de clase, un docente o un aula.",
+      "timetables": "Consulta el horario semanal de una clase, un docente o un aula.",
       "help": "Envía preguntas al equipo de asistencia y consulta sus respuestas.",
       "helpdesk": "Contesta a los tickets en tu cola.",
       "availability": "Marca las franjas de media hora en las que no puedes dar clase.",
@@ -317,9 +317,9 @@
     "categoryLevels": "Niveles por categoría",
     "enrolments": "Matrículas",
     "noEnrolments": "No hay matrículas todavía.",
-    "changeClass": "Cambiar de grupo de clase",
-    "changeClassOf": "Cambiar la clase en {{subject}}",
-    "changeClassDescription": "{{subject}} · Grupo actual: {{classSection}}. Se conservan la matrícula, las calificaciones y las faltas.",
+    "changeClass": "Cambiar de clase",
+    "changeClassOf": "Cambiar de clase en {{subject}}",
+    "changeClassDescription": "{{subject}} · Clase actual: {{classSection}}. Se conservan la matrícula, las calificaciones y las faltas.",
     "newClass": "Nueva clase",
     "chooseClass": "Elegir una clase",
     "classChanged": "La clase cambió a {{classSection}}.",
@@ -562,7 +562,7 @@
     "subjectSaved": "Asignatura {{name}} guardada.",
     "plan": {
       "title": "Plan semanal",
-      "hint": "Cada grupo tiene hasta {{max}} sesiones por semana. Estas sesiones sirven para generar el horario.",
+      "hint": "Cada clase tiene hasta {{max}} sesiones por semana. Estas sesiones sirven para generar el horario.",
       "empty": "Aún no hay sesiones, así que no se puede planificar esta asignatura.",
       "length": "Sesión {{number}} longitud",
       "roomType": "Tipo de aula de la sesión {{number}}",
@@ -573,11 +573,11 @@
     },
     "sections": {
       "title": "Clases y sus profesores",
-      "hint": "Antes de generar el horario, asigna a cada grupo un docente de los que ya figuran en la asignatura para este año. La selección se guarda al instante.",
+      "hint": "Antes de generar el horario, asigna a cada clase un docente de los que ya figuran en la asignatura para este año. La selección se guarda al instante.",
       "none": "Esta edición no tiene clases todavía.",
       "missing": "No hay profesor",
-      "teacherOf": "Docente del grupo {{classSection}}",
-      "saved": "{{name}} es ahora responsable del grupo {{classSection}}."
+      "teacherOf": "Docente de la clase {{classSection}}",
+      "saved": "{{name}} es ahora docente de la clase {{classSection}}."
     }
   },
   "rooms": {
@@ -632,9 +632,9 @@
     "stay": "Quedarse"
   },
   "timetables": {
-    "intro": "Consulta, semana a semana, las clases publicadas de un grupo, un docente o un aula.",
+    "intro": "Consulta, semana a semana, las sesiones publicadas para una clase, un docente o un aula.",
     "show": "Mostrar",
-    "classSection": "Grupo de clase",
+    "classSection": "Clase",
     "teacher": "Maestro",
     "room": "Aula",
     "ofClassSection": "Horario de {{subject}} · {{classSection}}",
@@ -657,7 +657,7 @@
     "ready": "Todo está listo para generar.",
     "fix": "Corregir",
     "teacherNotFree": "{{teacher}} necesita {{neededMinutes}} minutos de clase por semana, pero solo dispone de {{freeMinutes}} minutos.",
-    "classNotFree": "El grupo {{classSection}} de {{degree}}, curso {{curricularYear}}, necesita {{neededMinutes}} minutos de clase por semana, pero solo dispone de {{freeMinutes}}.",
+    "classNotFree": "La clase {{classSection}} de {{degree}}, curso {{curricularYear}}, necesita {{neededMinutes}} minutos de clase por semana, pero solo dispone de {{freeMinutes}}.",
     "generate": "Generar",
     "generateAgain": "Volver a generar",
     "running": "Generando… {{elapsed}} s de un máximo de {{seconds}} s",
@@ -696,7 +696,7 @@
     "noOptions": "No hay ningún hueco sin mover otra clase. Rechaza la solicitud para mantener el horario actual.",
     "reject": "Rechazar",
     "confirmTitle": "¿Cambiar esta clase de horario?",
-    "confirmBody": "{{subject}} · El grupo {{classSection}} pasa a {{when}} en el aula {{room}}. También se trasladan las próximas clases sin asistencia registrada y se avisa al profesorado y al alumnado.",
+    "confirmBody": "{{subject}} · La sesión de la clase {{classSection}} pasa a {{when}} en el aula {{room}}. También se trasladan las próximas sesiones sin asistencia registrada y se avisa al profesorado y al alumnado.",
     "confirm": "Mover",
     "moved": "Horario de la clase cambiado.",
     "rejected": "Solicitud rechazada. La clase mantiene su horario."
@@ -950,7 +950,7 @@
     "actions": {
       "rooms": "Un espacio compartido para enfocar, intercambiar ideas y avanzar juntos.",
       "chats": "Escribe a tus compañeros y docentes.",
-      "subjects": "Consulta los grupos en los que estás matriculado y explora cada asignatura.",
+      "subjects": "Consulta las clases en las que estás matriculado y explora cada asignatura.",
       "groups": "Revisa tus cerillas y conoce a tu grupo de estudio.",
       "grades": "Todas tus notas, por asignatura.",
       "help": "Envía preguntas al equipo de asistencia y consulta sus respuestas.",
@@ -1048,10 +1048,10 @@
     "TOO_MANY_WEEKLY_SESSIONS": "Cada asignatura admite como máximo {{max}} sesiones por semana.",
     "SUBJECT_EDITION_ALREADY_EXISTS": "La asignatura ya tiene una edición para ese año académico.",
     "AT_LEAST_ONE_TEACHER_REQUIRED": "Selecciona al menos un docente.",
-    "CLASS_SECTION_ALREADY_EXISTS": "Esta sección de clase ya existe.",
-    "CLASS_SECTION_NOT_IN_SUBJECT_EDITION": "El grupo de clase no pertenece a esta edición de la asignatura.",
-    "TEACHER_NOT_IN_SUBJECT_EDITION": "Solo el profesorado asignado a esta edición puede impartir clase a sus grupos.",
-    "TEACHER_STILL_TEACHES_SECTION": "Un docente que has quitado aún imparte clase a {{classSections}}. Asigna otro docente a esos grupos primero.",
+    "CLASS_SECTION_ALREADY_EXISTS": "Esta clase ya existe.",
+    "CLASS_SECTION_NOT_IN_SUBJECT_EDITION": "Esta clase no pertenece a esta edición de la asignatura.",
+    "TEACHER_NOT_IN_SUBJECT_EDITION": "Las clases de esta edición de la asignatura solo pueden estar a cargo del profesorado asignado.",
+    "TEACHER_STILL_TEACHES_SECTION": "Un docente que has quitado aún imparte clase a {{classSections}}. Asigna primero otro docente a esas clases.",
     "SUBJECT_EDITION_NOT_CURRENT": "Sólo se pueden modificar las ediciones de asignaturas del curso académico en curso.",
     "GROUP_WORK_NOT_ALLOWED_FOR_EXAMS": "No se permite el trabajo en grupo para los exámenes.",
     "INVALID_GROUP_SIZES": "Los tamaños de grupo no son válidos.",
@@ -1142,14 +1142,14 @@
     "TOO_MANY_TICKETS": "Puedes enviar hasta {{max}} solicitudes por hora. Inténtalo más tarde.",
     "TICKET_ALREADY_RESOLVED": "Esta solicitud ya está resuelta.",
     "SEMESTER_DATES_MISSING": "El semestre necesita sus fechas de inicio y fin primero.",
-    "NOTHING_TO_SCHEDULE": "Ningún grupo de este semestre tiene asignaturas que programar.",
+    "NOTHING_TO_SCHEDULE": "Ninguna clase de este semestre tiene asignaturas que programar.",
     "SCHEDULE_NOT_READY": "Resuelve los problemas pendientes antes de generar el horario.",
     "SCHEDULE_ALREADY_GENERATING": "Ya se está generando un horario para este semestre.",
     "INVALID_SCHEDULE_SECONDS": "El tiempo límite tiene que estar entre {{min}} y {{max}} segundos.",
     "SUBJECT_WITHOUT_WEEKLY_PLAN": "{{subject}} no tiene plan semanal.",
     "SECTION_WITHOUT_TEACHER": "La clase {{classSection}} de {{subject}} no tiene maestro.",
     "NO_ROOM_OF_TYPE": "No hay ningún aula activa de tipo {{roomType}}.",
-    "NO_ROOM_BIG_ENOUGH": "Ningún aula de tipo {{roomType}} tiene sitio para los {{students}} estudiantes del grupo {{classSection}} de {{subject}}.",
+    "NO_ROOM_BIG_ENOUGH": "Ningún aula de tipo {{roomType}} tiene sitio para los {{students}} estudiantes de la clase {{classSection}} de {{subject}}.",
     "NOT_ENOUGH_FREE_SLOTS": "Una persona necesita {{neededMinutes}} minutos de clase por semana, pero solo tiene {{freeMinutes}} minutos disponibles.",
     "NOT_ENOUGH_ROOM_SLOTS": "Se necesitan aulas de tipo {{roomType}} durante {{neededMinutes}} minutos por semana, pero solo hay {{freeMinutes}} minutos disponibles.",
     "NO_SCHEDULE_IN_TIME": "No se encontró un horario dentro del plazo.",
@@ -1453,7 +1453,7 @@
     "changed": "Contraseña cambiada."
   },
   "enrolments": {
-    "intro": "Elige la edición de la asignatura y el grupo. Después, selecciona a los estudiantes o importa un CSV.",
+    "intro": "Elige la edición de la asignatura y la clase. Después, selecciona a los estudiantes o importa un CSV.",
     "edition": "Edición de la asignatura",
     "how": "Cómo seleccionar al alumnado",
     "choose": "Elegir a los estudiantes",
@@ -1500,7 +1500,7 @@
     "minSize": "Mínimo",
     "optimalSize": "Óptima",
     "maxSize": "Máximo",
-    "sameClass": "Formar cada grupo con estudiantes del mismo grupo de clase",
+    "sameClass": "Formar cada grupo con estudiantes de la misma clase",
     "keepApart": "Mantener separados",
     "addPair": "Añadir un par",
     "removePair": "Quitar este par",
@@ -1587,7 +1587,7 @@
     "otherTime": "Otro tiempo (una lección extra)",
     "registered": "Registrado",
     "extraLesson": "Lección extra",
-    "noLessonsBody": "Aún no hay clases de este grupo en el horario hasta hoy. Introduce la fecha y la hora de inicio de la clase.",
+    "noLessonsBody": "Aún no hay sesiones programadas para esta clase. Introduce la fecha y la hora de inicio de la sesión.",
     "noEditionsBody": "Solo puedes registrar la asistencia de las ediciones del año académico actual.",
     "sheet": "Asistencia",
     "student": "Estudiante",
@@ -1629,7 +1629,7 @@
     "noGradeHistory": "No hay historial de notas. Solo se han seleccionado estudiantes de primer curso.",
     "noGroups": "No hay grupos publicados con notas en esta selección.",
     "noData": "No hay datos para esta selección",
-    "noDataHint": "Amplía la selección, por ejemplo, a todos los grupos o a todas las asignaturas."
+    "noDataHint": "Amplía la selección, por ejemplo, a todas las clases o a todas las asignaturas."
   },
   "groups": {
     "of": "Grupos de {{name}}",
@@ -1759,7 +1759,7 @@
     "student": "{{name}} ({{number}}) · {{classSection}}",
     "overlaps_one": "El estudiante de {{count}} tiene una lección en ese momento:.",
     "overlaps_other": "Los estudiantes de {{count}} tienen una lección en ese momento:.",
-    "overlap": "{{name}} ({{number}}), {{subject}} · grupo {{classSection}}, {{start}}–{{end}}",
+    "overlap": "{{name}} ({{number}}), {{subject}} · clase {{classSection}}, {{start}}–{{end}}",
     "save": "Guardar sesión",
     "saveAnyway": "Guardar de todos modos",
     "saved": "Sesión guardada. Se avisará a los estudiantes de la sesión.",
@@ -1822,7 +1822,7 @@
     "empty": "El grupo está vacío. Mueve a alguien a este grupo o elimínalo antes de guardar.",
     "tooSmall": "Más pequeño que el mínimo de {{limit}}.",
     "tooBig": "Más grande que el máximo de {{limit}}.",
-    "mixedClasses": "Mezcla los grupos de clase {{classes}}. En esta actividad, cada grupo debe pertenecer a un solo grupo de clase.",
+    "mixedClasses": "Este grupo reúne a estudiantes de las clases {{classes}}. En esta actividad, cada grupo debe estar formado por estudiantes de una sola clase.",
     "keepApart": "{{first}} y {{second}} deben mantenerse separados.",
     "saved": "Grupos guardados.",
     "savedPublished": "Grupos guardados. Se ha avisado a los estudiantes que han cambiado de grupo."
@@ -2216,7 +2216,7 @@
       },
       "CLASS_MOVE_REJECTED": {
         "title": "{{subject}} se queda donde está",
-        "body": "El personal mantuvo la clase {{classSection}} de {{subject}} en {{day}} en {{start}}."
+        "body": "El personal mantuvo la clase {{classSection}} de {{subject}} el {{day}} a las {{start}}."
       },
       "ATTENDANCE_WARNING": {
         "title": "Tu asistencia en {{subject}} es baja",

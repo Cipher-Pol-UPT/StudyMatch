@@ -229,7 +229,7 @@
       "helpdesk": "Répondez aux tickets dans votre file d'attente.",
       "availability": "Notez les demi-heures de la semaine où vous ne pouvez pas enseigner.",
       "calendar": "Consultez vos cours, échéances et sessions d’évaluation par mois, par semaine ou par jour.",
-      "map": "Le campus en 3D, ses étages et où se trouve votre prochaine classe."
+      "map": "Explorez le campus et ses étages en 3D et repérez votre prochain cours."
     }
   },
   "tutorRatings": {
@@ -574,7 +574,7 @@
     "sections": {
       "title": "Classes et enseignants",
       "hint": "Avant de générer l’emploi du temps, attribuez à chaque classe un enseignant déjà enregistré pour cette matière cette année. La sélection est enregistrée immédiatement.",
-      "none": "Cette édition n'a pas encore de cours.",
+      "none": "Cette édition n’a pas encore de classes.",
       "missing": "Pas d'enseignant",
       "teacherOf": "Enseignant de la classe {{classSection}}",
       "saved": "{{name}} enseigne désormais à la classe {{classSection}}."
@@ -1582,7 +1582,7 @@
   "attendance": {
     "intro": "Choisissez la leçon, puis marquez qui l'a manqué.",
     "chooseLesson": "Choisissez la leçon",
-    "chooseLessonBody": "Choisissez la date et l'heure de début pour voir la classe.",
+    "chooseLessonBody": "Choisissez la date et l’heure de début pour afficher le cours.",
     "lesson": "Leçon",
     "otherTime": "Autre fois (une leçon supplémentaire)",
     "registered": "Inscrit",
@@ -2102,7 +2102,7 @@
     "days": "Jours",
     "remove": "Supprimer",
     "removeOf": "Supprimer {{days}}",
-    "added": "{{days}} marqué sans classes.",
+    "added": "La période {{days}} a été enregistrée comme période sans cours.",
     "removed": "{{days}} a de nouveau des cours.",
     "none": "Pas encore de jours sans cours",
     "noneBody": "Marquez les vacances et les saisons d'examen, ou choisissez une journée sur le calendrier.",
@@ -2747,13 +2747,13 @@
     "evaluation": "séance d'évaluation",
     "credit": "Campus da Asprela · Porto. Modèle non officiel, échelle approximative. Extérieur issu d’ArchiMap.",
     "next": {
-      "button": "Où est ma prochaine classe?",
+      "button": "Où a lieu mon prochain cours ?",
       "none": "Vous n’avez aucun cours prévu dans les six prochaines semaines.",
       "here": "Votre prochain cours est {{what}}, {{when}}, dans la salle {{room}} à l’étage {{floor}}. La salle est mise en évidence sur le plan.",
       "notOnMap": "Votre prochain cours est {{what}}, {{when}}, dans la salle {{room}}, qui ne figure pas encore sur le plan.",
       "unknownRoom": "Votre prochain cours est {{what}}, {{when}}, dans la salle {{room}}.",
       "noRoom": "Votre prochain cours est {{what}}, {{when}}. Aucune salle ne lui a encore été attribuée.",
-      "pin": "Votre classe · {{room}} · {{time}}"
+      "pin": "Votre cours · {{room}} · {{time}}"
     },
     "buildings": {
       "main": "Bâtiment principal",
