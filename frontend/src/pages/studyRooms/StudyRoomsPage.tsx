@@ -68,6 +68,14 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
     const tick = setInterval(() => setNow(Date.now()), 60_000);
     return () => clearInterval(tick);
   }, []);
+  // and right when the next room starts or ends, so the Meet link opens and goes on time, not up to a minute late
+  useEffect(() => {
+    const next = Math.min(...rooms.flatMap((room) => [Date.parse(room.startsAt), Date.parse(room.endsAt)]).filter((time) => time > now));
+    // counted from the page's clock, which a test can fix; a timer can't wait more than about 24 days, the minute tick gets there first
+    if (!Number.isFinite(next) || next - now > 2 ** 31 - 1) return;
+    const at = setTimeout(() => setNow(next), next - now);
+    return () => clearTimeout(at);
+  }, [rooms, now]);
 
   useEffect(() => {
     let alive = true;

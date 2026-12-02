@@ -1,9 +1,21 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getStudyRoom, getStudyRooms } from '../src/api/studyRooms';
 import i18n from '../src/i18n';
 import { StudyRoomPreview } from '../src/pages/studyRooms/StudyRoomPreview';
+import { StudyRoomsPage } from '../src/pages/studyRooms/StudyRoomsPage';
 import { StudyMatchProvider } from '../src/studymatch-ui';
+import type { CurrentUser } from '../src/types/currentUser';
 import type { StudyRoomData } from '../src/types/studyRooms';
+
+vi.mock('../src/api/studyRooms', () => ({
+  getStudyRooms: vi.fn(),
+  getStudyRoomSuggestions: vi.fn(() => Promise.resolve([])),
+  getStudyRoom: vi.fn(),
+  getMyTutorSubjects: vi.fn(() => Promise.resolve([])),
+}));
+vi.mock('../src/api/subjects', () => ({ getSubjects: vi.fn(() => Promise.resolve([])) }));
+vi.mock('../src/api/tutorRatings', () => ({ getPendingTutorRatings: vi.fn(() => Promise.resolve([])), rateTutor: vi.fn() }));
 
 const LINK = 'https://meet.google.com/abc-defg-hij';
 const TUTOR = 50001;
@@ -58,5 +70,34 @@ describe('the Meet link in a StudyRoom', () => {
     preview(room(LINK), TUTOR, { started: true, ended: true });
 
     expect(meetLink()).toBeNull();
+  });
+});
+
+describe('the Meet link on the StudyRooms page', () => {
+  const user: CurrentUser = { number: STUDENT, name: 'Test Student', institutionalEmail: '50002@students.studymatch.com', role: 'STUDENT', mustChangePassword: false, personalityTestRequired: false };
+  // half a minute before a joined room starts, so the page's minute tick comes after the start
+  const initialDate = new Date(2026, 9, 5, 13, 59, 30);
+  const joined: StudyRoomData = { ...room(LINK), startsAt: '2026-10-05T14:00:00', endsAt: '2026-10-05T15:30:00' };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: initialDate, shouldAdvanceTime: true });
+    vi.mocked(getStudyRooms).mockResolvedValue([joined]);
+    vi.mocked(getStudyRoom).mockResolvedValue({ ...joined, tutorAverageRating: 4.6, tutorRatingCount: 12, hosted: false, joined: true, canJoin: false });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('opens right at the start and goes right at the end, in a card left open', async () => {
+    render(<StudyMatchProvider><StudyRoomsPage currentUser={user} initialDate={initialDate} /></StudyMatchProvider>);
+    fireEvent.click(await screen.findByRole('button', { name: /^View Loops/ }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Selected study room' }));
+    const opens = new Intl.DateTimeFormat('en', { hour: '2-digit', minute: '2-digit' }).format(new Date(joined.startsAt));
+    expect(dialog.getByRole('button', { name: i18n.t('rooms.meetOpens', { time: opens }) })).toBeTruthy();
+
+    await act(async () => { vi.advanceTimersByTime(30_000); });
+    expect(dialog.getByRole('link', { name: i18n.t('rooms.joinMeet') }).getAttribute('href')).toBe(LINK);
+
+    await act(async () => { vi.advanceTimersByTime(90 * 60_000); });
+    expect(dialog.queryByRole('link', { name: i18n.t('rooms.joinMeet') })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Selected study room' })).toBeTruthy();
   });
 });
