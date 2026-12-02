@@ -1,6 +1,7 @@
 import { BookOpen, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { getSubjects } from '../../api/subjects';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
@@ -19,6 +20,13 @@ export function StaffSubjectsPage() {
   const [registering, setRegistering] = useState(false);
   const [editing, setEditing] = useState<SubjectData>();
   const rows = [...new Map([...(subjects.data ?? []), ...changed].map((row) => [row.id, row])).values()].sort(byCode);
+  // the quick search opens a subject here, as ?edit=<id> (#537)
+  const [params, setParams] = useSearchParams();
+  const shown = editing ?? rows.find((row) => String(row.id) === params.get('edit'));
+  const closeEdit = () => {
+    setEditing(undefined);
+    if (params.has('edit')) setParams({}, { replace: true });
+  };
   const retry = () => {
     setChanged([]);
     subjects.retry();
@@ -49,7 +57,7 @@ export function StaffSubjectsPage() {
 
   const saved = (subject: SubjectData) => {
     setChanged((list) => [...list, subject]);
-    setEditing(undefined);
+    closeEdit();
     toast.success(t('subjects.subjectSaved', { name: subject.name }));
   };
 
@@ -72,7 +80,7 @@ export function StaffSubjectsPage() {
         />
       )}
       {registering && <SubjectDialog open onClose={() => setRegistering(false)} onRegistered={registered} />}
-      {editing && <EditSubjectDialog key={editing.id} subject={editing} onClose={() => setEditing(undefined)} onSaved={saved} />}
+      {shown && <EditSubjectDialog key={shown.id} subject={shown} onClose={closeEdit} onSaved={saved} />}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { StaffSubjectsPage } from '../src/pages/staff/StaffSubjectsPage';
@@ -42,7 +43,7 @@ const existingSubject = {
 };
 
 function renderPage() {
-  render(<StudyMatchProvider><StaffSubjectsPage /></StudyMatchProvider>);
+  render(<StudyMatchProvider><MemoryRouter><StaffSubjectsPage /></MemoryRouter></StudyMatchProvider>);
 }
 
 async function openForm() {

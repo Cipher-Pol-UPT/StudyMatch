@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { StaffSubjectsPage } from '../src/pages/staff/StaffSubjectsPage';
@@ -23,7 +24,7 @@ vi.mock('../src/api/subjects', () => ({
 vi.mock('../src/api/timetables', () => ({ getTeachers: vi.fn(() => Promise.resolve([])) }));
 
 async function openPlan() {
-  render(<StudyMatchProvider><StaffSubjectsPage /></StudyMatchProvider>);
+  render(<StudyMatchProvider><MemoryRouter><StaffSubjectsPage /></MemoryRouter></StudyMatchProvider>);
   fireEvent.click(await screen.findByRole('button', { name: 'Edit Maths' }));
   const dialog = screen.getByRole('dialog', { name: 'Edit subject' });
   return within(await within(dialog).findByRole('region', { name: 'Weekly plan' }));

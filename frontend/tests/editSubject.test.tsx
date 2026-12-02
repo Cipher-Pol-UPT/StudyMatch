@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { StaffSubjectsPage } from '../src/pages/staff/StaffSubjectsPage';
@@ -34,8 +35,11 @@ vi.mock('../src/api/timetables', () => ({
   ])),
 }));
 
+const renderAt = (path = '/subjects') =>
+  render(<StudyMatchProvider><MemoryRouter initialEntries={[path]}><StaffSubjectsPage /></MemoryRouter></StudyMatchProvider>);
+
 async function openEdit() {
-  render(<StudyMatchProvider><StaffSubjectsPage /></StudyMatchProvider>);
+  renderAt();
   fireEvent.click(await screen.findByRole('button', { name: 'Edit Maths' }));
   const dialog = screen.getByRole('dialog', { name: 'Edit subject' });
   await within(dialog).findByLabelText('Name');
@@ -132,5 +136,15 @@ describe('edit subject', () => {
 
     expect(screen.queryByRole('dialog', { name: 'Edit subject' })).toBeNull();
     expect(mocks.updateSubject).not.toHaveBeenCalled();
+  });
+
+  it('opens the subject from the quick search link, and closes for good (#537)', async () => {
+    renderAt('/subjects?edit=1');
+
+    const dialog = await screen.findByRole('dialog', { name: 'Edit subject' });
+    expect((await within(dialog).findByLabelText('Name') as HTMLInputElement).value).toBe('Maths');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit subject' })).toBeNull());
   });
 });

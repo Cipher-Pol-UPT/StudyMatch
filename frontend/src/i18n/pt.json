@@ -1402,6 +1402,31 @@
     "calendar": "Calendário",
     "map": "Mapa"
   },
+  "quickNav": {
+    "search": "Pesquisar",
+    "title": "Ir para",
+    "placeholders": {
+      "ADMIN": "Pesquisar páginas",
+      "STAFF": "Pesquisar páginas, estudantes e unidades curriculares",
+      "TEACHER": "Pesquisar páginas, as suas unidades curriculares e os estudantes",
+      "STUDENT": "Pesquisar páginas e as suas unidades curriculares"
+    },
+    "groups": {
+      "pages": "Páginas",
+      "subjects": "Unidades curriculares",
+      "students": "Estudantes"
+    },
+    "searching": "A pesquisar…",
+    "noResults": "Nada corresponde a “{{query}}”.",
+    "loadFailed": "Só aparecem as páginas, o resto não carregou. Feche e abra a pesquisa para tentar outra vez.",
+    "move": "mover",
+    "open": "abrir",
+    "then": "depois",
+    "shortcuts": "Atalhos de teclado",
+    "goToHint": "Carregue em G e depois na letra da página.",
+    "openSearch": "Abrir a pesquisa",
+    "showShortcuts": "Mostrar estes atalhos"
+  },
   "passwordRules": {
     "length": "Pelo menos 8 caracteres",
     "letter": "Pelo menos uma letra",
