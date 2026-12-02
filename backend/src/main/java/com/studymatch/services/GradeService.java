@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -47,8 +48,9 @@ public class GradeService {
   @Transactional(readOnly = true)
   public GradeSheetDTO getGradeSheet(Long subjectEditionId) {
     SubjectEdition edition = subjectEditionService.getEdition(subjectEditionId);
+    Set<Long> inUse = assignmentService.listInUseIds(edition);
     List<GradeSheetDTO.Column> columns = assignmentService.listAssignments(edition).stream()
-        .map(GradeSheetDTO.Column::from)
+        .map(assignment -> GradeSheetDTO.Column.from(assignment, inUse.contains(assignment.getId())))
         .toList();
     List<Enrolment> enrolments = enrolmentService.listEnrolments(subjectEditionId);
     Map<Long, List<Grade>> gradesByEnrolment = gradeRepository.findByEnrolment_SubjectEditionId(subjectEditionId)
