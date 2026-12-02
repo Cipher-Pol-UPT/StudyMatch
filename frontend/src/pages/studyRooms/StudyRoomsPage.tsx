@@ -307,7 +307,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
 
   const preview = (room: StudyRoomData, extra: Partial<Parameters<typeof StudyRoomPreview>[0]> = {}) => (
     <StudyRoomPreview key={room.id} room={room} studentNumber={studentNumber} onToggleMembership={toggleMembership}
-      started={started(room)} joining={joining.has(room.id)} actions={manage(room)} notice={clash?.roomId === room.id ? <Banner tone="danger">{clash.text}</Banner> : undefined} {...extra} />
+      started={started(room)} ended={new Date(room.endsAt).getTime() <= now} joining={joining.has(room.id)} actions={manage(room)} notice={clash?.roomId === room.id ? <Banner tone="danger">{clash.text}</Banner> : undefined} {...extra} />
   );
 
   return (

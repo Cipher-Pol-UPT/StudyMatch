@@ -94,7 +94,8 @@ td[data-today='true'] .study-rooms-calendar__day { background: var(--sm-violet);
 .study-room-preview__time { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--sm-text-2); font-size: 12px; line-height: 1.5; }
 .study-room-preview__time > svg { flex: none; }
 .study-room-preview .sm-progress-head { font-size: 11px; }
-.study-room-preview__footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--sm-border); }
+.study-room-preview__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--sm-border); }
+.study-room-preview__buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
 .study-room-preview__tutor { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .study-room-preview__tutor .sm-avatar { flex: none; }
 .study-room-preview__tutor > div { display: grid; gap: 4px; min-width: 0; }

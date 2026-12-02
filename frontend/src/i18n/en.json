@@ -581,6 +581,8 @@
     "join": "Join",
     "leave": "Leave",
     "enter": "Enter meeting",
+    "joinMeet": "Join on Google Meet",
+    "meetOpens": "Opens at {{time}}",
     "details": "Details",
     "create": "Create StudyRoom",
     "attendance": "Confirm attendance",
