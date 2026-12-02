@@ -49,6 +49,9 @@ function open(path = '/subject-editions/7/assignments/1/groups') {
 
 const GENERATE = 'POST /api/subject-editions/7/assignments/1/groups';
 const SAVED = 'GET /api/subject-editions/7/assignments/1/groups';
+// publishing checks the draft against the assignment's rule (#526)
+const ASSIGNMENT = 'GET /api/subject-editions/7/assignments/1';
+const assignment = { id: 1, name: 'Test Project', type: 'PROJECT', date: '2026-12-10', weight: 60, grouping: { minSize: 2, optimalSize: 2, maxSize: 3, sameClass: false, separations: [] } };
 // the draft once published, as the backend keeps it
 const published = draft.map((group, index) => ({
   ...group, id: 11 + index, status: 'PUBLISHED', members: group.members.map(member => ({ ...member, attendanceApplicable: true, blocked: false })),
@@ -123,17 +126,40 @@ describe('generate groups (teacher)', () => {
     expect(calls.filter(call => call.startsWith(GENERATE))).toHaveLength(2);
   });
 
-  it('confirming publishes the groups and tells the teacher', async () => {
-    const calls = backend({ [GENERATE]: () => reply(draft, 201), 'POST /api/subject-editions/7/assignments/1/groups/publish': () => reply(null, 204) });
+  it('confirming asks first, then publishes the groups and tells the teacher', async () => {
+    const calls = backend({ [GENERATE]: () => reply(draft, 201), [ASSIGNMENT]: () => reply(assignment), 'POST /api/subject-editions/7/assignments/1/groups/publish': () => reply(null, 204) });
     open();
     fireEvent.click(await button('Generate groups'));
 
     fireEvent.click(await button('Confirm and publish'));
 
+    // how many groups and students, and the group with a warning (#526)
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('2 groups, 4 students. Every student is told and each group gets its chat.')).toBeTruthy();
+    expect(within(dialog).getByText('1 group has warnings')).toBeTruthy();
+    expect(within(dialog).getByText('Group 2: These students have no language in common.')).toBeTruthy();
+    expect(calls).not.toContain('POST /api/subject-editions/7/assignments/1/groups/publish');
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm and publish' }));
+
     expect(await screen.findByText('Groups published. Students can see them now.')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getAllByText('Published')).toHaveLength(2);
     expect(screen.queryByRole('button', { name: 'Confirm and publish' })).toBeNull();
     expect(calls).toContain('POST /api/subject-editions/7/assignments/1/groups/publish');
+  });
+
+  it('cancelling the confirmation publishes nothing', async () => {
+    const calls = backend({ [GENERATE]: () => reply(draft, 201), [ASSIGNMENT]: () => reply(assignment) });
+    open();
+    fireEvent.click(await button('Generate groups'));
+    fireEvent.click(await button('Confirm and publish'));
+
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getAllByText('Draft')).toHaveLength(2);
+    expect(calls).not.toContain('POST /api/subject-editions/7/assignments/1/groups/publish');
   });
 
   it('discarding the draft goes back to generating', async () => {

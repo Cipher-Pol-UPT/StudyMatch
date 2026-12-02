@@ -234,6 +234,8 @@ describe('edit groups (teacher)', () => {
     open();
     fireEvent.click(await screen.findByRole('button', { name: 'Generate groups' }, { timeout: 3000 }));
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm and publish' }, { timeout: 3000 }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Confirm and publish' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     fireEvent.click(await screen.findByRole('button', { name: 'Edit groups' }));
 
     expect(await screen.findByText(/These groups are published/)).toBeTruthy();

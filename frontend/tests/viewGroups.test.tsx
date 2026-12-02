@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { TeacherArea } from '../src/pages/teacher/TeacherArea';
 import { StudyMatchProvider } from '../src/studymatch-ui';
+import type { AssignmentData } from '../src/types/assignments';
 import type { GradeColumn } from '../src/types/grades';
 import type { AssignmentGroupsData, GroupData, SavedGroupMemberData } from '../src/types/groups';
 import type { SubjectEditionData } from '../src/types/studentDirectory';
@@ -23,7 +24,11 @@ const draft = [group(21, 1, [ana, eva], 'DRAFT'), group(22, 2, [rui, leo], 'DRAF
 const reply = (body: unknown, status = 200) => new Response(status === 204 ? null : JSON.stringify(body), { status });
 const GROUPS = '/api/subject-editions/7/assignments/1/groups';
 
-// the page asks for the assignment and its saved groups; discarding a draft is the only other call here
+// groups of two, the rule publishing checks the draft against (#526)
+const assignment: AssignmentData = { id: 1, name: 'Test Project', type: 'PROJECT', date: '2026-12-10', weight: 60, grouping: { minSize: 2, optimalSize: 2, maxSize: 2, sameClass: true, separations: [] } };
+
+// the page asks for the assignment and its saved groups; discarding a draft and checking it before publishing are the
+// only other calls here
 function backend(saved: AssignmentGroupsData) {
   const calls: string[] = [];
   vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (input, init) => {
@@ -35,6 +40,7 @@ function backend(saved: AssignmentGroupsData) {
     calls.push(`${method} ${path}`);
     if (method === 'GET' && path === GROUPS) return reply(saved);
     if (method === 'DELETE' && path === `${GROUPS}/draft`) return reply(null, 204);
+    if (method === 'GET' && path === '/api/subject-editions/7/assignments/1') return reply(assignment);
     throw new Error(`Unexpected request: ${method} ${path}`);
   }));
   return calls;
@@ -74,12 +80,30 @@ describe('view an assignment\'s groups (teacher)', () => {
     expect(screen.getAllByText('Draft')).toHaveLength(2);
     expect(within(card('Group 1')).getByText('Test Eva')).toBeTruthy();
 
+    // discarding looks destructive (#526)
+    expect(screen.getByRole('button', { name: 'Discard draft' }).classList.contains('sm-btn--danger')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Discard draft' }));
 
     expect(await screen.findByText('Draft discarded.')).toBeTruthy();
     expect(screen.getAllByText('Published')).toHaveLength(2);
     expect(within(card('Group 1')).getByText('Test Rui')).toBeTruthy();
     expect(screen.queryByText(/until you confirm this draft/)).toBeNull();
+  });
+
+  it('lists every group with a warning before publishing a saved draft', async () => {
+    const zoe = member(50005, 'Test Zoe', { classSection: 'T2' });
+    const calls = backend({ draft: [group(21, 1, [ana, eva, rui], 'DRAFT'), group(22, 2, [leo, zoe], 'DRAFT'), group(23, 3, [member(50006, 'Test Max'), member(50007, 'Test Ivo')], 'DRAFT')], published: [] });
+    open();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm and publish' }, { timeout: 3000 }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('3 groups, 7 students. Every student is told and each group gets its chat.')).toBeTruthy();
+    expect(within(dialog).getByText('2 groups have warnings')).toBeTruthy();
+    expect(within(dialog).getByText('Group 1: Bigger than the maximum of 2.')).toBeTruthy();
+    expect(within(dialog).getByText(/^Group 2: Mixes classes T1, T2/)).toBeTruthy();
+    expect(within(dialog).queryByText(/^Group 3/)).toBeNull();
+    expect(calls).toEqual([`GET ${GROUPS}`, 'GET /api/subject-editions/7/assignments/1']);
   });
 
   it('offers to generate when there are no groups yet', async () => {
