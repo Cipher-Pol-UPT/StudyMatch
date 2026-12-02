@@ -585,6 +585,8 @@
     "join": "Teilnehmen",
     "leave": "Verlassen",
     "enter": "An der Besprechung teilnehmen",
+    "joinMeet": "Über Google Meet beitreten",
+    "meetOpens": "Ab {{time}} verfügbar",
     "details": "Einzelheiten",
     "create": "StudyRoom erstellen",
     "attendance": "Anwesenheit bestätigen",
@@ -1405,6 +1407,32 @@
     "grades": "Noten",
     "calendar": "Kalender",
     "map": "Karte"
+  },
+  "quickNav": {
+    "search": "Suchen",
+    "title": "Schnellnavigation",
+    "placeholders": {
+      "ADMIN": "Seiten suchen",
+      "STAFF": "Seiten, Studierende und Fächer suchen",
+      "TEACHER": "Seiten, Ihre Fächer und die darin eingeschriebenen Studierenden suchen",
+      "STUDENT": "Seiten und Ihre Fächer suchen"
+    },
+    "groups": {
+      "pages": "Seiten",
+      "subjects": "Fächer",
+      "students": "Studierende"
+    },
+    "searching": "Suche läuft…",
+    "noResults": "Keine Ergebnisse für „{{query}}“.",
+    "loadFailed": "Nur Seiten werden angezeigt. Schließen und öffnen Sie die Suche erneut, um die übrigen Ergebnisse zu laden.",
+    "findFailed": "Die Suche nach Studierenden ist fehlgeschlagen. Ändern Sie den Suchbegriff, um es erneut zu versuchen.",
+    "move": "navigieren",
+    "open": "öffnen",
+    "then": "dann",
+    "shortcuts": "Tastenkürzel",
+    "goToHint": "Drücken Sie G und dann den Buchstaben der Seite.",
+    "openSearch": "Suche öffnen",
+    "showShortcuts": "Tastenkürzel anzeigen"
   },
   "passwordRules": {
     "length": "Mindestens 8 Zeichen",

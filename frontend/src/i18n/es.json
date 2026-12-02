@@ -585,6 +585,8 @@
     "join": "Unirse",
     "leave": "Salir",
     "enter": "Entrar en la reunión",
+    "joinMeet": "Entrar en Google Meet",
+    "meetOpens": "Disponible a las {{time}}",
     "details": "Detalles",
     "create": "Crear StudyRoom",
     "attendance": "Confirmar la asistencia",
@@ -1405,6 +1407,32 @@
     "grades": "Calificaciones",
     "calendar": "Calendario",
     "map": "Mapa"
+  },
+  "quickNav": {
+    "search": "Buscar",
+    "title": "Ir a",
+    "placeholders": {
+      "ADMIN": "Busca páginas",
+      "STAFF": "Busca páginas, estudiantes y asignaturas",
+      "TEACHER": "Busca páginas, tus asignaturas y sus estudiantes",
+      "STUDENT": "Busca páginas y tus asignaturas"
+    },
+    "groups": {
+      "pages": "Páginas",
+      "subjects": "Asignaturas",
+      "students": "Estudiantes"
+    },
+    "searching": "Buscando…",
+    "noResults": "No hay resultados para «{{query}}».",
+    "loadFailed": "Solo se muestran páginas. Cierra y vuelve a abrir la búsqueda para cargar el resto.",
+    "findFailed": "No se ha podido buscar estudiantes. Cambia el texto de búsqueda para volver a intentarlo.",
+    "move": "desplazarte",
+    "open": "abrir",
+    "then": "después",
+    "shortcuts": "Atajos de teclado",
+    "goToHint": "Pulsa G y luego la letra de la página.",
+    "openSearch": "Abrir la búsqueda",
+    "showShortcuts": "Mostrar los atajos"
   },
   "passwordRules": {
     "length": "Al menos 8 caracteres",
