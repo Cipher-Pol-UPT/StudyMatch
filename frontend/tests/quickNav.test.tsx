@@ -87,6 +87,23 @@ describe('quick way to move around (#537)', () => {
     expect(where()).toBe('/students');
   });
 
+  it('scrolls the option picked with the arrows into view', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    start('ADMIN');
+    press('k', { ctrlKey: true });
+    await menu();
+    fireEvent.keyDown(search(), { key: 'ArrowUp' });
+    expect(scroll.mock.contexts.at(-1)).toBe(screen.getByRole('option', { name: /Assignments/ }));
+    expect(scroll).toHaveBeenLastCalledWith({ block: 'nearest' });
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+  });
+
+  it('keeps the search button named when its text is hidden on a phone', () => {
+    start('ADMIN');
+    expect(screen.getByRole('button', { name: 'Search' }).getAttribute('aria-label')).toBe('Search');
+  });
+
   it('says when nothing matches', async () => {
     start('ADMIN');
     press('k', { metaKey: true });
@@ -160,6 +177,21 @@ describe('quick way to move around (#537)', () => {
     fireEvent.change(search(), { target: { value: 'qs' } });
     fireEvent.click(await screen.findByRole('option', { name: /Software Quality/ }));
     expect(where()).toBe('/subjects?edit=4');
+  });
+
+  it('says when the student search fails and tries again with the next search', async () => {
+    vi.mocked(getSubjects).mockResolvedValue([]);
+    vi.mocked(getStudents)
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue({ content: [{ number: 50003, name: 'Ana Costa', degree: 'Informatics' }] } as never);
+    start('STAFF');
+    press('k', { ctrlKey: true });
+    await menu();
+    fireEvent.change(search(), { target: { value: 'ana' } });
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe("Students couldn't be searched. Change what you typed to try again."));
+    fireEvent.change(search(), { target: { value: 'ana c' } });
+    await waitFor(() => expect(options()).toEqual(['Ana Costa']));
+    expect(screen.getByRole('status').textContent).toBe('');
   });
 
   it('waits for two letters before asking the server', async () => {

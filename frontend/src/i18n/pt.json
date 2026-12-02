@@ -1419,6 +1419,7 @@
     "searching": "A pesquisar…",
     "noResults": "Nada corresponde a “{{query}}”.",
     "loadFailed": "Só aparecem as páginas, o resto não carregou. Feche e abra a pesquisa para tentar outra vez.",
+    "findFailed": "Não foi possível pesquisar os estudantes. Altere o que escreveu para tentar outra vez.",
     "move": "mover",
     "open": "abrir",
     "then": "depois",

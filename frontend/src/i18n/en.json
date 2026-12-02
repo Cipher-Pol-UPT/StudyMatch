@@ -1419,6 +1419,7 @@
     "searching": "Searching…",
     "noResults": "Nothing matches “{{query}}”.",
     "loadFailed": "Only pages are listed, the rest didn't load. Close and open the search to try again.",
+    "findFailed": "Students couldn't be searched. Change what you typed to try again.",
     "move": "move",
     "open": "open",
     "then": "then",

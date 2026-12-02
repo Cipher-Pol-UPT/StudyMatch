@@ -71,7 +71,7 @@ export function QuickNav({ role, pages }: QuickNavProps) {
 
   return (
     <>
-      <button type="button" className="quick-nav__trigger" onClick={() => setOpen(true)} aria-keyshortcuts="Control+K Meta+K">
+      <button type="button" className="quick-nav__trigger" onClick={() => setOpen(true)} aria-label={t('quickNav.search')} aria-keyshortcuts="Control+K Meta+K">
         <Search size={18} strokeWidth={2.25} aria-hidden />
         <span className="quick-nav__trigger-label">{t('quickNav.search')}</span>
         <kbd aria-hidden>{isMac() ? '⌘K' : 'Ctrl K'}</kbd>
@@ -102,7 +102,8 @@ function QuickMenu({ role, pages, open, onClose, onHelp }: QuickMenuProps) {
   const [active, setActive] = useState(0);
   const [loaded, setLoaded] = useState<QuickItem[]>();
   const [failed, setFailed] = useState(false);
-  const [found, setFound] = useState<{ query: string; items: QuickItem[] }>();
+  // what the server answered for a query; a failure is kept too, so that query stops "searching"
+  const [found, setFound] = useState<{ query: string; items: QuickItem[]; failed?: boolean }>();
   const typed = query.trim();
   const finding = sources.find !== undefined && typed.length >= FIND_FROM;
 
@@ -118,7 +119,10 @@ function QuickMenu({ role, pages, open, onClose, onHelp }: QuickMenuProps) {
     if (!finding || !sources.find) return;
     let current = true;
     const timer = window.setTimeout(() => {
-      sources.find?.(typed).then(list => current && setFound({ query: typed, items: list }), () => current && setFailed(true));
+      sources.find?.(typed).then(
+        list => current && setFound({ query: typed, items: list }),
+        () => current && setFound({ query: typed, items: [], failed: true }),
+      );
     }, FIND_DELAY);
     return () => {
       current = false;
@@ -135,7 +139,14 @@ function QuickMenu({ role, pages, open, onClose, onHelp }: QuickMenuProps) {
   }).filter(result => result.items.length);
   const flat = results.flatMap(result => result.items);
   const searching = (finding && found?.query !== typed) || (open && sources.load !== undefined && !loaded && !failed && typed !== '');
+  const findFailed = finding && found?.query === typed && found.failed;
   const current = flat[Math.min(active, flat.length - 1)];
+
+  // the arrows can pick an option below the end of the list, so it scrolls into view
+  const activeId = current ? `${listId}-${current.id}` : undefined;
+  useEffect(() => {
+    if (activeId) document.getElementById(activeId)?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeId]);
 
   const close = () => {
     setQuery('');
@@ -174,7 +185,7 @@ function QuickMenu({ role, pages, open, onClose, onHelp }: QuickMenuProps) {
         aria-expanded={flat.length > 0}
         aria-controls={listId}
         aria-autocomplete="list"
-        aria-activedescendant={current ? `${listId}-${current.id}` : undefined}
+        aria-activedescendant={activeId}
         autoComplete="off"
       />
       <ul className="quick-nav__list" id={listId} role="listbox" aria-label={t('quickNav.title')}>
@@ -207,6 +218,7 @@ function QuickMenu({ role, pages, open, onClose, onHelp }: QuickMenuProps) {
       </ul>
       <p className="quick-nav__status sm-caption" role="status">
         {searching ? t('quickNav.searching')
+          : findFailed ? t('quickNav.findFailed')
           : typed && !flat.length ? t('quickNav.noResults', { query: typed })
           : failed ? t('quickNav.loadFailed') : ''}
       </p>
