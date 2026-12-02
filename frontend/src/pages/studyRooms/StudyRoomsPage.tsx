@@ -62,12 +62,24 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   // how many came, for the rooms completed while the page is open
   const [attendees, setAttendees] = useState<ReadonlyMap<number, number>>(() => new Map());
   // the time, a minute at a time, so a room's actions go when it starts while the page is open
-  // a fixed date (the tests) is the page's clock until the first tick
+  // a fixed date (the tests) is where the page's clock starts
   const [now, setNow] = useState(() => initialDate?.getTime() ?? Date.now());
+  // the page's clock as it runs: the real time, moved to the fixed date when there is one (about 0 otherwise)
+  const [offset] = useState(() => (initialDate?.getTime() ?? Date.now()) - Date.now());
   useEffect(() => {
-    const tick = setInterval(() => setNow(Date.now()), 60_000);
+    const tick = setInterval(() => setNow(Date.now() + offset), 60_000);
     return () => clearInterval(tick);
-  }, []);
+  }, [offset]);
+  // and right when the next room starts or ends, so the Meet link opens and goes on time, not up to a minute late
+  useEffect(() => {
+    const next = Math.min(...rooms.flatMap((room) => [Date.parse(room.startsAt), Date.parse(room.endsAt)]).filter((time) => time > now));
+    // counted from the running clock, not the last tick, since the rooms can load well after it
+    // a timer can't wait more than about 24 days; the minute tick gets there first
+    const wait = next - (Date.now() + offset);
+    if (!Number.isFinite(next) || wait > 2 ** 31 - 1) return;
+    const at = setTimeout(() => setNow(Math.max(next, Date.now() + offset)), Math.max(0, wait));
+    return () => clearTimeout(at);
+  }, [rooms, now, offset]);
 
   useEffect(() => {
     let alive = true;
@@ -307,7 +319,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
 
   const preview = (room: StudyRoomData, extra: Partial<Parameters<typeof StudyRoomPreview>[0]> = {}) => (
     <StudyRoomPreview key={room.id} room={room} studentNumber={studentNumber} onToggleMembership={toggleMembership}
-      started={started(room)} joining={joining.has(room.id)} actions={manage(room)} notice={clash?.roomId === room.id ? <Banner tone="danger">{clash.text}</Banner> : undefined} {...extra} />
+      started={started(room)} ended={new Date(room.endsAt).getTime() <= now} joining={joining.has(room.id)} actions={manage(room)} notice={clash?.roomId === room.id ? <Banner tone="danger">{clash.text}</Banner> : undefined} {...extra} />
   );
 
   return (

@@ -585,6 +585,8 @@
     "join": "Participar",
     "leave": "Sair",
     "enter": "Entrar na reunião",
+    "joinMeet": "Entrar no Google Meet",
+    "meetOpens": "Abre às {{time}}",
     "details": "Detalhes",
     "create": "Criar sala de estudo",
     "attendance": "Confirmar presenças",

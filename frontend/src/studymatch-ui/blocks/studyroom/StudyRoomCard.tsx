@@ -2,13 +2,14 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusPill } from '../../components/badge/Badge';
 import { Button,type ButtonProps } from '../../components/button/Button';
+import { buttonClass } from '../../components/button/Button.shared';
 import { Card } from '../../components/card/Card';
 import { formatRoomDate,type StudyRoom,type StudyRoomActions } from './model';
 import './studyroom.css';
 export interface MeetButtonProps extends Omit<ButtonProps, 'onClick'> { href?: string; onEnter?: () => void; children?: ReactNode }
 export function MeetButton({ href, onEnter, children, ...rest }: MeetButtonProps) {
   const { t } = useTranslation();
-  return href ? <a href={href} target="_blank" rel="noopener noreferrer" onClick={onEnter} className="sm-btn sm-btn--primary">{children ?? t('rooms.enter')}</a>
+  return href ? <a href={href} target="_blank" rel="noopener noreferrer" onClick={onEnter} className={buttonClass({ variant: rest.variant ?? 'primary', size: rest.size })}>{children ?? t('rooms.enter')}</a>
     : <Button {...rest} onClick={onEnter}>{children ?? t('rooms.enter')}</Button>;
 }
 export interface StudyRoomStatusPillProps { room: StudyRoom }
