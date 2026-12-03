@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { StudyRoomsPage } from '../src/pages/studyRooms/StudyRoomsPage';
@@ -41,7 +41,7 @@ const mocks = vi.hoisted(() => {
     link: 'https://meet.google.com/abc-defg-hij', participantCount: 6, availablePlaces: 6 }));
   const leaveStudyRoom = vi.fn((id: number) => Promise.resolve({ ...rooms.find((item) => item.id === id)!,
     link: null, participantCount: 5, availablePlaces: 7 }));
-  return { rooms, subjects, mySubjects, calculusRoom, detailOf, joinStudyRoom, leaveStudyRoom };
+  return { rooms, subjects, mySubjects, enrolment, calculusRoom, detailOf, joinStudyRoom, leaveStudyRoom };
 });
 
 vi.mock('../src/api/studyRooms', () => ({
@@ -62,7 +62,14 @@ vi.mock('../src/api/enrolments', () => ({
   getMySubjects: vi.fn(() => Promise.resolve(mocks.mySubjects)),
 }));
 
-import { getStudyRooms, joinStudyRoom, leaveStudyRoom } from '../src/api/studyRooms';
+// 2026/2027 is the current year, the newest one registered
+vi.mock('../src/api/academicYears', () => ({
+  getAcademicYears: vi.fn(() => Promise.resolve([{ startYear: 2026, semesters: null }, { startYear: 2025, semesters: null }])),
+}));
+
+import { getAcademicYears } from '../src/api/academicYears';
+import { getMySubjects } from '../src/api/enrolments';
+import { getMyTutorSubjects, getStudyRooms, joinStudyRoom, leaveStudyRoom } from '../src/api/studyRooms';
 
 const user: CurrentUser = { number: 45123, name: 'Manu Yepes', institutionalEmail: '45123@students.studymatch.com', role: 'STUDENT', mustChangePassword: false, personalityTestRequired: false };
 const initialDate = new Date(2026, 9, 5);
@@ -101,6 +108,29 @@ describe('study rooms', () => {
     renderPage(new Date(2026, 8, 28));
     expect(await screen.findByRole('button', { name: /^View Clean code/ })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'October 2026' })).toBeTruthy();
+  });
+
+  it('a student with nothing this year doesn\'t get an old subject still in progress', async () => {
+    vi.mocked(getMySubjects).mockResolvedValueOnce([mocks.enrolment('CA', 'IN_PROGRESS', 2025), mocks.enrolment('PH', 'PASSED', 2025)]);
+    renderPage();
+    await screen.findByRole('button', { name: /^View Clean code/ });
+    await waitFor(() => expect(getAcademicYears).toHaveBeenCalled());
+    await act(async () => {});
+    expect(screen.queryByRole('button', { name: 'Calculus' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Programming Lab' })).toBeNull();
+  });
+
+  it('waits for the tutored subjects before picking the month, when the next room is in one', async () => {
+    // the student tutors Calculus, and that list comes in after everything else
+    let tutored: (subjects: { subjectId: number; subjectName: string }[]) => void = () => {};
+    vi.mocked(getMyTutorSubjects).mockImplementationOnce(() => new Promise((resolve) => { tutored = resolve; }));
+    vi.mocked(getStudyRooms).mockResolvedValueOnce([mocks.calculusRoom(4, '2026-09-30T17:30:00'), ...mocks.rooms]);
+    renderPage(new Date(2026, 8, 28));
+    await waitFor(() => expect(getAcademicYears).toHaveBeenCalled());
+    await act(async () => {});
+    await act(async () => tutored([{ subjectId: 3, subjectName: 'Calculus' }]));
+    expect(await screen.findByRole('button', { name: /^View Limits/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'September 2026' })).toBeTruthy();
   });
 
   it('an empty month\'s shortcut skips the rooms of subjects the student doesn\'t take', async () => {

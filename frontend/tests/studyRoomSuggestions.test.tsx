@@ -28,6 +28,10 @@ vi.mock('../src/api/enrolments', () => ({
     academicYear: 2026, classSection: 'A', status: 'IN_PROGRESS', finalGrade: null }])),
 }));
 
+vi.mock('../src/api/academicYears', () => ({
+  getAcademicYears: vi.fn(() => Promise.resolve([{ startYear: 2026, semesters: null }])),
+}));
+
 const user: CurrentUser = { number: 45123, name: 'Test Student', institutionalEmail: '45123@students.studymatch.com', role: 'STUDENT', mustChangePassword: false, personalityTestRequired: false };
 const initialDate = new Date(2026, 9, 5, 9, 0);
 const LINK = 'https://meet.google.com/abc-defg-hij';
