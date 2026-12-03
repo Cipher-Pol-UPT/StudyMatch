@@ -29,7 +29,9 @@ The number of groups is fixed before the search: as many groups at the optimal s
 5. Students without a test form their own pool if there are enough of them; otherwise they're placed like the students without a tier.
 6. If a pool still can't be split, the whole section becomes one pool.
 
-`GroupGenerator` runs the algorithm on each pool with only that pool's separations (a separated pair in different pools is already apart). The time limit, 10 seconds for the whole class (`studymatch.matching-seconds`), is shared out by pool size. A pool of one group has nothing to search and comes back straight away. For the teacher's loader, `GroupGenerator.estimate` works out the groups and the search time before generating (`GET .../groups/generation`) from the size of each class alone, so it loads nobody's evidence. The attendance tiers can split a class into more pools, so the count can be off by one and the time is the most the search takes; the loader fills as soon as the groups come back anyway.
+`GroupGenerator` runs the algorithm on each pool with only that pool's separations (a separated pair in different pools is already apart). A pool's search is sized by the pool: 250 cost calculations per student squared (`studymatch.matching-effort`), so a pool twice as big searches four times as long, and never more than 20 seconds on the clock (`studymatch.matching-max-seconds`). The pools are searched side by side, and when there are fewer pools than half the server's cores, each pool gets several colonies at once and keeps the best grouping. A pool of one group has nothing to search and comes back straight away. [How long it searches](#how-long-it-searches) has the numbers behind this.
+
+For the teacher's loader, `GroupGenerator.estimate` works out the groups and the search time before generating (`GET .../groups/generation`) from the size of each class alone, so it loads nobody's evidence. The time is each class's calculations at about 400,000 a second (`studymatch.matching-rate`), the longest class when they run side by side. The attendance tiers can split a class into more pools, so the count can be off by one and the time is the most the search takes; the loader fills as soon as the groups come back anyway.
 
 Layers 2 and 3 (groups with similar average grades, and complementary personalities in every group) are the cost below. Grades aren't turned into labels like "high" or "developing": what counts as a good grade depends on the subject, so the cost only compares z-scores within the edition. For the issue's "students near a tier edge" we only have the merge in step 3; there's no separate band around the edges.
 
@@ -78,13 +80,14 @@ Generating and listing load the evidence the same way: three selects for the who
 
 - `MatchingProblem`: one pool as plain numbers (traits, level, languages, flags, separations, sizes). No entities, no Spring.
 - `Grouping`: one answer, a group per student.
-- `MatchingCost`: the cost above and the hard rules. `TrackedCost` keeps the same cost up to date while a search swaps students, recalculating only the two groups that changed; the tests check it against `MatchingCost` after every step.
+- `MatchingCost`: the cost above and the hard rules. `TrackedCost` keeps the same cost up to date while a search swaps students, recalculating only the two groups that changed, on plain arrays so a step creates nothing; an undo puts back the two groups it saved before the step. The tests check it against `MatchingCost` after every step and every undo.
 - `MatchingAlgorithm`: `solve(problem, budget, random)`. Every algorithm implements it, so `GroupGenerator` doesn't know which one it runs.
 - `Candidate`, `EditionScores`, `PoolPlanner` and `GroupGenerator`: from the class to pools and back, described above.
-- `MatchingBudget`: how long an algorithm may search, as a number of cost calculations (repeatable, for tests) or a time limit.
+- `MatchingBudget`: how long an algorithm may search, as a number of cost calculations, a time limit, or a number with a clock limit on top, which is what Generate Groups uses.
+- `ParallelRestarts`: several copies of an algorithm on one pool at once, one per core, keeping the cheapest grouping.
 - `Step`: a swap or a move that can be tried and taken back, shared by the searches.
 
-The same seed always gives the same groups when the budget is a count, which is how the tests check it.
+The same seed always gives the same groups when the budget is a count, which is how the tests check it. Generate Groups searches by count too, so on the same server the same seed gives the same groups unless the clock limit stops a search first. How many colonies a pool gets depends on the server's cores.
 
 ## How we compared the algorithms
 
@@ -138,7 +141,7 @@ What came out of it:
 
 ### The bee colony
 
-`BeeColonyMatching` is the artificial bee colony (Karaboga): 10 food sources, each a grouping. An employed bee tries a change on its own source; onlookers do the same, more often on the cheaper sources; a source nobody improves for 3000 tries is replaced by a new greedy grouping. A change is either a random swap or, 90% of the time, a pairing copied from another source: two students who are together there and apart here are brought together. Group numbers mean nothing across groupings, so the bees copy who's together. A worse change is sometimes kept, with the same chance annealing uses, cooling as the budget runs out.
+`BeeColonyMatching` is the artificial bee colony (Karaboga): 10 food sources, each a grouping. An employed bee tries a change on its own source; onlookers do the same, more often on the cheaper sources; a source nobody improves for 3000 tries is replaced by a new greedy grouping. 90% of the time a change is a pairing copied from another source: two students who are together there and apart here are brought together. Group numbers mean nothing across groupings, so the bees copy who's together. Otherwise it's a random swap, and 1 time in 200 a student moves to another group. A move is the only change that makes a group bigger or smaller; without it the colony kept the sizes greedy started with, and on pools of 12 to 30 students that left it up to 1.7% behind annealing, which moves students all the time. More moves than that made the bigger pools worse (`MatchingBenchmark#compareMoveShare`). A worse change is sometimes kept, with the same chance annealing uses, cooling as the budget runs out.
 
 ## Result
 
@@ -161,6 +164,70 @@ The bee colony was better than annealing on 27 of the 30 classes; that many by c
 
 The other four stay in the code behind `MatchingAlgorithm`, with their tests, so switching is one line and we can come back to them. The settings of every algorithm are in its `DEFAULTS`, tuned with `MatchingTuning`.
 
+## How long it searches
+
+Generate Groups used to give the whole edition 10 seconds, shared out by pool size. A class of 20 waited about 7 seconds for groups it had after a fraction of one, and a first-year class of 120 stopped while it was still finding better ones. Now a pool gets a number of cost calculations that grows with the square of its size, every calculation is about three times faster, and cores the pools leave free run more colonies on the same pool.
+
+### What a pool needs
+
+The colony on pools of 12 to 160 students at 200,000 to 12.8 million calculations, 5 classes each, normal and tight separations, one run per budget (`MatchingBenchmark#compareEffort`). The numbers are how far above the best grouping any budget found for that class, in %:
+
+| Pool | 0.2 M | 0.8 M | 1.6 M | 6.4 M | 12.8 M | 250 x students² |
+| --- | --- | --- | --- | --- | --- | --- |
+| 12 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 36,000 |
+| 20 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 100,000 |
+| 30 | 1.4 | 0.3 | 0.0 | 0.0 | 0.0 | 225,000 |
+| 40 | 0.6 | 0.4 | 0.2 | 0.0 | 0.0 | 400,000 |
+| 60 | 2.1 | 3.2 | 2.5 | 1.1 | 1.2 | 900,000 |
+| 80 | 4.3 | 4.3 | 2.2 | 1.1 | 0.4 | 1.6 M |
+| 120 | 8.1 | 6.1 | 2.3 | 1.6 | 0.2 | 3.6 M |
+| 160 | 13.6 | 6.8 | 3.1 | 0.5 | 0.2 | 6.4 M |
+
+Small pools are done long before the old 10 s gave out, and big ones still improve at 12.8 million. With one run per budget a single cell is noisy (60 students is worse at 12.8 M than at 6.4 M), but what a pool needs grows about with the square of its size. 250 calculations per student squared is a few seconds for 120 students, and on a server with 8 cores that pool gets four colonies (below), so it searches about like one colony at 14 million.
+
+### A faster cost
+
+`TrackedCost` used to build a list of members and an array per trait for every step. On plain arrays, adding up in the same order, every algorithm gave exactly the same groupings as before (6 algorithms on 12 pools, same seeds and counts, 72 of 72). Undo now puts back the two groups saved before the step instead of working them out again. That part isn't identical to the last decimal place, since the old undo put the student back at the end of the group and added up in another order. Calculations per second of processor time on 40 students, the old and the new code run in turn on the same machine:
+
+| Algorithm | Before | Now |
+| --- | --- | --- |
+| Bee colony | 163,000 | 486,000 |
+| Annealing | 173,000 | 421,000 |
+| Ants | 233,000 | 1,015,000 |
+
+### Colonies side by side
+
+Two runs of the colony on the same class end in different places. The best of a few runs beats their average. The best of k colonies at E calculations against one colony at k times E, with E = 250 x students², 5 classes normal and tight, against one colony at E:
+
+| Pool | Best of 4 at E | One at 4E | Best of 8 at E | One at 8E |
+| --- | --- | --- | --- | --- |
+| 40 | -0.6% | -0.6% | -0.8% | -0.7% |
+| 80 | -1.2% | -1.6% | -1.6% | -1.5% |
+| 120 | -1.2% | -1.3% | -1.7% | -2.3% |
+
+So k colonies on k cores do about as well as one searching k times longer, in the time of one. `GroupGenerator` uses half the server's cores so other requests still get the rest; the ones the pools leave free become more colonies on the same pool (`ParallelRestarts`). On a busy machine more colonies cost time: on ours, with other programs on every core, 12 colonies took 120 first-year students from 3.0 s to 5.5 s for a cost only 0.06% lower, which is why it's half.
+
+### What didn't help
+
+- Stopping when the search stalls. The colony's acceptance cools over its budget, so it has to know the budget up front. We tried cooling rounds: the colony keeps its sources, starts cooling again in a round twice as long, and stops when a round improves the best by less than 0.2% to 1%. The best version was level with a fixed budget while using more calculations on average; starting hot each round wasted about what the early stops saved. What a pool needs depends mostly on its size, so the size decides.
+- The ants with a stop rule (stop once they've gone as long without a better grouping as it took to find the last one) stopped early, but were 4.6% to 5.5% behind the colony on average.
+- More time doesn't change the order: at four times the calculations, annealing was still 0.8% behind the colony at 1.6 million and the ants 3.5%.
+
+### The whole generation
+
+The generator before and after, on generated editions (seeds 301-303, 1.5% of the pairs separated), on the clock on a machine with other programs on every core:
+
+| Edition | Before | Now | Cost |
+| --- | --- | --- | --- |
+| A class of 20 with history | 7.3 s | 0.2 s | the same |
+| A class of 40 with history | 9.5 s | 0.1 s | the same |
+| 120 in 4 classes, mixed, with history | 10.0 s | 0.7 s | +0.06% |
+| 4 classes of 30 kept apart | 8.6 s | 0.1 s | the same |
+| 120 first year | 10.0 s | 4.0 s | -0.14%, better on 3 of 3 |
+| 160 first year | 10.0 s | 7.8 s | -0.41%, better on 3 of 3 |
+
+With history a class splits into attendance tiers of 20 to 40 students, which need very little, and they used to wait for the whole 10 s. The +0.06% is luck: on 10 such editions the new generator was 0.11% better on average, within 0.11% either way on 9 and 1.3% better on the other. A first year is one pool. It now gets more search in less time. With the cores forced to 1, 120 first-year students took 3.0 s and 160 took 5.6 s, for about the same costs.
+
 ## Running the comparison
 
 The benchmark and the tuning aren't tests; `mvn test` skips them. Run them with
@@ -169,7 +236,7 @@ The benchmark and the tuning aren't tests; `mvn test` skips them. Run them with
 ./mvnw test -Djacoco.skip=true -Dtest='MatchingBenchmark#compareQuick'
 ```
 
-`compareQuick` takes about an hour and `compareFinal` (10 classes x 3 runs) about two and a half; both write their runs to `backend/target/matching-*.csv`. `compareParallel` compares annealing restarts on every core with ants on every core, on clock time, so it needs a quiet machine. `-Djacoco.skip=true` keeps the coverage agent from slowing every algorithm down.
+`compareQuick` takes about an hour and `compareFinal` (10 classes x 3 runs) about two and a half; both write their runs to `backend/target/matching-*.csv`. `compareParallel` compares annealing restarts on every core with ants on every core, on clock time, so it needs a quiet machine. `compareEffort` and `compareMoveShare` count calculations instead of time, so the machine doesn't matter. `-Djacoco.skip=true` keeps the coverage agent from slowing every algorithm down.
 
 ## References
 

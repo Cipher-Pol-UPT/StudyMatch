@@ -119,7 +119,7 @@ We first set the default to 30 s, the shortest limit in the size test. Before Ge
 | 205 | 240 | 237 |
 | average | 250.6 | 250.8 |
 
-30 s searched about 9.5 million nodes against 3.2 million and found nothing better; 10 s even won on two semesters, which is just the random search. So the default is 10 s (`studymatch.schedule-seconds`), the same as generating groups. Try again doubles it each time, up to 10 minutes, for a semester where 10 s finds nothing.
+30 s searched about 9.5 million nodes against 3.2 million and found nothing better; 10 s even won on two semesters, which is just the random search. So the default is 10 s (`studymatch.schedule-seconds`). Try again doubles it each time, up to 10 minutes, for a semester where 10 s finds nothing.
 
 With shared subjects (a fifth of the subjects also taught to the same year of a second degree), the same size averages 275 at 30 s, all valid. It's higher because those courses have to fit two student sets at once.
 
