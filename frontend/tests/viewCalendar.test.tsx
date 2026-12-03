@@ -128,7 +128,10 @@ describe('view calendar', () => {
     expect(await week.findByRole('heading', { name: 'Wednesday, December 2' })).toBeTruthy();
     expect(week.getAllByRole('heading').map(heading => heading.textContent)).toEqual([
       'Monday, November 30', 'Tuesday, December 1', 'Wednesday, December 2', 'Thursday, December 3', 'Friday, December 4',
+      'Saturday, December 5', 'Sunday, December 6',
     ]);
+    // the weekend has nothing, and is still there to look at
+    expect(within(week.getByRole('region', { name: 'Sunday, December 6' })).getByText('Nothing on this day.')).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'All day this week' })).toBeNull();
     const friday = within(week.getByRole('region', { name: 'Friday, December 4' }));
     expect(friday.getAllByRole('button').map(event => event.textContent)).toEqual([
