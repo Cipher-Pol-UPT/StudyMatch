@@ -88,7 +88,8 @@
 }
 .sticky-notes__entry-text { display: block; width: 100%; min-height: var(--line); padding: 0; border: 0; background: none; color: inherit; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; }
 .sticky-notes__entry-text:focus-visible { outline: none; border-radius: 4px; box-shadow: var(--sm-focus-ring); }
-.sticky-notes__entry-remove { display: grid; place-items: center; width: var(--line); height: var(--line); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; opacity: 0.45; cursor: pointer; }
+/* the only delete on a phone, so it stays clear before a tap: about 5.6:1 on the paper, over the 3:1 an icon needs */
+.sticky-notes__entry-remove { display: grid; place-items: center; width: var(--line); height: var(--line); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; opacity: 0.7; cursor: pointer; }
 .sticky-notes__entry-remove:hover, .sticky-notes__entry-remove:focus-visible { opacity: 1; background: rgba(0, 0, 0, 0.06); outline: none; }
 /* writing on the lines: the box grows with the text, the colours take one line under it */
 .sticky-notes__entry-edit { display: grid; }
