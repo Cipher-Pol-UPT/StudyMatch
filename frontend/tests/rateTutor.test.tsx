@@ -12,6 +12,7 @@ vi.mock('../src/api/studyRooms', () => ({
   getMyTutorSubjects: vi.fn(async () => []),
 }));
 vi.mock('../src/api/subjects', () => ({ getSubjects: vi.fn(async () => []) }));
+vi.mock('../src/api/enrolments', () => ({ getMySubjects: vi.fn(async () => []) }));
 
 const student: CurrentUser = {
   number: 45123, name: 'Ana Silva', institutionalEmail: '45123@studymatch.com',
