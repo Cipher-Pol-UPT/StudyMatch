@@ -157,6 +157,16 @@ describe('profile view', () => {
 });
 
 describe('edit profile', () => {
+  it('rings the profile photo in the card\'s colour, not white, so it follows the theme', async () => {
+    mockBackend({});
+    renderProfilePage();
+
+    await openEditProfile();
+
+    const photo = screen.getByRole('button', { name: 'Change profile photo' }).closest('.sm-avatar-up') as HTMLElement;
+    expect(photo.style.getPropertyValue('--ring')).toBe('var(--sm-surface)');
+  });
+
   it('saves the changes with the current banner and profile photo and shows a confirmation', async () => {
     const saved = { ...profile, aboutMe: 'New test about me' };
     const fetchMock = mockBackend({ save: { status: 200, body: saved } });
