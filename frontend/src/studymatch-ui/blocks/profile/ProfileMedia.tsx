@@ -64,12 +64,13 @@ export interface AvatarUploaderProps {
   onChange: (image: CroppedImage | null) => void;
   size?: number;
   maxSize?: number;
+  // the card's colour by default, so the ring matches the theme; white was a bright ring in dark mode (#520)
   ring?: string;
   disabled?: boolean;
   className?: string;
 }
 
-export function AvatarUploader({ name, src, onChange, size = 120, maxSize = DEFAULT_IMAGE_MAX, ring = 'var(--sm-white)', disabled, className }: AvatarUploaderProps) {
+export function AvatarUploader({ name, src, onChange, size = 120, maxSize = DEFAULT_IMAGE_MAX, ring = 'var(--sm-surface)', disabled, className }: AvatarUploaderProps) {
   useTranslation();
   const picker = useImagePicker(maxSize);
   const btn = (
