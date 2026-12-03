@@ -359,6 +359,57 @@ describe('sticky notes', () => {
     expect(texts[0]).toContain('Buy pens');
     expect(texts[1]).toContain('Study recursion');
     expect(board()).toBeNull();
+    // lines of a notebook, not sticky notes one under the other
+    expect(notebook.querySelector('.sm-note')).toBeNull();
+  });
+
+  it('on a phone a line opens with the cursor at the end and saves when you tap away', async () => {
+    screenWidth(true);
+    vi.mocked(updateNote).mockResolvedValue(note(1, 'Study recursion and trees'));
+    renderNotes();
+    fireEvent.click(await screen.findByRole('button', { name: 'Open note: Study recursion' }));
+
+    const box = screen.getByRole('textbox', { name: 'Note text' }) as HTMLTextAreaElement;
+    expect(document.activeElement).toBe(box);
+    expect(box.selectionStart).toBe('Study recursion'.length);
+    fireEvent.change(box, { target: { value: 'Study recursion and trees' } });
+    fireEvent.blur(box);
+
+    expect(await screen.findByRole('button', { name: 'Open note: Study recursion and trees' })).toBeTruthy();
+    expect(updateNote).toHaveBeenCalledWith(1, { text: 'Study recursion and trees' });
+  });
+
+  it('on a phone the colour changes from the open line and a line deletes straight away', async () => {
+    screenWidth(true);
+    vi.mocked(updateNote).mockResolvedValue(note(1, 'Study recursion', { colour: 'BLUE' }));
+    vi.mocked(deleteNote).mockResolvedValue(undefined);
+    renderNotes();
+    fireEvent.click(await screen.findByRole('button', { name: 'Open note: Study recursion' }));
+
+    const line = screen.getByRole('textbox', { name: 'Note text' }).closest('li') as HTMLElement;
+    fireEvent.click(within(line).getByRole('radio', { name: 'Blue' }));
+    await waitFor(() => expect(updateNote).toHaveBeenCalledWith(1, { colour: 'BLUE' }));
+
+    const pens = screen.getByRole('button', { name: 'Open note: Buy pens' }).closest('li') as HTMLElement;
+    fireEvent.click(within(pens).getByRole('button', { name: 'Remove note' }));
+    await waitFor(() => expect(screen.queryByText('Buy pens')).toBeNull());
+    expect(deleteNote).toHaveBeenCalledWith(2);
+  });
+
+  it('a note added on a phone gets a spot on the board, so it shows on the desktop too', async () => {
+    screenWidth(true);
+    vi.mocked(createNote).mockImplementation(async request => note(3, request.text, { colour: request.colour, x: request.x, y: request.y }));
+    renderNotes();
+    await screen.findByText('Study recursion');
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'New note' }), { target: { value: 'Exam on the 12th' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Stick' }));
+
+    expect(await screen.findByRole('button', { name: 'Open note: Exam on the 12th' })).toBeTruthy();
+    const sent = vi.mocked(createNote).mock.calls[0][0];
+    expect([sent.x, sent.y]).not.toEqual([10, 10]);
+    expect(sent.x).toBeGreaterThanOrEqual(0);
+    expect(sent.y).toBeGreaterThanOrEqual(0);
   });
 
   it('keeps a text that failed to save on its note when another note is opened first', async () => {
