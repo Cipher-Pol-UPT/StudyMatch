@@ -44,6 +44,9 @@ ALTER TABLE IF EXISTS ticket_reply ALTER COLUMN author_number DROP NOT NULL;
 -- already says what goes in (#364)
 ALTER TABLE IF EXISTS notification DROP CONSTRAINT IF EXISTS notification_type_check;
 ALTER TABLE IF EXISTS notification DROP CONSTRAINT IF EXISTS notification_target_check;
+-- same for the home cards, a card added later has to save on a home saved before it (#543)
+ALTER TABLE IF EXISTS home_layout_order DROP CONSTRAINT IF EXISTS home_layout_order_card_check;
+ALTER TABLE IF EXISTS home_layout_hidden DROP CONSTRAINT IF EXISTS home_layout_hidden_card_check;
 
 -- a chat without a level of its own follows the chat level in the preferences (#458), so the column takes null.
 -- the rows on ALL follow it too: most were just the old default, and the preferences start on ALL, so nothing

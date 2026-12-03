@@ -1167,7 +1167,8 @@
     "STUDENT_IN_TWO_SESSIONS": "Student {{number}} already has a session for this assignment or another evaluation at that time.",
     "GROUP_IN_TWO_SLOTS": "Group {{group}} is in two slots, each group presents once.",
     "CALENDAR_PERIOD_INVALID": "Pick a period of up to {{max}} days, ending on or after the day it starts.",
-    "PREFERENCE_NOT_FOR_ROLE": "That preference isn't for your account."
+    "PREFERENCE_NOT_FOR_ROLE": "That preference isn't for your account.",
+    "HOME_CARD_REPEATED": "Each card can only be on your home once."
   },
   "validation": {
     "NOT_BLANK": "This field is required.",
