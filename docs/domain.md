@@ -503,7 +503,7 @@ Hibernate puts a check with the enum's values on every enum column, and `ddl-aut
 
 ## Moving around
 
-The workspace top bar links to Home and, on detail pages, to the parent section. For example, a student's subject has a My subjects link in the top bar and the subject name as its page heading (#532).
+Workspace pages show their title in the page heading. The top bar links to Home and the parent section when available. Pages with their own breadcrumb trail, including subjects, Achievements, and Staff student records, show that trail in the page content (#532).
 
 Ctrl K (⌘ K on a Mac), or Search in the top bar, opens a menu that finds pages and, depending on the role, subjects and students (#537). Staff find subjects from the subjects list and students through the students search (`GET /students/?search=`), from the second letter typed. Teachers find this year's subjects they teach and the students in each, loaded once when the menu opens, so a student in two of them shows twice with the subject beside the name. Students find their subjects this year. Administrators only get pages. A word typed has to start a word of the name, the code or the number, without minding accents, so "ana" finds Ana and Analytics but not Management. Picking a student opens their record for Staff and their profile in that subject for a Teacher. A subject opens its page, except for Staff, who have none, so it opens its edit dialog on Subjects (`/subjects?edit={id}`).
 

@@ -85,9 +85,10 @@ describe('StudentArea', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'My profile' }));
     fireEvent.click(await screen.findByRole('link', { name: 'See all' }));
     expect(await screen.findByRole('heading', { name: 'Still to earn' })).toBeTruthy();
-    const topBar = within(screen.getByRole('navigation', { name: 'Workspace breadcrumb' }).closest('header')!);
-    expect(topBar.getByRole('link', { name: 'My profile' }).getAttribute('href')).toBe('/profile');
-    expect(topBar.queryByText('Achievements')).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Workspace breadcrumb' })).toBeNull();
+    const trail = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
+    expect(trail.getByRole('link', { name: 'My profile' }).getAttribute('href')).toBe('/profile');
+    expect(trail.getByText('Achievements').getAttribute('aria-current')).toBe('page');
   });
 
   it('opens the study rooms demo from the student navigation', async () => {

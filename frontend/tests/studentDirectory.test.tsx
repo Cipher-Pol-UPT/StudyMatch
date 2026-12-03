@@ -135,6 +135,7 @@ describe('staff student directory', () => {
     expect(screen.getByText('Sep 1, 2030')).toBeTruthy();
     expect(screen.getByText('CS101 · Programming')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Edit profile' })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Workspace breadcrumb' })).toBeNull();
     const trail = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
     expect(trail.getByText('Ana Silva').getAttribute('aria-current')).toBe('page');
     const back = new URL(trail.getByRole('link', { name: 'Students' }).getAttribute('href')!, 'https://test.invalid');
@@ -207,6 +208,7 @@ describe('teacher student directory', () => {
     open('/subject-editions/7/students?classSection=T1', 'TEACHER');
     fireEvent.click(await screen.findByRole('link', { name: 'Ana Silva' }));
     await screen.findByRole('heading', { name: 'Ana Silva' });
+    expect(screen.queryByRole('navigation', { name: 'Workspace breadcrumb' })).toBeNull();
     const trails = screen.getAllByRole('navigation', { name: 'Breadcrumb' });
     expect(trails).toHaveLength(1);
     expect(within(trails[0]).getByText('50001').getAttribute('aria-current')).toBe('page');

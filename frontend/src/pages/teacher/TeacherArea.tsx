@@ -5,7 +5,7 @@ import { TicketPage } from '../help/TicketPage';
 import { RoleLayout } from '../../components/layout/RoleLayout';
 import { ChatsPage } from '../chats/ChatsPage';
 import type { CurrentUser } from '../../types/currentUser';
-import { chatPaths, detailPaths, subjectEditionPages, subjectEditionPath } from '../../workspacePaths';
+import { chatPaths, detailPaths, pageBreadcrumbsHandle, subjectEditionPages, subjectEditionPath } from '../../workspacePaths';
 import { TEACHER_SECTIONS } from './sections';
 import { TeacherSubjectsPage } from './TeacherSubjectsPage';
 import { TeacherSubjectLayout } from './TeacherSubjectLayout';
@@ -43,7 +43,7 @@ export function TeacherArea({ currentUser, onLoggedOut }: TeacherAreaProps) {
       <Route path="/help" element={<MyTicketsPage />} />
       <Route path={detailPaths.ticket} element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
       {SUBJECT_TABS.map(item => <Route key={item} path={`/${item}`} element={<TeacherSubjectsPage tab={item} />} />)}
-      <Route path={subjectEditionPath} element={<TeacherSubjectLayout />}>
+      <Route path={subjectEditionPath} handle={pageBreadcrumbsHandle} element={<TeacherSubjectLayout />}>
         <Route path={subjectEditionPages.students} element={<TeacherStudentsPage />} />
         <Route path={subjectEditionPages.student} element={<TeacherStudentProfilePage />} />
         <Route path={subjectEditionPages.assignments} element={<TeacherAssignmentsPage />} />

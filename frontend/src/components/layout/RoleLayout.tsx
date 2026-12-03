@@ -18,7 +18,7 @@ import '../../styles/roleLayout.css';
 import { HelpdeskOpenContext, useHelpdeskOpenCount } from '../../pages/help/helpdeskOpen';
 import { useUnreadChats } from '../../hooks/useUnreadChats';
 import { TutorApplicationsPendingContext, useTutorApplicationsPendingCount } from '../../pages/teacher/tutorApplicationsPending';
-import { matchesNotFoundRoute } from '../../workspacePaths';
+import { workspaceRouteContext } from '../../workspacePaths';
 
 interface RoleLayoutProps {
   currentUser: CurrentUser;
@@ -82,7 +82,8 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
   const parent = sections.find(section => path.startsWith(`${section.path}/`))
     ?? (activePath && activePath !== pathname ? current : undefined);
   const breadcrumbs = [{ label: t('nav.home'), href: path === '/' ? undefined : '/' }];
-  if (parent && !matchesNotFoundRoute(routes, pathname)) {
+  const { notFound, hasPageBreadcrumbs } = workspaceRouteContext(routes, pathname);
+  if (parent && !notFound && !hasPageBreadcrumbs) {
     breadcrumbs.push({ label: t(`workspace.sections.${parent.key}`), href: parent.path });
   }
 
@@ -93,7 +94,7 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
     <AppShell
       brand={<Logo size={28} />}
       nav={nav}
-      breadcrumbs={breadcrumbs}
+      breadcrumbs={hasPageBreadcrumbs ? undefined : breadcrumbs}
       actions={<><QuickNav role={currentUser.role} pages={quickPages} /><AccountActions user={currentUser} onLoggedOut={onLoggedOut} /></>}
       linkAs={Link}
       className="app-shell"

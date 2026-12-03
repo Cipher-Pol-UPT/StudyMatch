@@ -46,6 +46,12 @@ export function isWorkspacePath(pathname: string): boolean {
   return matchRoutes(workspaceRoutes, pathname) !== null;
 }
 
-export function matchesNotFoundRoute(routes: ReactNode, pathname: string): boolean {
-  return matchRoutes(createRoutesFromElements(routes), pathname)?.at(-1)?.route.path === '*';
+export const pageBreadcrumbsHandle = { hasPageBreadcrumbs: true };
+
+export function workspaceRouteContext(routes: ReactNode, pathname: string) {
+  const matches = matchRoutes(createRoutesFromElements(routes), pathname);
+  return {
+    notFound: matches?.at(-1)?.route.path === '*',
+    hasPageBreadcrumbs: matches?.some(({ route }) => route.handle === pageBreadcrumbsHandle) ?? false,
+  };
 }
