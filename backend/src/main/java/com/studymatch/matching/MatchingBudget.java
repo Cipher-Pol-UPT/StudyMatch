@@ -29,6 +29,12 @@ public final class MatchingBudget {
     return new MatchingBudget(maxEvaluations, Long.MAX_VALUE, false);
   }
 
+  // a number of cost calculations that never takes longer than limit on the clock: the same seed gives the same
+  // groups unless a slow machine hits the limit
+  public static MatchingBudget evaluations(long maxEvaluations, Duration limit) {
+    return new MatchingBudget(maxEvaluations, limit.toNanos(), false);
+  }
+
   // the same seed can give different groups, it depends on how fast the machine is
   public static MatchingBudget time(Duration limit) {
     return new MatchingBudget(Long.MAX_VALUE, limit.toNanos(), false);
