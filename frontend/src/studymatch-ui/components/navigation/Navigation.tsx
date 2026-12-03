@@ -72,21 +72,22 @@ export function TabBar({ items, value, onValueChange, linkAs, fixed, className }
 
 export interface BreadcrumbsProps {
   items: { label: ReactNode; href?: string }[];
+  label?: string;
   linkAs?: ElementType;
   className?: string;
 }
 
-export function Breadcrumbs({ items, linkAs, className }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, label, linkAs, className }: BreadcrumbsProps) {
   useTranslation();
   const As = linkAs ?? 'a';
   return (
-    <nav className={cx('sm-crumbs', className)} aria-label={i18n.t('ui.breadcrumb')}>
+    <nav className={cx('sm-crumbs', className)} aria-label={label ?? i18n.t('ui.breadcrumb')}>
       <ol>
         {items.map((it, i) => {
           const last = i === items.length - 1;
           return (
             <li key={i}>
-              {last || !it.href ? (
+              {!it.href ? (
                 <span aria-current={last ? 'page' : undefined}>{it.label}</span>
               ) : (
                 <As href={it.href} to={linkAs ? it.href : undefined}>
@@ -121,7 +122,7 @@ export interface NavSection {
 export interface AppShellProps {
   brand: ReactNode;
   nav: NavSection[];
-  title?: ReactNode;
+  breadcrumbs?: BreadcrumbsProps['items'];
   actions?: ReactNode;
   sidebarFooter?: ReactNode;
   linkAs?: ElementType;
@@ -130,7 +131,7 @@ export interface AppShellProps {
   className?: string;
 }
 
-export function AppShell({ brand, nav, title, actions, sidebarFooter, linkAs, routeKey, children, className }: AppShellProps) {
+export function AppShell({ brand, nav, breadcrumbs, actions, sidebarFooter, linkAs, routeKey, children, className }: AppShellProps) {
   useTranslation();
   const [openRoute, setOpenRoute] = useState<string | null>(null);
   const open = openRoute === (routeKey ?? '');
@@ -183,7 +184,9 @@ export function AppShell({ brand, nav, title, actions, sidebarFooter, linkAs, ro
           <button type="button" className="sm-icon-btn sm-icon-btn--sm sm-icon-btn--secondary sm-shell__menu" onClick={() => setOpen(true)} aria-label={i18n.t('ui.open_navigation')} aria-expanded={open}>
             <MenuIcon size={18} strokeWidth={2.25} />
           </button>
-          <div className="sm-shell__title">{title}</div>
+          <div className="sm-shell__path">
+            {!!breadcrumbs?.length && <Breadcrumbs items={breadcrumbs} label={i18n.t('ui.workspace_breadcrumb')} linkAs={linkAs} />}
+          </div>
           {actions && <div className="sm-shell__actions">{actions}</div>}
         </header>
         <main id="sm-main" className="sm-shell__content" tabIndex={-1}>

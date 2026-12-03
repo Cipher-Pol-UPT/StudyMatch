@@ -120,7 +120,7 @@ export function ChatsPage({ me, profilePath, view }: ChatsPageProps) {
     <>
       <ChatLayout label={t('chats.title')} view={number || chatId || view ? 'thread' : 'list'}
         list={(
-          <ChatListPane title={t('chats.title')} actions={newMessage}
+          <ChatListPane title={t('chats.title')} showTitle={!number && !chatId && !openChatId && !view} actions={newMessage}
             foot={<Link to="/chats/blocked" className="sm-chat__link" aria-current={view === 'blocked' ? 'page' : undefined}><Ban size={15} aria-hidden />{t('chats.blockedUsers')}</Link>}>
             {rows()}
           </ChatListPane>

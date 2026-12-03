@@ -67,9 +67,6 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
     { key: 'notifications', label: t('nav.notifications'), icon: Bell, path: '/notifications' },
     { key: 'changePassword', label: t('auth.changePassword'), icon: KeyRound, path: '/change-password' },
   ];
-  const title = current ? t(`workspace.sections.${current.key}`)
-    : pathname === '/change-password' ? t('auth.changePassword')
-    : pathname === '/notifications' ? t('nav.notifications') : t('nav.home');
 
   const routes = <>
     <Route path="/" element={<RoleHomePage currentUser={currentUser} sections={sections} />} />
@@ -81,7 +78,13 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
     <Route path="/notifications" element={<NotificationsPage />} />
     <Route path="*" element={<NotFoundPage />} />
   </>;
-  const notFound = matchesNotFoundRoute(routes, pathname);
+  const path = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  const parent = sections.find(section => path.startsWith(`${section.path}/`))
+    ?? (activePath && activePath !== pathname ? current : undefined);
+  const breadcrumbs = [{ label: t('nav.home'), href: path === '/' ? undefined : '/' }];
+  if (parent && !matchesNotFoundRoute(routes, pathname)) {
+    breadcrumbs.push({ label: t(`workspace.sections.${parent.key}`), href: parent.path });
+  }
 
   return (
     <NotificationsProvider role={currentUser.role}>
@@ -90,7 +93,7 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
     <AppShell
       brand={<Logo size={28} />}
       nav={nav}
-      title={notFound ? t('notFound.title') : title}
+      breadcrumbs={breadcrumbs}
       actions={<><QuickNav role={currentUser.role} pages={quickPages} /><AccountActions user={currentUser} onLoggedOut={onLoggedOut} /></>}
       linkAs={Link}
       className="app-shell"

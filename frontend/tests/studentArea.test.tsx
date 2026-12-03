@@ -85,12 +85,17 @@ describe('StudentArea', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'My profile' }));
     fireEvent.click(await screen.findByRole('link', { name: 'See all' }));
     expect(await screen.findByRole('heading', { name: 'Still to earn' })).toBeTruthy();
+    const topBar = within(screen.getByRole('navigation', { name: 'Workspace breadcrumb' }).closest('header')!);
+    expect(topBar.getByRole('link', { name: 'My profile' }).getAttribute('href')).toBe('/profile');
+    expect(topBar.queryByText('Achievements')).toBeNull();
   });
 
   it('opens the study rooms demo from the student navigation', async () => {
     renderArea();
     fireEvent.click(screen.getByRole('link', { name: 'StudyRooms' }));
-    expect(await screen.findByRole('heading', { name: 'StudyRooms' })).toBeTruthy();
+    const heading = await screen.findByRole('heading', { name: 'StudyRooms' });
+    const topBar = within(screen.getByRole('navigation', { name: 'Workspace breadcrumb' }).closest('header')!);
+    expect(topBar.queryByText(heading.textContent!)).toBeNull();
     expect(screen.getByRole('button', { name: /^Joined/ })).toBeTruthy();
     expect(screen.queryByText('This page is not available yet.')).toBeNull();
   });

@@ -60,8 +60,6 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
   const { pathname } = useLocation();
   const { profile, failed, showSavedProfile } = useMyProfile();
   const pages = [...SECTIONS, ...ACCOUNT];
-  // a section's own pages count too, like an open chat under /chats
-  const current = pages.find((p) => pathname === p.path || pathname.startsWith(`${p.path}/`));
   // the unread messages show on the Chats item (#201)
   const unread = useUnreadChats(true);
   const toItem = (s: Section): NavItem => ({
@@ -106,14 +104,20 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
     ))}
     <Route path="*" element={<NotFoundPage />} />
   </>;
-  const notFound = matchesNotFoundRoute(routes, pathname);
+  const path = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  const parent = pages.find(page => path.startsWith(`${page.path}/`));
+  const breadcrumbs = [{ label: t('nav.home'), href: path === '/' ? undefined : '/' }];
+  if (parent && !matchesNotFoundRoute(routes, pathname)) {
+    breadcrumbs.push({ label: t(parent.key === 'subjects' ? 'mySubjects.title' : `nav.${parent.key}`), href: parent.path });
+  }
+  if (path === detailPaths.achievements) breadcrumbs.push({ label: t('nav.profile'), href: PROFILE_PATH });
 
   return (
     <NotificationsProvider role={currentUser.role}>
     <AppShell
       brand={<Logo size={28} />}
       nav={nav}
-      title={notFound ? t('notFound.title') : t(current ? `nav.${current.key}` : pathname === '/achievements' ? 'achievements.title' : pathname.startsWith('/classmates/') ? 'classmate.title' : 'nav.home')}
+      breadcrumbs={breadcrumbs}
       actions={<><QuickNav role={currentUser.role} pages={quickPages} /><NotificationsBell /><ThemeSwitcher /><ProfileMenu user={currentUser} avatarUrl={profile?.avatarUrl ?? undefined} onLoggedOut={onLoggedOut} /></>}
       linkAs={Link}
       className="app-shell"

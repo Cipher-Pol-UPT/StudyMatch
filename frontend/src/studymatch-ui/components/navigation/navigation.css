@@ -103,7 +103,11 @@
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
-.sm-shell__title { flex: 1; min-width: 0; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-shell__path { flex: 1; min-width: 0; }
+.sm-shell__path ol { flex-wrap: nowrap; }
+.sm-shell__path li { min-width: 0; }
+.sm-shell__path :is(a, span) { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-shell__path svg { flex: none; }
 .sm-shell__actions { display: flex; align-items: center; gap: 8px; }
 .sm-shell__menu { display: none !important; }
 .sm-shell__content { width: 100%; max-width: 1200px; margin: 0 auto; padding: 32px 28px 64px; }

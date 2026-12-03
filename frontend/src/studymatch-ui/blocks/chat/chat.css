@@ -12,7 +12,7 @@
 
 /* the list reads like a second column of the sidebar beside it */
 .sm-chat__list { display: flex; flex-direction: column; min-height: 0; background: var(--sm-glass); border-right: 1px solid var(--sm-hairline); }
-/* the page's name is in the top bar, so the head only holds the actions */
+.sm-chat__list-title { margin: 0; padding: 16px 16px 0; font: 500 20px var(--sm-font); }
 .sm-chat__list-head { display: flex; align-items: center; gap: 8px; padding: 16px 16px 12px; }
 .sm-chat__new { display: flex; flex: 1; align-items: center; gap: 6px; }
 .sm-chat__new > .sm-btn { flex: 1; }

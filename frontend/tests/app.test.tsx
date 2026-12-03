@@ -137,6 +137,31 @@ describe('app start', () => {
     expect(await screen.findByText('Hello, Maria Costa.')).toBeTruthy();
   });
 
+  it('links to My subjects from the top bar and keeps the subject title in the page', async () => {
+    window.history.replaceState({}, '', '/subjects/3');
+    const subject = {
+      subjectEditionId: 3, subjectCode: 'P1', subjectName: 'Programming I', ects: 6, academicYear: 2026,
+      classSection: 'T1', status: 'IN_PROGRESS', finalGrade: null,
+    };
+    vi.stubGlobal('fetch', vi.fn(async input => {
+      const url = String(input);
+      const body = url === '/api/users/me' ? student
+        : url.endsWith('/grades') ? { subject, assignments: [], weightsComplete: false }
+        : url === '/api/students/me/subjects' ? [subject] : [];
+      return new Response(JSON.stringify(body), { status: 200 });
+    }));
+    renderApp();
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Programming I' })).toBeTruthy();
+    const topBar = within(screen.getByRole('navigation', { name: 'Workspace breadcrumb' }).closest('header')!);
+    expect(topBar.queryByText('Programming I')).toBeNull();
+    const parent = topBar.getByRole('link', { name: 'My subjects' });
+    expect(parent.getAttribute('href')).toBe('/subjects');
+    fireEvent.click(parent);
+    expect(await screen.findByRole('heading', { level: 1, name: 'My subjects' })).toBeTruthy();
+    expect(topBar.queryByText('My subjects')).toBeNull();
+  });
+
   it('sends a user with a one-time password to change it first', async () => {
     mockCurrentUserResponse(200, { ...student, mustChangePassword: true, personalityTestRequired: true });
     renderApp();
