@@ -27,8 +27,9 @@ afterEach(() => {
 
 describe('app language', () => {
   it('uses the first supported browser language and falls back to English', () => {
-    expect(initialLanguage(localStorage, ['fr-FR', 'pt-BR', 'en-US'])).toBe('pt-PT');
-    expect(initialLanguage(localStorage, ['de-DE'])).toBe('en-GB');
+    expect(initialLanguage(localStorage, ['it-IT', 'pt-BR', 'en-US'])).toBe('pt-PT');
+    expect(initialLanguage(localStorage, ['it-IT'])).toBe('en-GB');
+    expect(initialLanguage(localStorage, ['fr-CA', 'pt-PT'])).toBe('fr-FR');
     localStorage.setItem(LANGUAGE_STORAGE_KEY, 'unsupported');
     expect(initialLanguage(localStorage, ['pt-PT'])).toBe('pt-PT');
     expect(initialLanguage({ getItem: () => { throw new Error('Storage blocked'); } }, ['pt-PT'])).toBe('pt-PT');
@@ -48,6 +49,22 @@ describe('app language', () => {
     await i18n.changeLanguage(initialLanguage(localStorage, ['en-US']));
     renderLogin();
     expect(screen.getByRole('combobox', { name: 'Idioma' })).toHaveProperty('value', 'pt');
+  });
+
+  it.each([
+    ['es', 'Español', 'es-ES', 'Idioma'],
+    ['fr', 'Français', 'fr-FR', 'Langue'],
+    ['de', 'Deutsch', 'de-DE', 'Sprache'],
+  ])('offers %s on Login and applies its locale', async (value, label, locale, pickerLabel) => {
+    render(<StudyMatchProvider><LoginPage onLoggedIn={vi.fn()} /></StudyMatchProvider>);
+    const picker = screen.getByRole('combobox', { name: 'Language' });
+    expect(within(picker).getByRole('option', { name: label })).toBeTruthy();
+    fireEvent.change(picker, { target: { value } });
+
+    expect(await screen.findByRole('combobox', { name: pickerLabel })).toHaveProperty('value', value);
+    expect(i18n.resolvedLanguage).toBe(value);
+    expect(document.documentElement.lang).toBe(locale);
+    expect(initialLanguage(localStorage, ['en-US'])).toBe(locale);
   });
 
   it('changes dates, decimal numbers and the document language from account settings', async () => {

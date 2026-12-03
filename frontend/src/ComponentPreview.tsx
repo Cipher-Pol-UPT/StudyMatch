@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LANGUAGES } from './i18n/language';
 import './ComponentPreview.css';
 import type { StudyRoom } from './studymatch-ui';
 import { AchievementGrid,Button,Card,LoginForm,Logo,PersonalityTest,StudyRoomCard,TextField,useToast } from './studymatch-ui';
@@ -13,7 +14,9 @@ export function ComponentPreview() {
   return <main className="component-preview">
     <header className="component-preview__header"><Logo /><a href="https://studymatch-ui.vercel.app/">{t('demo.docs')}</a>
       <label>{t('common.language')} <select aria-label={t('common.language')} value={i18n.resolvedLanguage}
-        onChange={event => void i18n.changeLanguage(event.target.value)}><option value="en">English</option><option value="pt">Português</option></select></label>
+        onChange={event => void i18n.changeLanguage(event.target.value)}>
+        {LANGUAGES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+      </select></label>
     </header>
     <Card><h1>{t('demo.title')}</h1><p>{t('demo.intro')}</p>
       <TextField label={t('fields.name')} value={name} onChange={event => setName(event.target.value)} />
