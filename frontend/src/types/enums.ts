@@ -25,6 +25,10 @@ export type MoveRequestStatus = typeof MoveRequestStatus[number];
 export const Language = ["PORTUGUESE", "ENGLISH", "SPANISH", "FRENCH", "GERMAN", "ITALIAN", "DUTCH", "RUSSIAN", "UKRAINIAN", "ARABIC", "HINDI", "MANDARIN", "JAPANESE", "KOREAN"] as const;
 export type Language = typeof Language[number];
 
+// the links a student profile can show (#547)
+export const ProfileLink = ["INSTAGRAM", "X", "LINKEDIN", "GITHUB", "DISCORD", "TIKTOK", "YOUTUBE", "TWITCH", "FACEBOOK", "REDDIT", "STEAM", "XBOX", "PLAYSTATION", "WEBSITE", "SPOTIFY"] as const;
+export type ProfileLink = typeof ProfileLink[number];
+
 export const StatuteType = ["WORKING_STUDENT", "HIGH_PERFORMANCE_ATHLETE", "STUDENT_ASSOCIATION_LEADER", "STUDENT_PARENT", "SPECIAL_NEEDS"] as const;
 export type StatuteType = typeof StatuteType[number];
 

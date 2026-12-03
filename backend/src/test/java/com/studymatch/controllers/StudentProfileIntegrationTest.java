@@ -311,6 +311,188 @@ class StudentProfileIntegrationTest {
         .andExpect(jsonPath("$.code").value("CSRF_TOKEN_INVALID"));
   }
 
+  // profile links (#547)
+
+  @Test
+  @DisplayName("Saving links answers with the profile and only the filled ones, tidied")
+  void savingLinksShowsThem() throws Exception {
+    // Act + Assert
+    editMyLinks("""
+        {"links":{"GITHUB":"@test-user","WEBSITE":"https://example.com","DISCORD":"Test.User","REDDIT":"",
+         "SPOTIFY":"https://open.spotify.com/intl-pt/playlist/37i9dQZF1DXcBWIGoYBM5M?si=test"}}
+        """)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.name").value("Test Student"))
+        .andExpect(jsonPath("$.links.GITHUB").value("test-user"))
+        .andExpect(jsonPath("$.links.DISCORD").value("test.user"))
+        .andExpect(jsonPath("$.links.WEBSITE").value("https://example.com"))
+        .andExpect(jsonPath("$.links.SPOTIFY").value("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"))
+        .andExpect(jsonPath("$.links.REDDIT").doesNotExist());
+  }
+
+  @Test
+  @DisplayName("Changing and removing links keeps only what the last save sent")
+  void changingAndRemovingLinks() throws Exception {
+    // Arrange
+    MockHttpSession session = loginAs(student.getInstitutionalEmail());
+    putLinks(session, "{\"links\":{\"GITHUB\":\"test-user\",\"X\":\"test_user\",\"STEAM\":\"test_user\"}}")
+        .andExpect(status().isOk());
+
+    // Act
+    putLinks(session, "{\"links\":{\"GITHUB\":\"other-user\",\"X\":null}}")
+        .andExpect(status().isOk());
+
+    // Assert
+    mockMvc.perform(get("/students/me/profile").session(session))
+        .andExpect(jsonPath("$.links.GITHUB").value("other-user"))
+        .andExpect(jsonPath("$.links.X").doesNotExist())
+        .andExpect(jsonPath("$.links.STEAM").doesNotExist());
+  }
+
+  @Test
+  @DisplayName("Removing every link leaves an empty object")
+  void removingEveryLink() throws Exception {
+    // Arrange
+    MockHttpSession session = loginAs(student.getInstitutionalEmail());
+    putLinks(session, "{\"links\":{\"GITHUB\":\"test-user\"}}").andExpect(status().isOk());
+
+    // Act + Assert
+    putLinks(session, "{\"links\":{}}")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.links").isMap())
+        .andExpect(jsonPath("$.links").isEmpty());
+  }
+
+  @Test
+  @DisplayName("Editing the rest of the profile keeps the links")
+  void editingTheProfileKeepsTheLinks() throws Exception {
+    // Arrange
+    MockHttpSession session = loginAs(student.getInstitutionalEmail());
+    putLinks(session, "{\"links\":{\"GITHUB\":\"test-user\"}}").andExpect(status().isOk());
+
+    // Act
+    mockMvc.perform(put("/students/me/profile").session(session).with(csrf())
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"aboutMe\":\"Test about me\",\"skills\":[],\"interests\":[],\"languages\":[\"ENGLISH\"]}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.links.GITHUB").value("test-user"));
+  }
+
+  @Test
+  @DisplayName("Another student, a teacher and an admin see the links")
+  void everyoneWhoSeesTheProfileSeesTheLinks() throws Exception {
+    // Arrange
+    putLinks(loginAs(student.getInstitutionalEmail()), "{\"links\":{\"LINKEDIN\":\"test-user\"}}")
+        .andExpect(status().isOk());
+    Admin admin = new Admin("admin.links.it@example.com", "admin.links.it@studymatch.com", "Test Admin",
+        passwordEncoder.encode(PASSWORD));
+    admin.setMustChangePassword(false);
+    adminRepository.save(admin);
+
+    // Act + Assert
+    for (String viewer : new String[] { otherStudent.getInstitutionalEmail(), otherTeacher.getInstitutionalEmail(),
+        admin.getInstitutionalEmail() }) {
+      mockMvc.perform(get(profileOf(student)).session(loginAs(viewer)))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.links.LINKEDIN").value("test-user"))
+          .andExpect(jsonPath("$.privateProfile").doesNotExist());
+    }
+  }
+
+  @Test
+  @DisplayName("A student without links has an empty object")
+  void noLinksIsAnEmptyObject() throws Exception {
+    // Act + Assert
+    mockMvc.perform(get(profileOf(student)).session(loginAs(otherStudent.getInstitutionalEmail())))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.links").isMap())
+        .andExpect(jsonPath("$.links").isEmpty());
+  }
+
+  @Test
+  @DisplayName("An invalid username gets 400 INVALID_PROFILE_USERNAME naming the platform, and saves nothing")
+  void invalidUsernameIsRejected() throws Exception {
+    // Arrange
+    MockHttpSession session = loginAs(student.getInstitutionalEmail());
+    putLinks(session, "{\"links\":{\"GITHUB\":\"test-user\"}}").andExpect(status().isOk());
+
+    // Act
+    putLinks(session, "{\"links\":{\"GITHUB\":\"other-user\",\"TWITCH\":\"no spaces\"}}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("INVALID_PROFILE_USERNAME"))
+        .andExpect(jsonPath("$.params.link").value("TWITCH"));
+
+    // Assert
+    mockMvc.perform(get("/students/me/profile").session(session))
+        .andExpect(jsonPath("$.links.GITHUB").value("test-user"))
+        .andExpect(jsonPath("$.links.TWITCH").doesNotExist());
+  }
+
+  @Test
+  @DisplayName("A website that isn't https gets 400 WEBSITE_NOT_HTTPS")
+  void httpWebsiteIsRejected() throws Exception {
+    // Act + Assert
+    editMyLinks("{\"links\":{\"WEBSITE\":\"http://example.com\"}}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("WEBSITE_NOT_HTTPS"));
+  }
+
+  @Test
+  @DisplayName("Something that isn't a website gets 400 INVALID_WEBSITE")
+  void invalidWebsiteIsRejected() throws Exception {
+    // Act + Assert
+    editMyLinks("{\"links\":{\"WEBSITE\":\"example\"}}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("INVALID_WEBSITE"));
+  }
+
+  @Test
+  @DisplayName("A Spotify podcast gets 400 INVALID_SPOTIFY_LINK")
+  void spotifyPodcastIsRejected() throws Exception {
+    // Act + Assert
+    editMyLinks("{\"links\":{\"SPOTIFY\":\"https://open.spotify.com/show/4rOoJ6Egrf8K2IrywzwOMk\"}}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("INVALID_SPOTIFY_LINK"));
+  }
+
+  @Test
+  @DisplayName("A platform that doesn't exist gets 400 VALIDATION_FAILED")
+  void unknownPlatformIsRejected() throws Exception {
+    // Act + Assert
+    editMyLinks("{\"links\":{\"MYSPACE\":\"test\"}}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+  }
+
+  @Test
+  @DisplayName("Saving without links gets 400 VALIDATION_FAILED on links")
+  void missingLinksIsRejected() throws Exception {
+    // Act + Assert
+    editMyLinks("{}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+        .andExpect(jsonPath("$.fieldErrors[0].field").value("links"));
+  }
+
+  @Test
+  @DisplayName("A teacher saving student links gets 403 ACCESS_DENIED")
+  void teacherCannotSaveLinks() throws Exception {
+    // Act + Assert
+    putLinks(loginAs(theirTeacher.getInstitutionalEmail()), "{\"links\":{\"GITHUB\":\"test-user\"}}")
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
+  }
+
+  private ResultActions editMyLinks(String body) throws Exception {
+    return putLinks(loginAs(student.getInstitutionalEmail()), body);
+  }
+
+  private ResultActions putLinks(MockHttpSession session, String body) throws Exception {
+    return mockMvc.perform(put("/students/me/profile/links").session(session).with(csrf())
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(body));
+  }
+
   private ResultActions editMyProfile(String body) throws Exception {
     return mockMvc.perform(put("/students/me/profile").session(loginAs(student.getInstitutionalEmail())).with(csrf())
         .contentType(MediaType.APPLICATION_JSON)

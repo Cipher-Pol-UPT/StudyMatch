@@ -40,6 +40,7 @@ import com.studymatch.dtos.StudentRecordDTO;
 import com.studymatch.dtos.StudentSummaryDTO;
 import com.studymatch.dtos.UpdateProfileRequestDTO;
 import com.studymatch.enums.AccountStatus;
+import com.studymatch.enums.ProfileLink;
 import com.studymatch.enums.Role;
 import com.studymatch.events.AcademicYearStartedEvent;
 import com.studymatch.exceptions.ErrorCode;
@@ -226,6 +227,16 @@ public class StudentService {
     student.setSkills(changes.skills());
     student.setInterests(changes.interests());
     student.setLanguages(changes.languages());
+    studentRepository.save(student);
+
+    return toProfile(student, getPrivateProfile(student));
+  }
+
+  // profile links (#547): replaces them all, so the same call saves, changes and removes
+  @Transactional
+  public StudentProfileDTO updateLinks(Long studentNumber, Map<ProfileLink, String> links) {
+    Student student = getByNumber(studentNumber);
+    student.setLinks(links);
     studentRepository.save(student);
 
     return toProfile(student, getPrivateProfile(student));
