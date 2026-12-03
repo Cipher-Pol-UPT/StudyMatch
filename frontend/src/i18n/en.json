@@ -2542,6 +2542,8 @@
     "freeDay": "Nothing on this day.",
     "previousDay": "Previous day",
     "nextDay": "Next day",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
     "empty": "Nothing on your calendar",
     "emptyFiltered": "Nothing matches these filters",
     "emptyBody": {

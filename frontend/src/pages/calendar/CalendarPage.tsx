@@ -1,5 +1,5 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useCallback, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { getCalendar } from '../../api/calendar';
@@ -36,6 +36,21 @@ const loadCalendar = (query: string) => {
   return getCalendar(from, to, types ? types.split(',') as CalendarEventType[] : [], subject ? Number(subject) : undefined);
 };
 
+// where the week's seven columns no longer fit, so it's a list of days instead (#510)
+const PHONE = '(max-width: 760px)';
+
+function usePhone() {
+  const [phone, setPhone] = useState(() => !!window.matchMedia?.(PHONE).matches);
+  useEffect(() => {
+    const query = window.matchMedia?.(PHONE);
+    if (!query) return undefined;
+    const change = () => setPhone(query.matches);
+    query.addEventListener('change', change);
+    return () => query.removeEventListener('change', change);
+  }, []);
+  return phone;
+}
+
 interface CalendarPageProps {
   role: CalendarRole;
 }
@@ -47,6 +62,7 @@ export function CalendarPage({ role }: CalendarPageProps) {
   const [params, setParams] = useSearchParams();
   const [opened, setOpened] = useState<CalendarEventData>();
   const allTypes = typesFor(role);
+  const phone = usePhone();
 
   const view: CalendarView = VIEWS.find(item => item === params.get('view')) ?? 'month';
   const today = isoDay(new Date());
@@ -89,6 +105,9 @@ export function CalendarPage({ role }: CalendarPageProps) {
   const longDay = new Intl.DateTimeFormat(i18n.language, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const onDay = events.filter(event => event.date === dayIso);
   const byKey = new Map(events.map(event => [keyOf(event), event]));
+  const monday = mondayOf(day);
+  const weekDays = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
+  const weekRange = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }).formatRange(monday, addDays(monday, 6));
 
   return (
     <div className="role-page calendar-page">
@@ -100,8 +119,8 @@ export function CalendarPage({ role }: CalendarPageProps) {
       <div className="calendar-page__bar">
         <Segmented label={t('calendar.view')} size="sm" value={view} onValueChange={(next) => update({ view: next === 'month' ? undefined : next })}
           options={VIEWS.map(item => ({ value: item, label: t(`calendar.views.${item}`) }))} />
-        {/* the week brings its own This week button */}
-        {view !== 'week' && (
+        {/* the week's timetable brings its own This week button; on a phone the week is a list without it */}
+        {(view !== 'week' || phone) && (
           <Button variant="secondary" size="sm" disabled={dayIso === today} onClick={() => goTo(new Date())}>{t('calendar.today')}</Button>
         )}
       </div>
@@ -146,7 +165,25 @@ export function CalendarPage({ role }: CalendarPageProps) {
         </div>
       )}
 
-      {view === 'week' && (
+      {view === 'week' && phone && (
+        <section className="calendar-day" aria-labelledby="calendar-week-title">
+          <div className="calendar-day__bar">
+            <h2 id="calendar-week-title" className="calendar-page__day" aria-live="polite">{weekRange}</h2>
+            <div className="calendar-day__nav">
+              <IconButton icon={ChevronLeft} variant="ghost" size="sm" label={t('calendar.previousWeek')} onClick={() => goTo(addDays(monday, -7))} />
+              <IconButton icon={ChevronRight} variant="ghost" size="sm" label={t('calendar.nextWeek')} onClick={() => goTo(addDays(monday, 7))} />
+            </div>
+          </div>
+          {!empty && weekDays.map((weekDay) => (
+            <section key={isoDay(weekDay)} className="calendar-week__day" aria-labelledby={`calendar-week-${isoDay(weekDay)}`}>
+              <h3 id={`calendar-week-${isoDay(weekDay)}`} className="calendar-week__day-title">{longDay.format(weekDay)}</h3>
+              <EventList events={events.filter(event => event.date === isoDay(weekDay))} onOpen={setOpened} />
+            </section>
+          ))}
+        </section>
+      )}
+
+      {view === 'week' && !phone && (
         <div className="calendar-week">
           {events.some(event => event.allDay) && (
             <section className="calendar-week__allday" aria-labelledby="calendar-allday-title">

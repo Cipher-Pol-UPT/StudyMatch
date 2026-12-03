@@ -87,3 +87,8 @@
   .calendar-event__time { grid-row: auto; }
   .calendar-page__subject { width: 100%; }
 }
+
+/* on a phone the week is its days one under the other, instead of columns that scroll sideways (#510) */
+.calendar-week__day { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--sm-border); }
+.calendar-week__day-title { margin: 0; font-size: 13px; font-weight: 600; color: var(--sm-text-2); }
+.calendar-week__day-title::first-letter { text-transform: uppercase; }

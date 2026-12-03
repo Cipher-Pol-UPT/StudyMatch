@@ -2542,6 +2542,8 @@
     "freeDay": "Nada neste dia.",
     "previousDay": "Dia anterior",
     "nextDay": "Dia seguinte",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Semana seguinte",
     "empty": "Nada no seu calendário",
     "emptyFiltered": "Nada corresponde a estes filtros",
     "emptyBody": {
