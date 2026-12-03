@@ -19,7 +19,12 @@ const mocks = vi.hoisted(() => {
       startsAt: '2026-10-07T17:30:00', endsAt: '2026-10-07T18:30:00', description: 'Java collections in practice',
       capacity: 12, link: 'https://meet.google.com/xyz-wxyz-xyz', status: 'SCHEDULED', participantCount: 0, availablePlaces: 12 },
   ];
-  const subjects = [{ id: 1, name: 'Programming Lab' }, { id: 2, name: 'Statistics' }];
+  // Calculus is in the app but the student doesn't take it, Physics was passed last year
+  const subjects = [{ id: 1, code: 'PL', name: 'Programming Lab' }, { id: 2, code: 'ST', name: 'Statistics' },
+    { id: 3, code: 'CA', name: 'Calculus' }, { id: 4, code: 'PH', name: 'Physics' }];
+  const enrolment = (subjectCode: string, status: 'IN_PROGRESS' | 'PASSED') => ({ subjectEditionId: 1, subjectCode, subjectName: subjectCode,
+    ects: 6, academicYear: 2026, classSection: 'A', status, finalGrade: null });
+  const mySubjects = [enrolment('PL', 'IN_PROGRESS'), enrolment('ST', 'IN_PROGRESS'), enrolment('PH', 'PASSED')];
   const detailOf = (id: number): StudyRoomDetailData => {
     const room = rooms.find((item) => item.id === id)!;
     return { ...room, tutorAverageRating: 4.9, tutorRatingCount: 18,
@@ -31,7 +36,7 @@ const mocks = vi.hoisted(() => {
     link: 'https://meet.google.com/abc-defg-hij', participantCount: 6, availablePlaces: 6 }));
   const leaveStudyRoom = vi.fn((id: number) => Promise.resolve({ ...rooms.find((item) => item.id === id)!,
     link: null, participantCount: 5, availablePlaces: 7 }));
-  return { rooms, subjects, detailOf, joinStudyRoom, leaveStudyRoom };
+  return { rooms, subjects, mySubjects, detailOf, joinStudyRoom, leaveStudyRoom };
 });
 
 vi.mock('../src/api/studyRooms', () => ({
@@ -48,13 +53,17 @@ vi.mock('../src/api/subjects', () => ({
   getSubjects: vi.fn(() => Promise.resolve(mocks.subjects)),
 }));
 
+vi.mock('../src/api/enrolments', () => ({
+  getMySubjects: vi.fn(() => Promise.resolve(mocks.mySubjects)),
+}));
+
 import { joinStudyRoom, leaveStudyRoom } from '../src/api/studyRooms';
 
 const user: CurrentUser = { number: 45123, name: 'Manu Yepes', institutionalEmail: '45123@students.studymatch.com', role: 'STUDENT', mustChangePassword: false, personalityTestRequired: false };
 const initialDate = new Date(2026, 9, 5);
 
-function renderPage() {
-  render(<StudyMatchProvider><StudyRoomsPage currentUser={user} initialDate={initialDate} /></StudyMatchProvider>);
+function renderPage(date = initialDate) {
+  render(<StudyMatchProvider><StudyRoomsPage currentUser={user} initialDate={date} /></StudyMatchProvider>);
 }
 
 afterEach(cleanup);
@@ -67,6 +76,28 @@ describe('study rooms', () => {
     expect(screen.getByRole('button', { name: 'Programming Lab' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Statistics' })).toBeTruthy();
     expect(screen.queryByText('Demo')).toBeNull();
+  });
+
+  it('lists only the subjects the student takes this year', async () => {
+    renderPage();
+    expect(await screen.findByRole('button', { name: 'Statistics' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Calculus' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Physics' })).toBeNull();
+  });
+
+  it('opens on the month of the next room when this month has none left', async () => {
+    renderPage(new Date(2026, 8, 28));
+    expect(await screen.findByRole('button', { name: /^View Clean code/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'October 2026' })).toBeTruthy();
+  });
+
+  it('an empty month says when the next room is and goes there', async () => {
+    renderPage();
+    await screen.findByRole('button', { name: /^View Clean code/ });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Previous month' })[0]);
+    expect(screen.getByText(/^The next one is on Monday, (5 )?October (5, )?2026\.$/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Go to it' }));
+    expect(screen.getByRole('button', { name: /^View Clean code/ })).toBeTruthy();
   });
 
   it('shows only the clicked subject, then restores all subjects', async () => {
