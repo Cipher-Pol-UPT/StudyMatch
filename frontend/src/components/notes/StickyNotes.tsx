@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isBackendError } from '../../api/errors';
@@ -12,9 +12,8 @@ import './stickyNotes.css';
 const PHONE = '(max-width: 960px)';
 // moving less than this is a click, not a drag
 const DRAG_PX = 4;
-// a note's side on the board; on a phone it sets the text size, the card takes the full width
+// a note's side on the board
 const NOTE_PX = 168;
-const PHONE_NOTE_PX = 160;
 // where a new note can go, all inside the board even on a narrow one
 const SPOTS = [4, 33, 62].flatMap(y => [3, 20, 37, 54, 71].map(x => ({ x, y })));
 
@@ -86,10 +85,14 @@ export function StickyNotes() {
   const saved = useRef(new Map<number, { x: number; y: number; drop: number }>());
   const board = useRef<HTMLDivElement>(null);
   // the open note's text box, focused when a note opens so you can type straight away
-  const editor = useRef<HTMLTextAreaElement>(null);
+  const editorRef = useRef<HTMLTextAreaElement>(null);
   const editingId = editing?.id;
   useEffect(() => {
-    if (editingId !== undefined) editor.current?.focus();
+    const box = editorRef.current;
+    if (editingId === undefined || !box) return;
+    // the cursor at the end, so what you type goes after the text
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
   }, [editingId]);
 
   useEffect(() => {
@@ -283,46 +286,82 @@ export function StickyNotes() {
     </div>
   );
 
-  const renderNote = (note: NoteData, onBoard: boolean) => {
+  // a text's own error first: it's what you're fixing
+  const errorOf = (note: NoteData) => textErrors[note.id] ?? otherErrors[note.id];
+  const errorLine = (error?: string) => error && <p className="sticky-notes__error" role="alert">{error}</p>;
+  // a text that didn't save shows until it does, so it isn't lost
+  const textOf = (note: NoteData) => unsaved[note.id] ?? note.text;
+  const editor = (note: NoteData, error?: string) => (
+    <textarea className="sticky-notes__input" aria-label={t('notes.text')} value={editing?.text ?? ''} ref={editorRef}
+      aria-invalid={error ? true : undefined}
+      onChange={event => setEditing({ id: note.id, text: event.target.value })}
+      onBlur={() => void saveText(note)}
+      onKeyDown={event => { if (event.key === 'Escape') cancelText(note.id); }} />
+  );
+
+  const renderNote = (note: NoteData) => {
     const isOpen = editing?.id === note.id;
     const isDragged = dragged?.id === note.id;
     const where = isDragged ? dragged : note;
-    const size = onBoard ? NOTE_PX : PHONE_NOTE_PX;
-    const style = { '--note-px': `${size}px` } as CSSProperties;
-    if (onBoard) Object.assign(style, { left: `min(${where.x}%, calc(100% - var(--note-px)))`, top: `min(${where.y}%, calc(100% - var(--note-px)))` });
-    // a text's own error first: it's what you're fixing
-    const error = textErrors[note.id] ?? otherErrors[note.id];
-    const errorLine = error && <p className="sticky-notes__error" role="alert">{error}</p>;
-    // a text that didn't save shows until it does, so it isn't lost
-    const text = unsaved[note.id] ?? note.text;
+    const size = NOTE_PX;
+    const style = {
+      '--note-px': `${size}px`, left: `min(${where.x}%, calc(100% - var(--note-px)))`, top: `min(${where.y}%, calc(100% - var(--note-px)))`,
+    } as CSSProperties;
+    const error = errorOf(note);
+    const text = textOf(note);
     return (
       <div key={note.id} className={`sticky-notes__spot${isDragged ? ' sticky-notes__spot--dragging' : ''}${isOpen ? ' sticky-notes__spot--open' : ''}`} style={style}
-        onPointerDown={onBoard ? event => startDrag(event, note) : undefined}
-        onPointerMove={onBoard ? moveDrag : undefined}
-        onPointerUp={onBoard ? event => void endDrag(event, note) : undefined}
-        onPointerCancel={onBoard ? cancelDrag : undefined}
-        onLostPointerCapture={onBoard ? event => {
+        onPointerDown={event => startDrag(event, note)}
+        onPointerMove={moveDrag}
+        onPointerUp={event => void endDrag(event, note)}
+        onPointerCancel={cancelDrag}
+        onLostPointerCapture={event => {
           if (!drag.current?.moved || event.target === event.currentTarget) cancelDrag(event);
-        } : undefined}>
+        }}>
         {isOpen ? (
           <StickyNote color={paper(note.colour)} size={size} onRemove={() => void remove(note)}
-            footer={<>{errorLine}{swatches(note.colour, next => void recolour(note, next), true)}</>}>
-            <textarea className="sticky-notes__input" aria-label={t('notes.text')} value={editing.text} ref={editor}
-              aria-invalid={error ? true : undefined}
-              onChange={event => setEditing({ id: note.id, text: event.target.value })}
-              onBlur={() => void saveText(note)}
-              onKeyDown={event => { if (event.key === 'Escape') cancelText(note.id); }} />
+            footer={<>{errorLine(error)}{swatches(note.colour, next => void recolour(note, next), true)}</>}>
+            {editor(note, error)}
           </StickyNote>
         ) : (
-          <StickyNote color={paper(note.colour)} size={size} rotate={isDragged || !onBoard ? 0 : tiltFor(String(note.id))}
+          <StickyNote color={paper(note.colour)} size={size} rotate={isDragged ? 0 : tiltFor(String(note.id))}
             label={t('notes.open', { text: text || t('notes.emptyNote') })}
             onClick={() => openNote(note)} onRemove={() => void remove(note)}>
             {text || <span className="sticky-notes__placeholder">{t('notes.emptyNote')}</span>}
           </StickyNote>
         )}
         {/* while it's open the error sits in the note, above the colours, so it covers nothing you're fixing */}
-        {!isOpen && errorLine}
+        {!isOpen && errorLine(error)}
       </div>
+    );
+  };
+
+  // a phone (#516): a line of the notebook, its colour a highlighter mark in the margin. Tapping it writes on it, the
+  // colours under it, and it saves when you tap away like the board
+  const renderEntry = (note: NoteData) => {
+    const isOpen = editing?.id === note.id;
+    const error = errorOf(note);
+    const text = textOf(note);
+    return (
+      <li key={note.id} className={`sticky-notes__entry${isOpen ? ' sticky-notes__entry--open' : ''}`}
+        style={{ '--entry-colour': NOTE_HEX[paper(note.colour)] } as CSSProperties}>
+        {isOpen ? (
+          <div className="sticky-notes__entry-edit">
+            {editor(note, error)}
+            {errorLine(error)}
+            {swatches(note.colour, next => void recolour(note, next), true)}
+          </div>
+        ) : (
+          <button type="button" className="sticky-notes__entry-text" aria-label={t('notes.open', { text: text || t('notes.emptyNote') })}
+            onClick={() => openNote(note)}>
+            {text || <span className="sticky-notes__placeholder">{t('notes.emptyNote')}</span>}
+          </button>
+        )}
+        <button type="button" className="sticky-notes__entry-remove" aria-label={t('ui.remove_note')} onClick={() => void remove(note)}>
+          <X size={14} strokeWidth={2.5} aria-hidden />
+        </button>
+        {!isOpen && errorLine(error)}
+      </li>
     );
   };
 
@@ -339,15 +378,17 @@ export function StickyNotes() {
     }
     if (phone) {
       return (
-        <ul className="sticky-notes__notebook" aria-label={t('notes.title')}>
-          {[...notes].sort(newestFirst).map(note => <li key={note.id}>{renderNote(note, false)}</li>)}
-          {!notes.length && <li className="sticky-notes__empty">{t('notes.none')}</li>}
-        </ul>
+        <div className="sticky-notes__notebook">
+          <ul className="sticky-notes__page" aria-label={t('notes.title')}>
+            {[...notes].sort(newestFirst).map(renderEntry)}
+            {!notes.length && <li className="sticky-notes__empty">{t('notes.none')}</li>}
+          </ul>
+        </div>
       );
     }
     return (
       <div className="sm-board sticky-notes__board" ref={board}>
-        {notes.map(note => renderNote(note, true))}
+        {notes.map(renderNote)}
         {!notes.length && <p className="sm-board__empty">{t('notes.none')}</p>}
       </div>
     );

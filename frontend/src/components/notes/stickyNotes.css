@@ -33,16 +33,71 @@
 /* on the note's own bottom edge, so the board never cuts it off */
 .sticky-notes__error { position: absolute; z-index: 3; left: 8px; right: 8px; bottom: 8px; margin: 0; padding: 4px 8px; border-radius: var(--sm-r-sm); background: var(--sm-surface); box-shadow: var(--sm-shadow-sm); font-size: 12px; line-height: 1.3; color: var(--sm-danger-text); }
 
-/* a phone: the same notes as full-width cards, newest first, no dragging. The whole text shows */
-.sticky-notes__notebook { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.sticky-notes__notebook .sticky-notes__spot { width: 100%; }
-.sticky-notes__notebook .sm-note-wrap { width: 100%; aspect-ratio: auto; touch-action: auto; }
-.sticky-notes__notebook .sm-note { position: relative; min-height: 120px; padding: 18px 44px 18px 18px; }
-.sticky-notes__notebook .sm-note__body { overflow: visible; -webkit-mask-image: none; mask-image: none; }
-.sticky-notes__notebook .sm-note__remove { top: 8px; right: 8px; opacity: 1; transform: none; }
-.sticky-notes__notebook .sticky-notes__error { position: static; margin-top: 8px; }
-.sticky-notes__notebook .sticky-notes__input { min-height: 80px; }
-.sticky-notes__empty { padding: 24px 0; text-align: center; color: var(--sm-text-2); }
+/* a phone (#516): a page of a notebook, newest first, no dragging. Paper in every theme, like the sticky notes:
+   ruled lines the text sits on, a red margin, a spiral along the top, and each note's colour a highlighter mark in the margin */
+.sticky-notes__notebook {
+  --line: 32px;
+  --paper: #fffdf6;
+  --ink: var(--sm-note-ink);
+  position: relative;
+  padding: 30px 0 var(--line);
+  border-radius: var(--sm-r-md);
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(40, 30, 0, 0.12), 0 6px 16px rgba(40, 30, 0, 0.08);
+  color: var(--ink);
+}
+/* the spiral's holes, the card's colour showing through */
+.sticky-notes__notebook::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 14px;
+  right: 14px;
+  height: 12px;
+  background: radial-gradient(circle at 6px 6px, var(--sm-surface) 0 4px, rgba(40, 30, 0, 0.22) 4.5px 5.5px, transparent 6px) 0 0 / 24px 12px repeat-x;
+}
+.sticky-notes__page {
+  min-height: calc(var(--line) * 5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background:
+    linear-gradient(to right, transparent 43px, #eaa3a3 43px 45px, transparent 45px),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--line) - 1px), #c8daee calc(var(--line) - 1px) var(--line));
+}
+.sticky-notes__entry { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--line); padding: 0 6px 0 56px; }
+.sticky-notes__entry::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 13px;
+  width: 20px;
+  height: 13px;
+  border-radius: 3px 7px 4px 8px;
+  background: var(--entry-colour);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transform: rotate(-4deg);
+}
+.sticky-notes__entry-text,
+.sticky-notes__entry .sticky-notes__input,
+.sticky-notes__empty {
+  font-family: var(--sm-hand);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: var(--line);
+}
+.sticky-notes__entry-text { display: block; width: 100%; min-height: var(--line); padding: 0; border: 0; background: none; color: inherit; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; }
+.sticky-notes__entry-text:focus-visible { outline: none; border-radius: 4px; box-shadow: var(--sm-focus-ring); }
+.sticky-notes__entry-remove { display: grid; place-items: center; width: var(--line); height: var(--line); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; opacity: 0.45; cursor: pointer; }
+.sticky-notes__entry-remove:hover, .sticky-notes__entry-remove:focus-visible { opacity: 1; background: rgba(0, 0, 0, 0.06); outline: none; }
+/* writing on the lines: the box grows with the text, the colours take one line under it */
+.sticky-notes__entry-edit { display: grid; }
+.sticky-notes__entry .sticky-notes__input { min-height: calc(var(--line) * 2); field-sizing: content; }
+.sticky-notes__entry .sm-note-swatches { height: var(--line); align-items: center; }
+.sticky-notes__entry .sm-note-swatches button { width: 18px; height: 18px; border-radius: 5px; }
+.sticky-notes__entry .sticky-notes__swatch--on { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+.sticky-notes__entry .sticky-notes__error { position: static; grid-column: 1 / -1; margin: 0 0 4px; }
+.sticky-notes__empty { padding: 0 16px 0 56px; color: var(--ink); opacity: 0.6; }
 /* in an open note the error is part of the footer, above the colours */
 .sticky-notes .sm-note__foot { flex-direction: column; align-items: stretch; gap: 6px; }
 .sticky-notes .sm-note__foot .sticky-notes__error { position: static; }
