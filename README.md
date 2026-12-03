@@ -106,6 +106,7 @@ StudyMatch/
 │   ├── src/main/java         # controllers, services, repositories, models, dtos...
 │   ├── src/main/resources    # application.properties, data.sql (demo data)
 │   ├── src/test/java         # unit and integration tests
+│   ├── scripts/              # SQL run by hand on the live database (developers.sql)
 │   ├── docker-compose.yml    # PostgreSQL + Mailpit
 │   └── pom.xml
 ├── frontend/                 # React + TypeScript single-page app (Vite)
@@ -241,7 +242,7 @@ All of them use the password **`Demo1234`**. They come from `backend/src/main/re
 | Teacher | `tiago.teacher@studymatch.com` | Programming I/II, Databases, Software Quality, plus Inês' tutor application |
 | Teacher | `marta.teacher@studymatch.com` | Calculus I, Statistics, Project Management, Software Quality |
 | Teacher | `rui.teacher@studymatch.com` | Software Engineering, UX Design |
-| Student | `50003@students.studymatch.com` | Diogo Student, CS 3rd year, grades from last year, tutor of Programming I with StudyRooms |
+| Student | `50003@students.studymatch.com` | Diogo Student, CS 3rd year, grades from last year, tutor of Programming I with StudyRooms, developer badge |
 | Student | `50006@students.studymatch.com` | Inês Duarte, CS 2nd year, best grades, pending tutor application |
 | Student | `50007@students.studymatch.com` | João Pereira, CS 2nd year, failed Programming I, low attendance |
 | Student | `50008@students.studymatch.com` | Beatriz Lopes, CS 1st year, working-student statute (no attendance) |
