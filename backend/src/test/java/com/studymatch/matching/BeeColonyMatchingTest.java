@@ -1,6 +1,7 @@
 package com.studymatch.matching;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Random;
@@ -58,6 +59,23 @@ class BeeColonyMatchingTest {
 
     // Assert
     assertTrue(MatchingCost.isValid(problem, grouping));
+  }
+
+  @Test
+  @DisplayName("When the best split isn't all the optimal size, the colony changes the group sizes")
+  void movesChangeTheSizes() {
+    // Arrange - 12 students in groups of 3 to 5, 15% separated; the best split found is 3, 4 and 5
+    MatchingProblem problem = MatchingTestData.randomProblem(12, 0.15, 204, 3, 4, 5);
+
+    // Act
+    Grouping grouping = colony.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(204));
+
+    // Assert
+    boolean allOptimal = true;
+    for (int group = 0; group < grouping.groupCount(); group++) {
+      allOptimal &= grouping.size(group) == problem.getOptimalSize();
+    }
+    assertFalse(allOptimal);
   }
 
   @Test
