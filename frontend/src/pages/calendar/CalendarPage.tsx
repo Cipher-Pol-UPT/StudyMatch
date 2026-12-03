@@ -6,6 +6,7 @@ import { getCalendar } from '../../api/calendar';
 import { getMySubjects } from '../../api/enrolments';
 import { isBackendError } from '../../api/errors';
 import { getMySubjectEditions } from '../../api/studentDirectory';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { Banner, Button, Calendar, Chip, ChipGroup, EmptyState, IconButton, Segmented, Select, Spinner, WeekTimetable } from '../../studymatch-ui';
 import type { CalendarEventData } from '../../types/calendar';
@@ -16,6 +17,7 @@ import {
 } from './calendarPeriod';
 import { EventCard } from './EventCard';
 import { EventList } from './EventList';
+import { WeekList } from './WeekList';
 import './calendar.css';
 
 interface SubjectOption { value: string; label: string }
@@ -47,6 +49,8 @@ export function CalendarPage({ role }: CalendarPageProps) {
   const [params, setParams] = useSearchParams();
   const [opened, setOpened] = useState<CalendarEventData>();
   const allTypes = typesFor(role);
+  // the week's grid doesn't fit a phone, so there it's a list day by day (#510), at the width calendar.css calls a phone
+  const phone = useMediaQuery('(max-width: 760px)');
 
   const view: CalendarView = VIEWS.find(item => item === params.get('view')) ?? 'month';
   const today = isoDay(new Date());
@@ -146,7 +150,11 @@ export function CalendarPage({ role }: CalendarPageProps) {
         </div>
       )}
 
-      {view === 'week' && (
+      {view === 'week' && phone && (
+        <WeekList monday={mondayOf(day)} events={events} onWeekChange={goTo} onOpen={setOpened} />
+      )}
+
+      {view === 'week' && !phone && (
         <div className="calendar-week">
           {events.some(event => event.allDay) && (
             <section className="calendar-week__allday" aria-labelledby="calendar-allday-title">

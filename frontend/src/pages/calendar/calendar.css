@@ -41,6 +41,10 @@
 .calendar-day__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .calendar-day__nav { display: flex; gap: 4px; }
 .calendar-week { display: grid; gap: 16px; }
+/* the week on a phone, a day under the other (#510) */
+.calendar-weeklist { display: grid; gap: 20px; }
+.calendar-weeklist__day { display: grid; gap: 10px; }
+.calendar-weeklist__range { font-weight: 600; color: var(--sm-text); }
 
 /* a day's events, each a button with its type's colour on the left */
 .calendar-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
