@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isBackendError } from '../../api/errors';
 import { cancelStudyRoom, confirmAttendance, createStudyRoom, getStudyRoom, getStudyRoomParticipants, getStudyRooms, getStudyRoomSuggestions, joinStudyRoom, leaveStudyRoom, updateStudyRoom } from '../../api/studyRooms';
+import { getAcademicYears } from '../../api/academicYears';
 import { getMySubjects } from '../../api/enrolments';
 import { getSubjects } from '../../api/subjects';
 import { Banner, Button, ConfirmAttendanceDialog, ConfirmDialog, CreateStudyRoomForm, Dialog, EmptyState, Skeleton, useToast, type StudyRoomDraft } from '../../studymatch-ui';
@@ -52,7 +53,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   // the rooms being joined right now, so a double click sends one POST
   const [joining, setJoining] = useState<ReadonlySet<number>>(() => new Set());
   const toast = useToast();
-  const tutorSubjects = useTutorSubjects();
+  const [tutorSubjects, tutorSubjectsLoaded] = useTutorSubjects();
   const [creating, setCreating] = useState(false);
   // the hosted room being edited or waiting for Cancel to be confirmed (#50)
   const [editing, setEditing] = useState<StudyRoomData | null>(null);
@@ -92,10 +93,11 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
       .catch(() => alive && setRooms([]))
       .finally(() => alive && setLoading(false));
     // the subjects the student takes this year, matched by code since the enrolments don't have the subject's id
-    // the enrolments are from every year, and an old one can still be in progress, so only the latest year counts
-    Promise.all([getSubjects(), getMySubjects()])
-      .then(([all, mine]) => {
-        const year = Math.max(...mine.map((enrolment) => enrolment.academicYear));
+    // the enrolments are from every year, and an old one can still be in progress, so only the current year counts:
+    // the newest one registered, which comes first. A student with nothing this year has no subjects here
+    Promise.all([getSubjects(), getMySubjects(), getAcademicYears()])
+      .then(([all, mine, years]) => {
+        const year = years[0]?.startYear;
         const codes = new Set(mine.filter((enrolment) => enrolment.status === 'IN_PROGRESS' && enrolment.academicYear === year)
           .map((enrolment) => enrolment.subjectCode));
         if (alive) setSubjects(all.filter((subject) => codes.has(subject.code)).map(({ id, name }) => ({ id, name })));
@@ -140,8 +142,9 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   const ownIds = new Set(ownSubjects.map((subject) => subject.id));
   const relevantRooms = rooms.filter((room) => ownIds.has(room.subjectId) || room.tutorNumber === studentNumber || room.link != null);
 
-  // nothing of theirs left this month: open on the month of their next room, once both lists are in, unless they already moved
-  if (!jumped && !loading && subjectsLoaded) {
+  // nothing of theirs left this month: open on the month of their next room, once the rooms, their subjects and the
+  // ones they tutor are in, unless they already moved
+  if (!jumped && !loading && subjectsLoaded && tutorSubjectsLoaded) {
     setJumped(true);
     const next = relevantRooms.map((room) => new Date(room.startsAt)).filter((start) => start >= today)
       .sort((a, b) => a.getTime() - b.getTime())[0];
