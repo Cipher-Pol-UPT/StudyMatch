@@ -168,3 +168,11 @@ td[data-today='true'] .study-rooms-calendar__day { background: var(--sm-violet);
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* on a phone the month is a list of the days with rooms, instead of seven columns that scroll sideways (#528) */
+.study-rooms-calendar__agenda { display: grid; margin: 0; padding: 0 12px 12px; list-style: none; }
+.study-rooms-calendar__agenda > li { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid color-mix(in srgb, var(--sm-gray-400) 27%, transparent); }
+.study-rooms-calendar__agenda h3 { margin: 0; color: var(--sm-text-2); font: 400 11px var(--sm-mono); text-transform: uppercase; }
+.study-rooms-calendar__agenda > li[data-today='true'] h3 { color: var(--sm-violet-ink); }
+.study-rooms-calendar__agenda .study-rooms-calendar__event { min-height: 44px; padding: 6px; }
+.study-rooms-calendar__agenda .study-rooms-calendar__event b, .study-rooms-calendar__agenda .study-rooms-calendar__event small { font-size: 13px; }

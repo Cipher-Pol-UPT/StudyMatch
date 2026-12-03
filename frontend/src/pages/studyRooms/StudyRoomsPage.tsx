@@ -3,12 +3,14 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isBackendError } from '../../api/errors';
 import { cancelStudyRoom, confirmAttendance, createStudyRoom, getStudyRoom, getStudyRoomParticipants, getStudyRooms, getStudyRoomSuggestions, joinStudyRoom, leaveStudyRoom, updateStudyRoom } from '../../api/studyRooms';
+import { getMySubjects } from '../../api/enrolments';
 import { getSubjects } from '../../api/subjects';
 import { Banner, Button, ConfirmAttendanceDialog, ConfirmDialog, CreateStudyRoomForm, Dialog, EmptyState, Skeleton, useToast, type StudyRoomDraft } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
-import type { ParticipantData, StudyRoomData, StudyRoomDetailData, SubjectData } from '../../types/studyRooms';
+import type { ParticipantData, StudyRoomData, StudyRoomDetailData } from '../../types/studyRooms';
+import type { SubjectData } from '../../types/subjects';
 import { BecomeTutor } from './BecomeTutor';
-import { dateKey, monthStart } from './calendar';
+import { dateKey, monthStart, shiftMonth } from './calendar';
 import { roomTopic, roomWhen } from './roomTime';
 import { StudyRoomCalendar, StudyRoomMiniCalendar } from './StudyRoomCalendar';
 import { StudyRoomPreview } from './StudyRoomPreview';
@@ -31,10 +33,14 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   const [today] = useState(() => initialDate ?? new Date());
   const [rooms, setRooms] = useState<StudyRoomData[]>([]);
   const [subjects, setSubjects] = useState<SubjectData[]>([]);
+  // the codes of the subjects you can join rooms of (enrolled this year, not passed yet)
+  // undefined while it loads, null if it failed: then every subject shows, as before
+  const [joinable, setJoinable] = useState<ReadonlySet<string> | null | undefined>();
   const [loading, setLoading] = useState(true);
   // Fits your week (#450): undefined while it loads, and nothing to show when it fails or nothing fits
   const [suggestions, setSuggestions] = useState<StudyRoomData[] | undefined>();
-  const [month, setMonth] = useState(() => monthStart(today));
+  // null until the student moves it: then it opens on the month of their next room (below)
+  const [picked, setMonth] = useState<Date | null>(null);
   const [view, setView] = useState<StudyRoomsView>('calendar');
   const [subjectId, setSubjectId] = useState<number | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -90,6 +96,9 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
     getSubjects()
       .then((data) => alive && setSubjects(data))
       .catch(() => alive && setSubjects([]));
+    getMySubjects()
+      .then((data) => alive && setJoinable(new Set(data.filter((e) => e.status === 'IN_PROGRESS').map((e) => e.subjectCode))))
+      .catch(() => alive && setJoinable(null));
     // a failure only hides the row, the calendar works as before
     getStudyRoomSuggestions()
       .then((data) => alive && setSuggestions(data))
@@ -115,12 +124,28 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   // the list's link is null unless the student hosts the room or already joined it
   const joinedRooms = rooms.filter((room) => room.tutorNumber !== studentNumber && room.link != null);
   const createdRooms = rooms.filter((room) => room.tutorNumber === studentNumber);
-  const filteredRooms = rooms.filter((room) => subjectId == null || room.subjectId === subjectId);
+  // only your subjects: the ones you can join rooms of and the ones you tutor
+  const ownSubjects = joinable == null ? subjects : [
+    ...subjects.filter((subject) => joinable.has(subject.code)),
+    ...tutorSubjects.filter((tutored) => !subjects.some((subject) => subject.id === tutored.subjectId && joinable.has(subject.code)))
+      .map((tutored) => ({ id: tutored.subjectId, name: tutored.subjectName })),
+  ].sort((a, b) => a.name.localeCompare(b.name));
+  const ownIds = new Set(ownSubjects.map((subject) => subject.id));
+  // and the rooms of those subjects, with any room you host or joined
+  const ownRooms = joinable == null ? rooms
+    : rooms.filter((room) => ownIds.has(room.subjectId) || room.tutorNumber === studentNumber || room.link != null);
+  const filteredRooms = ownRooms.filter((room) => subjectId == null || room.subjectId === subjectId);
+  // the next room still to start, for the empty month
+  const nextRoom = filteredRooms.find((room) => new Date(room.startsAt).getTime() > now);
   const selectedRoom = filteredRooms.find((room) => room.id === selectedId);
   // the subject picked on the left narrows the suggestions too
   const fitting = suggestions?.filter((room) => subjectId == null || room.subjectId === subjectId);
   const personalRooms = (view === 'created' ? createdRooms : joinedRooms)
     .filter((room) => subjectId == null || room.subjectId === subjectId);
+
+  // the page opens on the month of your next room when this month has none left
+  const nextLater = !loading && joinable !== undefined && nextRoom && new Date(nextRoom.startsAt) >= shiftMonth(monthStart(today), 1);
+  const month = picked ?? (nextLater ? monthStart(new Date(nextRoom.startsAt)) : monthStart(today));
 
   // clears the stale detail first, so the old room's rating never flashes while the new one loads
   // an overlap banner belongs to the card it was shown on, so it goes when the card closes
@@ -406,7 +431,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
           <fieldset className="study-rooms__filters">
             <legend>{t('studyRooms.filters')}</legend>
             <p>{t('studyRooms.filterHint')}</p>
-            {subjects.map((subject) => (
+            {ownSubjects.map((subject) => (
               <button key={subject.id} type="button" className="study-rooms__subject" aria-pressed={subjectId === subject.id} onClick={() => selectSubject(subject.id)} style={{ '--subject-color': subjectColor(subject.id) } as CSSProperties}>
                 <i aria-hidden />
                 <span>{subject.name}</span>
@@ -421,7 +446,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
           <nav className="study-rooms__views" aria-label={t('studyRooms.views')}>
             <h2>{t('studyRooms.others')}</h2>
             {([
-              { key: 'calendar', icon: CalendarDays, label: 'studyRooms.calendar', count: rooms.length },
+              { key: 'calendar', icon: CalendarDays, label: 'studyRooms.calendar', count: ownRooms.length },
               { key: 'inscriptions', icon: ListChecks, label: 'studyRooms.inscriptions', count: joinedRooms.length },
               { key: 'created', icon: Users, label: 'studyRooms.created', count: createdRooms.length },
               // Apply for tutoring (#40), no count: it's the subjects you passed, not rooms
@@ -477,7 +502,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
                   </div>
                 </section>
               )}
-              <StudyRoomCalendar month={month} onMonthChange={changeMonth} rooms={filteredRooms} selectedRoomId={selectedRoom?.id ?? null} today={today} onSelect={selectRoom} />
+              <StudyRoomCalendar month={month} onMonthChange={changeMonth} rooms={filteredRooms} nextRoom={nextRoom} selectedRoomId={selectedRoom?.id ?? null} today={today} onSelect={selectRoom} />
             </>
           ) : (
             <section aria-labelledby="study-rooms-list-title" className="study-rooms__personal">
