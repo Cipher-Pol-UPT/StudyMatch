@@ -22,6 +22,8 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | PUT | `/users/me/preferences/notifications/{category}` | Student, Teacher | turn a category on or off with `{ "on": false }` (204). One your role doesn't get is `PREFERENCE_NOT_FOR_ROLE` |
 | PUT | `/users/me/preferences/chat-level` | Student, Teacher | the level chats notify you at unless they have their own, `{ "level": "MENTIONS" }` (204) |
 | PUT | `/users/me/preferences/study-room-suggestions` | Student | `{ "on": false }` (204), a teacher gets `PREFERENCE_NOT_FOR_ROLE` |
+| GET | `/users/me/home` | Student | every card of your home in your order as `cards`, each `{ "card": "WEEK", "visible": true }`. Every card in the default order until you change it, and a card added later comes last |
+| PUT | `/users/me/home` | Student | save your home with the same `cards` (204). The ones left out go at the end and show, and the same card twice is `HOME_CARD_REPEATED` |
 | GET | `/users/chat-contacts?search=&page=` | Student, Teacher | who you can message: Students and Teachers that aren't blocked, by name, institutional email or number, 20 per page, without yourself |
 | POST | `/users/` | Admin | create a Staff or Teacher account |
 | GET | `/users/` | Admin | search accounts of every role by name, institutional email or number, 20 per page, optionally by status |
