@@ -767,6 +767,8 @@
     "leftNotice": "Sie haben {{topic}} verlassen.",
     "noRooms": "Keine Lernräume zu zeigen",
     "noRoomsBody": "Versuchen Sie es mit einem anderen Monat oder wählen Sie „Alle Fächer anzeigen“.",
+    "nextRoom": "Der nächste ist am {{date}}.",
+    "goToNext": "Dorthin",
     "noPersonalRoomsBody": "Wählen Sie „Alle Fächer anzeigen“ oder suchen Sie im Kalender nach einem Termin.",
     "browseRooms": "StudyRooms durchsuchen",
     "loading": "Lernräume laden…",

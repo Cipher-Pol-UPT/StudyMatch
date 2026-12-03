@@ -22,6 +22,16 @@ vi.mock('../src/api/subjects', () => ({
   getSubjects: vi.fn(() => Promise.resolve([])),
 }));
 
+// the student takes Databases this year, so it's in the subjects on the left
+vi.mock('../src/api/enrolments', () => ({
+  getMySubjects: vi.fn(() => Promise.resolve([{ subjectEditionId: 1, subjectCode: 'DB', subjectName: 'Databases', ects: 6,
+    academicYear: 2026, classSection: 'A', status: 'IN_PROGRESS', finalGrade: null }])),
+}));
+
+vi.mock('../src/api/academicYears', () => ({
+  getAcademicYears: vi.fn(() => Promise.resolve([{ startYear: 2026, semesters: null }])),
+}));
+
 const user: CurrentUser = { number: 45123, name: 'Test Student', institutionalEmail: '45123@students.studymatch.com', role: 'STUDENT', mustChangePassword: false, personalityTestRequired: false };
 const initialDate = new Date(2026, 9, 5, 9, 0);
 const LINK = 'https://meet.google.com/abc-defg-hij';
@@ -106,7 +116,7 @@ describe('StudyRoom suggestions', () => {
   });
 
   it('narrows the suggestions to the subject picked on the left', async () => {
-    vi.mocked(getSubjects).mockResolvedValue([{ id: 2, name: 'Databases' }]);
+    vi.mocked(getSubjects).mockResolvedValue([{ id: 2, code: 'DB', name: 'Databases' }]);
     vi.mocked(getStudyRoomSuggestions).mockResolvedValue([room(), other]);
     renderPage();
     await row();

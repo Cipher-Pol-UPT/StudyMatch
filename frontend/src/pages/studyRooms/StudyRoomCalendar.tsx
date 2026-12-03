@@ -12,6 +12,8 @@ interface MonthNavigationProps {
 
 interface StudyRoomCalendarProps extends MonthNavigationProps {
   rooms: StudyRoomData[];
+  // the student's own rooms, where an empty month's shortcut goes
+  nextRooms: StudyRoomData[];
   selectedRoomId: number | null;
   today: Date;
   onSelect: (room: StudyRoomData) => void;
@@ -29,7 +31,7 @@ function MonthNavigation({ month, onMonthChange }: MonthNavigationProps) {
 
 const topicOf = (room: StudyRoomData) => room.description ?? room.subjectName;
 
-export function StudyRoomCalendar({ month, onMonthChange, rooms, selectedRoomId, today, onSelect }: StudyRoomCalendarProps) {
+export function StudyRoomCalendar({ month, onMonthChange, rooms, nextRooms, selectedRoomId, today, onSelect }: StudyRoomCalendarProps) {
   const { t, i18n } = useTranslation();
   const days = monthDays(month);
   const monthLabel = new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric' }).format(month);
@@ -44,6 +46,9 @@ export function StudyRoomCalendar({ month, onMonthChange, rooms, selectedRoomId,
     const start = new Date(room.startsAt);
     return start.getMonth() === month.getMonth() && start.getFullYear() === month.getFullYear();
   });
+  // an empty month says when the student's next room after it is, and goes there
+  const after = shiftMonth(month, 1);
+  const next = nextRooms.map((room) => new Date(room.startsAt)).filter((start) => start >= after).sort((a, b) => a.getTime() - b.getTime())[0];
 
   return (
     <section className="study-rooms-calendar" aria-label={t('studyRooms.calendarLabel')}>
@@ -103,7 +108,12 @@ export function StudyRoomCalendar({ month, onMonthChange, rooms, selectedRoomId,
           </tbody>
         </table>
       </div>
-      {inMonth.length === 0 && <EmptyState compact icon={CalendarDays} title={t('studyRooms.noRooms')} body={t('studyRooms.noRoomsBody')} />}
+      {inMonth.length === 0 && (next ? (
+        <EmptyState compact icon={CalendarDays} title={t('studyRooms.noRooms')} body={t('studyRooms.nextRoom', { date: dateFormat.format(next) })}
+          action={<Button variant="tinted" onClick={() => onMonthChange(next)}>{t('studyRooms.goToNext')}</Button>} />
+      ) : (
+        <EmptyState compact icon={CalendarDays} title={t('studyRooms.noRooms')} body={t('studyRooms.noRoomsBody')} />
+      ))}
     </section>
   );
 }

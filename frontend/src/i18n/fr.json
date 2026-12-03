@@ -767,6 +767,8 @@
     "leftNotice": "Vous avez quitté {{topic}}.",
     "noRooms": "Pas de salles d'étude à montrer",
     "noRoomsBody": "Essayez un autre mois ou sélectionnez « Afficher toutes les matières ».",
+    "nextRoom": "La prochaine est le {{date}}.",
+    "goToNext": "Y aller",
     "noPersonalRoomsBody": "Sélectionnez « Afficher toutes les matières » ou cherchez une session dans le calendrier.",
     "browseRooms": "Parcourir les StudyRooms",
     "loading": "Chargement des salles d'étude…",
