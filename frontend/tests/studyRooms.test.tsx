@@ -19,12 +19,17 @@ const mocks = vi.hoisted(() => {
       startsAt: '2026-10-07T17:30:00', endsAt: '2026-10-07T18:30:00', description: 'Java collections in practice',
       capacity: 12, link: 'https://meet.google.com/xyz-wxyz-xyz', status: 'SCHEDULED', participantCount: 0, availablePlaces: 12 },
   ];
-  // Calculus is in the app but the student doesn't take it, Physics was passed last year
+  // Physics was passed, and Calculus is from last year but still in progress, so neither is taken this year
   const subjects = [{ id: 1, code: 'PL', name: 'Programming Lab' }, { id: 2, code: 'ST', name: 'Statistics' },
     { id: 3, code: 'CA', name: 'Calculus' }, { id: 4, code: 'PH', name: 'Physics' }];
-  const enrolment = (subjectCode: string, status: 'IN_PROGRESS' | 'PASSED') => ({ subjectEditionId: 1, subjectCode, subjectName: subjectCode,
-    ects: 6, academicYear: 2026, classSection: 'A', status, finalGrade: null });
-  const mySubjects = [enrolment('PL', 'IN_PROGRESS'), enrolment('ST', 'IN_PROGRESS'), enrolment('PH', 'PASSED')];
+  const enrolment = (subjectCode: string, status: 'IN_PROGRESS' | 'PASSED', academicYear = 2026) => ({ subjectEditionId: 1, subjectCode,
+    subjectName: subjectCode, ects: 6, academicYear, classSection: 'A', status, finalGrade: null });
+  const mySubjects = [enrolment('PL', 'IN_PROGRESS'), enrolment('ST', 'IN_PROGRESS'), enrolment('PH', 'PASSED'),
+    enrolment('CA', 'IN_PROGRESS', 2025)];
+  // a Calculus room someone else hosts, which isn't the student's
+  const calculusRoom = (id: number, startsAt: string): StudyRoomData => ({ id, subjectId: 3, subjectName: 'Calculus', tutorNumber: 9003,
+    tutorName: 'Rui Mota', startsAt, endsAt: startsAt.replace('T17', 'T18'), description: 'Limits', capacity: 12, link: null,
+    status: 'SCHEDULED', participantCount: 1, availablePlaces: 11 });
   const detailOf = (id: number): StudyRoomDetailData => {
     const room = rooms.find((item) => item.id === id)!;
     return { ...room, tutorAverageRating: 4.9, tutorRatingCount: 18,
@@ -36,7 +41,7 @@ const mocks = vi.hoisted(() => {
     link: 'https://meet.google.com/abc-defg-hij', participantCount: 6, availablePlaces: 6 }));
   const leaveStudyRoom = vi.fn((id: number) => Promise.resolve({ ...rooms.find((item) => item.id === id)!,
     link: null, participantCount: 5, availablePlaces: 7 }));
-  return { rooms, subjects, mySubjects, detailOf, joinStudyRoom, leaveStudyRoom };
+  return { rooms, subjects, mySubjects, calculusRoom, detailOf, joinStudyRoom, leaveStudyRoom };
 });
 
 vi.mock('../src/api/studyRooms', () => ({
@@ -57,7 +62,7 @@ vi.mock('../src/api/enrolments', () => ({
   getMySubjects: vi.fn(() => Promise.resolve(mocks.mySubjects)),
 }));
 
-import { joinStudyRoom, leaveStudyRoom } from '../src/api/studyRooms';
+import { getStudyRooms, joinStudyRoom, leaveStudyRoom } from '../src/api/studyRooms';
 
 const user: CurrentUser = { number: 45123, name: 'Manu Yepes', institutionalEmail: '45123@students.studymatch.com', role: 'STUDENT', mustChangePassword: false, personalityTestRequired: false };
 const initialDate = new Date(2026, 9, 5);
@@ -89,6 +94,22 @@ describe('study rooms', () => {
     renderPage(new Date(2026, 8, 28));
     expect(await screen.findByRole('button', { name: /^View Clean code/ })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'October 2026' })).toBeTruthy();
+  });
+
+  it('still opens on the next room\'s month when this month only has a room of a subject the student doesn\'t take', async () => {
+    vi.mocked(getStudyRooms).mockResolvedValueOnce([mocks.calculusRoom(4, '2026-09-30T17:30:00'), ...mocks.rooms]);
+    renderPage(new Date(2026, 8, 28));
+    expect(await screen.findByRole('button', { name: /^View Clean code/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'October 2026' })).toBeTruthy();
+  });
+
+  it('an empty month\'s shortcut skips the rooms of subjects the student doesn\'t take', async () => {
+    const january = { ...mocks.rooms[0], id: 5, startsAt: '2027-01-11T17:30:00', endsAt: '2027-01-11T18:30:00' };
+    vi.mocked(getStudyRooms).mockResolvedValueOnce([...mocks.rooms, mocks.calculusRoom(4, '2026-12-02T17:30:00'), january]);
+    renderPage();
+    await screen.findByRole('button', { name: /^View Clean code/ });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Next month' })[0]);
+    expect(screen.getByText(/^The next one is on Monday, (11 )?January (11, )?2027\.$/)).toBeTruthy();
   });
 
   it('an empty month says when the next room is and goes there', async () => {
