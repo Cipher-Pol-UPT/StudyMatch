@@ -59,6 +59,8 @@ In the app the list is on the subject's page from My subjects (#299): each stude
 
 In the app a student's Subjects lists `GET /students/me/subjects` grouped by academic year, newest first, past years included (#425). Each card has the code, name, ECTS, class, status and the final grade, or that there's none yet while in progress. A card opens `/subjects/{subjectEditionId}`, found in the same list since there's no call for one edition; one that isn't in it shows a banner back to the list.
 
+The app developers' own accounts (`developer`, #545) have a developer badge beside their name, whatever their role (#546): on their profile with the word Developer, and as a small code sign in the chat list, a chat's header, the members and blocked lists and on their messages. Its tooltip, also read out, says Developer of StudyMatch.
+
 Staff's student record (`GET /students/{number}`) adds the average grade, the category levels, every enrolment, and the special statute.
 
 In the app, Staff edits a student from the Edit button on the record card (#36). It changes the name, personal email, degree and curricular year; grades and the student's own profile aren't there. The year list only has the years of the chosen programme, and switching to a programme that doesn't have the chosen year clears it. A personal email someone else has shows `PERSONAL_EMAIL_ALREADY_EXISTS` under that field, and a year outside the programme `CURRICULAR_YEAR_NOT_IN_DEGREE`. The record updates in place after saving.
