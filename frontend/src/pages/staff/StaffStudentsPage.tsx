@@ -1,13 +1,14 @@
 import { Users } from 'lucide-react';
-import { useCallback, type FormEvent } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { getDegrees } from '../../api/degrees';
 import { getStudents } from '../../api/studentDirectory';
 import { Button, EmptyState, Pagination, Select, StatusPill, Table, TextField, type TableColumn } from '../../studymatch-ui';
 import { AccountStatus } from '../../types/enums';
 import type { StudentSummaryData } from '../../types/studentDirectory';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
+import { useFilterParams } from '../../hooks/useFilterParams';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { PersonalitySummary } from '../../components/students/PersonalitySummary';
 import { useStudentFormatting } from '../../hooks/useStudentFormatting';
@@ -18,7 +19,7 @@ const FILTERS = ['search', 'degreeId', 'curricularYear', 'status'];
 export function StaffStudentsPage() {
   const { t } = useTranslation();
   const format = useStudentFormatting();
-  const [params, setParams] = useSearchParams();
+  const { params, setFilter, search, setSearch, submit, clear } = useFilterParams();
   const pageValue = Number(params.get('page') ?? 0);
   const page = Number.isSafeInteger(pageValue) && pageValue >= 0 ? pageValue : 0;
   const normalized = new URLSearchParams();
@@ -32,18 +33,6 @@ export function StaffStudentsPage() {
   const students = useRemoteData(query, load);
   const degrees = useRemoteData('degrees', getDegrees);
   const filtered = FILTERS.some(key => Boolean(params.get(key)?.trim()));
-  const clear = () => setParams({});
-
-  function applyFilters(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const next = new URLSearchParams();
-    for (const key of FILTERS) {
-      const value = String(data.get(key) ?? '').trim();
-      if (value) next.set(key, value);
-    }
-    setParams(next);
-  }
 
   const columns: TableColumn<StudentSummaryData>[] = [
     { key: 'number', header: t('directory.number') },
@@ -59,9 +48,7 @@ export function StaffStudentsPage() {
   if (params.get('degreeId') && !degreeOptions.some(option => option.value === params.get('degreeId'))) degreeOptions.push({ value: params.get('degreeId')!, label: t('directory.degreeId', { id: params.get('degreeId') }) });
 
   function changePage(nextPage: number) {
-    const updated = new URLSearchParams(params);
-    updated.set('page', String(nextPage - 1));
-    setParams(updated);
+    setFilter('page', String(nextPage - 1));
   }
 
   return (
@@ -70,19 +57,21 @@ export function StaffStudentsPage() {
         <h1 className="sm-h2">{t('workspace.sections.students')}</h1>
         <p className="sm-caption">{t('directory.staffIntro')}</p>
       </header>
-      <form key={query} className="directory-filters" onSubmit={applyFilters} aria-label={t('directory.filters')}>
-        <TextField name="search" type="search" label={t('directory.search')} defaultValue={params.get('search') ?? ''} />
+      <form className="directory-filters" onSubmit={submit} aria-label={t('directory.filters')}>
+        <TextField name="search" type="search" label={t('directory.search')} value={search} onChange={event => setSearch(event.target.value)} />
         <Select
           name="degreeId"
           label={t('directory.degree')}
-          defaultValue={params.get('degreeId') ?? ''}
+          value={params.get('degreeId') ?? ''}
+          onChange={event => setFilter('degreeId', event.target.value)}
           options={degreeOptions}
           disabled={degrees.loading}
         />
         <Select
           name="curricularYear"
           label={t('directory.year')}
-          defaultValue={params.get('curricularYear') ?? ''}
+          value={params.get('curricularYear') ?? ''}
+          onChange={event => setFilter('curricularYear', event.target.value)}
           options={[
             { value: '', label: t('directory.allYears') },
             ...Array.from({ length: 6 }, (_, index) => ({ value: String(index + 1), label: String(index + 1) })),
@@ -91,15 +80,15 @@ export function StaffStudentsPage() {
         <Select
           name="status"
           label={t('directory.status')}
-          defaultValue={params.get('status') ?? ''}
+          value={params.get('status') ?? ''}
+          onChange={event => setFilter('status', event.target.value)}
           options={[
             { value: '', label: t('directory.allStatuses') },
             ...AccountStatus.map(status => ({ value: status, label: t(`accountStatuses.${status}`) })),
           ]}
         />
         <div className="directory-filter-actions">
-          <Button type="submit">{t('directory.apply')}</Button>
-          <Button variant="secondary" onClick={clear}>{t('directory.clear')}</Button>
+          <Button variant="secondary" onClick={clear} disabled={!filtered && !search}>{t('directory.clear')}</Button>
         </div>
       </form>
       {degrees.error !== undefined && (
