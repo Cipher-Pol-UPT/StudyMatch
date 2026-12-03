@@ -17,8 +17,7 @@
   padding: 14px 16px;
   background: var(--sm-surface);
   border-bottom: 1px solid var(--sm-border);
-  font: 400 12px var(--sm-mono);
-  text-transform: uppercase;
+  font: 500 13px var(--sm-font);
   color: var(--sm-text-2);
   text-align: left;
   white-space: nowrap;

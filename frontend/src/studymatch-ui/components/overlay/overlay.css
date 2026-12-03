@@ -216,4 +216,4 @@
 .sm-menu__item svg.sm-menu__check { margin-left: auto; color: var(--sm-violet-ink); }
 .sm-menu__shortcut { margin-left: auto; font: 400 12px var(--sm-mono); color: var(--sm-text-3); }
 .sm-menu__sep { height: 1px; margin: 5px 6px; background: var(--sm-border); }
-.sm-menu__label { padding: 8px 12px 4px; font: 400 11px var(--sm-mono); text-transform: uppercase; color: var(--sm-text-3); }
+.sm-menu__label { padding: 8px 12px 4px; font: 500 13px var(--sm-font); color: var(--sm-text-3); }
