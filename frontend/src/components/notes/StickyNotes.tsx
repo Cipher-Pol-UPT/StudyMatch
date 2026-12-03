@@ -1,9 +1,9 @@
-import { Plus } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isBackendError } from '../../api/errors';
 import { createNote, deleteNote, getNotes, updateNote } from '../../api/notes';
-import { Banner, Button, Card, NOTE_HEX, Skeleton, StickyNote, tiltFor, type NoteColor } from '../../studymatch-ui';
+import { Banner, Button, Card, IconButton, NOTE_HEX, Skeleton, StickyNote, tiltFor, type NoteColor } from '../../studymatch-ui';
 import { NoteColour } from '../../types/enums';
 import { MAX_NOTES, type NoteData } from '../../types/notes';
 import './stickyNotes.css';
@@ -12,9 +12,8 @@ import './stickyNotes.css';
 const PHONE = '(max-width: 960px)';
 // moving less than this is a click, not a drag
 const DRAG_PX = 4;
-// a note's side on the board; on a phone it sets the text size, the card takes the full width
+// a note's side on the board
 const NOTE_PX = 168;
-const PHONE_NOTE_PX = 160;
 // where a new note can go, all inside the board even on a narrow one
 const SPOTS = [4, 33, 62].flatMap(y => [3, 20, 37, 54, 71].map(x => ({ x, y })));
 
@@ -283,13 +282,12 @@ export function StickyNotes() {
     </div>
   );
 
-  const renderNote = (note: NoteData, onBoard: boolean) => {
+  const renderNote = (note: NoteData) => {
     const isOpen = editing?.id === note.id;
     const isDragged = dragged?.id === note.id;
     const where = isDragged ? dragged : note;
-    const size = onBoard ? NOTE_PX : PHONE_NOTE_PX;
-    const style = { '--note-px': `${size}px` } as CSSProperties;
-    if (onBoard) Object.assign(style, { left: `min(${where.x}%, calc(100% - var(--note-px)))`, top: `min(${where.y}%, calc(100% - var(--note-px)))` });
+    const size = NOTE_PX;
+    const style = { '--note-px': `${size}px`, left: `min(${where.x}%, calc(100% - var(--note-px)))`, top: `min(${where.y}%, calc(100% - var(--note-px)))` } as CSSProperties;
     // a text's own error first: it's what you're fixing
     const error = textErrors[note.id] ?? otherErrors[note.id];
     const errorLine = error && <p className="sticky-notes__error" role="alert">{error}</p>;
@@ -297,13 +295,13 @@ export function StickyNotes() {
     const text = unsaved[note.id] ?? note.text;
     return (
       <div key={note.id} className={`sticky-notes__spot${isDragged ? ' sticky-notes__spot--dragging' : ''}${isOpen ? ' sticky-notes__spot--open' : ''}`} style={style}
-        onPointerDown={onBoard ? event => startDrag(event, note) : undefined}
-        onPointerMove={onBoard ? moveDrag : undefined}
-        onPointerUp={onBoard ? event => void endDrag(event, note) : undefined}
-        onPointerCancel={onBoard ? cancelDrag : undefined}
-        onLostPointerCapture={onBoard ? event => {
+        onPointerDown={event => startDrag(event, note)}
+        onPointerMove={moveDrag}
+        onPointerUp={event => void endDrag(event, note)}
+        onPointerCancel={cancelDrag}
+        onLostPointerCapture={event => {
           if (!drag.current?.moved || event.target === event.currentTarget) cancelDrag(event);
-        } : undefined}>
+        }}>
         {isOpen ? (
           <StickyNote color={paper(note.colour)} size={size} onRemove={() => void remove(note)}
             footer={<>{errorLine}{swatches(note.colour, next => void recolour(note, next), true)}</>}>
@@ -314,7 +312,7 @@ export function StickyNotes() {
               onKeyDown={event => { if (event.key === 'Escape') cancelText(note.id); }} />
           </StickyNote>
         ) : (
-          <StickyNote color={paper(note.colour)} size={size} rotate={isDragged || !onBoard ? 0 : tiltFor(String(note.id))}
+          <StickyNote color={paper(note.colour)} size={size} rotate={isDragged ? 0 : tiltFor(String(note.id))}
             label={t('notes.open', { text: text || t('notes.emptyNote') })}
             onClick={() => openNote(note)} onRemove={() => void remove(note)}>
             {text || <span className="sticky-notes__placeholder">{t('notes.emptyNote')}</span>}
@@ -323,6 +321,34 @@ export function StickyNotes() {
         {/* while it's open the error sits in the note, above the colours, so it covers nothing you're fixing */}
         {!isOpen && errorLine}
       </div>
+    );
+  };
+
+  // on a phone a note is an entry on the notebook's page (#516): its colour a tab in the margin, its whole text on the
+  // lines. A tap writes on it in place, with the colours under it; the same saving, colours and removing as the board
+  const renderEntry = (note: NoteData) => {
+    const isOpen = editing?.id === note.id;
+    const error = textErrors[note.id] ?? otherErrors[note.id];
+    const text = unsaved[note.id] ?? note.text;
+    return (
+      <li key={note.id} className={`sticky-notes__entry${isOpen ? ' sticky-notes__entry--open' : ''}`}
+        style={{ '--paper': NOTE_HEX[paper(note.colour)] } as CSSProperties}>
+        {isOpen ? (
+          <textarea className="sticky-notes__input" aria-label={t('notes.text')} value={editing.text} ref={editor} rows={3}
+            aria-invalid={error ? true : undefined}
+            onChange={event => setEditing({ id: note.id, text: event.target.value })}
+            onBlur={() => void saveText(note)}
+            onKeyDown={event => { if (event.key === 'Escape') cancelText(note.id); }} />
+        ) : (
+          <button type="button" className="sticky-notes__entry-text" aria-label={t('notes.open', { text: text || t('notes.emptyNote') })}
+            onClick={() => openNote(note)}>
+            {text || <span className="sticky-notes__placeholder">{t('notes.emptyNote')}</span>}
+          </button>
+        )}
+        <IconButton icon={X} variant="ghost" size="sm" label={t('ui.remove_note')} onClick={() => void remove(note)} />
+        {isOpen && <div className="sticky-notes__entry-tools">{swatches(note.colour, next => void recolour(note, next), true)}</div>}
+        {error && <p className="sticky-notes__error" role="alert">{error}</p>}
+      </li>
     );
   };
 
@@ -340,14 +366,14 @@ export function StickyNotes() {
     if (phone) {
       return (
         <ul className="sticky-notes__notebook" aria-label={t('notes.title')}>
-          {[...notes].sort(newestFirst).map(note => <li key={note.id}>{renderNote(note, false)}</li>)}
+          {[...notes].sort(newestFirst).map(renderEntry)}
           {!notes.length && <li className="sticky-notes__empty">{t('notes.none')}</li>}
         </ul>
       );
     }
     return (
       <div className="sm-board sticky-notes__board" ref={board}>
-        {notes.map(note => renderNote(note, true))}
+        {notes.map(renderNote)}
         {!notes.length && <p className="sm-board__empty">{t('notes.none')}</p>}
       </div>
     );
