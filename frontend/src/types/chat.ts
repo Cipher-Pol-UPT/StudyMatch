@@ -7,7 +7,8 @@ export interface ChatEvent<T = unknown> {
 }
 
 // someone you can message, a row of the New message search
-export interface ChatContactData { number: number; name: string; role: Role }
+// developer: one of StudyMatch's developers, with a badge beside the name wherever a chat shows it (#545, #546)
+export interface ChatContactData { number: number; name: string; role: Role; developer?: boolean }
 
 // your DM with someone: chatId is null until the first message creates it, or while you've blocked them
 export interface DirectChatData { chatId: number | null; contact: ChatContactData; blocked: boolean }

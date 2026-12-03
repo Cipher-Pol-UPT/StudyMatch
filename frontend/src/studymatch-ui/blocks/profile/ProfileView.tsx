@@ -5,7 +5,7 @@ import i18n from '../../../i18n';
 import { AchievementBadge,AchievementDialog } from '../../achievements/Achievement';
 import type { AchievementId,AchievementState } from '../../achievements/catalog';
 import { Avatar } from '../../components/avatar/Avatar';
-import { StatusPill,type ProfileKey } from '../../components/badge/Badge';
+import { DeveloperBadge,StatusPill,type ProfileKey } from '../../components/badge/Badge';
 import { Button } from '../../components/button/Button';
 import { Card } from '../../components/card/Card';
 import { ProfileBars } from '../../components/charts/Charts';
@@ -24,6 +24,8 @@ export type CategoryLevel = 'high' | 'average' | 'developing';
 
 export interface StudentProfile {
   name: string;
+  // one of StudyMatch's developers: a badge beside the name (#546)
+  developer?: boolean;
   studentNumber: string;
   institutionalEmail: string;
   curricularYear: number;
@@ -77,7 +79,7 @@ export function ProfileHeader({ profile: p, viewer = { showPrivate: false, canEd
           )}
         </div>
         <div className="sm-profile-head__text">
-          <h1 className="sm-profile-head__name">{p.name}</h1>
+          <h1 className="sm-profile-head__name">{p.name}{p.developer && <DeveloperBadge withLabel />}</h1>
           <div className="sm-profile-head__meta">
             {/* the degree and year are private: someone else's public profile comes without them */}
             {p.programme && (
@@ -314,7 +316,7 @@ export function ProfileCard({ profile: p, onClick }: { profile: StudentProfile; 
         <span className="sm-profile-head__ring sm-profile-card__avatar">
           <Avatar name={p.name} src={p.avatarUrl ?? undefined} size={64} />
         </span>
-        <b>{p.name}</b>
+        <b>{p.name}{p.developer && <DeveloperBadge />}</b>
         <span className="sm-caption">
           {p.programme} {i18n.t('ui.curricular_year', {year:p.curricularYear})}
         </span>

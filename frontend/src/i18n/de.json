@@ -1207,6 +1207,8 @@
     "testError": "Fehler bei der Validierung von Beispielen anzeigen"
   },
   "ui": {
+    "developer": "Entwickler",
+    "studymatch_developer": "Entwickler von StudyMatch",
     "apply": "Anwenden",
     "image_position_drag_or_use_the_arrow_keys_to_move_plus_and_minus_": "Bildposition. Ziehen Sie oder verwenden Sie die Pfeiltasten zu bewegen, plus und minus zu vergrößern.",
     "zoom_out": "Verkleinern",

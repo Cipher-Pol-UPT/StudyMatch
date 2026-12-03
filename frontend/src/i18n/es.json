@@ -1207,6 +1207,8 @@
     "testError": "Mostrar errores de validación de la muestra"
   },
   "ui": {
+    "developer": "Desarrollador",
+    "studymatch_developer": "Desarrollador de StudyMatch",
     "apply": "Aplicar",
     "image_position_drag_or_use_the_arrow_keys_to_move_plus_and_minus_": "Posición de la imagen. Arrastra o usa las flechas para moverla y las teclas más y menos para ajustar el zoom.",
     "zoom_out": "Alejar",

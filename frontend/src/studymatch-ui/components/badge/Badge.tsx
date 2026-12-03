@@ -1,5 +1,7 @@
+import { Code2 } from 'lucide-react';
 import type { HTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../../i18n';
 import { cx } from '../../utils/cx';
 import './badge.css';
 import { DOMAIN_STATUS,PROFILES } from './Badge.shared';
@@ -16,6 +18,19 @@ export function Badge({ tone = 'violet', dot, className, children, ...rest }: Ba
   return (
     <span className={cx('sm-badge', tone !== 'violet' && `sm-badge--${tone}`, dot && 'sm-badge--dot', className)} {...rest}>
       {dot ? null : children}
+    </span>
+  );
+}
+
+// one of StudyMatch's developers, next to their name wherever it shows (#546): the code sign, with the word where
+// there's room. The tooltip and what's read out say what it means
+export function DeveloperBadge({ withLabel, className }: { withLabel?: boolean; className?: string }) {
+  useTranslation();
+  const label = i18n.t('ui.studymatch_developer');
+  return (
+    <span className={cx('sm-dev-badge', withLabel && 'sm-dev-badge--label', className)} title={label} role="img" aria-label={label}>
+      <Code2 size={withLabel ? 13 : 11} strokeWidth={2.5} aria-hidden />
+      {withLabel && <span aria-hidden>{i18n.t('ui.developer')}</span>}
     </span>
   );
 }

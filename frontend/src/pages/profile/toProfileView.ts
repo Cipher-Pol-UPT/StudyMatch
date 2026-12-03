@@ -10,6 +10,7 @@ export function toProfileView(data: StudentProfileData, myAttendance?: MyAttenda
 
   return {
     name: data.name,
+    developer: data.developer,
     studentNumber: String(data.number),
     institutionalEmail: privateProfile?.institutionalEmail ?? '',
     programme: privateProfile?.degree ?? '',

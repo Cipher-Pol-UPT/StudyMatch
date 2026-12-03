@@ -13,7 +13,7 @@ import { markMentions } from './mentionText';
 import { useMentions } from './useMentions';
 import { useNotificationLevel } from './useNotificationLevel';
 import { typingLine, useTyping } from './useTyping';
-import { Banner, buttonClass, ChatComposer, ChatGif, ChatGifButton, ChatGifPicker, ChatDay, ChatHead, ChatJump, ChatMessage, ChatMessageEditor, ChatMessages, ChatOlder, ChatEmojiPicker, ChatReplyBar, ChatTyping, ChatStart, ChatThread, ConfirmDialog, Dialog, Button, Menu, EMOJI_CATEGORIES, flashMessage, IconButton, SearchField, useToast, type ChatQuote, type ChatReaction, type MenuEntry, ChatStickerButton, ChatStickerPicker, ANIMATED_STICKERS, orderedPacks, packInSeason, StickerArt, type ChatGifResults, type ChatStickerPack } from '../../studymatch-ui';
+import { Banner, buttonClass, DeveloperBadge, ChatComposer, ChatGif, ChatGifButton, ChatGifPicker, ChatDay, ChatHead, ChatJump, ChatMessage, ChatMessageEditor, ChatMessages, ChatOlder, ChatEmojiPicker, ChatReplyBar, ChatTyping, ChatStart, ChatThread, ConfirmDialog, Dialog, Button, Menu, EMOJI_CATEGORIES, flashMessage, IconButton, SearchField, useToast, type ChatQuote, type ChatReaction, type MenuEntry, ChatStickerButton, ChatStickerPicker, ANIMATED_STICKERS, orderedPacks, packInSeason, StickerArt, type ChatGifResults, type ChatStickerPack } from '../../studymatch-ui';
 import type { Sticker } from '../../types/enums';
 import { MESSAGE_MAX_LENGTH, type ChatContactData, type DirectChatData, type MessageData, type MessageDeletedData, type MessageQuoteData, type ReactionData } from '../../types/chat';
 import { ACCEPT, fileProblem, MAX_FILE_MB, MAX_FILES } from './attachmentFiles';
@@ -546,7 +546,7 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
 
   const head = (
     <ChatHead name={name} avatarSrc={avatarSrc} subtitle={contact && isOnline(contact) ? t('chats.online') : line} online={!!contact && isOnline(contact)}
-      backLabel={t('chats.back')} onBack={() => navigate('/chats')} group={!contact}
+      backLabel={t('chats.back')} onBack={() => navigate('/chats')} group={!contact} badge={contact?.developer && <DeveloperBadge />}
       profileHref={contact ? profilePath?.(contact) : undefined} linkAs={Link} profileLabel={t('chats.openProfile', { name })}
       actions={<>{chatId !== null && (searching
         ? <SearchField ref={searchInput} size="sm" className="sm-chat__head-search" value={query} onValueChange={setQuery}
@@ -633,7 +633,7 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
                   hidden={item.message && !item.mine && blocked?.has(item.author.number) && !shown.has(item.message.id)
                     ? { label: t('chats.fromBlocked'), onShow: () => setShown(current => new Set(current).add(item.message!.id)) } : undefined} text={markMentions(item.text, item.mentions, me)}
                   mentioned={!item.mine && !!item.mentions?.some(person => person.number === me)} quote={quoteOf(item)} sticker={item.sticker ? <StickerArt id={item.sticker} animated={ANIMATED_STICKERS.has(item.sticker)} className="sm-sticker--pop" /> : undefined}
-                  gif={item.gifId ? <ChatGif gif={gifs.get(item.gifId)} unavailableLabel={t('chats.gifs.unavailable')} /> : undefined} first={first} author={item.author.name} online={isOnline(item.author)} avatarSrc={photoOf(item.author)}
+                  gif={item.gifId ? <ChatGif gif={gifs.get(item.gifId)} unavailableLabel={t('chats.gifs.unavailable')} /> : undefined} first={first} author={item.author.name} authorBadge={item.author.developer && <DeveloperBadge />} online={isOnline(item.author)} avatarSrc={photoOf(item.author)}
                   time={timeFormat.format(sentAt)} dateTime={item.sentAt} status={status}
                   editedLabel={item.editedAt ? t('chats.edited') : undefined}
                   editedTitle={item.editedAt ? t('chats.editedAt', { when: editedFormat.format(new Date(item.editedAt)) }) : undefined}

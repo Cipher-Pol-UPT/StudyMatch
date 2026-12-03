@@ -52,7 +52,7 @@ export { ControlRow,Switch,Toggle,type ControlRowProps,type SwitchProps } from '
 export { Accordion,type AccordionItem,type AccordionProps } from './components/accordion/Accordion';
 export { Avatar,AvatarStack,type AvatarProps,type AvatarStackProps } from './components/avatar/Avatar';
 export { AVATAR_GRADIENTS,initialsOf } from './components/avatar/Avatar.shared';
-export { Badge,DomainStatus,ProfileDot,ProfileTag,StatusPill,type BadgeProps,type ProfileKey,type ProfileTagProps,type StatusPillProps,type StatusTone } from './components/badge/Badge';
+export { Badge,DeveloperBadge,DomainStatus,ProfileDot,ProfileTag,StatusPill,type BadgeProps,type ProfileKey,type ProfileTagProps,type StatusPillProps,type StatusTone } from './components/badge/Badge';
 export { DOMAIN_STATUS,PROFILES,PROFILE_KEYS } from './components/badge/Badge.shared';
 export { Card,StatCard,type CardProps,type CardTone,type StatCardProps } from './components/card/Card';
 export { isDarkTone } from './components/card/Card.shared';

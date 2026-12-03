@@ -24,6 +24,8 @@ export interface AchievementBadgeData {
 export interface StudentProfileData {
   number: number;
   name: string;
+  // one of StudyMatch's developers (#545)
+  developer?: boolean;
   banner: string | null;
   pfp: string | null;
   aboutMe: string | null;
