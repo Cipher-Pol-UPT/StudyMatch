@@ -75,6 +75,10 @@ public abstract class User {
   @Column(length = 64, unique = true)
   private String calendarTokenHash;
 
+  // one of the app's developers (#545), any role. Only backend/scripts/developers.sql sets it, so there's no setter
+  @ColumnDefault("false")
+  private boolean developer;
+
   protected User() {
   }
 
@@ -223,6 +227,10 @@ public abstract class User {
   // the first link and New link both land here, and the old one stops working
   public void replaceCalendarToken(String tokenHash) {
     this.calendarTokenHash = tokenHash;
+  }
+
+  public boolean isDeveloper() {
+    return developer;
   }
 
   public abstract Role getRole();

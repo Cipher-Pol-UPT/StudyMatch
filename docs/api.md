@@ -52,7 +52,7 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | GET | `/students/me/grades` | Student | your grades in every edition, newest year first: each assignment with its type, date, weight and your grade (null if not graded), the final grade and `weightsComplete` |
 | GET | `/students/me/subjects/{editionId}/grades` | Student | one edition's entry of `me/grades`; one you were never in is `NOT_FOUND` |
 | GET | `/students/me/record` | Student | your average grade, category levels and history (every final grade with its year and status) |
-| GET | `/students/{number}/profile` | logged in | a student's profile, with the private part only for them, Staff and their teachers |
+| GET | `/students/{number}/profile` | logged in | a student's profile, with the private part only for them, Staff and their teachers. `developer` is true on the app developers' own accounts (#545), for anyone who sees the profile. No endpoint changes it, `backend/scripts/developers.sql` sets it by hand on the live database |
 | GET | `/students/{number}/pfp` | logged in | just the profile photo, as an image for `<img src>` (cached for 5 minutes), 404 without one |
 | POST | `/students/personality-test` | Student | send the 20 Mini-IPIP answers, once per academic year |
 
@@ -190,6 +190,8 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | GET | `/blocks/` | Student, Teacher | the people you blocked, by name |
 | PUT | `/blocks/{number}` | Student, Teacher | block a Student or Teacher's DMs (204, again changes nothing). They aren't told. Yourself is `CANNOT_BLOCK_YOURSELF` |
 | DELETE | `/blocks/{number}` | Student, Teacher | unblock (204, someone not blocked changes nothing). The DM comes back without what they sent while blocked |
+
+Every person a chat shows (the other person in a DM and in the chat list, members, message authors, mentions, reactions, typing and the contact search) comes as `{ number, name, role, developer }`, where `developer` marks the app developers' own accounts, whatever their role (#545).
 
 The live part is the WebSocket at `/ws` (STOMP), open to logged-in Students and Teachers, where the browser subscribes to `/topic/chats/{id}` and `/user/queue/chats/{id}` for a chat it's in and `/user/queue/chats` for its chat list, and sends to `/app/chats/{id}/typing` while the user types. The CONNECT frame needs the `X-XSRF-TOKEN` header. How it works is in [architecture.md](architecture.md#live-updates).
 

@@ -9,7 +9,7 @@
 --   Teacher  marta.teacher@studymatch.com   Calculus I, Statistics, Project Management, Software Quality
 --   Teacher  rui.teacher@studymatch.com     Software Engineering, UX Design
 --   Students <number>@students.studymatch.com, numbers on a fresh database:
---     50003  Diogo Student     CS 3rd year, grades from last year, tutor of Programming I with study rooms
+--     50003  Diogo Student     CS 3rd year, grades from last year, tutor of Programming I with study rooms, developer badge
 --     50006  Inês Duarte       CS 2nd year, best grades, pending tutor application
 --     50007  João Pereira      CS 2nd year, failed Programming I, low attendance
 --     50008  Beatriz Lopes     CS 1st year, working student statute (no attendance)
@@ -296,6 +296,9 @@ ON CONFLICT (number) DO NOTHING;
 
 UPDATE users SET institutional_email = number || '@students.studymatch.com'
 WHERE institutional_email IS NULL AND number IN (SELECT number FROM student);
+
+-- Diogo has the developer badge (#545), to try it locally. The live database gets it from backend/scripts/developers.sql
+UPDATE users SET developer = true WHERE personal_email = 'diogo.student@example.com' AND NOT developer;
 
 -- profile details
 
