@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isBackendError } from '../../api/errors';
 import { cancelStudyRoom, confirmAttendance, createStudyRoom, getStudyRoom, getStudyRoomParticipants, getStudyRooms, getStudyRoomSuggestions, joinStudyRoom, leaveStudyRoom, updateStudyRoom } from '../../api/studyRooms';
+import { getMySubjects } from '../../api/enrolments';
 import { getSubjects } from '../../api/subjects';
 import { Banner, Button, ConfirmAttendanceDialog, ConfirmDialog, CreateStudyRoomForm, Dialog, EmptyState, Skeleton, useToast, type StudyRoomDraft } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
@@ -84,11 +85,24 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   useEffect(() => {
     let alive = true;
     getStudyRooms()
-      .then((data) => alive && setRooms(data))
+      .then((data) => {
+        if (!alive) return;
+        setRooms(data);
+        // nothing left this month: open on the month of the next room, unless the student already moved
+        const thisMonth = monthStart(today);
+        const next = data.map((room) => new Date(room.startsAt)).filter((start) => start >= today).sort((a, b) => a.getTime() - b.getTime())[0];
+        if (next && monthStart(next).getTime() !== thisMonth.getTime()) {
+          setMonth((current) => (current.getTime() === thisMonth.getTime() ? monthStart(next) : current));
+        }
+      })
       .catch(() => alive && setRooms([]))
       .finally(() => alive && setLoading(false));
-    getSubjects()
-      .then((data) => alive && setSubjects(data))
+    // the subjects the student takes this year, matched by code since the enrolments don't have the subject's id
+    Promise.all([getSubjects(), getMySubjects()])
+      .then(([all, mine]) => {
+        const codes = new Set(mine.filter((enrolment) => enrolment.status === 'IN_PROGRESS').map((enrolment) => enrolment.subjectCode));
+        if (alive) setSubjects(all.filter((subject) => codes.has(subject.code)).map(({ id, name }) => ({ id, name })));
+      })
       .catch(() => alive && setSubjects([]));
     // a failure only hides the row, the calendar works as before
     getStudyRoomSuggestions()
@@ -97,7 +111,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
     return () => {
       alive = false;
     };
-  }, []);
+  }, [today]);
 
   // the tutor's rating and canJoin live in the detail, fetched when a room is opened
   useEffect(() => {
@@ -112,6 +126,9 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   }, [selectedId, ratingRevision]);
 
   const studentNumber = currentUser.number;
+  // the filter's subjects: the ones taken this year and the ones tutored, where the student hosts rooms
+  const ownSubjects = [...new Map([...subjects, ...tutorSubjects.map(({ subjectId, subjectName }) => ({ id: subjectId, name: subjectName }))]
+    .map((subject) => [subject.id, subject])).values()].sort((a, b) => a.name.localeCompare(b.name));
   // the list's link is null unless the student hosts the room or already joined it
   const joinedRooms = rooms.filter((room) => room.tutorNumber !== studentNumber && room.link != null);
   const createdRooms = rooms.filter((room) => room.tutorNumber === studentNumber);
@@ -406,7 +423,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
           <fieldset className="study-rooms__filters">
             <legend>{t('studyRooms.filters')}</legend>
             <p>{t('studyRooms.filterHint')}</p>
-            {subjects.map((subject) => (
+            {ownSubjects.map((subject) => (
               <button key={subject.id} type="button" className="study-rooms__subject" aria-pressed={subjectId === subject.id} onClick={() => selectSubject(subject.id)} style={{ '--subject-color': subjectColor(subject.id) } as CSSProperties}>
                 <i aria-hidden />
                 <span>{subject.name}</span>
