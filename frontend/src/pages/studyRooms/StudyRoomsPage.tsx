@@ -32,6 +32,9 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   const [today] = useState(() => initialDate ?? new Date());
   const [rooms, setRooms] = useState<StudyRoomData[]>([]);
   const [subjects, setSubjects] = useState<SubjectData[]>([]);
+  const [subjectsLoaded, setSubjectsLoaded] = useState(false);
+  // the page jumps to the next room's month once, when it first loads
+  const [jumped, setJumped] = useState(false);
   const [loading, setLoading] = useState(true);
   // Fits your week (#450): undefined while it loads, and nothing to show when it fails or nothing fits
   const [suggestions, setSuggestions] = useState<StudyRoomData[] | undefined>();
@@ -85,25 +88,20 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   useEffect(() => {
     let alive = true;
     getStudyRooms()
-      .then((data) => {
-        if (!alive) return;
-        setRooms(data);
-        // nothing left this month: open on the month of the next room, unless the student already moved
-        const thisMonth = monthStart(today);
-        const next = data.map((room) => new Date(room.startsAt)).filter((start) => start >= today).sort((a, b) => a.getTime() - b.getTime())[0];
-        if (next && monthStart(next).getTime() !== thisMonth.getTime()) {
-          setMonth((current) => (current.getTime() === thisMonth.getTime() ? monthStart(next) : current));
-        }
-      })
+      .then((data) => alive && setRooms(data))
       .catch(() => alive && setRooms([]))
       .finally(() => alive && setLoading(false));
     // the subjects the student takes this year, matched by code since the enrolments don't have the subject's id
+    // the enrolments are from every year, and an old one can still be in progress, so only the latest year counts
     Promise.all([getSubjects(), getMySubjects()])
       .then(([all, mine]) => {
-        const codes = new Set(mine.filter((enrolment) => enrolment.status === 'IN_PROGRESS').map((enrolment) => enrolment.subjectCode));
+        const year = Math.max(...mine.map((enrolment) => enrolment.academicYear));
+        const codes = new Set(mine.filter((enrolment) => enrolment.status === 'IN_PROGRESS' && enrolment.academicYear === year)
+          .map((enrolment) => enrolment.subjectCode));
         if (alive) setSubjects(all.filter((subject) => codes.has(subject.code)).map(({ id, name }) => ({ id, name })));
       })
-      .catch(() => alive && setSubjects([]));
+      .catch(() => alive && setSubjects([]))
+      .finally(() => alive && setSubjectsLoaded(true));
     // a failure only hides the row, the calendar works as before
     getStudyRoomSuggestions()
       .then((data) => alive && setSuggestions(data))
@@ -138,6 +136,17 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   const fitting = suggestions?.filter((room) => subjectId == null || room.subjectId === subjectId);
   const personalRooms = (view === 'created' ? createdRooms : joinedRooms)
     .filter((room) => subjectId == null || room.subjectId === subjectId);
+  // the student's rooms: their subjects', and the ones they host or joined whatever the subject
+  const ownIds = new Set(ownSubjects.map((subject) => subject.id));
+  const relevantRooms = rooms.filter((room) => ownIds.has(room.subjectId) || room.tutorNumber === studentNumber || room.link != null);
+
+  // nothing of theirs left this month: open on the month of their next room, once both lists are in, unless they already moved
+  if (!jumped && !loading && subjectsLoaded) {
+    setJumped(true);
+    const next = relevantRooms.map((room) => new Date(room.startsAt)).filter((start) => start >= today)
+      .sort((a, b) => a.getTime() - b.getTime())[0];
+    if (next && month.getTime() === monthStart(today).getTime()) setMonth(monthStart(next));
+  }
 
   // clears the stale detail first, so the old room's rating never flashes while the new one loads
   // an overlap banner belongs to the card it was shown on, so it goes when the card closes
@@ -494,7 +503,8 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
                   </div>
                 </section>
               )}
-              <StudyRoomCalendar month={month} onMonthChange={changeMonth} rooms={filteredRooms} selectedRoomId={selectedRoom?.id ?? null} today={today} onSelect={selectRoom} />
+              <StudyRoomCalendar month={month} onMonthChange={changeMonth} rooms={filteredRooms}
+                nextRooms={relevantRooms.filter((room) => subjectId == null || room.subjectId === subjectId)} selectedRoomId={selectedRoom?.id ?? null} today={today} onSelect={selectRoom} />
             </>
           ) : (
             <section aria-labelledby="study-rooms-list-title" className="study-rooms__personal">
