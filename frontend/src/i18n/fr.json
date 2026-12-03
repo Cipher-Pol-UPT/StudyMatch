@@ -1167,7 +1167,8 @@
     "STUDENT_IN_TWO_SESSIONS": "L’étudiant {{number}} a déjà une session pour cette évaluation ou une autre évaluation à cette heure.",
     "GROUP_IN_TWO_SLOTS": "Le groupe {{group}} est en deux créneaux, chaque groupe présente une fois.",
     "CALENDAR_PERIOD_INVALID": "Choisissez une période allant jusqu'à {{max}} jours, se terminant le jour où elle commence ou après.",
-    "PREFERENCE_NOT_FOR_ROLE": "Cette préférence n'est pas pour votre compte."
+    "PREFERENCE_NOT_FOR_ROLE": "Cette préférence n'est pas pour votre compte.",
+    "HOME_CARD_REPEATED": "Chaque carte ne peut figurer qu'une fois sur votre accueil."
   },
   "validation": {
     "NOT_BLANK": "Ce champ est obligatoire.",

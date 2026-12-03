@@ -1167,7 +1167,8 @@
     "STUDENT_IN_TWO_SESSIONS": "Die Person mit der Matrikelnummer {{number}} hat bereits einen Termin für diese Aufgabe oder eine andere Prüfung zur selben Zeit.",
     "GROUP_IN_TWO_SLOTS": "Gruppe {{group}} ist in zwei Slots, jede Gruppe präsentiert einmal.",
     "CALENDAR_PERIOD_INVALID": "Wählen Sie einen Zeitraum von bis zu {{max}} Tagen, endend an oder nach dem Tag, an dem es beginnt.",
-    "PREFERENCE_NOT_FOR_ROLE": "Diese Präferenz ist nicht für Ihr Konto."
+    "PREFERENCE_NOT_FOR_ROLE": "Diese Präferenz ist nicht für Ihr Konto.",
+    "HOME_CARD_REPEATED": "Jede Karte kann nur einmal auf Ihrer Startseite sein."
   },
   "validation": {
     "NOT_BLANK": "Dieses Feld ist erforderlich.",

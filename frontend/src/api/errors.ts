@@ -158,6 +158,7 @@ export const ERROR_CODES = [
   "GROUP_IN_TWO_SLOTS",
   "CALENDAR_PERIOD_INVALID",
   "PREFERENCE_NOT_FOR_ROLE",
+  "HOME_CARD_REPEATED",
 ] as const;
 export type ErrorCode = typeof ERROR_CODES[number];
 export type ErrorParams = Record<string, unknown>;

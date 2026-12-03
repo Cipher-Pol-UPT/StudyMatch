@@ -30,6 +30,7 @@ The diagram shows the entities and how they relate. This page covers what it can
 | Note | A private sticky note on someone's home page, with its text, colour and place on the board. |
 | Notification | Something the System told one user: a type and its params, not text, the page it opens if any, when it was made and whether it was read. Never deleted. |
 | User preferences | What one user wants to be notified of: the categories they turned off, the level chats without their own notify at, and whether a student gets StudyRoom suggestions. Made the first time they change one. |
+| Home layout | The cards on one student's home in their order and the ones they hid. Made the first time they save it. |
 | Chat, Message, Chat settings | A DM between two users, a group chat someone made, with its owner and members in the order they joined, or a published assignment group's chat, whose members are the group's, the messages in it, and each member's own settings for it: when they last read it and their notification level. |
 
 In the app, Degrees is in Staff's side menu (#106), with every programme by name and its curricular years. New degree asks for a name and the years (1 to 6, starting at 3). Rename opens the same dialog, but the years can't be touched there: renaming only changes the name, so the students and subjects already linked to the programme keep it. A taken name shows `DEGREE_ALREADY_EXISTS` under the field.
@@ -464,6 +465,12 @@ Anyone logged in keeps up to 20 private sticky notes on their home page (`NOTE_L
 On the frontend the notes are a board on the home page, under "This week" for students and in place of the old "no activity" placeholder for the other roles, built from the library's `StickyNote`, `.sm-board` and note composer. The composer adds a note with its text and colour in the spot farthest from the others. Clicking a note opens its text in place, with the colours on it, and it saves when you click away. A note dragged around the board saves once, on drop, and goes back where it was if that fails. The × deletes it straight away. At 20 notes the composer is off. A text that doesn't save (too long) stays on its note with the error, even if another note was opened meanwhile, and one the backend no longer has leaves the board. A long note fades out at the bottom of the board. A later drop wins over an earlier one whose answer comes late, and a failed drop puts the note back where the backend last saved it, without touching a text saved meanwhile. Escape on an open note goes back to the saved text. On a phone (960px and narrower, like the mobile menu) the same notes are full-width cards with their whole text, newest first, with no dragging. The board and the colour rings follow the theme, and the paper keeps its colours on every theme (#304).
 
 On the board, a drag keeps tracking the note when the pointer leaves its surface. The release position is saved within the board's edges and restored on reload (#515).
+
+## The student home
+
+A student chooses what's on their home and in what order (#543): the student pass, Getting started, the next achievement, tutoring, the quick actions, the week and the sticky notes (`HomeCard`). The layout is one `HomeLayout` row on the account, so it follows the student to any device. It keeps the cards in the student's order and the ones they hid, and it's made the first time they save, so a student who never changed it gets every card in `HomeCard`'s order, which is the home as it was before.
+
+A card that isn't in the saved order, because it was added to the home later or was left out of the save, goes at the end in `HomeCard`'s order and shows. A new card goes at the end of `HomeCard`, so everyone sees it last. Saving sends the whole layout and the last save wins. The row is made with an upsert and then locked, the same as the preferences. The same card twice is `HOME_CARD_REPEATED` and changes nothing. Only students have this home, so the endpoints answer `ACCESS_DENIED` to the other roles. Hibernate's checks on the card columns would refuse a card added later on an existing database, so `data.sql` drops them like the notification ones.
 
 ## Rooms
 
