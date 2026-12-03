@@ -12,13 +12,11 @@ interface WeekListProps {
   onOpen: (event: CalendarEventData) => void;
 }
 
-// the week on a phone (#510): a list day by day instead of the grid, so nothing scrolls sideways. Monday to Friday,
-// and the weekend only when it has something, like the grid
+// the week on a phone (#510): a list day by day instead of the grid, so nothing scrolls sideways. Every day from
+// Monday to Sunday, an empty one says it's free
 export function WeekList({ monday, events, onWeekChange, onOpen }: WeekListProps) {
   const { t, i18n } = useTranslation();
-  const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-  const on = (day: Date) => events.some(event => event.date === isoDay(day));
-  const days = week.slice(0, on(week[6]) ? 7 : on(week[5]) ? 6 : 5);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const thisMonday = mondayOf(new Date());
   const longDay = new Intl.DateTimeFormat(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' });
   const short = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short' });
