@@ -3,12 +3,16 @@ package com.studymatch.services;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.studymatch.dtos.CreateNoteRequestDTO;
 import com.studymatch.dtos.NoteDTO;
 import com.studymatch.dtos.UpdateNoteRequestDTO;
+import com.studymatch.enums.Mission.Action;
+import com.studymatch.enums.Role;
+import com.studymatch.events.MissionActivityEvent;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.Note;
@@ -20,9 +24,11 @@ import com.studymatch.repositories.NoteRepository;
 public class NoteService {
 
   private final NoteRepository noteRepository;
+  private final ApplicationEventPublisher events;
 
-  public NoteService(NoteRepository noteRepository) {
+  public NoteService(NoteRepository noteRepository, ApplicationEventPublisher events) {
     this.noteRepository = noteRepository;
+    this.events = events;
   }
 
   @Transactional(readOnly = true)
@@ -36,12 +42,17 @@ public class NoteService {
       throw new StudyMatchException(ErrorCode.NOTE_LIMIT_REACHED, Map.of("max", Note.MAX_NOTES));
     }
     Note note = new Note(owner, request.text(), request.colour(), request.x(), request.y());
-    return NoteDTO.from(noteRepository.save(note));
+    Note saved = noteRepository.save(note);
+    if (owner.getRole() == Role.STUDENT && !saved.getText().isBlank()) {
+      events.publishEvent(new MissionActivityEvent(owner.getNumber(), Action.NOTE_CREATED));
+    }
+    return NoteDTO.from(saved);
   }
 
   @Transactional
   public NoteDTO update(Long ownerNumber, Long noteId, UpdateNoteRequestDTO request) {
     Note note = find(ownerNumber, noteId);
+    String previousText = note.getText();
     if (request.text() != null) {
       note.setText(request.text());
     }
@@ -50,6 +61,9 @@ public class NoteService {
     }
     if (request.x() != null || request.y() != null) {
       note.moveTo(request.x() != null ? request.x() : note.getX(), request.y() != null ? request.y() : note.getY());
+    }
+    if (!note.getText().isBlank() && !note.getText().equals(previousText) && note.getOwner().getRole() == Role.STUDENT) {
+      events.publishEvent(new MissionActivityEvent(ownerNumber, Action.NOTE_CHANGED));
     }
     return NoteDTO.from(note);
   }

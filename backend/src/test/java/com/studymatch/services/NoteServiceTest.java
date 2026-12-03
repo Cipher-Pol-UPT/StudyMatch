@@ -14,6 +14,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.studymatch.dtos.CreateNoteRequestDTO;
@@ -38,7 +39,7 @@ class NoteServiceTest {
   @BeforeEach
   void setUp() {
     noteRepository = mock(NoteRepository.class);
-    noteService = new NoteService(noteRepository);
+    noteService = new NoteService(noteRepository, mock(ApplicationEventPublisher.class));
     owner = ModelTestData.student("Ana");
     ReflectionTestUtils.setField(owner, "number", OWNER);
     when(noteRepository.save(any(Note.class))).thenAnswer(call -> call.getArgument(0));

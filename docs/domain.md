@@ -466,6 +466,35 @@ On the frontend the notes are a board on the home page, under "This week" for st
 
 On the board, a drag keeps tracking the note when the pointer leaves its surface. The release position is saved within the board's edges and restored on reload (#515).
 
+## Missions and coins
+
+Students earn coins through successful actions in StudyMatch (#549). Daily missions are worth 50 coins and weekly missions are worth 100. Daily periods start at midnight in Europe/Lisbon and weekly periods start at midnight on Monday. The system also supports one-off missions without resets. A completed mission is paid once per period. Earlier rewards remain in the wallet after a reset.
+
+| Daily mission | Goal |
+|---|---|
+| `SEND_MESSAGE` | Send a direct message that reaches another student |
+| `MAKE_STUDY_NOTE` | Create a non-empty sticky note |
+| `CONTRIBUTE_TO_GROUP` | Post in an assigned project's group chat |
+| `PLAN_YOUR_STUDY` | Add a study task scheduled for today or tomorrow |
+| `FINISH_A_TASK` | Complete a study task |
+
+| Weekly mission | Goal |
+|---|---|
+| `BOOK_A_SEAT` | Join a StudyRoom and stay registered until it starts |
+| `STUDY_TOGETHER` | Have attendance confirmed for a StudyRoom |
+| `GIVE_TUTOR_FEEDBACK` | Submit one eligible tutor rating, regardless of stars |
+| `RUN_A_STUDYROOM` | Host a StudyRoom and confirm at least one attendee |
+| `KEEP_IN_TOUCH` | Send a direct message that reaches another student on two different days |
+| `KEEP_YOUR_GROUP_MOVING` | Post in an assigned project's group chat on two different days |
+| `BUILD_YOUR_NOTEBOOK` | Create a non-empty note or change a note's text on three different days |
+| `MAKE_A_WEEKLY_PLAN` | Add three study tasks with at least two distinct planned dates |
+| `FOLLOW_THROUGH` | Finish three study tasks across at least two different completion dates |
+| `BUILD_A_ROUTINE` | Complete at least two daily missions on each of three different days |
+
+All missions are optional. A single StudyRoom can count for booking, attendance and feedback. The booking counts in the week the room starts. Attendance and hosting count when attendance is confirmed, and feedback counts when the rating is saved. The booking job checks pending reservations every 30 seconds. Leaving before the start or having the room cancelled prevents the booking reward.
+
+The coin balance comes from a journal of mission credits and store debits. Progress and rewards are committed together with the recorded action. Wallet updates for one student are serialized, and purchase retries use the original debit. Students cannot buy coins or send them to another account. Study plan tasks are private, and a task completion contributes to missions only once.
+
 ## The student home
 
 A student chooses what's on their home and in what order (#543): the student pass, Getting started, the next achievement, tutoring, the quick actions, the week and the sticky notes (`HomeCard`). The layout is one `HomeLayout` row on the account, so it follows the student to any device. It keeps the cards in the student's order and the ones they hid, and it's made the first time they save, so a student who never changed it gets every card in `HomeCard`'s order, which is the home as it was before.
