@@ -62,7 +62,8 @@ class MatchingTuning {
     for (int sources : new int[] { 10, 20 }) {
       for (double partner : new double[] { 0.75, 0.9 }) {
         for (double temperature : new double[] { 0, 0.05, 0.2, 0.5 }) {
-          BeeColonyMatching.Settings settings = new BeeColonyMatching.Settings(sources, 3_000, partner, temperature);
+          BeeColonyMatching.Settings settings = new BeeColonyMatching.Settings(sources, 3_000, partner,
+              BeeColonyMatching.DEFAULTS.moveShare(), temperature);
           candidates.put(settings.toString(), () -> new BeeColonyMatching(settings));
         }
       }
