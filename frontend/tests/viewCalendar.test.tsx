@@ -55,6 +55,7 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('view calendar', () => {
@@ -116,6 +117,29 @@ describe('view calendar', () => {
     fireEvent.click(week.getByRole('button', { name: /^14:00Databases/ }));
     // a lesson made by hand has only its start
     expect(within(screen.getByRole('dialog', { name: 'Databases' })).getByText('14:00')).toBeTruthy();
+  });
+
+  it('on a phone the week is a list day by day, with no grid to scroll sideways', async () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    mocks.getCalendar.mockResolvedValue([extraLesson, session, assignment, lesson]);
+    renderCalendar('?view=week&date=2026-12-03');
+
+    const week = within(await screen.findByRole('region', { name: 'Your week' }));
+    expect(await week.findByRole('heading', { name: 'Wednesday, December 2' })).toBeTruthy();
+    expect(week.getAllByRole('heading').map(heading => heading.textContent)).toEqual([
+      'Monday, November 30', 'Tuesday, December 1', 'Wednesday, December 2', 'Thursday, December 3', 'Friday, December 4',
+    ]);
+    expect(screen.queryByRole('region', { name: 'All day this week' })).toBeNull();
+    const friday = within(week.getByRole('region', { name: 'Friday, December 4' }));
+    expect(friday.getAllByRole('button').map(event => event.textContent)).toEqual([
+      'All dayReportAssignment · Databases', '09:00 – 11:00DatabasesLesson · Class T1 · Room A.101',
+    ]);
+    fireEvent.click(friday.getByRole('button', { name: /^09:00 – 11:00Databases/ }));
+    expect(screen.getByRole('dialog', { name: 'Databases' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    fireEvent.click(week.getByRole('button', { name: 'Next week' }));
+    await waitFor(() => expect(lastRequest()).toEqual(['2026-12-07', '2026-12-13', [], undefined]));
   });
 
   it('the day moves one day at a time', async () => {
