@@ -136,6 +136,8 @@ What came out of it:
 - late acceptance was the steadiest of the simple ones, 2-3% behind annealing on big classes, but behind everything on small ones
 - the artificial bee colony was the closest to annealing, and with the same annealing-style acceptance the ants have, it got ahead of it
 
+What every algorithm scored is in [Group matching experiments](group-matching-experiments.md). Their code, with the tuning and the benchmarks, is on the `experiments/group-matching` branch; main keeps only the ones in [Result](#result).
+
 ### The bee colony
 
 `BeeColonyMatching` is the artificial bee colony (Karaboga): 10 food sources, each a grouping. An employed bee tries a change on its own source; onlookers do the same, more often on the cheaper sources; a source nobody improves for 3000 tries is replaced by a new greedy grouping. A change is either a random swap or, 90% of the time, a pairing copied from another source: two students who are together there and apart here are brought together. Group numbers mean nothing across groupings, so the bees copy who's together. A worse change is sometimes kept, with the same chance annealing uses, cooling as the budget runs out.
