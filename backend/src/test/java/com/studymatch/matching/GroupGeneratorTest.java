@@ -16,7 +16,15 @@ import org.junit.jupiter.api.Test;
 
 class GroupGeneratorTest {
 
-  private final GroupGenerator generator = new GroupGenerator(new BeeColonyMatching(), Duration.ofMillis(100));
+  private static final int CORES = 4;
+
+  // 50 calculations per student squared at 400,000 a second: 20 students are 50 ms, never more than 100 ms
+  private final GroupGenerator generator = new GroupGenerator(BeeColonyMatching::new,
+      new GroupGenerator.Search(50, Duration.ofMillis(100), 400_000), CORES);
+
+  // the same without the limit getting in the way
+  private final GroupGenerator unlimited = new GroupGenerator(BeeColonyMatching::new,
+      new GroupGenerator.Search(50, Duration.ofSeconds(30), 400_000), CORES);
 
   @Test
   @DisplayName("A mixed class: everyone placed once, every group within the sizes and no separated pair together")
@@ -74,7 +82,23 @@ class GroupGeneratorTest {
   }
 
   @Test
-  @DisplayName("The estimate has the groups generate forms, and the search fits in the time limit")
+  @DisplayName("The same seed gives the same groups, whichever class finishes first")
+  void sameSeedSameGroups() {
+    // Arrange - two classes searched side by side
+    Random random = new Random(7);
+    List<Candidate> candidates = new ArrayList<>(mixedClass(random, "A"));
+    candidates.addAll(mixedClass(random, "B"));
+
+    // Act
+    List<List<Integer>> first = unlimited.generate(candidates, List.of(), 3, 4, 5, true, new Random(8));
+    List<List<Integer>> second = unlimited.generate(candidates, List.of(), 3, 4, 5, true, new Random(8));
+
+    // Assert
+    assertEquals(first, second);
+  }
+
+  @Test
+  @DisplayName("The estimate has the groups generate forms, and a big class searches at most the limit")
   void estimateMatchesTheGeneratedGroups() {
     // Arrange - two classes kept apart, each sized on its own
     Random random = new Random(5);
@@ -91,14 +115,38 @@ class GroupGeneratorTest {
   }
 
   @Test
-  @DisplayName("A class that makes one group has nothing to search, the others share the time")
+  @DisplayName("A class that makes one group has nothing to search, the other searches 50 x 12² calculations, 18 ms")
   void oneGroupHasNoSearch() {
     // Act
     GroupGenerator.Plan plan = generator.estimate(List.of(4, 12), 2, 4, 4);
 
     // Assert
     assertEquals(4, plan.groups());
-    assertEquals(Duration.ofMillis(75), plan.search());
+    assertEquals(Duration.ofMillis(18), plan.search());
+  }
+
+  @Test
+  @DisplayName("Twice the students, four times the search: 50 ms for 20, 200 ms for 40")
+  void searchGrowsWithTheSquare() {
+    // Act
+    GroupGenerator.Plan twenty = unlimited.estimate(List.of(20), 3, 4, 5);
+    GroupGenerator.Plan forty = unlimited.estimate(List.of(40), 3, 4, 5);
+
+    // Assert
+    assertEquals(Duration.ofMillis(50), twenty.search());
+    assertEquals(Duration.ofMillis(200), forty.search());
+  }
+
+  @Test
+  @DisplayName("Classes search side by side, 50 ms for four; with eight on four cores they wait their turn, 100 ms")
+  void classesSearchSideBySide() {
+    // Act
+    GroupGenerator.Plan four = unlimited.estimate(List.of(20, 20, 20, 20), 3, 4, 5);
+    GroupGenerator.Plan eight = unlimited.estimate(List.of(20, 20, 20, 20, 20, 20, 20, 20), 3, 4, 5);
+
+    // Assert
+    assertEquals(Duration.ofMillis(50), four.search());
+    assertEquals(Duration.ofMillis(100), eight.search());
   }
 
   @Test
