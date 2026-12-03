@@ -34,7 +34,7 @@ import '../../styles/appShell.css';
 import './student.css';
 import { useMyProfile } from './useMyProfile';
 import { useUnreadChats } from '../../hooks/useUnreadChats';
-import { chatPaths, detailPaths, matchesNotFoundRoute } from '../../workspacePaths';
+import { chatPaths, detailPaths, pageBreadcrumbsHandle, workspaceRouteContext } from '../../workspacePaths';
 
 const PROFILE_PATH = '/profile';
 const CHANGE_PASSWORD_PATH = '/change-password';
@@ -60,8 +60,6 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
   const { pathname } = useLocation();
   const { profile, failed, showSavedProfile } = useMyProfile();
   const pages = [...SECTIONS, ...ACCOUNT];
-  // a section's own pages count too, like an open chat under /chats
-  const current = pages.find((p) => pathname === p.path || pathname.startsWith(`${p.path}/`));
   // the unread messages show on the Chats item (#201)
   const unread = useUnreadChats(true);
   const toItem = (s: Section): NavItem => ({
@@ -92,11 +90,11 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
     <Route path={detailPaths.classmate} element={<ClassmateProfilePage myNumber={currentUser.number} profilePath={PROFILE_PATH} />} />
     <Route path="/student-information" element={<StudentInformationPage />} />
     <Route path={CHANGE_PASSWORD_PATH} element={<AccountPasswordPage />} />
-    <Route path={detailPaths.achievements} element={<AchievementsPage profile={profile} failed={failed} />} />
+    <Route path={detailPaths.achievements} handle={pageBreadcrumbsHandle} element={<AchievementsPage profile={profile} failed={failed} />} />
     <Route path="/notifications" element={<NotificationsPage />} />
     <Route path="/subjects" element={<MySubjectsPage />} />
     <Route path="/calendar" element={<CalendarPage role="STUDENT" />} />
-    <Route path={detailPaths.subject} element={<StudentSubjectPage me={currentUser.number} profilePath={PROFILE_PATH} />} />
+    <Route path={detailPaths.subject} handle={pageBreadcrumbsHandle} element={<StudentSubjectPage me={currentUser.number} profilePath={PROFILE_PATH} />} />
     <Route path="/help" element={<MyTicketsPage />} />
     <Route path={detailPaths.ticket} element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
     <Route path="/grades" element={<AllGradesPage />} />
@@ -106,14 +104,20 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
     ))}
     <Route path="*" element={<NotFoundPage />} />
   </>;
-  const notFound = matchesNotFoundRoute(routes, pathname);
+  const path = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  const parent = pages.find(page => path.startsWith(`${page.path}/`));
+  const breadcrumbs = [{ label: t('nav.home'), href: path === '/' ? undefined : '/' }];
+  const { notFound, hasPageBreadcrumbs } = workspaceRouteContext(routes, pathname);
+  if (parent && !notFound && !hasPageBreadcrumbs) {
+    breadcrumbs.push({ label: t(`nav.${parent.key}`), href: parent.path });
+  }
 
   return (
     <NotificationsProvider role={currentUser.role}>
     <AppShell
       brand={<Logo size={28} />}
       nav={nav}
-      title={notFound ? t('notFound.title') : t(current ? `nav.${current.key}` : pathname === '/achievements' ? 'achievements.title' : pathname.startsWith('/classmates/') ? 'classmate.title' : 'nav.home')}
+      breadcrumbs={hasPageBreadcrumbs ? undefined : breadcrumbs}
       actions={<><QuickNav role={currentUser.role} pages={quickPages} /><NotificationsBell /><ThemeSwitcher /><ProfileMenu user={currentUser} avatarUrl={profile?.avatarUrl ?? undefined} onLoggedOut={onLoggedOut} /></>}
       linkAs={Link}
       className="app-shell"

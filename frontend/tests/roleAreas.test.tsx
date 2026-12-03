@@ -107,7 +107,9 @@ describe('role areas', () => {
 
     expect(await screen.findByRole('heading', { name: '404 · Page not found' })).toBeTruthy();
     const topBar = within(screen.getByRole('banner'));
-    expect(topBar.getByText('Page not found')).toBeTruthy();
+    const trail = within(topBar.getByRole('navigation', { name: 'Workspace breadcrumb' }));
+    expect(trail.getAllByRole('link').map(link => link.textContent)).toEqual(['Home']);
+    expect(topBar.queryByText('Page not found')).toBeNull();
     expect(window.location.pathname).toBe(pathname);
     fireEvent.click(screen.getByRole('link', { name: 'Back to home' }));
     expect(window.location.pathname).toBe('/');

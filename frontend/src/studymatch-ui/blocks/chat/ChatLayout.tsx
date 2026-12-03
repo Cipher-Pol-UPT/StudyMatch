@@ -21,17 +21,17 @@ export function ChatLayout({ list, thread, view, label }: ChatLayoutProps) {
 
 export interface ChatListPaneProps {
   title: string;
+  showTitle?: boolean;
   actions?: ReactNode;
   // under the list, like the Blocked users link (#225)
   foot?: ReactNode;
   children?: ReactNode;
 }
 
-export function ChatListPane({ title, actions, foot, children }: ChatListPaneProps) {
+export function ChatListPane({ title, showTitle, actions, foot, children }: ChatListPaneProps) {
   return (
     <section className="sm-chat__list" aria-label={title}>
-      {/* the top bar already shows the page's name; the heading stays for screen readers */}
-      <h1 className="sm-visually-hidden">{title}</h1>
+      <h1 className={showTitle ? 'sm-chat__list-title' : 'sm-visually-hidden'}>{title}</h1>
       {actions && <div className="sm-chat__list-head"><div className="sm-chat__new">{actions}</div></div>}
       <div className="sm-chat__rows">{children}</div>
       {foot && <div className="sm-chat__list-foot">{foot}</div>}
