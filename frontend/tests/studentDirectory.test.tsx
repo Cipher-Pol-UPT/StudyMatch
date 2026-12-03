@@ -101,7 +101,6 @@ describe('staff student directory', () => {
     fireEvent.change(screen.getByLabelText('Degree'), { target: { value: '5' } });
     fireEvent.change(screen.getByLabelText('Curricular year'), { target: { value: '2' } });
     fireEvent.change(screen.getByLabelText('Account status'), { target: { value: 'BLOCKED' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
     await screen.findByText('No students match these filters');
     const url = new URL(String(fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/students/?')).at(-1)![0]), 'https://test.invalid');
     expect(Object.fromEntries(url.searchParams)).toEqual({ search: 'Ana & Rui', degreeId: '5', curricularYear: '2', status: 'BLOCKED', page: '0' });
@@ -166,7 +165,6 @@ describe('staff student directory', () => {
     open();
     await screen.findByRole('option', { name: 'Informatics' });
     fireEvent.change(screen.getByLabelText('Search by name or number'), { target: { value: 'Rui' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
     await screen.findByRole('link', { name: 'Rui Costa' });
     await act(async () => release(reply({ content: [ana], page: 0, size: 20, totalElements: 1, totalPages: 1 })));
     expect(screen.queryByRole('link', { name: 'Ana Silva' })).toBeNull();
@@ -182,10 +180,13 @@ describe('teacher student directory', () => {
     await screen.findByRole('link', { name: 'Ana Silva' });
     fireEvent.change(screen.getByLabelText('Search by name or number'), { target: { value: 'Rui' } });
     fireEvent.change(screen.getByLabelText('Class'), { target: { value: 'T2' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
     expect(await screen.findByRole('link', { name: 'Rui Costa' })).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole('link', { name: 'Ana Silva' })).toBeNull());
-    expect(fetchMock).toHaveBeenCalledWith('/api/subject-editions/7/students?search=Rui&classSection=T2', expect.objectContaining({ method: 'GET' }));
+    // the class applies at once and the search once typing stops, so their order in the address varies
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => {
+      const asked = new URL(String(url), 'https://test.invalid');
+      return asked.pathname === '/api/subject-editions/7/students' && asked.searchParams.get('classSection') === 'T2' && asked.searchParams.get('search') === 'Rui';
+    })).toBe(true));
     expect(fetchMock.mock.calls.some(([url]) => String(url).startsWith('/api/students/?'))).toBe(false);
   });
 
@@ -236,7 +237,6 @@ describe('teacher student directory', () => {
     open('/subject-editions/7/students', 'TEACHER');
     expect(await screen.findByText('No students enrolled')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Search by name or number'), { target: { value: 'Nobody' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
     expect(await screen.findByText('No students match these filters')).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: 'Clear filters' })[0]);
     expect(await screen.findByText('No students enrolled')).toBeTruthy();

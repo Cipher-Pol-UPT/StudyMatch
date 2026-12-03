@@ -27,6 +27,8 @@ function backend(onGet: () => Response, onPut: () => Response = () => reply({}))
     if (url.pathname === '/api/helpdesk/tickets/') return reply({ openCount: 0, tickets: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 } });
     // no scheduled lessons, so the date and time are typed (#351 has its own tests)
     if (url.pathname === '/api/subject-editions/7/attendance/lessons') return reply([]);
+    // no academic year, so no Today's lessons row (#536 has its own tests)
+    if (url.pathname === '/api/academic-years/') return reply([]);
     sent.push({ path: url.pathname + url.search, method, body: init?.body ? JSON.parse(String(init.body)) : null });
     if (url.pathname === '/api/subject-editions/7/attendance') return method === 'PUT' ? onPut() : onGet();
     throw new Error(`Unexpected request: ${url.pathname}`);
