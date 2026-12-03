@@ -63,7 +63,7 @@
   z-index: 30;
 }
 .sm-shell__brand { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px; margin-bottom: 12px; }
-.sm-shell__section { padding: 14px 12px 6px; font: 400 11px var(--sm-mono); text-transform: uppercase; color: var(--sm-text-3); }
+.sm-shell__section { padding: 14px 12px 6px; font: 500 13px var(--sm-font); color: var(--sm-text-3); }
 .sm-nav-item {
   position: relative;
   display: flex;
