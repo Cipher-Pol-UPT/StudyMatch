@@ -3,10 +3,13 @@ package com.studymatch.enums;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.text.Normalizer;
+import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
@@ -32,12 +35,22 @@ public enum ProfileLink {
   },
   // 2 to 24 letters, digits, underscores and periods, no period at the end
   TIKTOK("(?!.*\\.$)[A-Za-z0-9_.]{2,24}"),
-  // a handle: 3 to 30 letters in any language, digits, underscores, hyphens, periods and middle dots, starting and
-  // ending with a letter or digit. NFC first, so an accent typed as its own character counts once
-  YOUTUBE("(?=.{3,30}$)[\\p{L}\\p{M}0-9](?:[\\p{L}\\p{M}0-9_.\\-\u00B7]*[\\p{L}\\p{M}0-9])?") {
+  // a handle: letters in any language, digits, underscores, hyphens, periods and middle dots, starting and ending
+  // with a letter or digit. 3 to 30 long, but shorter in some scripts, see youtubeLengthFits
+  YOUTUBE("[\\p{L}\\p{M}0-9](?:[\\p{L}\\p{M}0-9_.\\-\u00B7]*[\\p{L}\\p{M}0-9])?") {
+    // the composed form first, so an accent typed as its own character counts once
     @Override
     String tidy(String username) {
       return Normalizer.normalize(username, Normalizer.Form.NFC);
+    }
+
+    @Override
+    public String check(String value) {
+      String handle = super.check(value);
+      if (!youtubeLengthFits(handle)) {
+        throw new StudyMatchException(ErrorCode.INVALID_PROFILE_USERNAME, Map.of("link", name()));
+      }
+      return handle;
     }
   },
   // 4 to 25 letters, digits and underscores, not starting with an underscore
@@ -91,6 +104,12 @@ public enum ProfileLink {
   private static final Pattern SPOTIFY_PATH = Pattern.compile(
       "(?:/intl-[a-z]{2}(?:-[A-Za-z]{2})?)?/(?<kind>track|artist|album|playlist)/(?<id>[A-Za-z0-9]{22})/?");
 
+  // YouTube's length limits by script: Han and Hangul 1 to 10, Ethiopic, Hiragana and Katakana 2 to 20
+  private static final Set<Character.UnicodeScript> UP_TO_10 = EnumSet.of(Character.UnicodeScript.HAN,
+      Character.UnicodeScript.HANGUL);
+  private static final Set<Character.UnicodeScript> UP_TO_20 = EnumSet.of(Character.UnicodeScript.HAN,
+      Character.UnicodeScript.ETHIOPIC, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA);
+
   private final Pattern username;
 
   ProfileLink(String username) {
@@ -111,6 +130,22 @@ public enum ProfileLink {
   // what a platform changes before checking, nothing by default
   String tidy(String username) {
     return username;
+  }
+
+  // counted in characters as people see them, after composing. The script comes from the letters, digits and
+  // separators don't change it. Japanese mixing Han with kana gets 2 to 20; YouTube doesn't publish the limits for
+  // other mixes, so those get the usual 3 to 30
+  private static boolean youtubeLengthFits(String handle) {
+    Set<Character.UnicodeScript> scripts = handle.codePoints().filter(Character::isLetter)
+        .mapToObj(Character.UnicodeScript::of).collect(Collectors.toSet());
+    int length = handle.codePointCount(0, handle.length());
+    if (!scripts.isEmpty() && UP_TO_10.containsAll(scripts)) {
+      return length <= 10;
+    }
+    if (!scripts.isEmpty() && UP_TO_20.containsAll(scripts)) {
+      return length >= 2 && length <= 20;
+    }
+    return length >= 3 && length <= 30;
   }
 
   private static URI parse(String value, ErrorCode invalid) {

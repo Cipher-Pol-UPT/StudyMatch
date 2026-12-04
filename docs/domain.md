@@ -81,7 +81,7 @@ Each platform is a username, checked as close to the platform's own rules as a p
 | GitHub | 1 to 39 letters, digits and single hyphens, no hyphen at either end |
 | Discord | 2 to 32 lowercase letters, digits, underscores and periods, no two periods in a row. Saved in lowercase, the way Discord shows it |
 | TikTok | 2 to 24 letters, digits, underscores and periods, no period at the end |
-| YouTube | a handle: 3 to 30 letters in any language, digits, underscores, hyphens, periods and middle dots (`·`), starting and ending with a letter or digit. An accent typed as its own character is joined to its letter first, so it counts once |
+| YouTube | a handle: letters in any language, digits, underscores, hyphens, periods and middle dots (`·`), starting and ending with a letter or digit. 3 to 30 long, except 1 to 10 in Han or Hangul and 2 to 20 in Ethiopic, Hiragana or Katakana (Japanese mixing Han with kana too). An accent typed as its own character is joined to its letter first, so it counts once |
 | Twitch | 4 to 25 letters, digits and underscores, not starting with an underscore |
 | Facebook | 5 to 50 letters, digits and periods |
 | Reddit | 3 to 20 letters, digits, underscores and hyphens |
