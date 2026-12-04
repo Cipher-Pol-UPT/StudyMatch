@@ -148,6 +148,17 @@ describe('the student home follows the saved layout', () => {
     expect((screen.getByRole('button', { name: 'Customize home' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
+  it('shows the default home when the reply has no list of cards', async () => {
+    // Arrange
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async url => Response.json(String(url).endsWith('/users/me/home') ? {} : [])));
+
+    // Act
+    renderHome();
+
+    // Assert
+    await waitFor(() => expect(cardHeadings()).toEqual(['Quick actions', 'This week', 'Notes']));
+  });
+
   it('says so when every card is hidden', async () => {
     // Arrange
     mockBackend(DEFAULT_LAYOUT.map(entry => ({ ...entry, visible: false })));
