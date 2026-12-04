@@ -267,7 +267,7 @@ public class StudyRoomService {
       Map<Long, Action> activities = new HashMap<>();
       attendees.forEach(attendee -> activities.put(attendee.getNumber(), Action.ROOM_ATTENDED));
       activities.put(tutorNumber, Action.ROOM_HOSTED);
-      eventPublisher.publishEvent(new MissionActivityEvent(activities, null));
+      eventPublisher.publishEvent(new MissionActivityEvent(activities));
     }
     return StudyRoomDTO.from(saved);
   }

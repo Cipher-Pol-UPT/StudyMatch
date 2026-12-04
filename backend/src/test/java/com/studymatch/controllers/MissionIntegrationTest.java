@@ -9,7 +9,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -34,7 +33,6 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.studymatch.dtos.RateTutorRequestDTO;
-import com.studymatch.dtos.StudyPlanTaskDTO.CreateRequest;
 import com.studymatch.enums.Mission;
 import com.studymatch.models.Category;
 import com.studymatch.models.Degree;
@@ -55,9 +53,9 @@ import com.studymatch.repositories.SubjectRepository;
 import com.studymatch.repositories.TeacherRepository;
 import com.studymatch.repositories.TutorApplicationRepository;
 import com.studymatch.repositories.TutorRoleRepository;
+import com.studymatch.services.CoinTransactionService;
 import com.studymatch.services.MissionService;
 import com.studymatch.services.RatingService;
-import com.studymatch.services.StudyPlanService;
 import com.studymatch.services.StudyRoomService;
 
 @SpringBootTest
@@ -71,7 +69,7 @@ class MissionIntegrationTest {
 
   @Autowired private MockMvc mvc;
   @Autowired private MissionService missions;
-  @Autowired private StudyPlanService studyPlan;
+  @Autowired private CoinTransactionService coins;
   @Autowired private StudyRoomService studyRooms;
   @Autowired private RatingService ratings;
   @Autowired private StudentRepository students;
@@ -141,7 +139,7 @@ class MissionIntegrationTest {
     }
     mvc.perform(get("/students/me/missions").with(user(ana.getInstitutionalEmail()).roles("STUDENT")))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.length()").value(15))
+        .andExpect(jsonPath("$.length()").value(11))
         .andExpect(jsonPath("$[0].mission").value("SEND_MESSAGE"))
         .andExpect(jsonPath("$[0].coins").value(50))
         .andExpect(jsonPath("$[0].progress").value(0))
@@ -154,12 +152,12 @@ class MissionIntegrationTest {
   @DisplayName("Notes award once per day, only for actual writing, and other students earn separately")
   void notesAndResets() throws Exception {
     addNote("").andExpect(status().isCreated());
-    assertEquals(0, missions.balance(ana.getNumber()));
+    assertEquals(0, coins.balance(ana.getNumber()));
     addNote("Review arrays").andExpect(status().isCreated());
     addNote("Review maps").andExpect(status().isCreated());
-    assertEquals(50, missions.balance(ana.getNumber()));
+    assertEquals(50, coins.balance(ana.getNumber()));
     assertEquals(1, progress(ana, Mission.BUILD_YOUR_NOTEBOOK));
-    assertEquals(0, missions.balance(rui.getNumber()));
+    assertEquals(0, coins.balance(rui.getNumber()));
 
     on(MONDAY.plusDays(1));
     assertEquals(0, progress(ana, Mission.MAKE_STUDY_NOTE));
@@ -172,10 +170,10 @@ class MissionIntegrationTest {
 
     on(MONDAY.plusDays(2));
     addNote("Prepare examples").andExpect(status().isCreated());
-    assertEquals(200, missions.balance(ana.getNumber()));
+    assertEquals(200, coins.balance(ana.getNumber()));
     on(MONDAY.plusWeeks(1));
     assertEquals(0, progress(ana, Mission.BUILD_YOUR_NOTEBOOK));
-    assertEquals(200, missions.balance(ana.getNumber()));
+    assertEquals(200, coins.balance(ana.getNumber()));
   }
 
   @Test
@@ -190,45 +188,20 @@ class MissionIntegrationTest {
       assertEquals(day + 1, progress(ana, Mission.BUILD_A_ROUTINE));
     }
     assertEquals(2, progress(ana, Mission.KEEP_IN_TOUCH));
-    assertEquals(600, missions.balance(ana.getNumber()));
-  }
-
-  @Test
-  @DisplayName("Planner goals count distinct dates and a task can only be completed once")
-  void planAndComplete() throws Exception {
-    var session = user(ana.getInstitutionalEmail()).roles("STUDENT");
-    mvc.perform(post("/students/me/study-plan").with(session).with(csrf())
-        .contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Read notes\",\"plannedFor\":\"2026-09-07\"}"))
-        .andExpect(status().isCreated()).andExpect(jsonPath("$.title").value("Read notes"));
-    Long one = studyPlan.create(ana.getNumber(), new CreateRequest("Practise problems", MONDAY)).id();
-    Long two = studyPlan.create(ana.getNumber(), new CreateRequest("Check the reading", MONDAY)).id();
-    assertEquals(2, progress(ana, Mission.MAKE_A_WEEKLY_PLAN));
-    Long three = studyPlan.create(ana.getNumber(), new CreateRequest("Prepare for class", MONDAY.plusDays(1))).id();
-    assertEquals(3, progress(ana, Mission.MAKE_A_WEEKLY_PLAN));
-    mvc.perform(put("/students/me/study-plan/" + one + "/completion")
-        .with(user(rui.getInstitutionalEmail()).roles("STUDENT")).with(csrf())).andExpect(status().isNotFound());
-    mvc.perform(put("/students/me/study-plan/" + one + "/completion").with(session).with(csrf()))
-        .andExpect(status().isOk()).andExpect(jsonPath("$.completedAt").exists());
-    studyPlan.complete(ana.getNumber(), one);
-    studyPlan.complete(ana.getNumber(), two);
-    assertEquals(2, progress(ana, Mission.FOLLOW_THROUGH));
-    on(MONDAY.plusDays(1));
-    studyPlan.complete(ana.getNumber(), three);
-    assertEquals(3, progress(ana, Mission.FOLLOW_THROUGH));
-    assertEquals(350, missions.balance(ana.getNumber()));
+    assertEquals(600, coins.balance(ana.getNumber()));
   }
 
   @Test
   @DisplayName("Store debits cannot overdraw and a retry records only one purchase")
   void ledgerDebits() throws Exception {
     sendPeerMessage();
-    assertFalse(missions.spendForPurchase(ana.getNumber(), 10L, 51));
-    assertTrue(missions.spendForPurchase(ana.getNumber(), 11L, 40));
-    assertTrue(missions.spendForPurchase(ana.getNumber(), 11L, 40));
+    assertFalse(coins.spendForPurchase(ana.getNumber(), 10L, 51));
+    assertTrue(coins.spendForPurchase(ana.getNumber(), 11L, 40));
+    assertTrue(coins.spendForPurchase(ana.getNumber(), 11L, 40));
     assertEquals(-40, ledger.findByStudentNumberAndReference(ana.getNumber(), "purchase:11").orElseThrow().getAmount());
-    assertEquals(10, missions.balance(ana.getNumber()));
-    assertFalse(missions.spendForPurchase(ana.getNumber(), 12L, 11));
-    assertEquals(0, missions.balance(rui.getNumber()));
+    assertEquals(10, coins.balance(ana.getNumber()));
+    assertFalse(coins.spendForPurchase(ana.getNumber(), 12L, 11));
+    assertEquals(0, coins.balance(rui.getNumber()));
   }
 
   @Test
@@ -247,7 +220,7 @@ class MissionIntegrationTest {
     room.leave(left);
     rooms.saveAndFlush(room);
     missions.creditStartedBookings();
-    assertEquals(0, missions.balance(ana.getNumber()));
+    assertEquals(0, coins.balance(ana.getNumber()));
 
     LocalDateTime ended = LocalDateTime.now().minusMinutes(1);
     ReflectionTestUtils.setField(room, "startsAt", ended.minusHours(1));
@@ -256,12 +229,12 @@ class MissionIntegrationTest {
     when(missionClock.instant()).thenReturn(ended.plusMinutes(1).atZone(ZoneId.systemDefault()).toInstant());
     missions.creditStartedBookings();
     missions.creditStartedBookings();
-    assertEquals(100, missions.balance(ana.getNumber()));
-    assertEquals(0, missions.balance(left.getNumber()));
+    assertEquals(100, coins.balance(ana.getNumber()));
+    assertEquals(0, coins.balance(left.getNumber()));
 
     studyRooms.confirmAttendance(rui.getNumber(), room.getId(), Set.of(ana.getNumber()));
     ratings.rate(room.getId(), ana.getNumber(), new RateTutorRequestDTO(3, null));
-    assertEquals(300, missions.balance(ana.getNumber()));
-    assertEquals(100, missions.balance(rui.getNumber()));
+    assertEquals(300, coins.balance(ana.getNumber()));
+    assertEquals(100, coins.balance(rui.getNumber()));
   }
 }

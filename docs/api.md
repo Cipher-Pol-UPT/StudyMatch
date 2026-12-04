@@ -210,7 +210,7 @@ The live part is the WebSocket at `/ws` (STOMP), open to logged-in Students and 
 | --- | --- | --- | --- |
 | GET | `/groups/analytics?academicYear=&subjectEditionId=&classSection=&groupId=` | Staff | a year's indicators (students, active subjects, average attendance), attendance per month, students by strongest Big Five trait and the published groups' balance, with what each filter offers. Every filter is optional, the year defaults to the current one |
 
-## Missions, coins and study plan
+## Missions and coins
 
 These endpoints use the signed-in student's identity.
 
@@ -218,9 +218,6 @@ These endpoints use the signed-in student's identity.
 |---|---|---|---|
 | GET | `/students/me/missions` | student | missions with `mission`, `cadence`, `goal`, `progress`, `coins`, `completedAt` and `resetsAt`. Times are ISO instants. `completedAt` is null until awarded and `resetsAt` is null for one-off missions |
 | GET | `/students/me/coins` | student | `{ "balance": 0 }` for a new wallet. The balance is the sum of ledger entries |
-| GET | `/students/me/study-plan` | student | private tasks ordered by planned date and ID. Each has `id`, `title`, `plannedFor` and nullable `completedAt` |
-| POST | `/students/me/study-plan` | student | create a task (201) with a non-blank `title` of up to 160 characters and an ISO date `plannedFor` on or after today. Invalid input is `VALIDATION_FAILED` |
-| PUT | `/students/me/study-plan/{id}/completion` | task owner | complete the task (200) without a request body. Repeating the request returns the original completion time. Missing tasks and another student's tasks are `NOT_FOUND` |
 
 Rewards are automatic. The API exposes progress and balance without client endpoints for claiming rewards, buying coins or transferring them. Store purchases use an internal debit operation tied to the purchase ID so retrying the same purchase cannot charge it twice.
 

@@ -21,15 +21,9 @@ import com.studymatch.enums.Mission.Action;
 import com.studymatch.enums.MissionCadence;
 import com.studymatch.enums.StudyRoomStatus;
 import com.studymatch.events.MissionActivityEvent;
-import com.studymatch.exceptions.ErrorCode;
-import com.studymatch.exceptions.StudyMatchException;
-import com.studymatch.models.CoinTransaction;
 import com.studymatch.models.MissionProgress;
 import com.studymatch.models.Participation;
-import com.studymatch.repositories.CoinTransactionRepository;
 import com.studymatch.repositories.MissionProgressRepository;
-import com.studymatch.repositories.ParticipationRepository;
-import com.studymatch.repositories.StudentRepository;
 
 @Service
 public class MissionService {
@@ -38,13 +32,13 @@ public class MissionService {
       .filter(mission -> mission.cadence() == MissionCadence.DAILY).toList();
 
   private final MissionProgressRepository progress;
-  private final CoinTransactionRepository ledger;
-  private final StudentRepository students;
-  private final ParticipationRepository participations;
+  private final CoinTransactionService ledger;
+  private final StudentService students;
+  private final ParticipationService participations;
   private final Clock clock;
 
-  public MissionService(MissionProgressRepository progress, CoinTransactionRepository ledger, StudentRepository students,
-      ParticipationRepository participations, Clock missionClock) {
+  public MissionService(MissionProgressRepository progress, CoinTransactionService ledger, StudentService students,
+      ParticipationService participations, Clock missionClock) {
     this.progress = progress;
     this.ledger = ledger;
     this.students = students;
@@ -72,33 +66,6 @@ public class MissionService {
     }).toList();
   }
 
-  @Transactional(readOnly = true)
-  public long balance(Long studentNumber) {
-    return ledger.balance(studentNumber);
-  }
-
-  // The store calls this with its persisted purchase ID in the purchase transaction. No public credit or transfer API.
-  @Transactional(propagation = Propagation.MANDATORY)
-  public boolean spendForPurchase(Long studentNumber, Long purchaseId, int coins) {
-    if (coins <= 0 || purchaseId == null || purchaseId <= 0) {
-      throw new IllegalArgumentException("Expected a positive coin amount and a persisted purchase ID");
-    }
-    lockWallet(studentNumber);
-    String reference = "purchase:" + purchaseId;
-    var existing = ledger.findByStudentNumberAndReference(studentNumber, reference);
-    if (existing.isPresent()) {
-      if (existing.get().getAmount() != -coins) {
-        throw new IllegalArgumentException("This purchase already has a different debit");
-      }
-      return true;
-    }
-    if (ledger.balance(studentNumber) < coins) {
-      return false;
-    }
-    ledger.save(new CoinTransaction(studentNumber, -coins, reference, clock.instant()));
-    return true;
-  }
-
   @EventListener
   @Transactional(propagation = Propagation.MANDATORY)
   public void record(MissionActivityEvent event) {
@@ -106,8 +73,8 @@ public class MissionService {
     LocalDate day = LocalDate.ofInstant(at, clock.getZone());
     // Attendance can update several wallets in one transaction. Take their locks in student number order.
     event.activities().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry -> {
-      lockWallet(entry.getKey());
-      advance(entry.getKey(), entry.getValue(), day, event.plannedFor(), at);
+      students.lockForCoinUpdate(entry.getKey());
+      advance(entry.getKey(), entry.getValue(), day, at);
     });
   }
 
@@ -119,19 +86,18 @@ public class MissionService {
     for (Participation booking : due) {
       if (booking.getStudyRoom().getStatus() != StudyRoomStatus.CANCELLED) {
         Long studentNumber = booking.getStudent().getNumber();
-        lockWallet(studentNumber);
-        advance(studentNumber, Action.BOOKING_STARTED, booking.getStudyRoom().getStartsAt().toLocalDate(), null, at);
+        students.lockForCoinUpdate(studentNumber);
+        advance(studentNumber, Action.BOOKING_STARTED, booking.getStudyRoom().getStartsAt().toLocalDate(), at);
       }
       participations.finishMissionBooking(booking.getId());
     }
   }
 
-  private void advance(Long studentNumber, Action action, LocalDate day, LocalDate plannedFor, Instant at) {
+  private void advance(Long studentNumber, Action action, LocalDate day, Instant at) {
     boolean dailyCompleted = false;
     for (Mission mission : Mission.values()) {
-      if (matches(mission, action, day, plannedFor)) {
-        LocalDate contributionDay = mission == Mission.MAKE_A_WEEKLY_PLAN ? plannedFor : day;
-        if (advance(studentNumber, mission, day, contributionDay, at) && mission.cadence() == MissionCadence.DAILY) {
+      if (matches(mission, action)) {
+        if (advance(studentNumber, mission, day, day, at) && mission.cadence() == MissionCadence.DAILY) {
           dailyCompleted = true;
         }
       }
@@ -142,11 +108,7 @@ public class MissionService {
     }
   }
 
-  private static boolean matches(Mission mission, Action action, LocalDate day, LocalDate plannedFor) {
-    if (action == Action.TASK_PLANNED && (plannedFor == null
-        || mission == Mission.PLAN_YOUR_STUDY && plannedFor.isAfter(day.plusDays(1)))) {
-      return false;
-    }
+  private static boolean matches(Mission mission, Action action) {
     return mission.action() == action || (action == Action.NOTE_CREATED && mission.action() == Action.NOTE_CHANGED);
   }
 
@@ -157,12 +119,7 @@ public class MissionService {
     if (!row.advance(contributionDay, at)) {
       return false;
     }
-    String reference = "mission:" + mission.name() + ":" + period;
-    ledger.save(new CoinTransaction(studentNumber, mission.coins(), reference, at));
+    ledger.awardMission(studentNumber, mission, period, at);
     return true;
-  }
-
-  private void lockWallet(Long studentNumber) {
-    students.findLockedByNumber(studentNumber).orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
   }
 }
