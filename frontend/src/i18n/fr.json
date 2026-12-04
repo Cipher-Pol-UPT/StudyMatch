@@ -1016,6 +1016,48 @@
       "nextWeek": "La semaine prochaine",
       "today": "Aujourd'hui",
       "more": "+{{count}} plus"
+    },
+    "layout": {
+      "open": "Personnaliser l'accueil",
+      "title": "Personnalisez votre accueil",
+      "body": "Masquez les cartes dont vous n'avez pas besoin et déplacez les autres vers le haut ou le bas. L'accueil change au fur et à mesure, et Enregistrer le garde sur votre compte, identique sur tous vos appareils.",
+      "moveUp": "Monter {{card}}",
+      "moveDown": "Descendre {{card}}",
+      "show": "Afficher {{card}}",
+      "moved": "{{card}} est maintenant en position {{position}} sur {{total}}.",
+      "reset": "Revenir à l'accueil par défaut",
+      "saved": "Accueil enregistré.",
+      "empty": "Toutes les cartes sont masquées. Personnaliser l'accueil les affiche à nouveau.",
+      "cards": {
+        "STUDENT_PASS": {
+          "name": "Carte d'étudiant",
+          "description": "Votre carte d'étudiant, une fois le test de personnalité passé."
+        },
+        "GETTING_STARTED": {
+          "name": "Commencer",
+          "description": "Ce qu'il reste à remplir dans votre profil, jusqu'à ce qu'il soit complet."
+        },
+        "NEXT_ACHIEVEMENT": {
+          "name": "Prochaine réalisation",
+          "description": "La prochaine réalisation que vous pouvez obtenir comme tuteur."
+        },
+        "TUTORING": {
+          "name": "Tutorat",
+          "description": "Les matières dont vous êtes tuteur et leurs notes. Seulement pour les tuteurs."
+        },
+        "QUICK_ACTIONS": {
+          "name": "Actions rapides",
+          "description": "Un raccourci vers chaque partie de StudyMatch."
+        },
+        "WEEK": {
+          "name": "Cette semaine",
+          "description": "Vos cours, échéances et StudyRooms de la semaine."
+        },
+        "STICKY_NOTES": {
+          "name": "Notes",
+          "description": "Vos notes adhésives privées."
+        }
+      }
     }
   },
   "profile": {

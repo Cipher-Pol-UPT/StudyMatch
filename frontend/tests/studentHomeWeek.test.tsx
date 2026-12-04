@@ -8,6 +8,8 @@ import type { CalendarEventData } from '../src/types/calendar';
 import type { CurrentUser } from '../src/types/currentUser';
 
 vi.mock('../src/api/notes', () => ({ getNotes: vi.fn(async () => []) }));
+// the home's own layout is tested in homeLayout.test.tsx, here it's the default one
+vi.mock('../src/api/homeLayout', () => ({ getHomeLayout: vi.fn(async () => ({ cards: [] })), saveHomeLayout: vi.fn() }));
 
 const student: CurrentUser = {
   number: 45123, name: 'Ana Silva', institutionalEmail: '45123@studymatch.com',

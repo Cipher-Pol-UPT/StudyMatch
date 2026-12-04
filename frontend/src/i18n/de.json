@@ -1016,6 +1016,48 @@
       "nextWeek": "Nächste Woche",
       "today": "Heute",
       "more": "+{{count}} mehr"
+    },
+    "layout": {
+      "open": "Startseite anpassen",
+      "title": "Passen Sie Ihre Startseite an",
+      "body": "Blenden Sie Karten aus, die Sie nicht brauchen, und verschieben Sie die anderen nach oben oder unten. Die Startseite ändert sich dabei sofort mit, und Speichern hält sie in Ihrem Konto fest, auf jedem Gerät gleich.",
+      "moveUp": "{{card}} nach oben",
+      "moveDown": "{{card}} nach unten",
+      "show": "{{card}} anzeigen",
+      "moved": "{{card}} ist jetzt an Position {{position}} von {{total}}.",
+      "reset": "Standard wiederherstellen",
+      "saved": "Startseite gespeichert.",
+      "empty": "Alle Karten sind ausgeblendet. Mit „Startseite anpassen“ zeigen Sie sie wieder an.",
+      "cards": {
+        "STUDENT_PASS": {
+          "name": "Studierendenausweis",
+          "description": "Ihr Studierendenausweis, sobald Sie den Persönlichkeitstest gemacht haben."
+        },
+        "GETTING_STARTED": {
+          "name": "Fangen Sie an",
+          "description": "Was in Ihrem Profil noch fehlt, bis es vollständig ist."
+        },
+        "NEXT_ACHIEVEMENT": {
+          "name": "Nächste Errungenschaft",
+          "description": "Die nächste Errungenschaft, die Sie als Tutor erreichen können."
+        },
+        "TUTORING": {
+          "name": "Tutoren",
+          "description": "Die Fächer, in denen Sie Tutor sind, mit ihren Bewertungen. Nur für Tutoren."
+        },
+        "QUICK_ACTIONS": {
+          "name": "Schnelle Aktionen",
+          "description": "Eine Verknüpfung zu jedem Bereich von StudyMatch."
+        },
+        "WEEK": {
+          "name": "Diese Woche",
+          "description": "Ihre Kurse, Abgaben und StudyRooms dieser Woche."
+        },
+        "STICKY_NOTES": {
+          "name": "Notizen",
+          "description": "Ihre privaten Haftnotizen."
+        }
+      }
     }
   },
   "profile": {

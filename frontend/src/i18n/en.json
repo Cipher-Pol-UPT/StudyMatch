@@ -1016,6 +1016,48 @@
       "nextWeek": "Next week",
       "today": "Today",
       "more": "+{{count}} more"
+    },
+    "layout": {
+      "open": "Customize home",
+      "title": "Customize your home",
+      "body": "Hide the cards you don't need and move the others up or down. The home below changes as you go, and Save keeps it on your account, so it's the same on every device.",
+      "moveUp": "Move {{card}} up",
+      "moveDown": "Move {{card}} down",
+      "show": "Show {{card}}",
+      "moved": "{{card}} is now {{position}} of {{total}}.",
+      "reset": "Back to default",
+      "saved": "Home saved.",
+      "empty": "Every card is hidden. Customize home shows them again.",
+      "cards": {
+        "STUDENT_PASS": {
+          "name": "Student pass",
+          "description": "Your student pass, once you've taken the personality test."
+        },
+        "GETTING_STARTED": {
+          "name": "Get started",
+          "description": "What's left to fill in on your profile, until it's all done."
+        },
+        "NEXT_ACHIEVEMENT": {
+          "name": "Next achievement",
+          "description": "The next achievement you can earn as a tutor."
+        },
+        "TUTORING": {
+          "name": "Tutoring",
+          "description": "The subjects you tutor and their ratings. Only for tutors."
+        },
+        "QUICK_ACTIONS": {
+          "name": "Quick actions",
+          "description": "A shortcut to each part of StudyMatch."
+        },
+        "WEEK": {
+          "name": "This week",
+          "description": "Your lessons, deadlines and StudyRooms this week."
+        },
+        "STICKY_NOTES": {
+          "name": "Notes",
+          "description": "Your private sticky notes."
+        }
+      }
     }
   },
   "profile": {

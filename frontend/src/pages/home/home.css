@@ -7,6 +7,26 @@
 .home__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sm-s4); align-items: start; }
 .home__cards:empty { display: none; }
 .home__hint { margin: var(--sm-s3) 0 0; font-size: 14px; color: var(--sm-text-2); }
+.home__customize { margin-top: var(--sm-s3); }
+.home__pass { display: flex; justify-content: center; }
+.home__pass .sm-pass-scene { flex: 0 1 340px; }
+.home__editor { border-radius: var(--sm-r-lg); }
+.home__editor:focus-visible { outline: none; box-shadow: var(--sm-focus-ring); }
+
+/* Customize home: a row per card, in the order the home shows them */
+.home-layout { display: grid; gap: var(--sm-s4); }
+.home-layout .sm-card__head { margin-bottom: 0; }
+.home-layout__list { display: grid; margin: 0; padding: 0; list-style: none; }
+.home-layout__list li { display: flex; align-items: center; justify-content: space-between; gap: var(--sm-s4); padding: var(--sm-s3) 0; border-top: 1px solid var(--sm-border); }
+.home-layout__list li:first-child { border-top: 0; }
+.home-layout__list li[data-hidden='true'] .home-layout__text { opacity: 0.55; }
+.home-layout__text { display: grid; gap: 2px; min-width: 0; }
+.home-layout__text b { font-weight: 500; }
+.home-layout__text span { font-size: 14px; line-height: 1.4; color: var(--sm-text-2); }
+.home-layout__controls { display: flex; flex: none; align-items: center; gap: var(--sm-s1); }
+.home-layout__controls .sm-switch { margin-left: var(--sm-s3); }
+.home-layout__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sm-s3); }
+.home-layout__save { display: flex; gap: var(--sm-s2); margin-left: auto; }
 .home__agenda-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--sm-s3); }
 .home__agenda-actions { display: flex; align-items: center; gap: var(--sm-s3); }
 
@@ -61,6 +81,8 @@ button.home-task:hover { background: var(--sm-fill); }
 
 @media (max-width: 600px) {
   .home { gap: var(--sm-s6); }
+  .home-layout__list li { flex-wrap: wrap; }
+  .home-layout__controls { margin-left: auto; }
   .home-cal__table td { height: 64px; padding: var(--sm-s1); }
   .home-cal__tasks { display: flex; flex-wrap: wrap; gap: 3px; }
   .home-task { width: auto; }
