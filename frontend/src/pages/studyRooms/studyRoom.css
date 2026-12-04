@@ -59,7 +59,8 @@
 .study-rooms-calendar__toolbar p, .study-rooms__list-heading p { margin: 5px 0 0; color: var(--sm-text-2); font-size: 11px; line-height: 1.5; }
 .study-rooms-calendar__navigation { display: flex; align-items: center; gap: 2px; }
 .study-rooms-calendar__navigation > .sm-btn { margin-right: 7px; }
-.study-rooms-calendar__scroll { overflow-x: auto; }
+/* relative so the days' hidden labels stay in here, or they stick out past the screen and the page scrolls sideways (#528) */
+.study-rooms-calendar__scroll { position: relative; overflow-x: auto; }
 .study-rooms-calendar__table { width: 100%; min-width: 620px; table-layout: fixed; border-collapse: collapse; }
 .study-rooms-calendar__table th { padding: 12px 8px; border-top: 1px solid color-mix(in srgb, var(--sm-gray-400) 24%, transparent); color: var(--sm-text-2); font: 400 11px var(--sm-mono); text-align: left; text-transform: uppercase; }
 .study-rooms-calendar__table td { height: 105px; padding: 8px 5px; border-top: 1px solid color-mix(in srgb, var(--sm-gray-400) 27%, transparent); vertical-align: top; }
@@ -137,6 +138,14 @@ td[data-today='true'] .study-rooms-calendar__day { background: var(--sm-violet);
   .study-rooms-calendar__toolbar { padding: 15px 12px; }
   .study-rooms-calendar__toolbar h2 { font-size: 16px; }
   .study-rooms-calendar__navigation .sm-btn { margin-right: 0; padding-inline: 12px; }
+  /* the month fits the screen: a room is its colour and time, its name is in the button's label */
+  .study-rooms-calendar__table { min-width: 0; }
+  .study-rooms-calendar__table th { padding: 10px 0; text-align: center; }
+  .study-rooms-calendar__table td { height: 76px; padding: 6px 2px; }
+  .study-rooms-calendar__day { margin-inline: auto; }
+  .study-rooms-calendar__event { gap: 3px; min-height: 26px; padding: 3px 2px; }
+  .study-rooms-calendar__event b { display: none; }
+  .study-rooms-calendar__event small { font-size: 10px; }
   .study-rooms__personal { min-height: 350px; padding: 12px 3px; }
   .study-rooms__cards { grid-template-columns: minmax(0, 1fr); }
   .study-room-preview__head { flex-wrap: nowrap; }

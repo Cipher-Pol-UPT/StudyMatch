@@ -28,10 +28,13 @@ import com.studymatch.dtos.ReactionDTO;
 import com.studymatch.dtos.SendAttachmentsRequestDTO;
 import com.studymatch.dtos.SendMessageRequestDTO;
 import com.studymatch.enums.ChatEventType;
+import com.studymatch.enums.Mission.Action;
 import com.studymatch.enums.NotificationLevel;
+import com.studymatch.enums.Role;
 import com.studymatch.enums.Sticker;
 import com.studymatch.events.ChatEvent;
 import com.studymatch.events.MemberChatEvent;
+import com.studymatch.events.MissionActivityEvent;
 import com.studymatch.events.UserChatEvent;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
@@ -384,6 +387,16 @@ public class MessageService {
       }
     }
     notifyMembers(saved);
+    if (user.getRole() == Role.STUDENT) {
+      if (chat instanceof GroupChat) {
+        eventPublisher.publishEvent(new MissionActivityEvent(user.getNumber(), Action.GROUP_MESSAGE));
+      } else if (chat instanceof DirectChat direct) {
+        User recipient = direct.getOtherUser(user);
+        if (recipient.getRole() == Role.STUDENT && !saved.isHiddenFrom(recipient)) {
+          eventPublisher.publishEvent(new MissionActivityEvent(user.getNumber(), Action.PEER_MESSAGE));
+        }
+      }
+    }
     return MessageDTO.from(saved, user);
   }
 

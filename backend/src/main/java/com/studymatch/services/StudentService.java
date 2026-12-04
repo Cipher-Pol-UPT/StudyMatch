@@ -18,6 +18,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.mail.MailException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -89,6 +90,11 @@ public class StudentService {
     this.validator = validator;
     this.transactionTemplate = transactionTemplate;
     this.institutionDomain = institutionDomain;
+  }
+
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void lockForCoinUpdate(Long studentNumber) {
+    studentRepository.findLockedByNumber(studentNumber).orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
   }
 
   // view students (staff): every filter is optional, only the ones given end up in the query

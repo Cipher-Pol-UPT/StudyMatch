@@ -767,6 +767,8 @@
     "leftNotice": "Vous avez quitté {{topic}}.",
     "noRooms": "Pas de salles d'étude à montrer",
     "noRoomsBody": "Essayez un autre mois ou sélectionnez « Afficher toutes les matières ».",
+    "nextRoom": "La prochaine est le {{date}}.",
+    "goToNext": "Y aller",
     "noPersonalRoomsBody": "Sélectionnez « Afficher toutes les matières » ou cherchez une session dans le calendrier.",
     "browseRooms": "Parcourir les StudyRooms",
     "loading": "Chargement des salles d'étude…",
@@ -1226,6 +1228,8 @@
     "testError": "Afficher les erreurs de validation d'échantillon"
   },
   "ui": {
+    "developer": "Développeur",
+    "studymatch_developer": "Développeur de StudyMatch",
     "apply": "Appliquer",
     "image_position_drag_or_use_the_arrow_keys_to_move_plus_and_minus_": "Position de l'image. Faites glisser ou utilisez les touches fléchées pour se déplacer, plus et moins pour zoomer.",
     "zoom_out": "Dézoomer",
@@ -1635,6 +1639,7 @@
     "chooseLesson": "Choisissez la leçon",
     "chooseLessonBody": "Choisissez la date et l’heure de début pour afficher le cours.",
     "lesson": "Leçon",
+    "today": "Cours d'aujourd'hui",
     "otherTime": "Autre fois (une leçon supplémentaire)",
     "registered": "Inscrit",
     "extraLesson": "Leçon supplémentaire",

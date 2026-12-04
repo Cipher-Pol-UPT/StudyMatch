@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
 import com.studymatch.models.Student;
 
@@ -16,8 +17,10 @@ public interface StudentRepository extends JpaRepository<Student, Long>, JpaSpec
 
   List<Student> findByPersonalityProfileIsNotNull();
 
-  // replace the profile links (#547): two saves at once go one after the other, each over the whole map
+  // Serialize mission awards and store debits for the same wallet, even before its first ledger entry.
+  // Also serializes profile link saves (#547), so two at once each replace the whole map.
   @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select s from Student s where s.number = :number")
   Optional<Student> findLockedByNumber(Long number);
 
 }

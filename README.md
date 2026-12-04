@@ -292,6 +292,7 @@ The rooms are the campus model's 60 teaching spaces (#478), not real bookings: t
 | [docs/testing.md](docs/testing.md) | running the tests, the coverage report, and how we write tests |
 | [docs/performance.md](docs/performance.md) | the JMeter load test of the student directory, its settings and results |
 | [docs/group-matching.md](docs/group-matching.md) | how Generate Groups scores a grouping, the personality rules behind it, and how we picked the algorithm |
+| [docs/group-matching-experiments.md](docs/group-matching-experiments.md) | what every algorithm we tried for group matching scored, and the `experiments/group-matching` branch with their code |
 | [docs/scheduling.md](docs/scheduling.md) | the timetable solver: the rules and the penalty, how the search works, and how it compares to our AI course solver and CP-SAT |
 | [docs/api.md](docs/api.md) | the endpoints per area and role (the details are in Swagger UI) |
 

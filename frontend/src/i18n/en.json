@@ -767,6 +767,8 @@
     "leftNotice": "You left {{topic}}.",
     "noRooms": "No study rooms to show",
     "noRoomsBody": "Try another month or choose Show all subjects.",
+    "nextRoom": "The next one is on {{date}}.",
+    "goToNext": "Go to it",
     "noPersonalRoomsBody": "Choose Show all subjects or browse the calendar to find a session.",
     "browseRooms": "Browse study rooms",
     "loading": "Loading study rooms…",
@@ -1226,6 +1228,8 @@
     "testError": "Show sample validation errors"
   },
   "ui": {
+    "developer": "Developer",
+    "studymatch_developer": "Developer of StudyMatch",
     "apply": "Apply",
     "image_position_drag_or_use_the_arrow_keys_to_move_plus_and_minus_": "Image position. Drag or use the arrow keys to move, plus and minus to zoom.",
     "zoom_out": "Zoom out",
@@ -1635,6 +1639,7 @@
     "chooseLesson": "Choose the lesson",
     "chooseLessonBody": "Pick the date and start time to see the class.",
     "lesson": "Lesson",
+    "today": "Today's lessons",
     "otherTime": "Other time (an extra lesson)",
     "registered": "Registered",
     "extraLesson": "Extra lesson",

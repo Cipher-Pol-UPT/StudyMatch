@@ -104,16 +104,18 @@ export interface ChatHeadProps {
   online?: boolean;
   // a page of the chats that isn't a chat, like Blocked users, has no picture
   noAvatar?: boolean;
+  // beside the name, like the developer badge (#546)
+  badge?: ReactNode;
 }
 
 // who the conversation is with; the back button only shows on a phone
-export function ChatHead({ name, avatarSrc, subtitle, backLabel, onBack, profileHref, profileLabel, linkAs, actions, group, online, noAvatar }: ChatHeadProps) {
+export function ChatHead({ name, avatarSrc, subtitle, backLabel, onBack, profileHref, profileLabel, linkAs, actions, group, online, noAvatar, badge }: ChatHeadProps) {
   const LinkAs = linkAs ?? 'a';
   const who = (
     <>
       {!noAvatar && <Avatar name={name} src={avatarSrc} size={40} shape={group ? 'square' : 'circle'} presence={online ? 'online' : undefined} />}
       <div className="sm-chat__head-text">
-        <h2 className="sm-chat__head-name">{name}</h2>
+        <h2 className="sm-chat__head-name">{name}{badge}</h2>
         {subtitle && <div className={online ? 'sm-chat__head-sub sm-chat__head-sub--online' : 'sm-chat__head-sub'}>{subtitle}</div>}
       </div>
     </>
@@ -130,12 +132,12 @@ export function ChatHead({ name, avatarSrc, subtitle, backLabel, onBack, profile
 }
 
 // a person in a list with something to do on the right, like Unblock (#225)
-export function ChatPersonRow({ name, avatarSrc, subtitle, action }: { name: string; avatarSrc?: string; subtitle?: string; action?: ReactNode }) {
+export function ChatPersonRow({ name, avatarSrc, subtitle, action, badge }: { name: string; avatarSrc?: string; subtitle?: string; action?: ReactNode; badge?: ReactNode }) {
   return (
     <li className="sm-person sm-person--row">
       <Avatar name={name} src={avatarSrc} size={40} />
       <span className="sm-person__text">
-        <span className="sm-person__name">{name}</span>
+        <span className="sm-person__name">{name}{badge}</span>
         {subtitle && <span className="sm-person__sub">{subtitle}</span>}
       </span>
       {action}
@@ -287,10 +289,12 @@ export interface ChatRowProps {
   // the other person in a DM has the app open: a green dot on the picture, read out as onlineLabel (#223)
   online?: boolean;
   onlineLabel?: string;
+  // beside the name, like the developer badge (#546)
+  badge?: ReactNode;
 }
 
 // one chat in the list: picture, name, the latest message, when, and how many you haven't read
-export function ChatRow({ name, avatarSrc, group, preview, time, dateTime, unread, unreadLabel, href, current, linkAs, online, onlineLabel }: ChatRowProps) {
+export function ChatRow({ name, avatarSrc, group, preview, time, dateTime, unread, unreadLabel, href, current, linkAs, online, onlineLabel, badge }: ChatRowProps) {
   const LinkAs = linkAs ?? 'a';
   return (
     <li>
@@ -298,7 +302,7 @@ export function ChatRow({ name, avatarSrc, group, preview, time, dateTime, unrea
         aria-current={current ? 'page' : undefined}>
         <Avatar name={name} src={avatarSrc} size={46} shape={group ? 'square' : 'circle'} presence={online ? 'online' : undefined} />
         <span className="sm-chat__row-text">
-          <span className="sm-chat__row-name">{name}{online && onlineLabel && <span className="sm-visually-hidden">, {onlineLabel}</span>}</span>
+          <span className="sm-chat__row-name">{name}{badge}{online && onlineLabel && <span className="sm-visually-hidden">, {onlineLabel}</span>}</span>
           <span className="sm-chat__row-last">{preview}</span>
         </span>
         <span className="sm-chat__row-side">
@@ -365,6 +369,8 @@ export interface ChatMessageProps {
   // the first of a run by the same person, which shows who and when
   first?: boolean;
   author?: string;
+  // beside the author's name, like the developer badge (#546)
+  authorBadge?: ReactNode;
   // the author's picture; their initials when there's none
   avatarSrc?: string;
   // the author has the app open, a green dot on their picture (#223)
@@ -414,7 +420,7 @@ const DOUBLE_TAP_MS = 300;
 // a double click on these is theirs, not the message's
 const OWN_CLICKS = 'button, a, textarea, input';
 
-export function ChatMessage({ id, text, time, dateTime, mine = false, first = true, author, avatarSrc, online, hidden, editedLabel, editedTitle, status, statusLabel, retryLabel, discardLabel, onRetry, onDiscard,
+export function ChatMessage({ id, text, time, dateTime, mine = false, first = true, author, authorBadge, avatarSrc, online, hidden, editedLabel, editedTitle, status, statusLabel, retryLabel, discardLabel, onRetry, onDiscard,
   toolsLabel, editLabel = '', deleteLabel = '', onEdit, onDelete, editor, quote, replyLabel = '', onReply,
   reactions, onReaction, reactLabel = '', onAddReaction, onDoubleTap, picking, files, sticker, gif, mentioned }: ChatMessageProps) {
   const cls = ['sm-msg', mine && 'sm-msg--mine', mentioned && 'sm-msg--mentioned', first && 'sm-msg--first', status === 'sending' && 'sm-msg--sending', picking && 'sm-msg--picking'].filter(Boolean).join(' ');
@@ -453,7 +459,7 @@ export function ChatMessage({ id, text, time, dateTime, mine = false, first = tr
       <div className="sm-msg__main">
         {first && (
           <div className="sm-msg__meta">
-            {!mine && author && <b>{author}</b>}
+            {!mine && author && <b>{author}{authorBadge}</b>}
             <time dateTime={dateTime}>{time}</time>
           </div>
         )}

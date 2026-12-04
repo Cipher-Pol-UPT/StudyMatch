@@ -1,5 +1,6 @@
 package com.studymatch.controllers;
 
+import static org.hamcrest.Matchers.contains;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -7,6 +8,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.Arrays;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,6 +26,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.studymatch.enums.HomeCard;
 import com.studymatch.models.Degree;
 import com.studymatch.models.PersonalityProfile;
 import com.studymatch.models.Student;
@@ -159,7 +163,10 @@ class HomeLayoutIntegrationTest {
     save(anaSession, "{\"card\":\"WEEK\",\"visible\":true},{\"card\":\"WEEK\",\"visible\":false}")
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("HOME_CARD_REPEATED"));
-    read(anaSession).andExpect(jsonPath("$.cards[0].card").value("STUDENT_PASS"));
+    // the whole default, so a save that went through partly (WEEK hidden, or the order changed) fails too
+    read(anaSession)
+        .andExpect(jsonPath("$.cards[*].card", contains(Arrays.stream(HomeCard.values()).map(HomeCard::name).toArray())))
+        .andExpect(jsonPath("$.cards[?(@.visible == false)]").isEmpty());
   }
 
   @Test

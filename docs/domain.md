@@ -59,6 +59,8 @@ In the app the list is on the subject's page from My subjects (#299): each stude
 
 In the app a student's Subjects lists `GET /students/me/subjects` grouped by academic year, newest first, past years included (#425). Each card has the code, name, ECTS, class, status and the final grade, or that there's none yet while in progress. A card opens `/subjects/{subjectEditionId}`, found in the same list since there's no call for one edition; one that isn't in it shows a banner back to the list.
 
+The app developers' own accounts (`developer`, #545) have a developer badge beside their name, whatever their role (#546): on their profile with the word Developer, and as a small code sign in the chat list, a chat's header, the members and blocked lists and on their messages. Its tooltip, also read out, says Developer of StudyMatch.
+
 Staff's student record (`GET /students/{number}`) adds the average grade, the category levels, every enrolment, and the special statute.
 
 In the app, Staff edits a student from the Edit button on the record card (#36). It changes the name, personal email, degree and curricular year; grades and the student's own profile aren't there. The year list only has the years of the chosen programme, and switching to a programme that doesn't have the chosen year clears it. A personal email someone else has shows `PERSONAL_EMAIL_ALREADY_EXISTS` under that field, and a year outside the programme `CURRICULAR_YEAR_NOT_IN_DEGREE`. The record updates in place after saving.
@@ -142,6 +144,8 @@ Staff registers it one lesson at a time: the class plus the date and start time,
 With a published schedule, Staff picks the lesson instead of typing the time (#351). The class's lessons that already started come newest first, each with its end and room, and `recorded` says whether its attendance was registered. Picking one sends its start like before, so the published lesson is reused and no second one is made. A lesson that isn't on the schedule (an extra one) still goes in as Other time, and is made without an end or a room. Since published lessons exist before anyone takes their attendance, a lesson counts as recorded once it's saved, even with nobody absent, not when it exists.
 
 On the Attendance page (#352) a Lesson select under the subject and class lists those lessons as the date, time, end and room, only the start and "Extra lesson" for an extra one, and Registered once its attendance is saved, and the newest opens by itself. Other time, the last option, shows the date and time fields for a lesson that isn't on the schedule. A class with no lessons yet goes straight to those fields. Saving marks the lesson Registered in the list without loading it again.
+
+The page opens on the subject and class Staff took last, kept in the browser, and on the first ones when that class is gone (#536). Above them, Today's lessons lists the day's lessons in the semester's published timetable, the earliest first, and one click picks its subject, class and lesson. A lesson that hasn't started yet shows without a click, and with no published timetable, or none today, the row isn't there. The Students pages of Staff and Teachers filter as soon as a choice changes, and the search once typing stops, with no Apply filters button; any change goes back to the first page.
 
 A lesson saved with the wrong time or class can't be fixed by saving it again with no absences, because the lesson itself still counts as held for the whole class. Staff deletes it instead, picking it by class and start time like the sheet, and its absences go with it. A lesson from the published schedule stays, because it's part of the timetable: only its absences go and it shows as not recorded again, while it still counts as held. Deleting a lesson that doesn't exist gives `NOT_FOUND`.
 
@@ -494,11 +498,36 @@ On the frontend the notes are a board on the home page, under "This week" for st
 
 On the board, a drag keeps tracking the note when the pointer leaves its surface. The release position is saved within the board's edges and restored on reload (#515).
 
+## Missions and coins
+
+Students earn coins through successful actions in StudyMatch (#549). Daily missions are worth 50 coins and weekly missions are worth 100. Daily periods start at midnight in Europe/Lisbon and weekly periods start at midnight on Monday. The system also supports one-off missions without resets. A completed mission is paid once per period. Earlier rewards remain in the wallet after a reset.
+
+| Daily mission | Goal |
+|---|---|
+| `SEND_MESSAGE` | Send a direct message that reaches another student |
+| `MAKE_STUDY_NOTE` | Create a non-empty sticky note |
+| `CONTRIBUTE_TO_GROUP` | Post in an assigned project's group chat |
+
+| Weekly mission | Goal |
+|---|---|
+| `BOOK_A_SEAT` | Join a StudyRoom and stay registered until it starts |
+| `STUDY_TOGETHER` | Have attendance confirmed for a StudyRoom |
+| `GIVE_TUTOR_FEEDBACK` | Submit one eligible tutor rating, regardless of stars |
+| `RUN_A_STUDYROOM` | Host a StudyRoom and confirm at least one attendee |
+| `KEEP_IN_TOUCH` | Send a direct message that reaches another student on two different days |
+| `KEEP_YOUR_GROUP_MOVING` | Post in an assigned project's group chat on two different days |
+| `BUILD_YOUR_NOTEBOOK` | Create a non-empty note or change a note's text on three different days |
+| `BUILD_A_ROUTINE` | Complete at least two daily missions on each of three different days |
+
+All missions are optional. A single StudyRoom can count for booking, attendance and feedback. The booking counts in the week the room starts. Attendance and hosting count when attendance is confirmed, and feedback counts when the rating is saved. The booking job checks pending reservations every 30 seconds. Leaving before the start or having the room cancelled prevents the booking reward.
+
+The coin balance comes from a journal of mission credits and store debits. Progress and rewards are committed together with the recorded action. Wallet updates for one student are serialized, and purchase retries use the original debit. Students cannot buy coins or send them to another account.
+
 ## The student home
 
 A student chooses what's on their home and in what order (#543): the student pass, Getting started, the next achievement, tutoring, the quick actions, the week and the sticky notes (`HomeCard`). The layout is one `HomeLayout` row on the account, so it follows the student to any device. It keeps the cards in the student's order and the ones they hid, and it's made the first time they save, so a student who never changed it gets every card in `HomeCard`'s order, which is the home as it was before.
 
-A card that isn't in the saved order, because it was added to the home later or was left out of the save, goes at the end in `HomeCard`'s order and shows. A new card goes at the end of `HomeCard`, so everyone sees it last. Saving sends the whole layout and the last save wins. The row is made with an upsert and then locked, the same as the preferences. The same card twice is `HOME_CARD_REPEATED` and changes nothing. Only students have this home, so the endpoints answer `ACCESS_DENIED` to the other roles. Hibernate's checks on the card columns would refuse a card added later on an existing database, so `data.sql` drops them like the notification ones.
+A card that isn't in the saved order, because it was added to the home later or was left out of the save, goes at the end in `HomeCard`'s order and shows. A new card goes at the end of `HomeCard`, so everyone sees it last. Removing or renaming one is different: the saved rows keep the old name as text, and a row with a name `HomeCard` no longer has fails to load ("No enum constant"), so `GET /users/me/home` is a 500 for that student. So whoever renames a card also renames it in `data.sql`, with an `UPDATE` of `card` in `home_layout_order` and `home_layout_hidden`, which keeps each student's order and hidden cards. Whoever removes one deletes its rows from both tables and then moves every later card of that layout in `home_layout_order` up one `position`. The order is an `@OrderColumn`, and Hibernate reads a gap in the positions as a `null` card. Saving sends the whole layout and the last save wins. The row is made with an upsert and then locked, the same as the preferences. The same card twice is `HOME_CARD_REPEATED` and changes nothing. Only students have this home, so the endpoints answer `ACCESS_DENIED` to the other roles. Hibernate's checks on the card columns would refuse a card added later on an existing database, so `data.sql` drops them like the notification ones.
 
 ## Rooms
 

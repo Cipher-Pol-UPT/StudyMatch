@@ -44,3 +44,21 @@
 /* ─── Profile tag ────────────────────────────────────────── */
 .sm-profile-tag { padding-left: 4px; color: var(--sm-text); }
 .sm-profile-tag__icon { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: var(--sm-white); flex-shrink: 0; }
+
+/* a developer of StudyMatch beside their name (#546): a small violet sign, the word too on a profile */
+.sm-dev-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  border-radius: 6px;
+  background: var(--sm-violet-50);
+  color: var(--sm-violet-ink);
+  vertical-align: middle;
+  cursor: default;
+}
+.sm-dev-badge--label { width: auto; height: 24px; padding: 0 9px; border-radius: var(--sm-r-pill); font: 600 12px var(--sm-font); letter-spacing: 0; }

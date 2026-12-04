@@ -2,6 +2,10 @@ package com.studymatch.models;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.DynamicUpdate;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -14,6 +18,7 @@ import jakarta.validation.constraints.NotNull;
 
 // a student who joined a StudyRoom, and whether the tutor confirmed they attended
 @Entity
+@DynamicUpdate
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = { "study_room_id", "student_id" }))
 public class Participation {
 
@@ -36,6 +41,11 @@ public class Participation {
 
   private boolean attended;
 
+  // Only reservations made after missions were introduced can earn the booking reward.
+  @Column(nullable = false)
+  @ColumnDefault("false")
+  private boolean missionBookingPending;
+
   protected Participation() {
   }
 
@@ -43,6 +53,7 @@ public class Participation {
     this.studyRoom = studyRoom;
     this.student = student;
     this.joinedAt = LocalDateTime.now();
+    this.missionBookingPending = true;
   }
 
   public Long getId() {
