@@ -61,7 +61,7 @@ class StudentControllerTest {
     student = ModelTestData.student("Test Student");
     ReflectionTestUtils.setField(student, "number", NUMBER);
     authentication = UsernamePasswordAuthenticationToken.authenticated(EMAIL, null, List.of());
-    profile = new StudentProfileDTO(NUMBER, "Test Student", false, null, null, null, Set.of(), Set.of(),
+    profile = new StudentProfileDTO(NUMBER, "Test Student", false, Map.of(), null, null, null, Set.of(), Set.of(),
         Set.of(Language.PORTUGUESE), Map.of(), List.of(), List.of(), null);
     when(userService.getByInstitutionalEmail(EMAIL)).thenReturn(student);
   }

@@ -2040,3 +2040,27 @@ WHERE n.created_at <= LOCALTIMESTAMP
     AND x.target_id IS NOT DISTINCT FROM n.target_id
     AND (x.params ->> 'assignment') IS NOT DISTINCT FROM (n.params ->> 'assignment')
     AND (x.params ->> 'achievement') IS NOT DISTINCT FROM (n.params ->> 'achievement'));
+
+-- the store's catalogue (#550): the first items of each kind, drawn by the frontend from their code. #553 adds the
+-- rest, stickers included: an item that sells a sticker makes it paid, so none of the free ones are sold here
+INSERT INTO store_item (code, kind, price, active)
+VALUES
+  ('FRAME_NEON', 'FRAME', 120, TRUE),
+  ('FRAME_LAUREL', 'FRAME', 150, TRUE),
+  ('FRAME_ORBIT', 'FRAME', 200, TRUE),
+  ('EFFECT_GLOW', 'PICTURE_EFFECT', 80, TRUE),
+  ('EFFECT_SPARKLES', 'PICTURE_EFFECT', 100, TRUE),
+  ('EFFECT_PARTICLES', 'PICTURE_EFFECT', 140, TRUE),
+  ('GRADIENT_SUNSET', 'NAME_GRADIENT', 90, TRUE),
+  ('GRADIENT_OCEAN', 'NAME_GRADIENT', 90, TRUE),
+  ('GRADIENT_AURORA', 'NAME_GRADIENT', 130, TRUE),
+  ('PASS_MIDNIGHT', 'PASS_SKIN', 110, TRUE),
+  ('PASS_HOLOGRAM', 'PASS_SKIN', 180, TRUE),
+  ('PASS_CAMPUS', 'PASS_SKIN', 70, TRUE),
+  ('TITLE_NIGHT_OWL', 'TITLE', 50, TRUE),
+  ('TITLE_DEAN_LIST', 'TITLE', 75, TRUE),
+  ('TITLE_GROUP_GLUE', 'TITLE', 60, TRUE),
+  ('OPENING_CONFETTI', 'OPENING_EFFECT', 160, TRUE),
+  ('OPENING_CURTAIN', 'OPENING_EFFECT', 140, TRUE),
+  ('OPENING_STARFALL', 'OPENING_EFFECT', 220, TRUE)
+ON CONFLICT (code) DO NOTHING;

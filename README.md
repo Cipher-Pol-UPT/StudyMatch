@@ -252,6 +252,8 @@ All of them use the password **`Demo1234`**. They come from `backend/src/main/re
 | Student | `50012@students.studymatch.com` | Leonor Faria, Communication Design 1st year |
 | Student | `50013@students.studymatch.com` | Pedro Nunes, CS 2nd year, blocked account |
 
+Nobody starts with coins for the store. To try it locally, `backend/scripts/demo-coins.sql` gives Diogo Student (50003) 500 coins; run it by hand with `psql`, never on the live database.
+
 The student numbers are the ones a fresh database gets. If you registered students before `data.sql` ran, they'll be different; `docker compose down -v` gives you a clean start.
 
 Around them, `data.sql` builds the rest of a university (#504), so lists, searches and timetables have a real amount of data: about 2,500 students in 11 degrees, 150 teachers and over 300 subjects. It covers three academic years (2024 to 2026) of editions and grades, group projects with their chats, this semester's lessons and absences, tutors with StudyRooms and ratings, Computer Science's January exams, DMs, study group chats, helpdesk tickets and notifications. Students log in with their number, like the ones above. Teachers use their first name and last surname, like `francisca.lopes@studymatch.com`, with a 2 after the name when two share it. Every value comes from a hash of a fixed key, so a start only adds what's missing, plus the lessons and grades of the days that went by. It makes the backend start a few seconds slower: about 6 on an empty database and 3 after that.

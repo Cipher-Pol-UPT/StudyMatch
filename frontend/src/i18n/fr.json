@@ -1191,7 +1191,13 @@
     "GROUP_IN_TWO_SLOTS": "Le groupe {{group}} est en deux créneaux, chaque groupe présente une fois.",
     "CALENDAR_PERIOD_INVALID": "Choisissez une période allant jusqu'à {{max}} jours, se terminant le jour où elle commence ou après.",
     "PREFERENCE_NOT_FOR_ROLE": "Cette préférence n'est pas pour votre compte.",
-    "HOME_CARD_REPEATED": "Chaque carte ne peut figurer qu'une fois sur votre accueil."
+    "HOME_CARD_REPEATED": "Chaque carte ne peut figurer qu'une fois sur votre accueil.",
+    "NOT_ENOUGH_COINS": "Il vous faut {{price}} pièces et vous en avez {{balance}}.",
+    "ITEM_NOT_IN_STORE": "Cet article n'est pas dans la boutique du jour.",
+    "ITEM_ALREADY_OWNED": "Vous avez déjà cet article.",
+    "ITEM_NOT_OWNED": "Vous n'avez pas cet article.",
+    "ITEM_NOT_WEARABLE": "Les stickers s'envoient dans les chats, ils ne se portent pas.",
+    "STICKER_NOT_OWNED": "Ce sticker vient de la boutique. Achetez-le pour l'envoyer."
   },
   "validation": {
     "NOT_BLANK": "Ce champ est obligatoire.",

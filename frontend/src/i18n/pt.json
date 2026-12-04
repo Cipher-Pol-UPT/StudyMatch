@@ -1191,7 +1191,13 @@
     "GROUP_IN_TWO_SLOTS": "O grupo {{group}} está em dois horários, cada grupo apresenta uma vez.",
     "CALENDAR_PERIOD_INVALID": "Escolha um período de até {{max}} dias, que não termine antes de começar.",
     "PREFERENCE_NOT_FOR_ROLE": "Essa preferência não é para a sua conta.",
-    "HOME_CARD_REPEATED": "Cada cartão só pode estar uma vez no seu início."
+    "HOME_CARD_REPEATED": "Cada cartão só pode estar uma vez no seu início.",
+    "NOT_ENOUGH_COINS": "Precisa de {{price}} moedas e tem {{balance}}.",
+    "ITEM_NOT_IN_STORE": "Esse item não está na loja de hoje.",
+    "ITEM_ALREADY_OWNED": "Já tem esse item.",
+    "ITEM_NOT_OWNED": "Não tem esse item.",
+    "ITEM_NOT_WEARABLE": "Os stickers enviam-se nos chats, não se usam.",
+    "STICKER_NOT_OWNED": "Esse sticker é da loja. Compre-o para o enviar."
   },
   "validation": {
     "NOT_BLANK": "Este campo é obrigatório.",

@@ -1,11 +1,13 @@
 package com.studymatch.models;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 import org.hibernate.annotations.ColumnDefault;
 
 import com.studymatch.enums.AccountStatus;
 import com.studymatch.enums.Role;
+import com.studymatch.enums.StoreItemKind;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 
@@ -231,6 +233,11 @@ public abstract class User {
 
   public boolean isDeveloper() {
     return developer;
+  }
+
+  // the store items worn (#550), each kind's code. Only students buy them, so it's empty for everyone else
+  public Map<StoreItemKind, String> getWearing() {
+    return Map.of();
   }
 
   public abstract Role getRole();

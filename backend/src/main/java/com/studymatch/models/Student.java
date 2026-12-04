@@ -11,6 +11,7 @@ import com.studymatch.enums.Language;
 import com.studymatch.enums.ProfileLink;
 import com.studymatch.enums.Role;
 import com.studymatch.enums.StatuteType;
+import com.studymatch.enums.StoreItemKind;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.utils.ImageDataUrls;
@@ -22,6 +23,10 @@ import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.MapKeyEnumerated;
@@ -79,6 +84,13 @@ public class Student extends User {
   private StatuteType statuteType;
 
   private LocalDate statuteEndDate;
+
+  // the store items worn, one of each kind (#550). Loaded with the student, since every profile and every name in a
+  // chat shows them
+  @ManyToMany(fetch = FetchType.EAGER)
+  @JoinTable(name = "student_worn_items", joinColumns = @JoinColumn(name = "student_id"),
+      inverseJoinColumns = @JoinColumn(name = "item_id"))
+  private Set<StoreItem> worn = new HashSet<>();
 
   protected Student() {
   }
@@ -237,6 +249,27 @@ public class Student extends User {
   @Override
   public Role getRole() {
     return Role.STUDENT;
+  }
+
+  // puts it on in place of the one of its kind. Whether they own it is the store's to check
+  public void wear(StoreItem item) {
+    if (!item.getKind().isWearable()) {
+      throw new StudyMatchException(ErrorCode.ITEM_NOT_WEARABLE, Map.of("item", item.getId()));
+    }
+    worn.removeIf(other -> other.getKind() == item.getKind());
+    worn.add(item);
+  }
+
+  // nothing happens if it isn't worn
+  public void takeOff(StoreItem item) {
+    worn.removeIf(other -> other.getId().equals(item.getId()));
+  }
+
+  @Override
+  public Map<StoreItemKind, String> getWearing() {
+    Map<StoreItemKind, String> wearing = new EnumMap<>(StoreItemKind.class);
+    worn.forEach(item -> wearing.put(item.getKind(), item.getCode()));
+    return Collections.unmodifiableMap(wearing);
   }
 
 }

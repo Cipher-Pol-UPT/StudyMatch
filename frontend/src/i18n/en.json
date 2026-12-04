@@ -1191,7 +1191,13 @@
     "GROUP_IN_TWO_SLOTS": "Group {{group}} is in two slots, each group presents once.",
     "CALENDAR_PERIOD_INVALID": "Pick a period of up to {{max}} days, ending on or after the day it starts.",
     "PREFERENCE_NOT_FOR_ROLE": "That preference isn't for your account.",
-    "HOME_CARD_REPEATED": "Each card can only be on your home once."
+    "HOME_CARD_REPEATED": "Each card can only be on your home once.",
+    "NOT_ENOUGH_COINS": "You need {{price}} coins and have {{balance}}.",
+    "ITEM_NOT_IN_STORE": "That item isn't in today's store.",
+    "ITEM_ALREADY_OWNED": "You already have that item.",
+    "ITEM_NOT_OWNED": "You don't have that item.",
+    "ITEM_NOT_WEARABLE": "Stickers are sent in chats, not worn.",
+    "STICKER_NOT_OWNED": "That sticker is from the store. Buy it to send it."
   },
   "validation": {
     "NOT_BLANK": "This field is required.",
