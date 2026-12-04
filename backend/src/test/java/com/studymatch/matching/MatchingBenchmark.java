@@ -63,6 +63,24 @@ class MatchingBenchmark {
     }
   }
 
+  // the hybrid colony against the pure one (no worse change ever kept) and annealing, at the calculations Generate
+  // Groups gives each pool size (250 x students², at least 100,000), 10 classes x 3 runs
+  @Test
+  void compareHybrid() throws IOException {
+    Map<String, MatchingAlgorithm> algorithms = new LinkedHashMap<>();
+    algorithms.put("hybrid", new BeeColonyMatching());
+    algorithms.put("pure", new BeeColonyMatching(BeeColonyMatching.DEFAULTS.withTemperature(0)));
+    algorithms.put("annealing", new SimulatedAnnealingMatching());
+    for (int students : new int[] { 12, 20, 30, 40, 80, 120 }) {
+      long evaluations = Math.max(100_000, 250L * students * students);
+      for (double separations : new double[] { 0.05, 0.15 }) {
+        arena(algorithms, students, separations, 10, 3, () -> MatchingBudget.evaluations(evaluations),
+            evaluations + " calculations", Path.of("target", "matching-hybrid-" + students + "-"
+                + Math.round(separations * 100) + ".csv"));
+      }
+    }
+  }
+
   // how the cost falls with the calculations on each pool size, to see what a pool needs: the colony from 50,000 to
   // 12.8 million calculations, 5 classes x 1 run. GroupGenerator's effort x students² comes from here
   @Test
