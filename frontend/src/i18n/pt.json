@@ -1016,6 +1016,48 @@
       "nextWeek": "Semana seguinte",
       "today": "Hoje",
       "more": "+{{count}} mais"
+    },
+    "layout": {
+      "open": "Personalizar início",
+      "title": "Personalize o seu início",
+      "body": "Esconda os cartões de que não precisa e mova os outros para cima ou para baixo. O início muda à medida que altera, e Guardar mantém-no na sua conta, igual em qualquer dispositivo.",
+      "moveUp": "Mover {{card}} para cima",
+      "moveDown": "Mover {{card}} para baixo",
+      "show": "Mostrar {{card}}",
+      "moved": "{{card}} está agora em {{position}} de {{total}}.",
+      "reset": "Repor a predefinição",
+      "saved": "Início guardado.",
+      "empty": "Todos os cartões estão escondidos. Personalizar início volta a mostrá-los.",
+      "cards": {
+        "STUDENT_PASS": {
+          "name": "Cartão de estudante",
+          "description": "O seu cartão de estudante, depois de fazer o teste de personalidade."
+        },
+        "GETTING_STARTED": {
+          "name": "Comece por aqui",
+          "description": "O que falta preencher no seu perfil, até estar completo."
+        },
+        "NEXT_ACHIEVEMENT": {
+          "name": "Próxima conquista",
+          "description": "A próxima conquista que pode ganhar como tutor."
+        },
+        "TUTORING": {
+          "name": "Tutoria",
+          "description": "As disciplinas em que é tutor e as respetivas avaliações. Só para tutores."
+        },
+        "QUICK_ACTIONS": {
+          "name": "Acesso rápido",
+          "description": "Um atalho para cada parte do StudyMatch."
+        },
+        "WEEK": {
+          "name": "Esta semana",
+          "description": "As suas aulas, prazos e StudyRooms desta semana."
+        },
+        "STICKY_NOTES": {
+          "name": "Notas",
+          "description": "As suas notas privadas."
+        }
+      }
     }
   },
   "profile": {
