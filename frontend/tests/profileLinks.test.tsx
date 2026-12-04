@@ -224,43 +224,65 @@ describe('profile links in the editor', () => {
     expect(screen.getByText('The part after linkedin.com/in/')).toBeTruthy();
   });
 
-  it('saves every link, with a cleared one left blank, before the rest of the profile', async () => {
+  it('saves only the links with Save links, a cleared one sent blank, and stays in the editor', async () => {
+    // Arrange - the backend keeps the GitHub name without the @
+    const saved = { ...profile, links: { GITHUB: 'other-student' } };
+    const fetchMock = mockBackend({ links: { status: 200, body: saved } });
+    renderProfilePage();
+    await openEditProfile();
+
+    // Act
+    fireEvent.change(screen.getByLabelText('GitHub'), { target: { value: '@other-student' } });
+    fireEvent.change(screen.getByLabelText('Discord'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save links' }));
+
+    // Assert
+    expect(await screen.findByText('Links saved.')).toBeTruthy();
+    const sent = puts(fetchMock);
+    expect(sent.map(([url]) => url)).toEqual(['/api/students/me/profile/links']);
+    expect(JSON.parse(String(sent[0][1]))).toEqual({ links: { ...profile.links, GITHUB: '@other-student', DISCORD: '' } });
+    expect((screen.getByLabelText('GitHub') as HTMLInputElement).value).toBe('other-student');
+    expect((screen.getByLabelText('Discord') as HTMLInputElement).value).toBe('');
+  });
+
+  it('shows the saved links on the profile after Cancel', async () => {
     // Arrange
     const saved = { ...profile, links: { GITHUB: 'other-student' } };
-    const fetchMock = mockBackend({ links: { status: 200, body: saved }, save: { status: 200, body: saved } });
+    mockBackend({ links: { status: 200, body: saved } });
     renderProfilePage();
     await openEditProfile();
 
     // Act
     fireEvent.change(screen.getByLabelText('GitHub'), { target: { value: 'other-student' } });
-    fireEvent.change(screen.getByLabelText('Discord'), { target: { value: '' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save links' }));
+    await screen.findByText('Links saved.');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
     // Assert
-    expect(await screen.findByText('Profile updated.')).toBeTruthy();
-    const [links, rest] = puts(fetchMock);
-    expect(links[0]).toBe('/api/students/me/profile/links');
-    expect(JSON.parse(String(links[1]))).toEqual({ links: { ...profile.links, GITHUB: 'other-student', DISCORD: '' } });
-    expect(rest[0]).toBe('/api/students/me/profile');
-    expect(screen.getByRole('link', { name: 'GitHub: other-student' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'GitHub: other-student' })).toBeTruthy();
   });
 
-  it('doesn\'t send the links again when they didn\'t change', async () => {
-    // Arrange
-    const fetchMock = mockBackend();
+  it('keeps the links as they were when the profile\'s Save fails with changed links in the form', async () => {
+    // Arrange - a valid new GitHub name, and an about me the backend refuses
+    const fetchMock = mockBackend({
+      save: { status: 400, body: { code: 'VALIDATION_FAILED', fieldErrors: [{ field: 'aboutMe', code: 'SIZE', params: { max: 500 } }] } },
+    });
     renderProfilePage();
     await openEditProfile();
 
     // Act
-    fireEvent.change(screen.getByLabelText('About me'), { target: { value: 'New about me' } });
+    fireEvent.change(screen.getByLabelText('GitHub'), { target: { value: 'other-student' } });
+    fireEvent.change(screen.getByLabelText('About me'), { target: { value: 'x'.repeat(501) } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText('Check the highlighted fields.');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    // Assert
-    await screen.findByText('Profile updated.');
+    // Assert - only the profile was sent, and the profile still has the old link
     expect(puts(fetchMock).map(([url]) => url)).toEqual(['/api/students/me/profile']);
+    expect(await screen.findByRole('link', { name: 'GitHub: test-student' })).toBeTruthy();
   });
 
-  it('shows a wrong username under its platform and saves nothing else', async () => {
+  it('shows a wrong username under its platform', async () => {
     // Arrange
     const fetchMock = mockBackend({ links: { status: 400, body: { code: 'INVALID_PROFILE_USERNAME', params: { link: 'GITHUB' } } } });
     renderProfilePage();
@@ -268,7 +290,7 @@ describe('profile links in the editor', () => {
 
     // Act
     fireEvent.change(screen.getByLabelText('GitHub'), { target: { value: '-bad-' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save links' }));
 
     // Assert
     const error = await screen.findByText('That isn\'t a valid GitHub username.');
@@ -289,7 +311,7 @@ describe('profile links in the editor', () => {
 
     // Act
     fireEvent.change(screen.getByLabelText(field), { target: { value: 'changed' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save links' }));
 
     // Assert
     await waitFor(() => expect(screen.getByLabelText(field).getAttribute('aria-invalid')).toBe('true'));
