@@ -2,12 +2,13 @@ package com.studymatch.matching;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ForkJoinPool;
 import java.util.function.Supplier;
-import java.util.stream.IntStream;
 
 import com.studymatch.matching.MatchingProblem.Member;
 
@@ -27,7 +28,8 @@ public final class GroupGenerator {
 
   private final Supplier<MatchingAlgorithm> algorithm;
   private final Search search;
-  private final int cores;
+  // every colony of every pool runs on these threads, half the cores, so other requests still get the rest
+  private final ForkJoinPool workers;
 
   public GroupGenerator(Supplier<MatchingAlgorithm> algorithm, Search search) {
     this(algorithm, search, Runtime.getRuntime().availableProcessors());
@@ -36,7 +38,7 @@ public final class GroupGenerator {
   GroupGenerator(Supplier<MatchingAlgorithm> algorithm, Search search, int cores) {
     this.algorithm = algorithm;
     this.search = search;
-    this.cores = cores;
+    this.workers = new ForkJoinPool(Math.max(1, cores / 2));
   }
 
   // the groups as positions in the candidate list; separations are pairs of positions too
@@ -48,37 +50,54 @@ public final class GroupGenerator {
         .map(pool -> new MatchingProblem(pool.stream().map(members::get).toList(),
             separationsWithin(pool, separations), minSize, optimalSize, maxSize))
         .toList();
-    // half the cores, so other requests still get the rest; the ones the pools leave free become more colonies on
-    // the same pool
-    long searching = problems.stream().filter(problem -> problem.getGroupCount() >= 2).count();
-    int copies = (int) Math.max(1, cores / 2 / Math.max(1, searching));
-    // seeds drawn first, so the groups don't depend on which pool finishes first
-    long[] seeds = random.longs(problems.size()).toArray();
-    List<Grouping> groupings = IntStream.range(0, problems.size()).parallel()
-        .mapToObj(index -> search(problems.get(index), copies, new Random(seeds[index])))
-        .toList();
+    List<Colony> colonies = colonies(problems, random);
+    List<Grouping> found = workers.submit(() -> colonies.parallelStream()
+        .map(colony -> algorithm.get().solve(problems.get(colony.pool()), colony.budget(), new Random(colony.seed())))
+        .toList()).join();
+
+    // each pool keeps its cheapest grouping, the first colony's on a tie
+    Grouping[] best = new Grouping[problems.size()];
+    double[] bestCost = new double[problems.size()];
+    Arrays.fill(bestCost, Double.POSITIVE_INFINITY);
+    for (int index = 0; index < colonies.size(); index++) {
+      int pool = colonies.get(index).pool();
+      double cost = MatchingCost.cost(problems.get(pool), found.get(index));
+      if (cost < bestCost[pool]) {
+        best[pool] = found.get(index);
+        bestCost[pool] = cost;
+      }
+    }
 
     List<List<Integer>> groups = new ArrayList<>();
     for (int index = 0; index < pools.size(); index++) {
       List<Integer> pool = pools.get(index);
-      Grouping grouping = groupings.get(index);
-      for (int group = 0; group < grouping.groupCount(); group++) {
-        groups.add(grouping.members(group).stream().map(pool::get).toList());
+      for (int group = 0; group < best[index].groupCount(); group++) {
+        groups.add(best[index].members(group).stream().map(pool::get).toList());
       }
     }
     return groups;
   }
 
-  // several colonies on the pool at once, each with the whole budget, and the best grouping wins; a pool of one group
-  // has nothing to search, the algorithm hands it back straight away
-  private Grouping search(MatchingProblem problem, int copies, Random random) {
-    long calculations = search.calculations(problem.size());
-    if (copies == 1 || problem.getGroupCount() < 2) {
-      return algorithm.get().solve(problem, MatchingBudget.evaluations(calculations, search.limit()), random);
+  // one search of one pool, with its own seed and budget
+  private record Colony(int pool, long seed, MatchingBudget budget) {
+  }
+
+  // threads the pools leave free become more colonies on the same pool, each with the pool's whole budget; a pool of
+  // one group has nothing to search and gets one. Seeds and budgets are made here, so the groups don't depend on
+  // which colony finishes first and the clock limit counts from now for all of them, even one waiting for a thread
+  private List<Colony> colonies(List<MatchingProblem> problems, Random random) {
+    long searching = problems.stream().filter(problem -> problem.getGroupCount() >= 2).count();
+    int copies = (int) Math.max(1, workers.getParallelism() / Math.max(1, searching));
+    List<Colony> colonies = new ArrayList<>();
+    for (int pool = 0; pool < problems.size(); pool++) {
+      MatchingProblem problem = problems.get(pool);
+      int count = problem.getGroupCount() >= 2 ? copies : 1;
+      for (int copy = 0; copy < count; copy++) {
+        colonies.add(new Colony(pool, random.nextLong(),
+            MatchingBudget.evaluations(search.calculations(problem.size()), search.limit())));
+      }
     }
-    // the budget is split evenly between the copies
-    return new ParallelRestarts(algorithm, copies)
-        .solve(problem, MatchingBudget.evaluations(copies * calculations, search.limit()), random);
+    return colonies;
   }
 
   // what generate will do, estimated before running it from the size of each class it keeps apart (one size when
@@ -111,7 +130,8 @@ public final class GroupGenerator {
     return time.compareTo(search.limit()) < 0 ? time : search.limit();
   }
 
-  // the pools run side by side, so the longest one; with more pools than cores they wait their turn
+  // the pools run side by side, so the longest one; with more pools than threads they wait their turn, and the
+  // clock limit counts from the start for all of them
   private Duration sideBySide(List<Duration> searches) {
     Duration longest = Duration.ZERO;
     Duration total = Duration.ZERO;
@@ -119,11 +139,9 @@ public final class GroupGenerator {
       longest = time.compareTo(longest) > 0 ? time : longest;
       total = total.plus(time);
     }
-    if (searches.size() <= cores) {
-      return longest;
-    }
-    Duration queued = total.dividedBy(cores);
-    return queued.compareTo(longest) > 0 ? queued : longest;
+    Duration queued = total.dividedBy(workers.getParallelism());
+    Duration wall = queued.compareTo(longest) > 0 ? queued : longest;
+    return wall.compareTo(search.limit()) < 0 ? wall : search.limit();
   }
 
   // the pairs with both students in the pool, as positions in the pool
