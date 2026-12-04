@@ -1018,6 +1018,8 @@
   },
   "profile": {
     "saved": "Profil aktualisiert.",
+    "saveLinks": "Links speichern",
+    "linksSaved": "Links gespeichert.",
     "tryAgain": "Erneut versuchen"
   },
   "notFound": {

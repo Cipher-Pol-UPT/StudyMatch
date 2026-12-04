@@ -1,54 +1,31 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ErrorCode } from '../../../api/errors';
-import type { Language, ProfileLink } from '../../../types/enums';
-import { Language as LANGUAGE_CODES, ProfileLink as PROFILE_LINKS } from '../../../types/enums';
+import type { Language } from '../../../types/enums';
+import { Language as LANGUAGE_CODES } from '../../../types/enums';
 import type { FormFeedbackProps } from '../../../types/forms';
 import { Button } from '../../components/button/Button';
 import { Chip } from '../../components/chip/Chip';
 import { TagInput } from '../../components/chip/TagInput';
 import { Textarea } from '../../components/field/Textarea';
-import { TextField } from '../../components/field/TextField';
 import { Banner } from '../../components/overlay/Banner';
 import { cx } from '../../utils/cx';
-import { useFormFeedback, type CodeField } from '../../utils/useFormFeedback';
-import { profileLinkIcon } from './ProfileLinks.icons';
-import type { ProfileLinks } from './ProfileLinks.shared';
+import { useFormFeedback } from '../../utils/useFormFeedback';
 import type { StudentProfile } from './ProfileView';
 import './profile.css';
 
-export interface ProfileEdits { aboutMe: string; skills: string[]; interests: string[]; languages: Language[]; links: ProfileLinks }
+export interface ProfileEdits { aboutMe: string; skills: string[]; interests: string[]; languages: Language[] }
 export interface EditProfileFormProps extends FormFeedbackProps {
   profile: StudentProfile; onSubmit: (edits: ProfileEdits) => Promise<void>; onCancel?: () => void;
 }
 
-// a link's mistake goes under its own field (#548)
-const LINK_ERRORS: Partial<Record<ErrorCode, CodeField>> = {
-  INVALID_PROFILE_USERNAME: params => `links.${String(params.link)}`,
-  INVALID_WEBSITE: 'links.WEBSITE',
-  WEBSITE_NOT_HTTPS: 'links.WEBSITE',
-  INVALID_SPOTIFY_LINK: 'links.SPOTIFY',
-};
-
-// what to type where it isn't just the username
-const LINK_HINTS: Partial<Record<ProfileLink, string>> = {
-  LINKEDIN: 'ui.profile_link_hint_linkedin',
-  STEAM: 'ui.profile_link_hint_steam',
-  XBOX: 'ui.profile_link_hint_xbox',
-  PLAYSTATION: 'ui.profile_link_hint_playstation',
-  WEBSITE: 'ui.profile_link_hint_website',
-  SPOTIFY: 'ui.profile_link_hint_spotify',
-};
-
 export function EditProfileForm({ profile, onSubmit, onCancel, fieldErrors }: EditProfileFormProps) {
   const { t } = useTranslation();
-  const feedback = useFormFeedback(fieldErrors, LINK_ERRORS);
+  const feedback = useFormFeedback(fieldErrors);
   const languagesErrorId = useId();
   const [aboutMe, setAboutMe] = useState(profile.aboutMe ?? '');
   const [skills, setSkills] = useState(profile.skills);
   const [interests, setInterests] = useState(profile.interests);
   const [languages, setLanguages] = useState(profile.languages);
-  const [links, setLinks] = useState<ProfileLinks>(profile.links ?? {});
   const languagesError = feedback.fieldError('languages');
 
   function toggleLanguage(code: Language) {
@@ -61,7 +38,7 @@ export function EditProfileForm({ profile, onSubmit, onCancel, fieldErrors }: Ed
       noValidate
       onSubmit={event => {
         event.preventDefault();
-        void feedback.submit(() => onSubmit({ aboutMe, skills, interests, languages, links }));
+        void feedback.submit(() => onSubmit({ aboutMe, skills, interests, languages }));
       }}
     >
       <div className="sm-edit-profile__fields">
@@ -81,17 +58,6 @@ export function EditProfileForm({ profile, onSubmit, onCancel, fieldErrors }: Ed
             ))}
           </div>
           {languagesError && <p id={languagesErrorId} className="sm-edit-profile__error" role="alert">{languagesError}</p>}
-        </fieldset>
-        <fieldset className="sm-edit-profile__links">
-          <legend className="sm-edit-profile__legend">{t('fields.links')}</legend>
-          <div className="sm-edit-profile__link-grid">
-            {PROFILE_LINKS.map(link => (
-              <TextField key={link} label={t(`profileLinks.${link}`)} icon={profileLinkIcon(link)}
-                value={links[link] ?? ''} onChange={event => setLinks(current => ({ ...current, [link]: event.target.value }))}
-                hint={LINK_HINTS[link] && t(LINK_HINTS[link])} error={feedback.fieldError(`links.${link}`)}
-                inputMode={link === 'WEBSITE' || link === 'SPOTIFY' ? 'url' : undefined} autoComplete="off" spellCheck={false} />
-            ))}
-          </div>
         </fieldset>
       </div>
       {feedback.message && <Banner tone="danger">{feedback.message}</Banner>}

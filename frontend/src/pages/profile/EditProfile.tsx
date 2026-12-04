@@ -2,18 +2,19 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isBackendError, type BackendError } from '../../api/errors';
 import { updateMyLinks, updateMyProfile } from '../../api/students';
-import { Card, EditProfileForm, ProfileHeader, type CroppedImage, type ProfileEdits } from '../../studymatch-ui';
-import { ProfileLink } from '../../types/enums';
+import { Card, EditProfileForm, EditProfileLinksForm, ProfileHeader, type CroppedImage, type ProfileEdits } from '../../studymatch-ui';
 import type { StudentProfileData } from '../../types/studentProfile';
 import { toProfileView } from './toProfileView';
 
 export interface EditProfileProps {
   profile: StudentProfileData;
   onSaved: (saved: StudentProfileData) => void;
+  // the links save on their own and the editor stays open (#548)
+  onLinksSaved: (saved: StudentProfileData) => void;
   onCancel: () => void;
 }
 
-export function EditProfile({ profile, onSaved, onCancel }: EditProfileProps) {
+export function EditProfile({ profile, onSaved, onLinksSaved, onCancel }: EditProfileProps) {
   const { t } = useTranslation();
   const [banner, setBanner] = useState(profile.banner);
   const [pfp, setPfp] = useState(profile.pfp);
@@ -27,12 +28,12 @@ export function EditProfile({ profile, onSaved, onCancel }: EditProfileProps) {
     setPfp(await toDataUrl(image));
   }
 
-  async function save({ links, ...edits }: ProfileEdits) {
+  async function saveLinks(links: StudentProfileData['links']) {
+    onLinksSaved(await updateMyLinks(links));
+  }
+
+  async function save(edits: ProfileEdits) {
     try {
-      // links first (#548): a wrong one stops the save before anything else changes
-      if (!sameLinks(links, profile.links ?? {})) {
-        await updateMyLinks(links);
-      }
       onSaved(await updateMyProfile({ banner, pfp, ...edits }));
     } catch (error) {
       throw isBackendError(error) ? withFieldNamesOfTheForm(error) : error;
@@ -51,6 +52,10 @@ export function EditProfile({ profile, onSaved, onCancel }: EditProfileProps) {
       />
       <Card title={t('ui.edit_profile')}>
         <EditProfileForm profile={draft} onSubmit={save} onCancel={onCancel} />
+      </Card>
+      <Card title={t('fields.links')}>
+        {/* after a save the fields show the links as the backend keeps them (no @, Discord in lowercase) */}
+        <EditProfileLinksForm key={JSON.stringify(profile.links ?? {})} links={profile.links ?? {}} onSubmit={saveLinks} />
       </Card>
     </div>
   );
@@ -72,11 +77,6 @@ function readAsDataUrl(image: Blob): Promise<string> {
     reader.onerror = () => reject(reader.error ?? new Error('Could not read the image.'));
     reader.readAsDataURL(image);
   });
-}
-
-// a blank field is the same as one never filled in
-function sameLinks(edited: ProfileEdits['links'], saved: ProfileEdits['links']): boolean {
-  return ProfileLink.every(link => (edited[link]?.trim() ?? '') === (saved[link] ?? ''));
 }
 
 function withFieldNamesOfTheForm(error: BackendError): BackendError {

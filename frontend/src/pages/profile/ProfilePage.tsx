@@ -58,6 +58,12 @@ export function ProfilePage({ onSaved }: ProfilePageProps) {
     toast.success(t('profile.saved'));
   }
 
+  function showSavedLinks(saved: StudentProfileData) {
+    setProfile(saved);
+    onSaved?.(saved);
+    toast.success(t('profile.linksSaved'));
+  }
+
   if (loadFailed) {
     return (
       <div className="profile-page profile-page--centered">
@@ -81,7 +87,7 @@ export function ProfilePage({ onSaved }: ProfilePageProps) {
   return (
     <div className="profile-page">
       {isEditing ? (
-        <EditProfile profile={profile} onSaved={showSavedProfile} onCancel={() => setIsEditing(false)} />
+        <EditProfile profile={profile} onSaved={showSavedProfile} onLinksSaved={showSavedLinks} onCancel={() => setIsEditing(false)} />
       ) : (
         <ProfileView
           profile={toProfileView(profile, attendance)}
