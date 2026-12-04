@@ -282,6 +282,43 @@ describe('profile links in the editor', () => {
     expect(await screen.findByRole('link', { name: 'GitHub: test-student' })).toBeTruthy();
   });
 
+  it.each([
+    ['links', 'profile'],
+    ['profile', 'links'],
+  ] as const)('keeps both saves when the %s reply comes back before the %s one', async (first, second) => {
+    // Arrange - each reply has the other save's old values, as the backend sent them before it ran
+    const withNewLinks = { ...profile, links: { GITHUB: 'other-student' } };
+    const withNewAboutMe = { ...profile, aboutMe: 'New about me' };
+    const release: Record<'links' | 'profile', () => void> = { links: () => undefined, profile: () => undefined };
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (url, init) => {
+      const path = String(url);
+      if (init?.method !== 'PUT') {
+        return new Response(JSON.stringify(path.endsWith('/me/attendance') ? {} : profile), { status: path.endsWith('/me/attendance') ? 404 : 200 });
+      }
+      const save = path.endsWith('/me/profile/links') ? 'links' : 'profile';
+      await new Promise<void>(resolve => { release[save] = resolve; });
+      return new Response(JSON.stringify(save === 'links' ? withNewLinks : withNewAboutMe), { status: 200 });
+    }));
+    renderProfilePage();
+    await openEditProfile();
+    fireEvent.change(screen.getByLabelText('GitHub'), { target: { value: 'other-student' } });
+    fireEvent.change(screen.getByLabelText('About me'), { target: { value: 'New about me' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save links' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    // Act
+    await waitFor(() => expect(vi.mocked(fetch).mock.calls.filter(([, init]) => init?.method === 'PUT')).toHaveLength(2));
+    release[first]();
+    await screen.findByText(first === 'links' ? 'Links saved.' : 'Profile updated.');
+    release[second]();
+    await screen.findByText(second === 'links' ? 'Links saved.' : 'Profile updated.');
+
+    // Assert
+    expect(await screen.findByText('New about me')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'GitHub: other-student' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'GitHub: test-student' })).toBeNull();
+  });
+
   it('shows a wrong username under its platform', async () => {
     // Arrange
     const fetchMock = mockBackend({ links: { status: 400, body: { code: 'INVALID_PROFILE_USERNAME', params: { link: 'GITHUB' } } } });
