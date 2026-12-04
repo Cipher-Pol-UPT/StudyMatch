@@ -16,7 +16,7 @@ public class MatchingConfig {
 
   @Bean
   public GroupGenerator groupGenerator(@Value("${studymatch.matching-effort:250}") long effort,
-      @Value("${studymatch.matching-max-seconds:20}") double maxSeconds,
+      @Value("${studymatch.matching-max-seconds:10}") double maxSeconds,
       @Value("${studymatch.matching-rate:400000}") double rate) {
     return new GroupGenerator(BeeColonyMatching::new,
         new GroupGenerator.Search(effort, Duration.ofMillis(Math.round(maxSeconds * 1000)), rate));
