@@ -1,0 +1,9 @@
+main REAL 280 first year,301,10023,9.3786
+main REAL 280 first year,302,10008,12.3643
+main REAL 280 first year,303,10001,15.3254
+cap10 REAL 280 first year,301,10027,9.3529
+cap10 REAL 280 first year,302,10004,12.3394
+cap10 REAL 280 first year,303,10003,15.3059
+cap20 REAL 280 first year,301,20028,9.3661
+cap20 REAL 280 first year,302,20005,12.3295
+cap20 REAL 280 first year,303,20001,15.3015

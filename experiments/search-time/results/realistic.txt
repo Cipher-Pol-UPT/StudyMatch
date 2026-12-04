@@ -1,0 +1,56 @@
+flat REAL 20 with history,301,582,16.1464
+flat REAL 20 with history,302,120,16.1023
+flat REAL 20 with history,303,93,6.0218
+flat REAL 40 with history,301,74,17.7833
+flat REAL 40 with history,302,50,22.7712
+flat REAL 40 with history,303,70,13.7207
+flat REAL 120 mixed, history,301,405,21.9562
+flat REAL 120 mixed, history,302,310,17.2070
+flat REAL 120 mixed, history,303,433,20.2529
+flat REAL 4 classes of 30 apart,301,95,77.4779
+flat REAL 4 classes of 30 apart,302,124,70.8619
+flat REAL 4 classes of 30 apart,303,unmet
+flat REAL 120 first year,301,4124,9.1338
+flat REAL 120 first year,302,3839,7.6917
+flat REAL 120 first year,303,4199,10.4496
+flat REAL 160 first year,301,8332,6.8888
+flat REAL 160 first year,302,7956,9.2677
+flat REAL 160 first year,303,8072,11.3148
+flat10 REAL 120 mixed, history,301,601,21.9807
+flat10 REAL 120 mixed, history,302,399,17.2070
+flat10 REAL 120 mixed, history,303,479,20.2529
+flat10 REAL 120 mixed, history,304,311,24.0827
+flat10 REAL 120 mixed, history,305,395,25.7018
+flat10 REAL 120 mixed, history,306,376,30.4888
+flat10 REAL 120 mixed, history,307,363,24.0043
+flat10 REAL 120 mixed, history,308,344,24.2011
+flat10 REAL 120 mixed, history,309,428,23.0912
+flat10 REAL 120 mixed, history,310,432,22.3473
+StudyMatch-docs-exp REAL 20 with history,301,4019,16.1464
+StudyMatch-docs-exp REAL 20 with history,302,8001,16.1023
+StudyMatch-docs-exp REAL 20 with history,303,10001,6.0218
+StudyMatch-docs-exp REAL 40 with history,301,9251,17.7833
+StudyMatch-docs-exp REAL 40 with history,302,9251,22.7712
+StudyMatch-docs-exp REAL 40 with history,303,10000,13.7207
+StudyMatch-docs-exp REAL 120 mixed, history,301,10001,21.9562
+StudyMatch-docs-exp REAL 120 mixed, history,302,10001,17.2070
+StudyMatch-docs-exp REAL 120 mixed, history,303,10000,20.2529
+StudyMatch-docs-exp REAL 4 classes of 30 apart,301,8337,77.4779
+StudyMatch-docs-exp REAL 4 classes of 30 apart,302,8837,70.8619
+StudyMatch-docs-exp REAL 4 classes of 30 apart,303,unmet
+StudyMatch-docs-exp REAL 120 first year,301,10000,9.1384
+StudyMatch-docs-exp REAL 120 first year,302,10000,7.7014
+StudyMatch-docs-exp REAL 120 first year,303,10000,10.4617
+StudyMatch-docs-exp REAL 160 first year,301,10001,6.9396
+StudyMatch-docs-exp REAL 160 first year,302,10000,9.2994
+StudyMatch-docs-exp REAL 160 first year,303,10002,11.3359
+main REAL 120 mixed, history,301,10019,21.9562
+main REAL 120 mixed, history,302,10001,17.2070
+main REAL 120 mixed, history,303,10002,20.2736
+main REAL 120 mixed, history,304,10000,24.0588
+main REAL 120 mixed, history,305,10003,26.0309
+main REAL 120 mixed, history,306,10001,30.4888
+main REAL 120 mixed, history,307,10000,24.0043
+main REAL 120 mixed, history,308,10000,24.2003
+main REAL 120 mixed, history,309,10001,23.0900
+main REAL 120 mixed, history,310,10002,22.3473
