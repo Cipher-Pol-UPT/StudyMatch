@@ -969,6 +969,7 @@
     "studentInfo": "{{programme}} · {{year}}.º ano · N.º de estudante {{number}}",
     "quickActions": "Acesso rápido",
     "actions": {
+      "store": "Consulte os artigos de hoje e os que comprou.",
       "missions": "Consulte o seu progresso e as recompensas em moedas.",
       "rooms": "Um espaço partilhado para se concentrar, trocar ideias e progredir em conjunto.",
       "chats": "Envie mensagens aos seus colegas e professores.",
@@ -1424,6 +1425,7 @@
     "violet": "Violeta"
   },
   "nav": {
+    "store": "Loja",
     "missions": "Missões",
     "home": "Início",
     "rooms": "Salas de estudo",
@@ -1631,6 +1633,31 @@
     "noAssignmentsBody": "Os docentes ainda não adicionaram avaliações a esta unidade curricular.",
     "weightsIncomplete": "Ainda sem nota final: os pesos das avaliações ainda não somam 100%.",
     "notAllGraded": "A nota final aparece quando todas as avaliações tiverem nota."
+  },
+  "store": {
+    "today": "Artigos de hoje",
+    "inventory": "Os seus artigos",
+    "changesAt": "A loja muda em {{time}}",
+    "empty": "Não há artigos na loja hoje",
+    "inventoryEmpty": "Ainda não tem artigos",
+    "owned": "Comprado",
+    "worn": "Em uso",
+    "buy": "Comprar",
+    "wear": "Equipar",
+    "takeOff": "Retirar",
+    "confirmTitle": "Confirmar compra",
+    "confirmBody": "Comprar {{item}} por {{price}}?",
+    "confirmPurchase": "Confirmar compra",
+    "purchased": "Comprou {{item}}.",
+    "kind": {
+      "FRAME": "Moldura de perfil",
+      "PICTURE_EFFECT": "Efeito na fotografia de perfil",
+      "NAME_GRADIENT": "Degradé do nome",
+      "STICKER": "Autocolantes",
+      "PASS_SKIN": "Aparência do cartão de estudante",
+      "TITLE": "Título de perfil",
+      "OPENING_EFFECT": "Efeito de abertura do perfil"
+    }
   },
   "missions": {
     "balance": "Saldo de moedas",

@@ -1,4 +1,4 @@
-import { Bell, BookOpen, CalendarDays, FilePenLine, FolderOpen, GraduationCap, KeyRound, LifeBuoy, Map as MapIcon, MessagesSquare, Target, User, Users } from 'lucide-react';
+import { Bell, BookOpen, CalendarDays, FilePenLine, FolderOpen, GraduationCap, KeyRound, LifeBuoy, Map as MapIcon, MessagesSquare, ShoppingBag, Target, User, Users } from 'lucide-react';
 import type { IconComponent } from '../../studymatch-ui';
 
 export interface Section {
@@ -21,6 +21,7 @@ export const SECTIONS: Section[] = [
   { key: 'map', path: '/map', icon: MapIcon, color: 'var(--sm-lead)', bg: 'var(--sm-tint-lavender)', ready: true },
   { key: 'groups', path: '/groups', icon: Users, color: 'var(--sm-creative)', bg: 'var(--sm-tint-peach)', ready: true },
   { key: 'missions', path: '/missions', icon: Target, color: 'var(--sm-lemon-ink)', bg: 'var(--sm-tint-lemon)', ready: true },
+  { key: 'store', path: '/store', icon: ShoppingBag, color: 'var(--sm-violet-ink)', bg: 'var(--sm-tint-lavender)', ready: true },
 ];
 
 export const ACCOUNT: Section[] = [

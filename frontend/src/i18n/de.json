@@ -969,6 +969,7 @@
     "studentInfo": "{{programme}} · Jahr {{year}} · Matrikelnummer {{number}}",
     "quickActions": "Schnelle Aktionen",
     "actions": {
+      "store": "Sehen Sie die heutigen Artikel und Ihre Einkäufe.",
       "missions": "Sehen Sie Ihren Fortschritt und Ihre Münzbelohnungen.",
       "rooms": "Ein gemeinsamer Raum zum Fokus, zum Austausch und zum gemeinsamen Fortschritt.",
       "chats": "Schreiben Sie anderen Studierenden und Ihren Lehrkräften.",
@@ -1424,6 +1425,7 @@
     "violet": "Violett"
   },
   "nav": {
+    "store": "Shop",
     "missions": "Missionen",
     "home": "Startseite",
     "rooms": "StudyRooms",
@@ -1631,6 +1633,31 @@
     "noAssignmentsBody": "Ihre Lehrkräfte haben für dieses Fach noch keine Aufgaben angelegt.",
     "weightsIncomplete": "Die Abschlussnote steht noch aus, weil die Aufgaben zusammen noch keine Gewichtung von 100 % erreichen.",
     "notAllGraded": "Die Abschlussnote erscheint, sobald alle Aufgaben benotet sind."
+  },
+  "store": {
+    "today": "Heutige Artikel",
+    "inventory": "Meine Artikel",
+    "changesAt": "Neues Sortiment am {{time}}",
+    "empty": "Heute sind keine Artikel verfügbar",
+    "inventoryEmpty": "Sie besitzen noch keine Artikel",
+    "owned": "Gekauft",
+    "worn": "Ausgerüstet",
+    "buy": "Kaufen",
+    "wear": "Ausrüsten",
+    "takeOff": "Ablegen",
+    "confirmTitle": "Kauf bestätigen",
+    "confirmBody": "{{item}} für {{price}} kaufen?",
+    "confirmPurchase": "Kauf bestätigen",
+    "purchased": "Sie haben {{item}} gekauft.",
+    "kind": {
+      "FRAME": "Profilrahmen",
+      "PICTURE_EFFECT": "Profilbildeffekt",
+      "NAME_GRADIENT": "Namensverlauf",
+      "STICKER": "Sticker",
+      "PASS_SKIN": "Design für den Studierendenausweis",
+      "TITLE": "Profiltitel",
+      "OPENING_EFFECT": "Effekt beim Öffnen des Profils"
+    }
   },
   "missions": {
     "balance": "Münzguthaben",
