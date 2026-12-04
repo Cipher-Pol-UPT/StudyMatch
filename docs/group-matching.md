@@ -29,7 +29,7 @@ The number of groups is fixed before the search: as many groups at the optimal s
 5. Students without a test form their own pool if there are enough of them; otherwise they're placed like the students without a tier.
 6. If a pool still can't be split, the whole section becomes one pool.
 
-`GroupGenerator` runs the algorithm on each pool with only that pool's separations (a separated pair in different pools is already apart). A pool's search is sized by the pool: 250 cost calculations per student squared (`studymatch.matching-effort`), so a pool twice as big searches four times as long. The pools are searched side by side on threads of their own, half the server's cores, and when there are fewer pools than threads each pool gets several colonies at once and keeps the best grouping. Every search's clock starts when generating does, and none goes past 20 seconds (`studymatch.matching-max-seconds`), so neither does the whole generation. A pool of one group has nothing to search and comes back straight away. [How long it searches](#how-long-it-searches) has the numbers behind this.
+`GroupGenerator` runs the algorithm on each pool with only that pool's separations (a separated pair in different pools is already apart). A pool's search is sized by the pool: 250 cost calculations per student squared (`studymatch.matching-effort`), so a pool twice as big searches four times as long. The pools are searched side by side on threads of their own, half the server's cores, and when there are fewer pools than threads each pool gets several colonies at once and keeps the best grouping. Every search's clock starts when generating does, and none goes past 10 seconds (`studymatch.matching-max-seconds`), so neither does the whole generation: never longer than before, and only for the biggest first years. A pool of one group has nothing to search and comes back straight away. [How long it searches](#how-long-it-searches) has the numbers behind this.
 
 For the teacher's loader, `GroupGenerator.estimate` works out the groups and the search time before generating (`GET .../groups/generation`) from the size of each class alone, so it loads nobody's evidence. The time is each class's calculations at about 400,000 a second (`studymatch.matching-rate`): the longest class when they all fit on the threads at once, longer when some wait their turn, and never past the limit. The attendance tiers can split a class into more pools, so the count can be off by one and the time is the most the search takes; the loader fills as soon as the groups come back anyway.
 
@@ -224,8 +224,11 @@ The generator before and after, on generated editions (seeds 301-303, 1.5% of th
 | 4 classes of 30 kept apart | 8.6 s | 0.1 s | the same |
 | 120 first year | 10.0 s | 4.1 s | -0.10%, better on 3 of 3 |
 | 160 first year | 10.0 s | 8.1 s | -0.42%, better on 3 of 3 |
+| 280 first year | 10.0 s | 10.0 s (the limit) | -0.20%, better on 3 of 3 |
 
 With history a class splits into attendance tiers of 20 to 40 students, which need very little, and they used to wait for the whole 10 s. On 10 such editions the new generator was 0.11% better on average: within 0.11% either way on 9, which is luck, and 1.3% better on the other. A first year is one pool. It now gets more search in less time. With the cores forced to 1, 120 first-year students took 3.0 s and 160 took 5.6 s, for about the same costs.
+
+The limit started at 20 s. A first year of 280 needs about 20 million calculations, so it reaches the limit either way, and at 20 s it came out 0.19% better than before, the same as at 10 s. So the limit is 10 s, as long as generating ever took.
 
 ## Running the comparison
 
