@@ -182,7 +182,7 @@ The colony on pools of 12 to 160 students at 200,000 to 12.8 million calculation
 | 120 | 8.1 | 6.1 | 2.3 | 1.6 | 0.2 | 3.6 M |
 | 160 | 13.6 | 6.8 | 3.1 | 0.5 | 0.2 | 6.4 M |
 
-Small pools are done long before the old 10 s gave out, and big ones still improve at 12.8 million. With one run per budget a single cell is noisy (60 students is worse at 12.8 M than at 6.4 M), but what a pool needs grows about with the square of its size. 250 calculations per student squared is a few seconds for 120 students, and on a server with 8 cores that pool gets four colonies (below), so it searches about like one colony at 14 million.
+Small pools are done long before the old 10 s gave out, and big ones still improve at 12.8 million. With one run per budget a single cell is noisy (60 students is worse at 12.8 M than at 6.4 M), but what a pool needs grows about with the square of its size. 250 calculations per student squared is a few seconds for 120 students, and on a server with 8 cores that pool gets four colonies (below), so it searches about like one colony at 14 million. Doubling it to 500 doubled the time of whole first-year generations of 120 and 160 students (5 editions each) for groups 0.01% and 0.04% cheaper.
 
 ### A faster cost
 
