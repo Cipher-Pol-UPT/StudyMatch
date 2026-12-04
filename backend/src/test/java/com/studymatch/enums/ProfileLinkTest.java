@@ -38,6 +38,8 @@ class ProfileLinkTest {
       "TIKTOK      | test.user_1",
       "TIKTOK      | ab",
       "YOUTUBE     | Test-User.channel_1",
+      "YOUTUBE     | João·Matemática",
+      "YOUTUBE     | abcdefghijabcdefghijabcdefghij",
       "TWITCH      | test_user",
       "TWITCH      | abcd",
       "FACEBOOK    | test.user",
@@ -79,6 +81,11 @@ class ProfileLinkTest {
       "TIKTOK      | abcdefghijabcdefghijabcde",
       "YOUTUBE     | ab",
       "YOUTUBE     | test user",
+      "YOUTUBE     | abcdefghijabcdefghijabcdefghijk",
+      "YOUTUBE     | _test",
+      "YOUTUBE     | test-",
+      "YOUTUBE     | .test",
+      "YOUTUBE     | test·",
       "TWITCH      | abc",
       "TWITCH      | _test",
       "TWITCH      | test-user",
@@ -105,6 +112,13 @@ class ProfileLinkTest {
     // Assert
     assertEquals(ErrorCode.INVALID_PROFILE_USERNAME, e.getCode());
     assertEquals(Map.of("link", link.name()), e.getParams());
+  }
+
+  @Test
+  @DisplayName("A YouTube handle with an accent typed as its own character is saved composed, counted once")
+  void youtubeHandleIsComposed() {
+    // Act + Assert
+    assertEquals("Canal_São", ProfileLink.YOUTUBE.check("@Canal_Sa\u0303o"));
   }
 
   @Test

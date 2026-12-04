@@ -319,6 +319,9 @@ class StudentServiceTest {
   @Test
   @DisplayName("Editing links saves them checked and answers with the whole profile")
   void editingLinksSavesThem() {
+    // Arrange
+    when(studentRepository.findLockedByNumber(STUDENT_NUMBER)).thenReturn(Optional.of(student));
+
     // Act
     StudentProfileDTO profile = studentService.updateLinks(STUDENT_NUMBER,
         Map.of(ProfileLink.GITHUB, " @test-user ", ProfileLink.WEBSITE, "https://example.com"));
@@ -334,6 +337,7 @@ class StudentServiceTest {
   void editingWithAnInvalidLinkIsRejected() {
     // Arrange
     student.setLinks(Map.of(ProfileLink.REDDIT, "test_user"));
+    when(studentRepository.findLockedByNumber(STUDENT_NUMBER)).thenReturn(Optional.of(student));
 
     // Act
     StudyMatchException e = assertThrows(StudyMatchException.class,

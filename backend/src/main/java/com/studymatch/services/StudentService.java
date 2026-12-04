@@ -232,10 +232,12 @@ public class StudentService {
     return toProfile(student, getPrivateProfile(student));
   }
 
-  // profile links (#547): replaces them all, so the same call saves, changes and removes
+  // profile links (#547): replaces them all, so the same call saves, changes and removes. the student is locked first,
+  // so a save from another tab waits and then replaces this one whole, never a mix of the two
   @Transactional
   public StudentProfileDTO updateLinks(Long studentNumber, Map<ProfileLink, String> links) {
-    Student student = getByNumber(studentNumber);
+    Student student = studentRepository.findLockedByNumber(studentNumber)
+        .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
     student.setLinks(links);
     studentRepository.save(student);
 

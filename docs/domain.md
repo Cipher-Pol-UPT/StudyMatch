@@ -67,7 +67,7 @@ The self-declared fields (about me, skills, interests, banner, links) are only f
 
 ### Profile links
 
-Like on LinkedIn or Hack The Box, a student's profile can show their links (#547), and only the ones they filled in. `PUT /students/me/profile/links` takes every link after the change, so the same call saves, changes and removes: a platform left out, null or blank is removed. One invalid link saves none of them.
+Like on LinkedIn or Hack The Box, a student's profile can show their links (#547), and only the ones they filled in. `PUT /students/me/profile/links` takes every link after the change, so the same call saves, changes and removes: a platform left out, null or blank is removed. One invalid link saves none of them. Saving locks the student, so two tabs saving at once go one after the other and the links end up as the second one sent them, never a mix of both.
 
 Each platform is a username, checked as close to the platform's own rules as a pattern gets. Spaces around it and one `@` in front are dropped, since people often type it:
 
@@ -79,7 +79,7 @@ Each platform is a username, checked as close to the platform's own rules as a p
 | GitHub | 1 to 39 letters, digits and single hyphens, no hyphen at either end |
 | Discord | 2 to 32 lowercase letters, digits, underscores and periods, no two periods in a row. Saved in lowercase, the way Discord shows it |
 | TikTok | 2 to 24 letters, digits, underscores and periods, no period at the end |
-| YouTube | a handle: 3 to 30 letters, digits, underscores, hyphens and periods |
+| YouTube | a handle: 3 to 30 letters in any language, digits, underscores, hyphens, periods and middle dots (`·`), starting and ending with a letter or digit. An accent typed as its own character is joined to its letter first, so it counts once |
 | Twitch | 4 to 25 letters, digits and underscores, not starting with an underscore |
 | Facebook | 5 to 50 letters, digits and periods |
 | Reddit | 3 to 20 letters, digits, underscores and hyphens |

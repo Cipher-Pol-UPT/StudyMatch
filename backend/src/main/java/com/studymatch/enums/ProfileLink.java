@@ -2,6 +2,7 @@ package com.studymatch.enums;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.text.Normalizer;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -31,8 +32,14 @@ public enum ProfileLink {
   },
   // 2 to 24 letters, digits, underscores and periods, no period at the end
   TIKTOK("(?!.*\\.$)[A-Za-z0-9_.]{2,24}"),
-  // a handle: 3 to 30 letters, digits, underscores, hyphens and periods
-  YOUTUBE("[A-Za-z0-9_.-]{3,30}"),
+  // a handle: 3 to 30 letters in any language, digits, underscores, hyphens, periods and middle dots, starting and
+  // ending with a letter or digit. NFC first, so an accent typed as its own character counts once
+  YOUTUBE("(?=.{3,30}$)[\\p{L}\\p{M}0-9](?:[\\p{L}\\p{M}0-9_.\\-\u00B7]*[\\p{L}\\p{M}0-9])?") {
+    @Override
+    String tidy(String username) {
+      return Normalizer.normalize(username, Normalizer.Form.NFC);
+    }
+  },
   // 4 to 25 letters, digits and underscores, not starting with an underscore
   TWITCH("[A-Za-z0-9][A-Za-z0-9_]{3,24}"),
   // 5 to 50 letters, digits and periods
