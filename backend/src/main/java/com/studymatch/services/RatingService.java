@@ -13,6 +13,8 @@ import com.studymatch.dtos.PendingTutorRatingDTO;
 import com.studymatch.dtos.RateTutorRequestDTO;
 import com.studymatch.dtos.RatingDTO;
 import com.studymatch.enums.Achievement.SubjectRating;
+import com.studymatch.enums.Mission.Action;
+import com.studymatch.events.MissionActivityEvent;
 import com.studymatch.events.TutorActivityEvent;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
@@ -57,6 +59,7 @@ public class RatingService {
       throw new StudyMatchException(ErrorCode.ROOM_ALREADY_RATED);
     }
     eventPublisher.publishEvent(new TutorActivityEvent(rating.getTutorRole().getStudent()));
+    eventPublisher.publishEvent(new MissionActivityEvent(studentNumber, Action.TUTOR_RATED));
     return RatingDTO.from(rating);
   }
 

@@ -75,3 +75,13 @@ export type Sticker = typeof Sticker[number];
 
 export const HomeCard = ["STUDENT_PASS", "GETTING_STARTED", "NEXT_ACHIEVEMENT", "TUTORING", "QUICK_ACTIONS", "WEEK", "STICKY_NOTES"] as const;
 export type HomeCard = typeof HomeCard[number];
+
+export const Mission = [
+  "SEND_MESSAGE", "MAKE_STUDY_NOTE", "CONTRIBUTE_TO_GROUP", "BOOK_A_SEAT", "STUDY_TOGETHER",
+  "GIVE_TUTOR_FEEDBACK", "RUN_A_STUDYROOM", "KEEP_IN_TOUCH", "KEEP_YOUR_GROUP_MOVING",
+  "BUILD_YOUR_NOTEBOOK", "BUILD_A_ROUTINE",
+] as const;
+export type Mission = typeof Mission[number];
+
+export const MissionCadence = ["ONE_OFF", "DAILY", "WEEKLY"] as const;
+export type MissionCadence = typeof MissionCadence[number];

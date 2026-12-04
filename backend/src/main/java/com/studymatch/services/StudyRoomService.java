@@ -23,9 +23,11 @@ import com.studymatch.dtos.StudyRoomDTO;
 import com.studymatch.dtos.StudyRoomDetailDTO;
 import com.studymatch.dtos.UpdateStudyRoomRequestDTO;
 import com.studymatch.enums.Achievement;
+import com.studymatch.enums.Mission.Action;
 import com.studymatch.enums.NotificationTarget;
 import com.studymatch.enums.NotificationType;
 import com.studymatch.enums.StudyRoomStatus;
+import com.studymatch.events.MissionActivityEvent;
 import com.studymatch.events.TutorActivityEvent;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
@@ -261,6 +263,12 @@ public class StudyRoomService {
     notificationService.notifyAll(attendees, NotificationType.STUDYROOM_RATING_OPEN, NotificationTarget.STUDYROOM,
         saved.getId(), params);
     eventPublisher.publishEvent(new TutorActivityEvent(saved.getTutorRole().getStudent()));
+    if (!attendees.isEmpty()) {
+      Map<Long, Action> activities = new HashMap<>();
+      attendees.forEach(attendee -> activities.put(attendee.getNumber(), Action.ROOM_ATTENDED));
+      activities.put(tutorNumber, Action.ROOM_HOSTED);
+      eventPublisher.publishEvent(new MissionActivityEvent(activities));
+    }
     return StudyRoomDTO.from(saved);
   }
 
