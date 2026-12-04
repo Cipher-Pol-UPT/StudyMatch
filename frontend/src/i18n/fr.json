@@ -1207,6 +1207,8 @@
     "testError": "Afficher les erreurs de validation d'échantillon"
   },
   "ui": {
+    "developer": "Développeur",
+    "studymatch_developer": "Développeur de StudyMatch",
     "apply": "Appliquer",
     "image_position_drag_or_use_the_arrow_keys_to_move_plus_and_minus_": "Position de l'image. Faites glisser ou utilisez les touches fléchées pour se déplacer, plus et moins pour zoomer.",
     "zoom_out": "Dézoomer",

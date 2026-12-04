@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { getChatMembers, removeChatMember } from '../../api/chats';
 import { isBackendError } from '../../api/errors';
 import { useRemoteData } from '../../hooks/useRemoteData';
-import { Button, ChatPersonRow, ConfirmDialog, Dialog, useToast } from '../../studymatch-ui';
+import { Button, ChatPersonRow, ConfirmDialog, DeveloperBadge, Dialog, useToast } from '../../studymatch-ui';
 import type { ChatContactData } from '../../types/chat';
 import { DataLoadState } from '../feedback/DataLoadState';
 
@@ -65,7 +65,7 @@ function MemberList({ chatId, name, me, fixed, onChanged }: Omit<GroupMembersDia
       <p className="sm-chat__members-count">{t('chats.memberCount', { count: list.length })}</p>
       <ul className="sm-chat__people sm-chat__members" aria-label={t('chats.membersTitle', { name })}>
         {list.map(person => (
-          <ChatPersonRow key={person.number} name={person.name} avatarSrc={photoOf(person)}
+          <ChatPersonRow key={person.number} name={person.name} avatarSrc={photoOf(person)} badge={person.developer && <DeveloperBadge />}
             subtitle={t('chats.contactLine', { role: t(`roles.${person.role}`), number: person.number })}
             action={(
               <span className="sm-chat__member-end">

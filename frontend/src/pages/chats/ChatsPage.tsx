@@ -13,7 +13,7 @@ import { NewGroupChatDialog } from '../../components/chat/NewGroupChatDialog';
 import { NewMessageDialog } from '../../components/chat/NewMessageDialog';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
-import { Banner, Button, buttonClass, ChatHead, ChatLayout, ChatListPane, ChatPersonRow, ChatRow, ChatRows, ChatThread, ConfirmDialog, EmptyState, IconButton, useToast, type MenuEntry } from '../../studymatch-ui';
+import { Banner, Button, buttonClass, ChatHead, DeveloperBadge, ChatLayout, ChatListPane, ChatPersonRow, ChatRow, ChatRows, ChatThread, ConfirmDialog, EmptyState, IconButton, useToast, type MenuEntry } from '../../studymatch-ui';
 import { type ChatContactData, type ChatEditedData, type ChatSummaryData, type MessageData } from '../../types/chat';
 import { Conversation } from './Conversation';
 import { lineOf } from './messageText';
@@ -90,7 +90,7 @@ export function ChatsPage({ me, profilePath, view }: ChatsPageProps) {
     return (
       <ChatRows label={t('chats.title')}>
         {chats.map(chat => (
-          <ChatRow key={chat.chatId} name={chat.name} group={!chat.contact} linkAs={Link}
+          <ChatRow key={chat.chatId} name={chat.name} group={!chat.contact} linkAs={Link} badge={chat.contact?.developer && <DeveloperBadge />}
             avatarSrc={chat.contact ? photoOf(chat.contact) : pictureOf(chat)}
             href={chat.contact ? `/chats/direct/${chat.contact.number}` : `/chats/group/${chat.chatId}`}
             preview={previewOf(chat, me, blocked, t)} time={chat.lastMessage ? when(chat.lastMessage.sentAt) : undefined} dateTime={chat.lastMessage?.sentAt}
@@ -304,7 +304,7 @@ function BlockedUsers({ people, error, onChanged }: { people?: ChatContactData[]
     return (
       <ul className="sm-chat__blocked-list" aria-label={t('chats.blockedUsers')}>
         {people.map(person => (
-          <ChatPersonRow key={person.number} name={person.name} avatarSrc={photoOf(person)}
+          <ChatPersonRow key={person.number} name={person.name} avatarSrc={photoOf(person)} badge={person.developer && <DeveloperBadge />}
             subtitle={t('chats.contactLine', { role: t(`roles.${person.role}`), number: person.number })}
             action={<Button size="sm" variant="secondary" onClick={() => void unblock(person)} aria-label={t('chats.unblockPerson', { name: person.name })}>{t('chats.unblock')}</Button>} />
         ))}

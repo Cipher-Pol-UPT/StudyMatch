@@ -1207,6 +1207,8 @@
     "testError": "Mostrar erros de validação de exemplo"
   },
   "ui": {
+    "developer": "Programador",
+    "studymatch_developer": "Programador do StudyMatch",
     "apply": "Aplicar",
     "image_position_drag_or_use_the_arrow_keys_to_move_plus_and_minus_": "Posição da imagem. Arraste ou utilize as teclas de direção para mover e mais ou menos para ampliar.",
     "zoom_out": "Reduzir",
