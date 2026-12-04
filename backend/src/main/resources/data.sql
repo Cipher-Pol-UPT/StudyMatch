@@ -2064,10 +2064,3 @@ VALUES
   ('OPENING_CURTAIN', 'OPENING_EFFECT', 140, TRUE),
   ('OPENING_STARFALL', 'OPENING_EFFECT', 220, TRUE)
 ON CONFLICT (code) DO NOTHING;
-
--- demo data only, to try the store locally: Diogo Student (50003) starts with 500 coins. On the live app coins only
--- come from missions
-INSERT INTO coin_transaction (student_number, amount, reference, recorded_at)
-SELECT 50003, 500, 'demo:store', CURRENT_TIMESTAMP
-WHERE EXISTS (SELECT 1 FROM users WHERE number = 50003)
-ON CONFLICT (student_number, reference) DO NOTHING;

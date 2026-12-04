@@ -35,10 +35,15 @@ public class StoreOfferService {
     this.clock = missionClock;
   }
 
+  // the store's day, midnight to midnight in Lisbon. A request reads it once and passes it on, so its items and
+  // changesAt are from the same day even if it runs across midnight
+  public LocalDate today() {
+    return LocalDate.now(clock);
+  }
+
   // cheapest first. the first two at once on a new day wait for each other, and the second gets the first one's items
   @Transactional
-  public List<StoreItem> getToday() {
-    LocalDate today = LocalDate.now(clock);
+  public List<StoreItem> getItems(LocalDate today) {
     List<StoreOffer> offers = storeOfferRepository.findByDay(today);
     if (offers.isEmpty()) {
       storeOfferRepository.lock("store:" + today);
@@ -55,13 +60,13 @@ public class StoreOfferService {
   }
 
   @Transactional
-  public boolean isInToday(StoreItem item) {
-    return getToday().stream().anyMatch(offer -> offer.getId().equals(item.getId()));
+  public boolean isIn(LocalDate day, StoreItem item) {
+    return getItems(day).stream().anyMatch(offer -> offer.getId().equals(item.getId()));
   }
 
-  // the next midnight in Lisbon
-  public Instant getChangesAt() {
-    return LocalDate.now(clock).plusDays(1).atStartOfDay(clock.getZone()).toInstant();
+  // the midnight in Lisbon that ends that day's store
+  public Instant getChangesAt(LocalDate day) {
+    return day.plusDays(1).atStartOfDay(clock.getZone()).toInstant();
   }
 
 }

@@ -1,6 +1,7 @@
 package com.studymatch.services;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -52,10 +53,11 @@ public class PurchaseService {
     Set<Long> owned = purchaseRepository.findByStudentNumber(studentNumber).stream()
         .map(purchase -> purchase.getItem().getId())
         .collect(Collectors.toSet());
-    List<StoreItemDTO> items = storeOfferService.getToday().stream()
+    LocalDate today = storeOfferService.today();
+    List<StoreItemDTO> items = storeOfferService.getItems(today).stream()
         .map(item -> StoreItemDTO.from(item, owned.contains(item.getId())))
         .toList();
-    return new StoreDTO(items, storeOfferService.getChangesAt());
+    return new StoreDTO(items, storeOfferService.getChangesAt(today));
   }
 
   // only from today's store, only once, and only with the coins for it. The student is locked first, so two
@@ -63,7 +65,7 @@ public class PurchaseService {
   @Transactional
   public PurchaseDTO buy(Student student, Long itemId) {
     StoreItem item = storeItemService.getItem(itemId);
-    if (!storeOfferService.isInToday(item)) {
+    if (!storeOfferService.isIn(storeOfferService.today(), item)) {
       throw new StudyMatchException(ErrorCode.ITEM_NOT_IN_STORE, Map.of("item", itemId));
     }
     studentService.lockForCoinUpdate(student.getNumber());

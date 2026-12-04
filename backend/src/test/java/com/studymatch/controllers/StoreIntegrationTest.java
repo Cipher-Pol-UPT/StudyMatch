@@ -151,6 +151,21 @@ class StoreIntegrationTest {
   }
 
   @Test
+  @DisplayName("A store opened just before midnight answers that day's items with that day's changesAt")
+  void storeAcrossMidnight() throws Exception {
+    // Arrange - the clock reads 23:59:59 the first time and midnight after that
+    when(missionClock.instant()).thenReturn(DAY.atTime(23, 59, 59).atZone(LISBON).toInstant(),
+        DAY.plusDays(1).atStartOfDay(LISBON).toInstant());
+
+    // Act + Assert
+    mvc.perform(as(ana, get("/store/")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.items.length()").value(4))
+        .andExpect(jsonPath("$.items[0].code").value("IT_PACK"))
+        .andExpect(jsonPath("$.changesAt").value("2091-03-15T00:00:00Z"));
+  }
+
+  @Test
   @DisplayName("A new day picks its items at random once, the same for everyone, from the active catalogue")
   void newDayPicksOnce() throws Exception {
     // Arrange
