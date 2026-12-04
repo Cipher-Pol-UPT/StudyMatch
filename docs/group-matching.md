@@ -136,7 +136,7 @@ What came out of it:
 - late acceptance was the steadiest of the simple ones, 2-3% behind annealing on big classes, but behind everything on small ones
 - the artificial bee colony was the closest to annealing, and with the same annealing-style acceptance the ants have, it got ahead of it
 
-What every algorithm scored is in [Group matching experiments](group-matching-experiments.md). Their code, with the tuning and the benchmarks, is on the `experiments/group-matching` branch; main keeps only the ones in [Result](#result).
+What every algorithm scored is in [Group matching experiments](group-matching-experiments.md). Their code, with the tuning and the benchmarks, is on the [`experiments/group-matching`](https://github.com/Cipher-Pol-UPT/StudyMatch/tree/experiments/group-matching) branch; main keeps only the ones in [Result](#result).
 
 ### The bee colony
 

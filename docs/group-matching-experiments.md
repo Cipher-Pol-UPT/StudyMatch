@@ -2,7 +2,7 @@
 
 Every algorithm we tried for Generate Groups (#57), and what each one scored. [Group matching](group-matching.md) explains the problem, the cost and the choice; this is the long version of its [A wider sweep](group-matching.md#a-wider-sweep) section.
 
-Main keeps six of these algorithms. The code of all of them, with their tests, the tuning and the benchmarks, is on the `experiments/group-matching` branch, one commit per step. That branch is a record and won't be merged.
+Main keeps six of these algorithms. The code of all of them, with their tests, the tuning and the benchmarks, is on the [`experiments/group-matching`](https://github.com/Cipher-Pol-UPT/StudyMatch/tree/experiments/group-matching) branch, one commit per step. That branch is a record and won't be merged.
 
 ## How the comparison was kept fair
 
@@ -15,7 +15,7 @@ Main keeps six of these algorithms. The code of all of them, with their tests, t
 
 ## What we tried
 
-22 new algorithms, plus the two references. The tuning column is the best setting's average on the tuning classes (40 and 80 students; annealing scores 2.577). The last column is the average on 80 students, normal classes, and the difference against annealing class by class.
+20 new algorithms and the two references, 22 in all. The tuning column is the best setting's average on the tuning classes (40 and 80 students; annealing scores 2.577). The last column is the average on 80 students, normal classes, and the difference against annealing class by class.
 
 | Algorithm | Family | Best tuning | 80 students, normal |
 | --- | --- | --- | --- |
