@@ -26,6 +26,7 @@ export const GO_TO: Record<string, string> = {
   grades: 'g',
   availability: 'v',
   groups: 'p',
+  missions: 'i',
 };
 
 // how long after G the second letter still counts
