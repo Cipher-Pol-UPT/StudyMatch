@@ -13,7 +13,7 @@ const backend = new URL('../../backend/src/main/java/com/studymatch/', import.me
 const enumNamespaces: Record<string, keyof typeof en> = {
   AccountStatus:'accountStatuses', StudyRoomStatus:'studyRoomStatuses', Role:'roles', Language:'languages',
   StatuteType:'statutes', AssignmentType:'assignmentTypes', GroupStatus:'groupStatuses', EnrolmentStatus:'enrolmentStatuses',
-  TutorApplicationStatus:'tutorApplicationStatuses', Achievement:'achievements', Sticker:'stickers',
+  TutorApplicationStatus:'tutorApplicationStatuses', Achievement:'achievements', Sticker:'stickers', ProfileLink:'profileLinks',
 };
 const keys = (value: unknown, prefix = ''): string[] => Object.entries(value as Record<string, unknown>)
   .flatMap(([key, entry]) => typeof entry === 'string' ? [prefix + key] : keys(entry, prefix + key + '.'));
@@ -28,7 +28,8 @@ describe('backend contracts', () => {
       let body = source.slice(source.indexOf('{') + 1);
       while (/\{[^{}]*\}/.test(body)) body = body.replace(/\{[^{}]*\}/g, '');
       while (/\([^()]*\)/.test(body)) body = body.replace(/\([^()]*\)/g, '');
-      const values = body.split(/[;}]/)[0].match(/\b[A-Z][A-Z_]+\b/g);
+      // a constant can be a single letter (ProfileLink's X)
+      const values = body.split(/[;}]/)[0].match(/\b[A-Z][A-Z_]*\b/g);
       expect([...enums[name]]).toEqual(values);
     }
     expect(enums.Role).toEqual(['ADMIN','STAFF','TEACHER','STUDENT']);
@@ -44,6 +45,12 @@ describe('backend contracts', () => {
         expect((pt[namespace] as Record<string, unknown>)[code]).toBeTruthy();
       }
     }
+  });
+
+  it('names the platform in a profile link error (#547)', async () => {
+    const { default: i18n } = await import('../src/i18n');
+    expect(i18n.t('errors.INVALID_PROFILE_USERNAME', { link: 'PLAYSTATION', lng: 'en' })).toBe('That isn\'t a valid PlayStation Network username.');
+    expect(i18n.t('errors.INVALID_PROFILE_USERNAME', { link: 'GITHUB', lng: 'pt' })).toBe('Esse não é um nome de utilizador válido de GitHub.');
   });
 
   it('keeps language keys and interpolation parameters aligned', () => {

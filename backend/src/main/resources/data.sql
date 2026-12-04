@@ -351,6 +351,23 @@ FROM (VALUES
 JOIN users u ON u.personal_email = v.personal_email
 ON CONFLICT DO NOTHING;
 
+-- profile links (#547): made-up usernames, the website on example.com and a Spotify editorial playlist, so nothing
+-- points at a real person
+INSERT INTO student_links (student_number, platform, link)
+SELECT u.number, v.platform, v.link
+FROM (VALUES
+  ('diogo.student@example.com', 'GITHUB', 'diogo-studymatch-demo'),
+  ('diogo.student@example.com', 'LINKEDIN', 'diogo-studymatch-demo'),
+  ('diogo.student@example.com', 'DISCORD', 'diogo.studymatch.demo'),
+  ('diogo.student@example.com', 'STEAM', 'diogo_studymatch_demo'),
+  ('diogo.student@example.com', 'WEBSITE', 'https://example.com'),
+  ('diogo.student@example.com', 'SPOTIFY', 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M'),
+  ('leonor.faria@example.com', 'INSTAGRAM', 'leonor.studymatch.demo'),
+  ('leonor.faria@example.com', 'WEBSITE', 'https://example.com/portfolio')
+) AS v(personal_email, platform, link)
+JOIN users u ON u.personal_email = v.personal_email
+ON CONFLICT DO NOTHING;
+
 -- personality profiles (Big Five traits, 0 to 1). Ids are taken from the table's sequence first,
 -- so each new profile can be linked back to its student in the same statement.
 -- Rafael and Carolina have none, so they get the personality test.
