@@ -407,14 +407,15 @@ class GenerateGroupsIntegrationTest {
   }
 
   @Test
-  @DisplayName("Before generating: 8 students in 2 groups of 4, the blocked one left out, searching the whole 200 ms")
+  @DisplayName("Before generating: 8 students in 2 groups of 4, the blocked one left out, searching 50 x 8² calculations"
+      + " at 400,000 a second, 8 ms")
   void planBeforeGenerating() throws Exception {
     plan(project(3, 4, 5))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.students").value(8))
         .andExpect(jsonPath("$.groups").value(2))
         .andExpect(jsonPath("$.optimalSize").value(4))
-        .andExpect(jsonPath("$.searchMillis").value(200));
+        .andExpect(jsonPath("$.searchMillis").value(8));
   }
 
   @Test

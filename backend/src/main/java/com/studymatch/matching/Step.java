@@ -1,6 +1,5 @@
 package com.studymatch.matching;
 
-import java.util.List;
 import java.util.Random;
 
 // one change to a grouping that a search can try and take back: a swap or a move
@@ -12,7 +11,10 @@ sealed interface Step permits Step.Swap, Step.Move {
   // makes the change and returns the new cost
   double apply(TrackedCost tracked);
 
-  void undo(TrackedCost tracked);
+  // right after apply: puts the grouping back as it was
+  default void undo(TrackedCost tracked) {
+    tracked.undo();
+  }
 
   // half swaps with someone random, half moves to a random group
   static Step random(MatchingProblem problem, TrackedCost tracked, Random random) {
@@ -28,13 +30,13 @@ sealed interface Step permits Step.Swap, Step.Move {
   // so this copies who's together instead
   static Step learnPair(MatchingProblem problem, TrackedCost source, TrackedCost teacher, Random random) {
     int student = random.nextInt(problem.size());
-    List<Integer> together = teacher.members(teacher.groupOf(student));
-    int mate = together.get(random.nextInt(together.size()));
+    int together = teacher.groupOf(student);
+    int mate = teacher.member(together, random.nextInt(teacher.size(together)));
     if (mate == student || source.groupOf(mate) == source.groupOf(student)) {
       return null;
     }
-    List<Integer> group = source.members(source.groupOf(student));
-    int leaving = group.get(random.nextInt(group.size()));
+    int group = source.groupOf(student);
+    int leaving = source.member(group, random.nextInt(source.size(group)));
     return leaving == student ? null : new Swap(mate, leaving);
   }
 
@@ -54,11 +56,6 @@ sealed interface Step permits Step.Swap, Step.Move {
       return tracked.swap(first, second);
     }
 
-    @Override
-    public void undo(TrackedCost tracked) {
-      tracked.swap(first, second);
-    }
-
   }
 
   // one student goes to another group, if both groups stay within min-max
@@ -73,11 +70,6 @@ sealed interface Step permits Step.Swap, Step.Move {
     @Override
     public double apply(TrackedCost tracked) {
       return tracked.move(student, to);
-    }
-
-    @Override
-    public void undo(TrackedCost tracked) {
-      tracked.move(student, from);
     }
 
   }

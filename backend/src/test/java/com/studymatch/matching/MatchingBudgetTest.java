@@ -55,6 +55,32 @@ class MatchingBudgetTest {
   }
 
   @Test
+  @DisplayName("A count with time left on the clock stops at the count")
+  void countWithLimitStopsAtTheCount() {
+    // Arrange
+    MatchingBudget budget = MatchingBudget.evaluations(2, Duration.ofMinutes(1));
+
+    // Act
+    budget.spend();
+    budget.spend();
+
+    // Assert
+    assertFalse(budget.spend());
+    assertEquals(2, budget.getUsed());
+  }
+
+  @Test
+  @DisplayName("A count whose clock limit is up stops before the count")
+  void countWithLimitStopsAtTheClock() {
+    // Arrange
+    MatchingBudget budget = MatchingBudget.evaluations(1_000, Duration.ZERO);
+
+    // Act + Assert
+    assertFalse(budget.spend());
+    assertEquals(0, budget.getUsed());
+  }
+
+  @Test
   @DisplayName("A processor time budget of zero is used up straight away")
   void zeroCpuTimeBudget() {
     // Arrange
