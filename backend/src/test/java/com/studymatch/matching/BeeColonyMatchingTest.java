@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
 import java.util.Random;
 
 import org.junit.jupiter.api.DisplayName;
@@ -76,6 +77,19 @@ class BeeColonyMatchingTest {
       allOptimal &= grouping.size(group) == problem.getOptimalSize();
     }
     assertFalse(allOptimal);
+  }
+
+  @Test
+  @DisplayName("With the clock already up the colony still hands back a valid grouping")
+  void noTimeStillValid() {
+    // Arrange
+    MatchingProblem problem = MatchingTestData.randomProblem(40, 0.1, 5, 3, 4, 5);
+
+    // Act
+    Grouping grouping = colony.solve(problem, MatchingBudget.evaluations(BUDGET, Duration.ZERO), new Random(5));
+
+    // Assert
+    assertTrue(MatchingCost.isValid(problem, grouping));
   }
 
   @Test

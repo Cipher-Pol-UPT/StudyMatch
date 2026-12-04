@@ -9,6 +9,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.DisplayName;
@@ -138,15 +139,90 @@ class GroupGeneratorTest {
   }
 
   @Test
-  @DisplayName("Classes search side by side, 50 ms for four; with eight on four cores they wait their turn, 100 ms")
+  @DisplayName("Classes search side by side on half the cores: two take 50 ms, four wait their turn and take 100 ms")
   void classesSearchSideBySide() {
     // Act
+    GroupGenerator.Plan two = unlimited.estimate(List.of(20, 20), 3, 4, 5);
     GroupGenerator.Plan four = unlimited.estimate(List.of(20, 20, 20, 20), 3, 4, 5);
-    GroupGenerator.Plan eight = unlimited.estimate(List.of(20, 20, 20, 20, 20, 20, 20, 20), 3, 4, 5);
 
     // Assert
-    assertEquals(Duration.ofMillis(50), four.search());
-    assertEquals(Duration.ofMillis(100), eight.search());
+    assertEquals(Duration.ofMillis(50), two.search());
+    assertEquals(Duration.ofMillis(100), four.search());
+  }
+
+  @Test
+  @DisplayName("Classes waiting their turn still finish within the clock limit, 100 ms")
+  void waitingStaysWithinTheLimit() {
+    // Act - four classes of 40, 200 ms each without the limit
+    GroupGenerator.Plan plan = generator.estimate(List.of(40, 40, 40, 40), 3, 4, 5);
+
+    // Assert
+    assertEquals(Duration.ofMillis(100), plan.search());
+  }
+
+  @Test
+  @DisplayName("Pools and their colonies never run on more than half the cores at once")
+  void halfTheCoresAtOnce() {
+    // Arrange - eight classes, so many pools, and an algorithm that counts how many run at the same time
+    Random random = new Random(9);
+    List<Candidate> candidates = new ArrayList<>();
+    for (String classSection : List.of("A", "B", "C", "D", "E", "F", "G", "H")) {
+      candidates.addAll(mixedClass(random, classSection));
+    }
+    Concurrency concurrency = new Concurrency();
+    GroupGenerator counted = new GroupGenerator(concurrency::algorithm,
+        new GroupGenerator.Search(50, Duration.ofSeconds(30), 400_000), CORES);
+
+    // Act
+    counted.generate(candidates, List.of(), 3, 4, 5, true, new Random(10));
+
+    // Assert
+    assertEquals(CORES / 2, concurrency.most.get());
+  }
+
+  @Test
+  @DisplayName("A lone class gets a colony on every thread")
+  void loneClassGetsEveryThread() {
+    // Arrange - a first year: no attendance yet, so one pool
+    List<Candidate> candidates = new ArrayList<>();
+    Random random = new Random(11);
+    for (int i = 0; i < 20; i++) {
+      candidates.add(new Candidate(new Candidate.Traits(random.nextDouble(), random.nextDouble(),
+          random.nextDouble(), random.nextDouble(), random.nextDouble()), null, null, 1, "A"));
+    }
+    Concurrency concurrency = new Concurrency();
+    GroupGenerator counted = new GroupGenerator(concurrency::algorithm,
+        new GroupGenerator.Search(50, Duration.ofSeconds(30), 400_000), CORES);
+
+    // Act
+    counted.generate(candidates, List.of(), 3, 4, 5, false, new Random(12));
+
+    // Assert
+    assertEquals(CORES / 2, concurrency.runs.get());
+    assertEquals(CORES / 2, concurrency.most.get());
+  }
+
+  // a greedy grouping that stays a moment, counting how many run at once
+  private static final class Concurrency {
+
+    private final AtomicInteger running = new AtomicInteger();
+    private final AtomicInteger most = new AtomicInteger();
+    private final AtomicInteger runs = new AtomicInteger();
+
+    MatchingAlgorithm algorithm() {
+      return (problem, budget, random) -> {
+        runs.incrementAndGet();
+        most.accumulateAndGet(running.incrementAndGet(), Math::max);
+        try {
+          Thread.sleep(50);
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+        }
+        running.decrementAndGet();
+        return new GreedyMatching().solve(problem, budget, random);
+      };
+    }
+
   }
 
   @Test
