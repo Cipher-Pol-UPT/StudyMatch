@@ -41,6 +41,7 @@ import com.studymatch.dtos.StudentRecordDTO;
 import com.studymatch.dtos.StudentSummaryDTO;
 import com.studymatch.dtos.UpdateProfileRequestDTO;
 import com.studymatch.enums.AccountStatus;
+import com.studymatch.enums.ProfileLink;
 import com.studymatch.enums.Role;
 import com.studymatch.enums.StoreItemKind;
 import com.studymatch.events.AcademicYearStartedEvent;
@@ -252,6 +253,18 @@ public class StudentService {
     student.setSkills(changes.skills());
     student.setInterests(changes.interests());
     student.setLanguages(changes.languages());
+    studentRepository.save(student);
+
+    return toProfile(student, getPrivateProfile(student));
+  }
+
+  // profile links (#547): replaces them all, so the same call saves, changes and removes. the student is locked first,
+  // so a save from another tab waits and then replaces this one whole, never a mix of the two
+  @Transactional
+  public StudentProfileDTO updateLinks(Long studentNumber, Map<ProfileLink, String> links) {
+    Student student = studentRepository.findLockedByNumber(studentNumber)
+        .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
+    student.setLinks(links);
     studentRepository.save(student);
 
     return toProfile(student, getPrivateProfile(student));

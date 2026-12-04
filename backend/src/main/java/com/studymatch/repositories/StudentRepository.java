@@ -18,6 +18,7 @@ public interface StudentRepository extends JpaRepository<Student, Long>, JpaSpec
   List<Student> findByPersonalityProfileIsNotNull();
 
   // Serialize mission awards and store debits for the same wallet, even before its first ledger entry.
+  // Also serializes profile link saves (#547), so two at once each replace the whole map.
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("select s from Student s where s.number = :number")
   Optional<Student> findLockedByNumber(Long number);

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.studymatch.enums.Language;
+import com.studymatch.enums.ProfileLink;
 import com.studymatch.enums.Role;
 import com.studymatch.enums.StatuteType;
 import com.studymatch.enums.StoreItemKind;
@@ -16,6 +17,7 @@ import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.utils.ImageDataUrls;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
@@ -26,6 +28,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.MapKeyEnumerated;
 import jakarta.persistence.OneToOne;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -67,6 +71,14 @@ public class Student extends User {
   @ElementCollection
   @Enumerated(EnumType.STRING)
   private Set<Language> languages = new HashSet<>();
+
+  // only the links the student filled in, each one already checked by its ProfileLink (#547)
+  @ElementCollection
+  @CollectionTable(name = "student_links")
+  @MapKeyEnumerated(EnumType.STRING)
+  @MapKeyColumn(name = "platform")
+  @Column(name = "link", length = ProfileLink.MAX_LENGTH, nullable = false)
+  private Map<ProfileLink, String> links = new EnumMap<>(ProfileLink.class);
 
   @Enumerated(EnumType.STRING)
   private StatuteType statuteType;
@@ -179,6 +191,23 @@ public class Student extends User {
     }
     this.languages.clear();
     this.languages.addAll(languages);
+  }
+
+  // in the platforms' order, whatever order the database gives them back in
+  public Map<ProfileLink, String> getLinks() {
+    return links.isEmpty() ? Map.of() : Collections.unmodifiableMap(new EnumMap<>(links));
+  }
+
+  // every link after the change: one left out, null or blank is removed, the rest are checked and replace the old ones
+  public void setLinks(Map<ProfileLink, String> links) {
+    Map<ProfileLink, String> checked = new EnumMap<>(ProfileLink.class);
+    links.forEach((link, value) -> {
+      if (value != null && !value.isBlank()) {
+        checked.put(link, link.check(value));
+      }
+    });
+    this.links.clear();
+    this.links.putAll(checked);
   }
 
   public StatuteType getStatuteType() {

@@ -8,6 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
 import java.util.Base64;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.studymatch.enums.Language;
+import com.studymatch.enums.ProfileLink;
 import com.studymatch.enums.Role;
 import com.studymatch.enums.StatuteType;
 import com.studymatch.exceptions.ErrorCode;
@@ -130,6 +134,70 @@ class StudentTest {
   void languagesCannotBeModifiedDirectly() {
     // the getter gives a read-only view, so this has to fail
     assertThrows(UnsupportedOperationException.class, () -> student.getLanguages().add(Language.ENGLISH));
+  }
+
+  // profile links (#547)
+
+  @Test
+  @DisplayName("A new student has no links")
+  void newStudentHasNoLinks() {
+    assertEquals(Map.of(), student.getLinks());
+  }
+
+  @Test
+  @DisplayName("Saving links keeps them checked, in the platforms' order")
+  void savingLinksKeepsThemChecked() {
+    // Act
+    student.setLinks(Map.of(ProfileLink.WEBSITE, "https://example.com", ProfileLink.GITHUB, "@test-user",
+        ProfileLink.INSTAGRAM, "test.user"));
+
+    // Assert
+    assertEquals(List.of(ProfileLink.INSTAGRAM, ProfileLink.GITHUB, ProfileLink.WEBSITE),
+        List.copyOf(student.getLinks().keySet()));
+    assertEquals("test-user", student.getLinks().get(ProfileLink.GITHUB));
+  }
+
+  @Test
+  @DisplayName("Saving links replaces them all: one left out, null or blank is removed")
+  void savingLinksReplacesThem() {
+    // Arrange
+    student.setLinks(Map.of(ProfileLink.GITHUB, "test-user", ProfileLink.REDDIT, "test_user",
+        ProfileLink.TWITCH, "test_user"));
+    Map<ProfileLink, String> changes = new HashMap<>();
+    changes.put(ProfileLink.GITHUB, "other-user");
+    changes.put(ProfileLink.REDDIT, null);
+    changes.put(ProfileLink.STEAM, "   ");
+
+    // Act
+    student.setLinks(changes);
+
+    // Assert
+    assertEquals(Map.of(ProfileLink.GITHUB, "other-user"), student.getLinks());
+  }
+
+  @Test
+  @DisplayName("One invalid link keeps every link as it was")
+  void anInvalidLinkChangesNothing() {
+    // Arrange
+    student.setLinks(Map.of(ProfileLink.GITHUB, "test-user"));
+
+    // Act
+    StudyMatchException e = assertThrows(StudyMatchException.class, () -> student.setLinks(
+        Map.of(ProfileLink.GITHUB, "other-user", ProfileLink.WEBSITE, "http://example.com")));
+
+    // Assert
+    assertEquals(ErrorCode.WEBSITE_NOT_HTTPS, e.getCode());
+    assertEquals(Map.of(ProfileLink.GITHUB, "test-user"), student.getLinks());
+  }
+
+  @Test
+  @DisplayName("Links can't be changed behind setLinks' back")
+  void linksCannotBeModifiedDirectly() {
+    // Arrange
+    student.setLinks(Map.of(ProfileLink.GITHUB, "test-user"));
+
+    // Act + Assert
+    assertThrows(UnsupportedOperationException.class, () -> student.getLinks().put(ProfileLink.X, "test"));
   }
 
   // statute (boundaries around today)

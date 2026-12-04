@@ -48,7 +48,7 @@ Under the teachers, Edit subject lists this year's classes, each with a select o
 
 Anyone logged in can open a student's profile (`GET /students/{number}/profile`), but what they see depends on who they are.
 
-Everyone sees the public part: name, banner, photo, about me, skills, interests, languages, a badge per subject they tutor (with their average stars and how many ratings it's from), and their achievements.
+Everyone sees the public part: name, banner, photo, about me, skills, interests, languages, links, a badge per subject they tutor (with their average stars and how many ratings it's from), and their achievements.
 
 The student themselves, Staff, and the teachers of any edition the student is enrolled in also see the private part: institutional email, degree, curricular year, personality profile, attendance, and whether the student has any academic history yet.
 
@@ -66,7 +66,35 @@ Staff's student record (`GET /students/{number}`) adds the average grade, the ca
 
 In the app, Staff edits a student from the Edit button on the record card (#36). It changes the name, personal email, degree and curricular year; grades and the student's own profile aren't there. The year list only has the years of the chosen programme, and switching to a programme that doesn't have the chosen year clears it. A personal email someone else has shows `PERSONAL_EMAIL_ALREADY_EXISTS` under that field, and a year outside the programme `CURRICULAR_YEAR_NOT_IN_DEGREE`. The record updates in place after saving.
 
-The self-declared fields (about me, skills, interests, banner) are only for display and never used to form groups. Languages are the exception, since every group must share one (GR4).
+The self-declared fields (about me, skills, interests, banner, links) are only for display and never used to form groups. Languages are the exception, since every group must share one (GR4).
+
+### Profile links
+
+Like on LinkedIn or Hack The Box, a student's profile can show their links (#547), and only the ones they filled in. `PUT /students/me/profile/links` takes every link after the change, so the same call saves, changes and removes: a platform left out, null or blank is removed. One invalid link saves none of them. Saving locks the student, so two tabs saving at once go one after the other and the links end up as the second one sent them, never a mix of both.
+
+Each platform is a username, checked as close to the platform's own rules as a pattern gets. Spaces around it and one `@` in front are dropped, since people often type it:
+
+| Platform | Username |
+| --- | --- |
+| Instagram | 1 to 30 letters, digits, periods and underscores, no period at either end or two in a row |
+| X | 1 to 15 letters, digits and underscores (new accounts need 4, older ones can be shorter) |
+| LinkedIn | the part after `linkedin.com/in/`: 3 to 100 letters, digits and hyphens |
+| GitHub | 1 to 39 letters, digits and single hyphens, no hyphen at either end |
+| Discord | 2 to 32 lowercase letters, digits, underscores and periods, no two periods in a row. Saved in lowercase, the way Discord shows it |
+| TikTok | 2 to 24 letters, digits, underscores and periods, no period at the end |
+| YouTube | a handle: letters in any language, digits, underscores, hyphens, periods and middle dots (`·`), starting and ending with a letter or digit. 3 to 30 long, except 1 to 10 in Han or Hangul and 2 to 20 in Ethiopic, Hiragana or Katakana (Japanese mixing Han with kana too). An accent typed as its own character is joined to its letter first, so it counts once |
+| Twitch | 4 to 25 letters, digits and underscores, not starting with an underscore |
+| Facebook | 5 to 50 letters, digits and periods |
+| Reddit | 3 to 20 letters, digits, underscores and hyphens |
+| Steam | the part after `steamcommunity.com/id/`: 2 to 32 letters, digits, underscores and hyphens |
+| Xbox | a gamertag: up to 15 letters, digits and single spaces, starting with a letter, with the `#1234` suffix new ones get |
+| PlayStation Network | an online ID: 3 to 16 letters, digits, hyphens and underscores, starting with a letter |
+
+A username that doesn't fit is `INVALID_PROFILE_USERNAME`, with the platform in `link`.
+
+The personal website is a full `https://` address with a real host (one with a dot) and no `user:password@`, up to 500 characters. `http://` and other schemes are `WEBSITE_NOT_HTTPS`, anything that isn't an address is `INVALID_WEBSITE`.
+
+The Spotify link is an `open.spotify.com` link to a track, an artist, an album or a playlist, which the profile shows with Spotify's player. It's saved as the plain `https://open.spotify.com/{kind}/{id}`, without the `?si=` a shared link has or the `/intl-pt/` the app adds, so the same item always saves the same. Podcasts, users, other hosts and `spotify:` URIs are `INVALID_SPOTIFY_LINK`.
 
 ## Personality test
 
