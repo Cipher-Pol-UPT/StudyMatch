@@ -95,6 +95,8 @@ The personal website is a full `https://` address with a real host (one with a d
 
 The Spotify link is an `open.spotify.com` link to a track, an artist, an album or a playlist, which the profile shows with Spotify's player. It's saved as the plain `https://open.spotify.com/{kind}/{id}`, without the `?si=` a shared link has or the `/intl-pt/` the app adds, so the same item always saves the same. Podcasts, users, other hosts and `spotify:` URIs are `INVALID_SPOTIFY_LINK`.
 
+In the app (#548), Edit profile has a Links section with a field per platform, and a hint under the ones where the value isn't just the username (LinkedIn, Steam, Xbox, PlayStation Network, the website and Spotify). Saving sends the links first, and only if they changed, so a wrong one stops the save before the rest of the profile changes. Its error shows under that platform's field. On the profile, anyone who opens it sees an icon per filled-in link under the name, opening that page in a new tab. Discord, Xbox and PlayStation Network have no public profile page, so they show the name instead, and clicking it copies the name. The Spotify link plays in Spotify's player at the bottom of About. Without any links none of this shows.
+
 ## Personality test
 
 Every student takes it on their first login, right after changing their password, and once every academic year (GR1). Until they do, they can only see who they are (`GET /users/me`), change their password and take the test; everything else answers `PERSONALITY_TEST_REQUIRED`. Starting a new academic year deletes every profile, so everyone takes it again, including students who are logged in at that moment (their next request gets the same answer).
