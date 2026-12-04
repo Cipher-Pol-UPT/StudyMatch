@@ -5,6 +5,7 @@ import java.lang.management.ThreadMXBean;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.LongSupplier;
 
 // how long an algorithm may search: a number of cost calculations (repeatable, for tests) or a time limit
 public final class MatchingBudget {
@@ -15,13 +16,19 @@ public final class MatchingBudget {
   private final long limitNanos;
   // cpu time counts only this thread's work, so other programs on the machine don't eat the budget
   private final boolean cpuTime;
+  private final LongSupplier clock;
   private final long startNanos;
   private long used;
 
   private MatchingBudget(long maxEvaluations, long limitNanos, boolean cpuTime) {
+    this(maxEvaluations, limitNanos, cpuTime, cpuTime ? THREADS::getCurrentThreadCpuTime : System::nanoTime);
+  }
+
+  private MatchingBudget(long maxEvaluations, long limitNanos, boolean cpuTime, LongSupplier clock) {
     this.maxEvaluations = maxEvaluations;
     this.limitNanos = limitNanos;
     this.cpuTime = cpuTime;
+    this.clock = clock;
     this.startNanos = now();
   }
 
@@ -33,6 +40,11 @@ public final class MatchingBudget {
   // groups unless a slow machine hits the limit
   public static MatchingBudget evaluations(long maxEvaluations, Duration limit) {
     return new MatchingBudget(maxEvaluations, limit.toNanos(), false);
+  }
+
+  // the same, on a clock the test controls, to run out the time at an exact point
+  static MatchingBudget evaluations(long maxEvaluations, Duration limit, LongSupplier clock) {
+    return new MatchingBudget(maxEvaluations, limit.toNanos(), false, clock);
   }
 
   // the same seed can give different groups, it depends on how fast the machine is
@@ -76,7 +88,7 @@ public final class MatchingBudget {
     long evaluationsLeft = maxEvaluations == Long.MAX_VALUE ? Long.MAX_VALUE : (maxEvaluations - used) / parts;
     List<MatchingBudget> budgets = new ArrayList<>();
     for (int part = 0; part < parts; part++) {
-      budgets.add(new MatchingBudget(evaluationsLeft, nanosLeft, false));
+      budgets.add(new MatchingBudget(evaluationsLeft, nanosLeft, false, clock));
     }
     return budgets;
   }
@@ -94,7 +106,7 @@ public final class MatchingBudget {
   }
 
   private long now() {
-    return cpuTime ? THREADS.getCurrentThreadCpuTime() : System.nanoTime();
+    return clock.getAsLong();
   }
 
 }
