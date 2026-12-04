@@ -12,6 +12,7 @@ import { AchievementsPage } from '../achievements/AchievementsPage';
 import { CalendarPage } from '../calendar/CalendarPage';
 import { AllGradesPage } from './grades/AllGradesPage';
 import { MyGroupsPage } from './groups/MyGroupsPage';
+import { MissionsPage } from './missions/MissionsPage';
 import { MyTicketsPage } from '../help/MyTicketsPage';
 import { TicketPage } from '../help/TicketPage';
 import { NewAchievement } from '../notifications/NewAchievement';
@@ -99,7 +100,8 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
     <Route path={detailPaths.ticket} element={<TicketPage me={currentUser.number} myName={currentUser.name} />} />
     <Route path="/grades" element={<AllGradesPage />} />
     <Route path="/groups" element={<MyGroupsPage me={currentUser.number} profilePath={PROFILE_PATH} />} />
-    {pages.filter((p) => ![PROFILE_PATH, '/study-rooms', '/chats', '/subjects', '/grades', '/groups', '/student-information', '/help', CHANGE_PASSWORD_PATH, '/notifications'].includes(p.path)).map((p) => (
+    <Route path="/missions" element={<MissionsPage />} />
+    {pages.filter((p) => ![PROFILE_PATH, '/study-rooms', '/chats', '/subjects', '/grades', '/groups', '/student-information', '/help', CHANGE_PASSWORD_PATH, '/notifications', '/missions'].includes(p.path)).map((p) => (
       <Route key={p.path} path={p.path} element={<EmptyState icon={p.icon} title={t(`nav.${p.key}`)} body={t('placeholder.comingSoon')} />} />
     ))}
     <Route path="*" element={<NotFoundPage />} />

@@ -952,6 +952,7 @@
     "studentInfo": "{{programme}} · Año {{year}} · No de estudiante. {{number}}",
     "quickActions": "Medidas rápidas",
     "actions": {
+      "missions": "Consulta tu progreso y tus recompensas en monedas.",
       "rooms": "Un espacio compartido para enfocar, intercambiar ideas y avanzar juntos.",
       "chats": "Escribe a tus compañeros y docentes.",
       "subjects": "Consulta las clases en las que estás matriculado y explora cada asignatura.",
@@ -1396,6 +1397,7 @@
     "violet": "Violeta"
   },
   "nav": {
+    "missions": "Misiones",
     "home": "Inicio",
     "rooms": "StudyRooms",
     "chats": "Chats",
@@ -1602,6 +1604,67 @@
     "noAssignmentsBody": "Tus docentes aún no han añadido actividades a esta asignatura.",
     "weightsIncomplete": "Aún no hay nota final porque las ponderaciones de las actividades no suman el 100 %.",
     "notAllGraded": "La nota final aparece cuando se han calificado todas las actividades."
+  },
+  "missions": {
+    "balance": "Saldo de monedas",
+    "empty": "No hay misiones disponibles",
+    "cadence": {
+      "DAILY": "Misiones diarias",
+      "WEEKLY": "Misiones semanales",
+      "ONE_OFF": "Misiones únicas"
+    },
+    "completed": "Completada",
+    "incomplete": "Pendiente",
+    "progress": "Progreso",
+    "progressValue": "{{progress}} / {{goal}}",
+    "reward": "{{coins}} monedas",
+    "resetsAt": "Se reinicia el {{time}}",
+    "catalogue": {
+      "SEND_MESSAGE": {
+        "title": "Envía un mensaje",
+        "goal": "Envía un mensaje directo a otro estudiante."
+      },
+      "MAKE_STUDY_NOTE": {
+        "title": "Escribe una nota de estudio",
+        "goal": "Crea una nota adhesiva con texto."
+      },
+      "CONTRIBUTE_TO_GROUP": {
+        "title": "Contribuye a tu grupo",
+        "goal": "Publica en el chat del grupo de proyecto que tienes asignado."
+      },
+      "BOOK_A_SEAT": {
+        "title": "Reserva una plaza",
+        "goal": "Apúntate a una StudyRoom y conserva la reserva hasta que empiece."
+      },
+      "STUDY_TOGETHER": {
+        "title": "Estudia en compañía",
+        "goal": "Consigue que se confirme tu asistencia a una StudyRoom."
+      },
+      "GIVE_TUTOR_FEEDBACK": {
+        "title": "Valora a un tutor",
+        "goal": "Valora a un tutor de una StudyRoom que cumpla los requisitos."
+      },
+      "RUN_A_STUDYROOM": {
+        "title": "Organiza una StudyRoom",
+        "goal": "Organiza una StudyRoom y confirma la asistencia de al menos una persona."
+      },
+      "KEEP_IN_TOUCH": {
+        "title": "Mantén el contacto",
+        "goal": "Envía un mensaje directo a otro estudiante en {{goal}} días distintos."
+      },
+      "KEEP_YOUR_GROUP_MOVING": {
+        "title": "Mantén activo a tu grupo",
+        "goal": "Publica en el chat del grupo de proyecto que tienes asignado en {{goal}} días distintos."
+      },
+      "BUILD_YOUR_NOTEBOOK": {
+        "title": "Completa tu cuaderno",
+        "goal": "Crea una nota con texto o edita el texto de una nota en {{goal}} días distintos."
+      },
+      "BUILD_A_ROUTINE": {
+        "title": "Crea una rutina",
+        "goal": "Completa al menos dos misiones diarias en cada uno de {{goal}} días distintos."
+      }
+    }
   },
   "allGrades": {
     "title": "Calificaciones",

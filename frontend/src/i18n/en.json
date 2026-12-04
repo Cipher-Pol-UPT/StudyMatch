@@ -952,6 +952,7 @@
     "studentInfo": "{{programme}} · Year {{year}} · Student no. {{number}}",
     "quickActions": "Quick actions",
     "actions": {
+      "missions": "See your progress and coin rewards.",
       "rooms": "A shared space to focus, exchange ideas and make progress together.",
       "chats": "Message your classmates and teachers.",
       "subjects": "Explore your enrolled classes and dive into each subject.",
@@ -1396,6 +1397,7 @@
     "violet": "Violet"
   },
   "nav": {
+    "missions": "Missions",
     "home": "Home",
     "rooms": "StudyRooms",
     "chats": "Chats",
@@ -1602,6 +1604,67 @@
     "noAssignmentsBody": "Your teachers haven't added any assignments to this subject.",
     "weightsIncomplete": "No final grade yet: the assignments' weights don't add up to 100% yet.",
     "notAllGraded": "The final grade shows once every assignment is graded."
+  },
+  "missions": {
+    "balance": "Coin balance",
+    "empty": "No missions available",
+    "cadence": {
+      "DAILY": "Daily missions",
+      "WEEKLY": "Weekly missions",
+      "ONE_OFF": "One-off missions"
+    },
+    "completed": "Completed",
+    "incomplete": "Incomplete",
+    "progress": "Progress",
+    "progressValue": "{{progress}} / {{goal}}",
+    "reward": "{{coins}} coins",
+    "resetsAt": "Resets {{time}}",
+    "catalogue": {
+      "SEND_MESSAGE": {
+        "title": "Send a message",
+        "goal": "Send a direct message to another student."
+      },
+      "MAKE_STUDY_NOTE": {
+        "title": "Write a study note",
+        "goal": "Create a non-empty sticky note."
+      },
+      "CONTRIBUTE_TO_GROUP": {
+        "title": "Contribute to your group",
+        "goal": "Post in your assigned project group chat."
+      },
+      "BOOK_A_SEAT": {
+        "title": "Book a seat",
+        "goal": "Join a StudyRoom and stay registered until it starts."
+      },
+      "STUDY_TOGETHER": {
+        "title": "Study together",
+        "goal": "Have your attendance confirmed for a StudyRoom."
+      },
+      "GIVE_TUTOR_FEEDBACK": {
+        "title": "Rate a tutor",
+        "goal": "Submit a rating for a tutor from an eligible StudyRoom."
+      },
+      "RUN_A_STUDYROOM": {
+        "title": "Host a StudyRoom",
+        "goal": "Host a StudyRoom and confirm at least one attendee."
+      },
+      "KEEP_IN_TOUCH": {
+        "title": "Keep in touch",
+        "goal": "Send a direct message to another student on {{goal}} different days."
+      },
+      "KEEP_YOUR_GROUP_MOVING": {
+        "title": "Keep your group moving",
+        "goal": "Post in your assigned project group chat on {{goal}} different days."
+      },
+      "BUILD_YOUR_NOTEBOOK": {
+        "title": "Build your notebook",
+        "goal": "Create a non-empty note or edit a note’s text on {{goal}} different days."
+      },
+      "BUILD_A_ROUTINE": {
+        "title": "Build a routine",
+        "goal": "Complete at least two daily missions on each of {{goal}} different days."
+      }
+    }
   },
   "allGrades": {
     "title": "Grades",
