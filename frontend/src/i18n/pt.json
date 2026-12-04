@@ -952,7 +952,7 @@
     "studentInfo": "{{programme}} · {{year}}.º ano · N.º de estudante {{number}}",
     "quickActions": "Acesso rápido",
     "actions": {
-      "missions": "Consulta o teu progresso e as recompensas em moedas.",
+      "missions": "Consulte o seu progresso e as recompensas em moedas.",
       "rooms": "Um espaço partilhado para se concentrar, trocar ideias e progredir em conjunto.",
       "chats": "Envie mensagens aos seus colegas e professores.",
       "subjects": "Explore as suas unidades curriculares e aprofunde cada uma.",
@@ -1621,48 +1621,48 @@
     "resetsAt": "Reinicia em {{time}}",
     "catalogue": {
       "SEND_MESSAGE": {
-        "title": "Envia uma mensagem",
-        "goal": "Envia uma mensagem direta a outro estudante."
+        "title": "Envie uma mensagem",
+        "goal": "Envie uma mensagem direta a outro estudante."
       },
       "MAKE_STUDY_NOTE": {
-        "title": "Escreve uma nota de estudo",
-        "goal": "Cria uma nota autocolante com texto."
+        "title": "Escreva uma nota de estudo",
+        "goal": "Crie uma nota autocolante com texto."
       },
       "CONTRIBUTE_TO_GROUP": {
-        "title": "Contribui para o teu grupo",
-        "goal": "Publica no chat do grupo de projeto que te foi atribuído."
+        "title": "Contribua para o seu grupo",
+        "goal": "Publique no chat do grupo de projeto que lhe foi atribuído."
       },
       "BOOK_A_SEAT": {
-        "title": "Reserva um lugar",
-        "goal": "Inscreve-te numa StudyRoom e mantém a inscrição até ao início."
+        "title": "Reserve um lugar",
+        "goal": "Inscreva-se numa StudyRoom e mantenha a inscrição até ao início."
       },
       "STUDY_TOGETHER": {
-        "title": "Estuda em conjunto",
-        "goal": "Tem a tua presença numa StudyRoom confirmada."
+        "title": "Estude em conjunto",
+        "goal": "Participe numa StudyRoom e obtenha a confirmação da sua presença."
       },
       "GIVE_TUTOR_FEEDBACK": {
-        "title": "Avalia um tutor",
-        "goal": "Avalia um tutor de uma StudyRoom elegível."
+        "title": "Avalie um tutor",
+        "goal": "Avalie um tutor de uma StudyRoom elegível."
       },
       "RUN_A_STUDYROOM": {
-        "title": "Organiza uma StudyRoom",
-        "goal": "Organiza uma StudyRoom e confirma a presença de pelo menos um participante."
+        "title": "Organize uma StudyRoom",
+        "goal": "Organize uma StudyRoom e confirme a presença de pelo menos um participante."
       },
       "KEEP_IN_TOUCH": {
-        "title": "Mantém o contacto",
-        "goal": "Envia uma mensagem direta a outro estudante em {{goal}} dias diferentes."
+        "title": "Mantenha o contacto",
+        "goal": "Envie uma mensagem direta a outro estudante em {{goal}} dias diferentes."
       },
       "KEEP_YOUR_GROUP_MOVING": {
-        "title": "Mantém o grupo ativo",
-        "goal": "Publica no chat do grupo de projeto que te foi atribuído em {{goal}} dias diferentes."
+        "title": "Mantenha o grupo ativo",
+        "goal": "Publique no chat do grupo de projeto que lhe foi atribuído em {{goal}} dias diferentes."
       },
       "BUILD_YOUR_NOTEBOOK": {
-        "title": "Desenvolve o teu caderno",
-        "goal": "Cria uma nota com texto ou edita o texto de uma nota em {{goal}} dias diferentes."
+        "title": "Desenvolva o seu caderno",
+        "goal": "Crie uma nota com texto ou edite o texto de uma nota em {{goal}} dias diferentes."
       },
       "BUILD_A_ROUTINE": {
-        "title": "Cria uma rotina",
-        "goal": "Conclui pelo menos duas missões diárias em cada um de {{goal}} dias diferentes."
+        "title": "Crie uma rotina",
+        "goal": "Conclua pelo menos duas missões diárias por dia, em {{goal}} dias diferentes."
       }
     }
   },
