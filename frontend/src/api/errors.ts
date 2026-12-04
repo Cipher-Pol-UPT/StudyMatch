@@ -159,6 +159,12 @@ export const ERROR_CODES = [
   "CALENDAR_PERIOD_INVALID",
   "PREFERENCE_NOT_FOR_ROLE",
   "HOME_CARD_REPEATED",
+  "NOT_ENOUGH_COINS",
+  "ITEM_NOT_IN_STORE",
+  "ITEM_ALREADY_OWNED",
+  "ITEM_NOT_OWNED",
+  "ITEM_NOT_WEARABLE",
+  "STICKER_NOT_OWNED",
 ] as const;
 export type ErrorCode = typeof ERROR_CODES[number];
 export type ErrorParams = Record<string, unknown>;

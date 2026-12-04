@@ -92,7 +92,7 @@ public class MessageController {
   @PostMapping("{chatId}/messages")
   @PreAuthorize("hasAnyRole('STUDENT', 'TEACHER')")
   @Operation(summary = SEND)
-  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.REPLIED_MESSAGE_NOT_FOUND })
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.REPLIED_MESSAGE_NOT_FOUND, ErrorCode.STICKER_NOT_OWNED })
   public ResponseEntity<MessageDTO> send(@PathVariable Long chatId,
       @Valid @RequestBody SendMessageRequestDTO sendRequest, Authentication authentication) {
     User user = userService.getByInstitutionalEmail(authentication.getName());
@@ -142,7 +142,7 @@ public class MessageController {
   @PreAuthorize("hasAnyRole('STUDENT', 'TEACHER')")
   @Operation(summary = SEND_DIRECT)
   @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.DIRECT_CHAT_ALREADY_EXISTS, ErrorCode.UNBLOCK_TO_MESSAGE,
-      ErrorCode.REPLIED_MESSAGE_NOT_FOUND })
+      ErrorCode.REPLIED_MESSAGE_NOT_FOUND, ErrorCode.STICKER_NOT_OWNED })
   public ResponseEntity<MessageDTO> sendDirect(@PathVariable Long number,
       @Valid @RequestBody SendMessageRequestDTO sendRequest, Authentication authentication) {
     User user = userService.getByInstitutionalEmail(authentication.getName());

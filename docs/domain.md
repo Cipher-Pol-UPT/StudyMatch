@@ -28,6 +28,7 @@ The diagram shows the entities and how they relate. This page covers what it can
 | Earned achievement | An achievement a tutor earned, with the date and a verification code for the certificate. |
 | Group | A group of students for one group assignment. |
 | Note | A private sticky note on someone's home page, with its text, colour and place on the board. |
+| Store item, Store offer, Purchase | Something the store sells (its kind, price and, for stickers, which ones), one item in one day's store, and an item a student bought and keeps for good. |
 | Notification | Something the System told one user: a type and its params, not text, the page it opens if any, when it was made and whether it was read. Never deleted. |
 | User preferences | What one user wants to be notified of: the categories they turned off, the level chats without their own notify at, and whether a student gets StudyRoom suggestions. Made the first time they change one. |
 | Home layout | The cards on one student's home in their order and the ones they hid. Made the first time they save it. |
@@ -494,6 +495,30 @@ Students earn coins through successful actions in StudyMatch (#549). Daily missi
 All missions are optional. A single StudyRoom can count for booking, attendance and feedback. The booking counts in the week the room starts. Attendance and hosting count when attendance is confirmed, and feedback counts when the rating is saved. The booking job checks pending reservations every 30 seconds. Leaving before the start or having the room cancelled prevents the booking reward.
 
 The coin balance comes from a journal of mission credits and store debits. Progress and rewards are committed together with the recorded action. Wallet updates for one student are serialized, and purchase retries use the original debit. Students cannot buy coins or send them to another account.
+
+## The store
+
+Students spend their coins in the store (#550) on things that make a profile look better. Each item has a kind (`StoreItemKind`), a price and a code the frontend draws it by:
+
+| Kind | What it is | Worn |
+| --- | --- | --- |
+| `FRAME` | an animated frame around the profile picture | yes |
+| `PICTURE_EFFECT` | a glow, sparkles or particles on the profile picture | yes |
+| `NAME_GRADIENT` | the name's colours, on the profile and in chats | yes |
+| `STICKER` | one sticker or a pack, to send in chats | no |
+| `PASS_SKIN` | the student pass's look | yes |
+| `TITLE` | a title under the name | yes |
+| `OPENING_EFFECT` | what plays when someone opens the profile | yes |
+
+**The catalogue** is rows of `store_item`, which `data.sql` adds; #553 adds the rest of the items. An item taken out is made inactive, never deleted, so whoever bought it keeps it and the daily store stops picking it.
+
+**Today's store** is the same for everyone. The first time someone opens it on a new day (midnight in Lisbon, like the missions) it picks 8 active items at random from the whole catalogue and keeps them as that day's `StoreOffer` rows, so a change to the catalogue during the day doesn't reshuffle it. Two people opening it first at the same moment wait on a lock named after the day, so only one of them picks. It answers the items cheapest first, each marked if the student owns it, and `changesAt`, the next midnight.
+
+**Buying** works only on today's items (`ITEM_NOT_IN_STORE`) and only once per item (`ITEM_ALREADY_OWNED`, with the `item`). It locks the student, the same lock the missions' coins use, and checks the balance: without the coins it's `NOT_ENOUGH_COINS` with the `balance` and the `price`, and nothing is bought or taken. Otherwise it saves the `Purchase` with the price it cost that day, and the ledger debits it with the purchase's id as the reference, in the same transaction. Two purchases at once from two tabs go one after the other, so the second sees the coins the first took.
+
+**Wearing.** A student wears one item of each kind at a time: wearing a second frame takes the first one off. Only what they own (`ITEM_NOT_OWNED`), and never a sticker item (`ITEM_NOT_WEARABLE`). What they wear is kept on the student (`student_worn_items`), so the profile and every name in a chat carry it as `wearing`, each kind's code, without asking the store. The student is locked while it changes, so two at once can't leave two of one kind on. Only students wear items, so `wearing` is empty for everyone else.
+
+**Stickers.** A sticker item sells some of the `Sticker` values, one or a pack. Once any item sells a sticker, even one made inactive later, it's only for whoever bought an item with it, and anyone else sending it gets `STICKER_NOT_OWNED`. Every sticker no item sells stays free, so the 28 in the chat today are all still free. A new paid sticker is a new `Sticker` value with its art in the frontend and a sticker item that sells it.
 
 ## The student home
 

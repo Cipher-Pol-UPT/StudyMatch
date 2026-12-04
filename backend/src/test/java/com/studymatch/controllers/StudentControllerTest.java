@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -58,7 +59,7 @@ class StudentControllerTest {
     student = ModelTestData.student("Test Student");
     ReflectionTestUtils.setField(student, "number", NUMBER);
     authentication = UsernamePasswordAuthenticationToken.authenticated(EMAIL, null, List.of());
-    profile = new StudentProfileDTO(NUMBER, "Test Student", false, null, null, null, Set.of(), Set.of(),
+    profile = new StudentProfileDTO(NUMBER, "Test Student", false, Map.of(), null, null, null, Set.of(), Set.of(),
         Set.of(Language.PORTUGUESE), List.of(), List.of(), null);
     when(userService.getByInstitutionalEmail(EMAIL)).thenReturn(student);
   }

@@ -1170,7 +1170,13 @@
     "GROUP_IN_TWO_SLOTS": "Gruppe {{group}} ist in zwei Slots, jede Gruppe präsentiert einmal.",
     "CALENDAR_PERIOD_INVALID": "Wählen Sie einen Zeitraum von bis zu {{max}} Tagen, endend an oder nach dem Tag, an dem es beginnt.",
     "PREFERENCE_NOT_FOR_ROLE": "Diese Präferenz ist nicht für Ihr Konto.",
-    "HOME_CARD_REPEATED": "Jede Karte kann nur einmal auf Ihrer Startseite sein."
+    "HOME_CARD_REPEATED": "Jede Karte kann nur einmal auf Ihrer Startseite sein.",
+    "NOT_ENOUGH_COINS": "Sie brauchen {{price}} Münzen und haben {{balance}}.",
+    "ITEM_NOT_IN_STORE": "Dieser Artikel ist nicht im heutigen Shop.",
+    "ITEM_ALREADY_OWNED": "Sie haben diesen Artikel schon.",
+    "ITEM_NOT_OWNED": "Sie haben diesen Artikel nicht.",
+    "ITEM_NOT_WEARABLE": "Sticker werden in Chats gesendet, nicht getragen.",
+    "STICKER_NOT_OWNED": "Dieser Sticker ist aus dem Shop. Kaufen Sie ihn, um ihn zu senden."
   },
   "validation": {
     "NOT_BLANK": "Dieses Feld ist erforderlich.",

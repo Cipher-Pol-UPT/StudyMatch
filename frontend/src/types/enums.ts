@@ -85,3 +85,6 @@ export type Mission = typeof Mission[number];
 
 export const MissionCadence = ["ONE_OFF", "DAILY", "WEEKLY"] as const;
 export type MissionCadence = typeof MissionCadence[number];
+
+export const StoreItemKind = ["FRAME", "PICTURE_EFFECT", "NAME_GRADIENT", "STICKER", "PASS_SKIN", "TITLE", "OPENING_EFFECT"] as const;
+export type StoreItemKind = typeof StoreItemKind[number];

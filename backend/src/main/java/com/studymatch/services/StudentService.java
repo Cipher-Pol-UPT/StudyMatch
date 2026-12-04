@@ -42,11 +42,13 @@ import com.studymatch.dtos.StudentSummaryDTO;
 import com.studymatch.dtos.UpdateProfileRequestDTO;
 import com.studymatch.enums.AccountStatus;
 import com.studymatch.enums.Role;
+import com.studymatch.enums.StoreItemKind;
 import com.studymatch.events.AcademicYearStartedEvent;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.Degree;
 import com.studymatch.models.PersonalityProfile;
+import com.studymatch.models.StoreItem;
 import com.studymatch.models.Student;
 import com.studymatch.models.User;
 import com.studymatch.repositories.StudentRepository;
@@ -89,6 +91,24 @@ public class StudentService {
     this.validator = validator;
     this.transactionTemplate = transactionTemplate;
     this.institutionDomain = institutionDomain;
+  }
+
+  // wear a store item (#550) in place of the one of its kind. the store checks it's theirs first, and the student is
+  // locked so two at once can't leave two of one kind on
+  @Transactional
+  public Map<StoreItemKind, String> wear(Long studentNumber, StoreItem item) {
+    Student student = getLockedByNumber(studentNumber);
+    student.wear(item);
+    studentRepository.save(student);
+    return student.getWearing();
+  }
+
+  @Transactional
+  public Map<StoreItemKind, String> takeOff(Long studentNumber, StoreItem item) {
+    Student student = getLockedByNumber(studentNumber);
+    student.takeOff(item);
+    studentRepository.save(student);
+    return student.getWearing();
   }
 
   @Transactional(propagation = Propagation.MANDATORY)
@@ -407,6 +427,11 @@ public class StudentService {
   public Map<Long, Student> findByNumbers(Collection<Long> studentNumbers) {
     return studentRepository.findAllById(studentNumbers).stream()
         .collect(Collectors.toMap(Student::getNumber, student -> student));
+  }
+
+  private Student getLockedByNumber(Long studentNumber) {
+    return studentRepository.findLockedByNumber(studentNumber)
+        .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
   }
 
   private Student getByNumber(Long studentNumber) {
