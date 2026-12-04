@@ -17,6 +17,8 @@ import { Rating } from '../../components/rating/Rating';
 import { cx } from '../../utils/cx';
 import type { CroppedImage } from './ImageCropper';
 import './profile.css';
+import { ProfileLinkList,SpotifyPlayer } from './ProfileLinks';
+import { headerLinks,type ProfileLinks } from './ProfileLinks.shared';
 import { AvatarUploader,BannerUploader,ProfileBanner,type BannerPreset } from './ProfileMedia';
 import { LEVEL } from './ProfileView.shared';
 
@@ -37,6 +39,8 @@ export interface StudentProfile {
   skills: string[];
   interests: string[];
   languages: import('../../../types/enums').Language[];
+  // only the ones filled in (#548): icons in the header, Spotify as a player under About
+  links?: ProfileLinks;
   personality?: Record<ProfileKey, number>;
   categoryLevels?: { category: string; level: CategoryLevel; subjects?: number }[];
   attendance?: number | null;
@@ -103,6 +107,7 @@ export function ProfileHeader({ profile: p, viewer = { showPrivate: false, canEd
               ))}
             </div>
           )}
+          {p.links && headerLinks(p.links).length > 0 && <ProfileLinkList links={p.links} />}
         </div>
         {actions && <div className="sm-profile-head__actions">{actions}</div>}
       </div>
@@ -201,6 +206,7 @@ export function ProfileView({ profile: p, viewer = { showPrivate: false, canEdit
               <Tags label={i18n.t('ui.interests')} items={p.interests} />
               <Tags label={i18n.t('ui.languages')} items={p.languages.map(code => i18n.t(`languages.${code}`))} icon={Languages} />
             </div>
+            {p.links?.SPOTIFY && <SpotifyPlayer url={p.links.SPOTIFY} />}
           </Card>
 
           <Card title={i18n.t('ui.badges')} description={earned.length || p.tutorBadges?.length ? i18n.t('ui.select_a_badge_for_details') : undefined} action={badgesAction}>

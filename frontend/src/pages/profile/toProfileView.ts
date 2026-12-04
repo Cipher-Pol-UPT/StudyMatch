@@ -21,6 +21,7 @@ export function toProfileView(data: StudentProfileData, myAttendance?: MyAttenda
     skills: data.skills,
     interests: data.interests,
     languages: data.languages,
+    links: data.links ?? {},
     personality,
     attendance: toAttendance(privateProfile),
     ...toSubjectAttendance(myAttendance),
