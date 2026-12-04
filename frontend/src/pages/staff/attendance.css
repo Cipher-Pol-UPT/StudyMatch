@@ -6,3 +6,7 @@
 .attendance__actions { display: flex; justify-content: flex-end; }
 
 @media (max-width: 560px) { .attendance__lesson { grid-template-columns: minmax(0, 1fr); } }
+
+/* today's lessons from the published timetable, one click each (#536) */
+.attendance__today { display: grid; gap: 8px; }
+.attendance__today-title { margin: 0; font-size: 14px; font-weight: 600; color: var(--sm-text); }

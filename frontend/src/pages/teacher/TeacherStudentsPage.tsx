@@ -1,10 +1,11 @@
 import { Users } from 'lucide-react';
-import { useCallback, type FormEvent } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { getEditionStudents } from '../../api/studentDirectory';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { PersonalitySummary } from '../../components/students/PersonalitySummary';
+import { useFilterParams } from '../../hooks/useFilterParams';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { useStudentFormatting } from '../../hooks/useStudentFormatting';
 import { Button, EmptyState, Select, Table, TextField, type TableColumn } from '../../studymatch-ui';
@@ -15,7 +16,7 @@ export function TeacherStudentsPage() {
   const edition = useOutletContext<SubjectEditionData>();
   const { t } = useTranslation();
   const format = useStudentFormatting();
-  const [params, setParams] = useSearchParams();
+  const { params, setFilter, search, setSearch, submit, clear } = useFilterParams();
   const normalized = new URLSearchParams();
   for (const key of ['search', 'classSection']) {
     const value = params.get(key)?.trim();
@@ -24,18 +25,6 @@ export function TeacherStudentsPage() {
   const query = normalized.toString();
   const load = useCallback(() => getEditionStudents(edition.id, query), [edition.id, query]);
   const students = useRemoteData(`edition:${edition.id}:${query}`, load);
-  const clear = () => setParams({});
-
-  function applyFilters(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const next = new URLSearchParams();
-    for (const key of ['search', 'classSection']) {
-      const value = String(data.get(key) ?? '').trim();
-      if (value) next.set(key, value);
-    }
-    setParams(next);
-  }
 
   const columns: TableColumn<EditionStudentData>[] = [
     { key: 'number', header: t('directory.number') },
@@ -54,24 +43,23 @@ export function TeacherStudentsPage() {
       {/* the selected tab above says it already, screen readers still get the heading */}
       <h2 className="sm-visually-hidden">{t('directory.viewStudents')}</h2>
       <form
-        key={query}
         className="directory-filters directory-teacher-filters"
-        onSubmit={applyFilters}
+        onSubmit={submit}
         aria-label={t('directory.filters')}
       >
-        <TextField name="search" type="search" label={t('directory.search')} defaultValue={params.get('search') ?? ''} />
+        <TextField name="search" type="search" label={t('directory.search')} value={search} onChange={event => setSearch(event.target.value)} />
         <Select
           name="classSection"
           label={t('directory.class')}
-          defaultValue={params.get('classSection') ?? ''}
+          value={params.get('classSection') ?? ''}
+          onChange={event => setFilter('classSection', event.target.value)}
           options={[
             { value: '', label: t('directory.allClasses') },
             ...edition.classSections.map(code => ({ value: code, label: code })),
           ]}
         />
         <div className="directory-filter-actions">
-          <Button type="submit">{t('directory.apply')}</Button>
-          <Button variant="secondary" onClick={clear}>{t('directory.clear')}</Button>
+          <Button variant="secondary" onClick={clear} disabled={!query && !search}>{t('directory.clear')}</Button>
         </div>
       </form>
       {students.loading || students.error !== undefined ? (
