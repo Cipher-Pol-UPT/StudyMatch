@@ -1,5 +1,5 @@
 import { SlidersHorizontal } from 'lucide-react';
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { getHomeLayout } from '../../api/homeLayout';
@@ -35,15 +35,16 @@ export function HomePage({ currentUser, profile, failed }: HomePageProps) {
   const editor = useRef<HTMLDivElement>(null);
 
   // without the saved layout the home is the default one, the same as before anyone changed it
-  const loaded = layout.data ? withEveryCard(layout.data.cards) : null;
+  // and a reply without a list of cards counts as no layout, it can't break the home
+  const loaded = layout.data ? withEveryCard(Array.isArray(layout.data.cards) ? layout.data.cards : []) : null;
   const current = saved ?? loaded ?? (layout.error === undefined ? null : DEFAULT_LAYOUT);
   const shown = (draft ?? current ?? []).filter(entry => entry.visible).map(entry => entry.card);
   // the pass sits beside the greeting while it's the first card, as it always did
   const passInHead = shown[0] === 'STUDENT_PASS';
   const rows = homeRows(passInHead ? shown.slice(1) : shown);
 
-  // after the render that shows the editor or the button again
-  useEffect(() => {
+  // in the same commit that shows the editor or the button again, before anything else can run
+  useLayoutEffect(() => {
     const target = focus.current;
     focus.current = null;
     if (target) {

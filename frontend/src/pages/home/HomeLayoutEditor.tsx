@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { saveHomeLayout } from '../../api/homeLayout';
 import { isBackendError } from '../../api/errors';
@@ -27,7 +27,7 @@ export function HomeLayoutEditor({ cards, onChange, onSaved, onCancel }: HomeLay
   const name = (card: HomeCard) => t(`home.layout.cards.${card}.name`);
 
   // the row moves in the page, so the focus goes back to its arrow, or to the other one at the end of the list
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!moved) return;
     const row = list.current?.querySelector(`[data-card="${moved.card}"]`);
     const pressed = row?.querySelector<HTMLButtonElement>(`[data-step="${moved.step}"]`);
