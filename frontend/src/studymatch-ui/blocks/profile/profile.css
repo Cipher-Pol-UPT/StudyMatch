@@ -99,6 +99,14 @@
 .sm-profile-head__meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 14px; color: var(--sm-text-2); }
 .sm-profile-head__meta span { display: inline-flex; align-items: center; gap: 6px; }
 .sm-profile-head__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+/* profile links (#548): an icon per page, and the name to copy for the ones without a page */
+.sm-profile-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.sm-profile-links__icon, .sm-profile-links__name { display: inline-flex; align-items: center; justify-content: center; height: 34px; border: 0; border-radius: 999px; background: var(--sm-fill); color: var(--sm-text-2); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; transition: background var(--sm-dur-2) var(--sm-ease-out), color var(--sm-dur-2) var(--sm-ease-out); }
+.sm-profile-links__icon { width: 34px; }
+.sm-profile-links__name { gap: 6px; max-width: 100%; padding: 0 12px; }
+.sm-profile-links__name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-profile-links__icon:hover, .sm-profile-links__name:hover { background: var(--sm-fill-hover); color: var(--sm-text); }
+.sm-profile-links__icon:focus-visible, .sm-profile-links__name:focus-visible { outline: none; box-shadow: var(--sm-focus-ring); }
 .sm-profile-head__actions { display: flex; flex-wrap: wrap; gap: var(--sm-s2); padding-bottom: 4px; }
 
 /* ─── Profile sections ───────────────────────────────────── */
@@ -107,6 +115,7 @@
 .sm-profile-about { margin: 0; font-size: 16px; line-height: 1.55; white-space: pre-line; }
 .sm-profile-tags-wrap { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--sm-border); }
 .sm-profile-tags { display: flex; flex-direction: column; gap: 8px; }
+.sm-profile-spotify { display: block; width: 100%; margin-top: 20px; border: 0; border-radius: 12px; }
 .sm-profile-private { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 999px; background: var(--sm-fill); font-size: 12px; color: var(--sm-text-2); white-space: nowrap; }
 .sm-profile-badges { display: flex; flex-wrap: wrap; gap: 12px; }
 .sm-profile-tutor { display: grid; gap: 8px; margin-bottom: 16px; }
@@ -141,6 +150,7 @@
 .sm-edit-profile__form { display: flex; flex-direction: column; gap: 20px; font-family: var(--sm-font); }
 .sm-edit-profile__languages { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .sm-edit-profile__legend { padding: 0 4px; margin-bottom: 10px; font-size: 13px; color: var(--sm-text-2); }
+.sm-edit-profile__link-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .sm-edit-profile__languages--error .sm-edit-profile__legend,
 .sm-edit-profile__error { color: var(--sm-danger-ink); }
 .sm-edit-profile__error { margin: 0; padding: 0 4px; font-size: 13px; line-height: 1.35; }
@@ -174,6 +184,7 @@
   .sm-profile-head__actions .sm-btn { width: 100%; }
   .sm-banner-cover__tools .sm-btn__label { display: none; }
   .sm-edit-profile__locked { grid-template-columns: minmax(0, 1fr); }
+  .sm-edit-profile__link-grid { grid-template-columns: minmax(0, 1fr); }
   .sm-edit-profile__bar { border-radius: 20px; }
   .sm-edit-profile__actions .sm-btn { flex: 1; }
   .sm-profile-academic { flex-direction: column; align-items: stretch; }

@@ -115,6 +115,7 @@ export { ChatStickerButton,ChatStickerPicker,type ChatStickerButtonProps,type Ch
 export { EMOJI_CATEGORIES } from './blocks/chat/emojiCategories';
 export { PersonalityTest,type PersonalityQuestion,type PersonalityTestProps } from './blocks/personality/PersonalityTest';
 export { EditProfileForm,type EditProfileFormProps,type ProfileEdits } from './blocks/profile/EditProfileForm';
+export { EditProfileLinksForm,type EditProfileLinksFormProps } from './blocks/profile/EditProfileLinksForm';
 export { ImageCropper,type CroppedImage,type ImageCropperProps } from './blocks/profile/ImageCropper';
 export { AvatarUploader,BannerUploader,ProfileBanner,type AvatarUploaderProps,type BannerPreset,type BannerUploaderProps,type ProfileBannerProps } from './blocks/profile/ProfileMedia';
 export { BANNER_PRESETS,validateProfileImage } from './blocks/profile/ProfileMedia.shared';

@@ -51,11 +51,18 @@ export function ProfilePage({ onSaved }: ProfilePageProps) {
     setLoadAttempt(attempt => attempt + 1);
   }
 
+  // both saves can be in flight at once, so each one only takes the fields it saved,
+  // or a late reply would bring back the other one's old values
   function showSavedProfile(saved: StudentProfileData) {
-    setProfile(saved);
+    setProfile(shown => ({ ...saved, links: shown?.links ?? saved.links }));
     setIsEditing(false);
     onSaved?.(saved);
     toast.success(t('profile.saved'));
+  }
+
+  function showSavedLinks(saved: StudentProfileData) {
+    setProfile(shown => shown && { ...shown, links: saved.links });
+    toast.success(t('profile.linksSaved'));
   }
 
   if (loadFailed) {
@@ -81,7 +88,7 @@ export function ProfilePage({ onSaved }: ProfilePageProps) {
   return (
     <div className="profile-page">
       {isEditing ? (
-        <EditProfile profile={profile} onSaved={showSavedProfile} onCancel={() => setIsEditing(false)} />
+        <EditProfile profile={profile} onSaved={showSavedProfile} onLinksSaved={showSavedLinks} onCancel={() => setIsEditing(false)} />
       ) : (
         <ProfileView
           profile={toProfileView(profile, attendance)}
