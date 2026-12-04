@@ -970,6 +970,7 @@
     "studentInfo": "{{programme}} · Year {{year}} · Student no. {{number}}",
     "quickActions": "Quick actions",
     "actions": {
+      "store": "Browse today’s items and what you own.",
       "missions": "See your progress and coin rewards.",
       "rooms": "A shared space to focus, exchange ideas and make progress together.",
       "chats": "Message your classmates and teachers.",
@@ -1439,6 +1440,7 @@
     "violet": "Violet"
   },
   "nav": {
+    "store": "Store",
     "missions": "Missions",
     "home": "Home",
     "rooms": "StudyRooms",
@@ -1646,6 +1648,31 @@
     "noAssignmentsBody": "Your teachers haven't added any assignments to this subject.",
     "weightsIncomplete": "No final grade yet: the assignments' weights don't add up to 100% yet.",
     "notAllGraded": "The final grade shows once every assignment is graded."
+  },
+  "store": {
+    "today": "Today’s items",
+    "inventory": "My items",
+    "changesAt": "The store changes {{time}}",
+    "empty": "No items in the store today",
+    "inventoryEmpty": "You don’t own any items yet",
+    "owned": "Owned",
+    "worn": "Wearing",
+    "buy": "Buy",
+    "wear": "Wear",
+    "takeOff": "Take off",
+    "confirmTitle": "Confirm purchase",
+    "confirmBody": "Buy {{item}} for {{price}}?",
+    "confirmPurchase": "Confirm purchase",
+    "purchased": "You bought {{item}}.",
+    "kind": {
+      "FRAME": "Profile frame",
+      "PICTURE_EFFECT": "Profile picture effect",
+      "NAME_GRADIENT": "Name gradient",
+      "STICKER": "Stickers",
+      "PASS_SKIN": "Student pass skin",
+      "TITLE": "Profile title",
+      "OPENING_EFFECT": "Profile opening effect"
+    }
   },
   "missions": {
     "balance": "Coin balance",

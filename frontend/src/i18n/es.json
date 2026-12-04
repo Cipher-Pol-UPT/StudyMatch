@@ -970,6 +970,7 @@
     "studentInfo": "{{programme}} · Año {{year}} · No de estudiante. {{number}}",
     "quickActions": "Medidas rápidas",
     "actions": {
+      "store": "Consulta los artículos de hoy y los que has comprado.",
       "missions": "Consulta tu progreso y tus recompensas en monedas.",
       "rooms": "Un espacio compartido para enfocar, intercambiar ideas y avanzar juntos.",
       "chats": "Escribe a tus compañeros y docentes.",
@@ -1439,6 +1440,7 @@
     "violet": "Violeta"
   },
   "nav": {
+    "store": "Tienda",
     "missions": "Misiones",
     "home": "Inicio",
     "rooms": "StudyRooms",
@@ -1646,6 +1648,31 @@
     "noAssignmentsBody": "Tus docentes aún no han añadido actividades a esta asignatura.",
     "weightsIncomplete": "Aún no hay nota final porque las ponderaciones de las actividades no suman el 100 %.",
     "notAllGraded": "La nota final aparece cuando se han calificado todas las actividades."
+  },
+  "store": {
+    "today": "Artículos de hoy",
+    "inventory": "Mis artículos",
+    "changesAt": "La tienda se actualiza el {{time}}",
+    "empty": "Hoy no hay artículos en la tienda",
+    "inventoryEmpty": "Todavía no tienes artículos",
+    "owned": "Comprado",
+    "worn": "En uso",
+    "buy": "Comprar",
+    "wear": "Equipar",
+    "takeOff": "Quitar",
+    "confirmTitle": "Confirmar compra",
+    "confirmBody": "¿Comprar {{item}} por {{price}}?",
+    "confirmPurchase": "Confirmar compra",
+    "purchased": "Has comprado {{item}}.",
+    "kind": {
+      "FRAME": "Marco de perfil",
+      "PICTURE_EFFECT": "Efecto de la foto de perfil",
+      "NAME_GRADIENT": "Degradado del nombre",
+      "STICKER": "Pegatinas",
+      "PASS_SKIN": "Diseño del carné de estudiante",
+      "TITLE": "Título de perfil",
+      "OPENING_EFFECT": "Efecto de apertura del perfil"
+    }
   },
   "missions": {
     "balance": "Saldo de monedas",

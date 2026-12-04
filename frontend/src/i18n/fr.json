@@ -970,6 +970,7 @@
     "studentInfo": "{{programme}} · Année {{year}} · Étudiant n° {{number}}",
     "quickActions": "Actions rapides",
     "actions": {
+      "store": "Consultez les articles du jour et vos achats.",
       "missions": "Consultez votre progression et vos récompenses en pièces.",
       "rooms": "Un espace partagé pour se concentrer, échanger des idées et faire des progrès ensemble.",
       "chats": "Messagez vos camarades de classe et vos professeurs.",
@@ -1439,6 +1440,7 @@
     "violet": "Violet"
   },
   "nav": {
+    "store": "Boutique",
     "missions": "Missions",
     "home": "Accueil",
     "rooms": "StudyRooms",
@@ -1646,6 +1648,31 @@
     "noAssignmentsBody": "Vos enseignants n’ont pas encore ajouté d’évaluations à cette matière.",
     "weightsIncomplete": "La note finale ne s’affiche pas encore : la somme des coefficients n’atteint pas 100 %.",
     "notAllGraded": "La note finale s’affiche lorsque toutes les évaluations ont été notées."
+  },
+  "store": {
+    "today": "Articles du jour",
+    "inventory": "Mes articles",
+    "changesAt": "La boutique change le {{time}}",
+    "empty": "La boutique ne propose aucun article aujourd’hui",
+    "inventoryEmpty": "Vous n’avez encore aucun article",
+    "owned": "Acheté",
+    "worn": "Équipé",
+    "buy": "Acheter",
+    "wear": "Équiper",
+    "takeOff": "Retirer",
+    "confirmTitle": "Confirmer l’achat",
+    "confirmBody": "Acheter {{item}} pour {{price}} ?",
+    "confirmPurchase": "Confirmer l’achat",
+    "purchased": "Vous avez acheté {{item}}.",
+    "kind": {
+      "FRAME": "Cadre de profil",
+      "PICTURE_EFFECT": "Effet de photo de profil",
+      "NAME_GRADIENT": "Dégradé du nom",
+      "STICKER": "Autocollants",
+      "PASS_SKIN": "Apparence de la carte étudiante",
+      "TITLE": "Titre de profil",
+      "OPENING_EFFECT": "Effet d’ouverture du profil"
+    }
   },
   "missions": {
     "balance": "Solde de pièces",
