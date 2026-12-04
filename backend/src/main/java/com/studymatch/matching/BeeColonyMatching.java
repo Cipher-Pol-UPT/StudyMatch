@@ -45,8 +45,12 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
     // the first source always, so there's a valid grouping however short the budget; the others while it lasts
     List<TrackedCost> sources = new ArrayList<>();
     sources.add(new TrackedCost(problem, greedy.solve(problem, budget, random)));
-    while (sources.size() < settings.sources() && !budget.isExhausted()) {
-      sources.add(new TrackedCost(problem, greedy.solve(problem, budget, random)));
+    while (sources.size() < settings.sources()) {
+      Grouping start = greedy.solveWithin(problem, budget, random);
+      if (start == null) {
+        break;
+      }
+      sources.add(new TrackedCost(problem, start));
     }
     if (problem.getGroupCount() < 2) {
       return sources.getFirst().grouping();
@@ -79,12 +83,17 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
     }
   }
 
-  // scouts: a source nobody improved for limit tries is left for a new one, while there's budget to search it
+  // scouts: a source nobody improved for limit tries is left for a new one, while there's budget to search it; a
+  // restart cut off by the deadline keeps the source it had
   private void scout(MatchingProblem problem, List<TrackedCost> sources, int[] trials, MatchingBudget budget,
       Random random) {
     for (int source = 0; source < sources.size(); source++) {
-      if (trials[source] > settings.limit() && !budget.isExhausted()) {
-        sources.set(source, new TrackedCost(problem, greedy.solve(problem, budget, random)));
+      if (trials[source] > settings.limit()) {
+        Grouping restart = greedy.solveWithin(problem, budget, random);
+        if (restart == null) {
+          return;
+        }
+        sources.set(source, new TrackedCost(problem, restart));
         trials[source] = 0;
       }
     }

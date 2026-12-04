@@ -3,6 +3,7 @@ package com.studymatch.matching;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.BooleanSupplier;
 
 import com.studymatch.matching.MatchingProblem.Member;
 
@@ -17,7 +18,7 @@ public final class GreedyMatching implements MatchingAlgorithm {
   @Override
   public Grouping solve(MatchingProblem problem, MatchingBudget budget, Random random) {
     for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-      int[] groupOf = place(problem, random);
+      int[] groupOf = place(problem, random, () -> false);
       if (groupOf != null) {
         return new Grouping(groupOf, problem.getGroupCount());
       }
@@ -25,8 +26,23 @@ public final class GreedyMatching implements MatchingAlgorithm {
     throw new UnmetSeparationsException();
   }
 
-  // null when a student ends up with nowhere to go
-  private static int[] place(MatchingProblem problem, Random random) {
+  // for a start the caller can do without (another source, a restart): null once the budget runs out, checked
+  // between students too, so a pass that starts just before the deadline stops there
+  Grouping solveWithin(MatchingProblem problem, MatchingBudget budget, Random random) {
+    for (int attempt = 0; attempt < MAX_ATTEMPTS && !budget.isExhausted(); attempt++) {
+      int[] groupOf = place(problem, random, budget::isExhausted);
+      if (groupOf != null) {
+        return new Grouping(groupOf, problem.getGroupCount());
+      }
+    }
+    if (budget.isExhausted()) {
+      return null;
+    }
+    throw new UnmetSeparationsException();
+  }
+
+  // null when a student ends up with nowhere to go, or when stop says so
+  private static int[] place(MatchingProblem problem, Random random, BooleanSupplier stop) {
     int groups = problem.getGroupCount();
     int[] capacity = problem.groupSizes();
     List<List<Integer>> members = new ArrayList<>();
@@ -36,6 +52,9 @@ public final class GreedyMatching implements MatchingAlgorithm {
     int[] groupOf = new int[problem.size()];
 
     for (int student : problem.placingOrder(random)) {
+      if (stop.getAsBoolean()) {
+        return null;
+      }
       int best = -1;
       double bestIncrease = Double.POSITIVE_INFINITY;
       int start = random.nextInt(groups);
