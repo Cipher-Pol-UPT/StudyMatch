@@ -195,3 +195,5 @@ cd backend
 ```
 
 The tables above come from `compareTable` and `compareTableHard` (80 students), `compareFinalReference` and `compareFinalNature` (the final check), and `compareFinalTierSize` and `compareFinalCrossover` (40 and 60 students). The tuning is in `MatchingTuning`, one method per round. Every run writes its results to `backend/target/matching-*.csv`.
+
+The later work on how long each pool searches (#610) is in [`experiments/search-time`](https://github.com/Cipher-Pol-UPT/StudyMatch/tree/experiments/group-matching/experiments/search-time) on the same branch, with its own README. It runs on top of #610's code, so it sits outside `backend/`.
