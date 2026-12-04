@@ -109,6 +109,8 @@ public enum ProfileLink {
       Character.UnicodeScript.HANGUL);
   private static final Set<Character.UnicodeScript> UP_TO_20 = EnumSet.of(Character.UnicodeScript.HAN,
       Character.UnicodeScript.ETHIOPIC, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA);
+  private static final Set<Character.UnicodeScript> SHARED = EnumSet.of(Character.UnicodeScript.COMMON,
+      Character.UnicodeScript.INHERITED);
 
   private final Pattern username;
 
@@ -133,11 +135,13 @@ public enum ProfileLink {
   }
 
   // counted in characters as people see them, after composing. The script comes from the letters, digits and
-  // separators don't change it. Japanese mixing Han with kana gets 2 to 20; YouTube doesn't publish the limits for
-  // other mixes, so those get the usual 3 to 30
+  // separators don't change it, and neither do letters shared between scripts, like the long vowel mark in カー.
+  // Japanese mixing Han with kana gets 2 to 20; YouTube doesn't publish the limits for other mixes, so those get the
+  // usual 3 to 30
   private static boolean youtubeLengthFits(String handle) {
     Set<Character.UnicodeScript> scripts = handle.codePoints().filter(Character::isLetter)
-        .mapToObj(Character.UnicodeScript::of).collect(Collectors.toSet());
+        .mapToObj(Character.UnicodeScript::of).filter(script -> !SHARED.contains(script))
+        .collect(Collectors.toSet());
     int length = handle.codePointCount(0, handle.length());
     if (!scripts.isEmpty() && UP_TO_10.containsAll(scripts)) {
       return length <= 10;

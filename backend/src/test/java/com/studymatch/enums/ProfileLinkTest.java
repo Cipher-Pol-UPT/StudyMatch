@@ -45,6 +45,7 @@ class ProfileLinkTest {
       "YOUTUBE     | 王王王王王王王王王王",
       "YOUTUBE     | あい",
       "YOUTUBE     | カタ",
+      "YOUTUBE     | カー",
       "YOUTUBE     | ሰላ",
       "YOUTUBE     | ああああああああああああああああああああ",
       "YOUTUBE     | 東京ちゃんねる",
