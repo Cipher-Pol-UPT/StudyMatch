@@ -2255,6 +2255,7 @@
     "animated": "Animati",
     "stickerKeys": "Invio per inviare · Esc per chiudere",
     "stickerPacks": {
+      "owned": "I miei adesivi",
       "everyday": "Tutti i giorni",
       "exams": "Esami",
       "christmas": "Natale",
