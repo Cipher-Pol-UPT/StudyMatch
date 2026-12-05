@@ -19,7 +19,7 @@ describe('app translation resources', () => {
     expect(keys.filter(key => english[key].trim() && !bundle[key].trim())).toEqual([]);
   });
 
-  it.each(['es', 'fr', 'de'])('%s keeps the English interpolation variables and markup', value => {
+  it.each(['es', 'fr', 'de', 'it', 'nl'])('%s keeps the English interpolation variables and markup', value => {
     const bundle = stringsByKey(i18n.getResourceBundle(value, 'translation'));
     const tokens = (text: string) => (text.match(/\{\{[^{}]+\}\}|<\/?b>|\$t\([^)]+\)/g) ?? []).sort();
     expect(keys.filter(key =>

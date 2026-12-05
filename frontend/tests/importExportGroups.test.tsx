@@ -168,7 +168,7 @@ describe('import groups (teacher)', () => {
 });
 
 describe('export groups (teacher)', () => {
-  it.each(['en', 'it-IT'])('downloads CSV and PDF in English when the app language is %s', async language => {
+  it.each(['en', 'ja-JP'])('downloads CSV and PDF in English when the app language is %s', async language => {
     // i18next normalizes unsupported tags before the dialog can see them.
     i18n.language = language;
     const calls = backend({ draft: [], published });
