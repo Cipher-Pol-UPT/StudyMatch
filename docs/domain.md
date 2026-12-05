@@ -550,6 +550,8 @@ Students open the Store from their sidebar (#551). They can browse the daily off
 
 **Wearing.** A student wears one item of each kind at a time: wearing a second frame takes the first one off. Only what they own (`ITEM_NOT_OWNED`), and never a sticker item (`ITEM_NOT_WEARABLE`). What they wear is kept on the student (`student_worn_items`), so the profile and every name in a chat carry it as `wearing`, each kind's code, without asking the store. The student is locked while it changes, so two at once can't leave two of one kind on. Only students wear items, so `wearing` is empty for everyone else.
 
+Frames, picture effects and name gradients show on profiles and in chats. Titles appear below the profile name, and pass skins cover both sides of the student pass. Opening effects play when the profile opens if the viewer allows motion. The chat sticker picker shows the student's owned stickers alongside the free packs and checks ownership before displaying recently used paid stickers.
+
 **Stickers.** A sticker item sells some of the `Sticker` values, one or a pack. Once any item sells a sticker, even one made inactive later, it's only for whoever bought an item with it, and anyone else sending it gets `STICKER_NOT_OWNED`. Every sticker no item sells stays free, so the 28 in the chat today are all still free. A new paid sticker is a new `Sticker` value with its art in the frontend and a sticker item that sells it.
 
 ## The student home

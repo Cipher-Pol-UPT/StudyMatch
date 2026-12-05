@@ -60,7 +60,7 @@ function StudyRoomsRoute({ currentUser }: { currentUser: CurrentUser }) {
 export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const { profile, failed, showSavedProfile } = useMyProfile();
+  const { profile, failed, showSavedProfile, showWearing } = useMyProfile();
   const pages = [...SECTIONS, ...ACCOUNT];
   // the unread messages show on the Chats item (#201)
   const unread = useUnreadChats(true);
@@ -84,11 +84,11 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
     <Route path={PROFILE_PATH} element={<ProfilePage onSaved={showSavedProfile} />} />
     <Route path="/map" element={<MapPage nextClass />} />
     <Route path="/study-rooms" element={<StudyRoomsRoute currentUser={currentUser} />} />
-    <Route path="/chats" element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
-    <Route path={chatPaths.direct} element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
-    <Route path={chatPaths.group} element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
-    <Route path={chatPaths.open} element={<ChatsPage me={currentUser.number} profilePath={classmatePath} />} />
-    <Route path={chatPaths.blocked} element={<ChatsPage me={currentUser.number} profilePath={classmatePath} view="blocked" />} />
+    <Route path="/chats" element={<ChatsPage student me={currentUser.number} profilePath={classmatePath} />} />
+    <Route path={chatPaths.direct} element={<ChatsPage student me={currentUser.number} profilePath={classmatePath} />} />
+    <Route path={chatPaths.group} element={<ChatsPage student me={currentUser.number} profilePath={classmatePath} />} />
+    <Route path={chatPaths.open} element={<ChatsPage student me={currentUser.number} profilePath={classmatePath} />} />
+    <Route path={chatPaths.blocked} element={<ChatsPage student me={currentUser.number} profilePath={classmatePath} view="blocked" />} />
     <Route path={detailPaths.classmate} element={<ClassmateProfilePage myNumber={currentUser.number} profilePath={PROFILE_PATH} />} />
     <Route path="/student-information" element={<StudentInformationPage />} />
     <Route path={CHANGE_PASSWORD_PATH} element={<AccountPasswordPage />} />
@@ -102,7 +102,7 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
     <Route path="/grades" element={<AllGradesPage />} />
     <Route path="/groups" element={<MyGroupsPage me={currentUser.number} profilePath={PROFILE_PATH} />} />
     <Route path="/missions" element={<MissionsPage />} />
-    <Route path="/store" element={<StorePage />} />
+    <Route path="/store" element={<StorePage onWearingChanged={showWearing} />} />
     {pages.filter((p) => ![PROFILE_PATH, '/study-rooms', '/chats', '/subjects', '/grades', '/groups', '/student-information', '/help', CHANGE_PASSWORD_PATH, '/notifications', '/missions', '/store'].includes(p.path)).map((p) => (
       <Route key={p.path} path={p.path} element={<EmptyState icon={p.icon} title={t(`nav.${p.key}`)} body={t('placeholder.comingSoon')} />} />
     ))}

@@ -1,5 +1,6 @@
 import type { Achievement, Language, ProfileLink } from './enums';
 import type { PersonalityProfileData } from './personalityProfile';
+import type { WornItems } from './store';
 
 export interface PrivateProfileData {
   institutionalEmail: string;
@@ -26,6 +27,7 @@ export interface StudentProfileData {
   name: string;
   // one of StudyMatch's developers (#545)
   developer?: boolean;
+  wearing?: WornItems;
   banner: string | null;
   pfp: string | null;
   aboutMe: string | null;

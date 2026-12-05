@@ -94,6 +94,9 @@
 .sm-profile-head__avatar { margin-top: -64px; z-index: 1; }
 /* inline-flex, not inline-block: the avatar sat on the text line and the ring took the space under it, an oval 5px taller than the photo (#520) */
 .sm-profile-head__ring { display: inline-flex; border-radius: 50%; box-shadow: 0 0 0 5px var(--sm-surface); }
+.sm-profile-head__ring:has(.sm-avatar__frame), .sm-avatar-up:has(.sm-avatar__frame) { box-shadow: none; }
+.sm-avatar-up__slot { z-index: 2; }
+.sm-profile-head__title { color: var(--store-title-ink, var(--sm-text-2)); margin-top: 6px; font-size: 15px; }
 .sm-profile-head__text { flex: 1; min-width: 220px; padding-top: 14px; }
 .sm-profile-head__name { margin: 0; font-size: clamp(28px, 3.4vw, 40px); font-weight: 400; letter-spacing: -0.03em; line-height: 1; }
 .sm-profile-head__meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 14px; color: var(--sm-text-2); }

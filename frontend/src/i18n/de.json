@@ -2255,6 +2255,7 @@
     "animated": "Animiert",
     "stickerKeys": "Geben Sie ein, um zu senden · Esc zum Schließen",
     "stickerPacks": {
+      "owned": "Meine Aufkleber",
       "everyday": "Jeden Tag",
       "exams": "Prüfungen",
       "christmas": "Weihnachten",

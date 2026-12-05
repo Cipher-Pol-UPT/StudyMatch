@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../../studymatch-ui';
 import type { StoreItem } from '../../../types/store';
-import { itemName } from './StoreItemCard.shared';
+import { itemName } from '../../../studymatch-ui/cosmetics/catalogue';
 import { StoreItemPreview } from './StoreItemPreview';
 
 export function StoreItemCard({ item, children }: { item: StoreItem; children: ReactNode }) {

@@ -1,0 +1,132 @@
+[data-cosmetic="TITLE_DEAN_LIST"], [data-cosmetic="TITLE_EARLY_BIRD"] { --store-title-ink: var(--sm-warning-ink); }
+[data-cosmetic="TITLE_GROUP_GLUE"] { --store-title-ink: var(--sm-mint-ink); }
+[data-cosmetic="TITLE_DEADLINE_HERO"] { --store-title-ink: var(--sm-violet-ink); }
+[data-cosmetic="TITLE_CURIOUS_MIND"] { --store-title-ink: var(--sm-sky-ink); }
+
+[data-cosmetic="PASS_MIDNIGHT"] { --store-pass: linear-gradient(135deg, #24284d, #4a3f77); }
+[data-cosmetic="PASS_HOLOGRAM"] { --store-pass: linear-gradient(135deg, #344264, #67437c, #246575); }
+[data-cosmetic="PASS_CAMPUS"] { --store-pass: repeating-linear-gradient(130deg, #215a49 0 15px, #294d43 15px 28px); }
+[data-cosmetic="PASS_FIELD_NOTES"] {
+  --store-pass-ink: #3a3225;
+  --store-pass:
+    linear-gradient(90deg, transparent 20px, #d09b86 20px 21px, transparent 21px),
+    repeating-linear-gradient(#f4e4bc 0 12px, #d6c6a4 12px 13px);
+}
+[data-cosmetic="PASS_OBSERVATORY"] {
+  --store-pass:
+    radial-gradient(circle at 37% 66%, #f6d48f 0 1px, transparent 2px),
+    radial-gradient(circle at 72% 44%, #bbcef9 0 1px, transparent 2px),
+    radial-gradient(circle at 83% 72%, #f6d48f 0 2px, transparent 3px),
+    radial-gradient(ellipse at 86% 105%, #49608e, #18213c 72%);
+}
+[data-cosmetic="PASS_PRISM"] {
+  --store-pass:
+    linear-gradient(150deg, transparent 45%, #784c82 45% 59%, #315c80 59% 71%, transparent 71%),
+    linear-gradient(115deg, #35264e, #335065);
+}
+
+[data-cosmetic="GRADIENT_SUNSET"] { --name-light: linear-gradient(90deg, #803703, #922454); --name-dark: linear-gradient(90deg, #ffc796, #ffadd3); }
+[data-cosmetic="GRADIENT_OCEAN"] { --name-light: linear-gradient(90deg, #00605d, #244aa2); --name-dark: linear-gradient(90deg, #88f2ef, #99baff); }
+[data-cosmetic="GRADIENT_AURORA"] { --name-light: linear-gradient(90deg, #226438, #155b83, #693297); --name-dark: linear-gradient(90deg, #a5f4b4, #9be0ff, #e1b5ff); }
+
+@supports (background-clip: text) {
+  .sm-cosmetic-name {
+    background: var(--name-light);
+    background-clip: text;
+    color: transparent;
+  }
+  [data-sm-mode="dark"] .sm-cosmetic-name, .store-cosmetic__name .sm-cosmetic-name { background-image: var(--name-dark); }
+}
+@media (forced-colors: active) {
+  :root .sm-cosmetic-name[data-cosmetic] { background: none; color: CanvasText; }
+}
+
+.sm-picture-effect {
+  position: absolute;
+  inset: -9%;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.sm-picture-effect[data-cosmetic="EFFECT_GLOW"] {
+  box-shadow: inset 0 0 .4em #c1a8ff, 0 0 .35em #8c62e7;
+}
+.sm-picture-effect svg { position: absolute; right: 0; top: 0; width: 42%; height: 42%; color: var(--sm-warning-ink); }
+.sm-picture-effect i {
+  position: absolute;
+  width: 7%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #228d78;
+  left: 3%;
+  top: 20%;
+}
+.sm-picture-effect i:nth-child(2) { left: 91%; top: 35%; background: #d65b81; }
+.sm-picture-effect i:nth-child(3) { left: 13%; top: 84%; background: #257ccc; }
+.sm-picture-effect i:nth-child(4) { left: 85%; top: 79%; background: #b56202; }
+
+.sm-profile-opening {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.sm-profile-opening:not([data-preview]) { opacity: 0; }
+.sm-profile-opening i {
+  position: absolute;
+  top: 48%;
+  left: 48%;
+  width: 8px;
+  height: 10px;
+  transform: translate(var(--x), var(--y)) rotate(var(--angle));
+  background: var(--piece, #d68018);
+  --x: -42px; --y: -24px; --angle: 30deg;
+}
+.sm-profile-opening:not([data-preview]) i { top: 42%; left: var(--origin, 24%); }
+.sm-profile-opening i:nth-child(2) { --origin: 36%; --x: -20px; --y: -41px; --angle: 55deg; --piece: #b94591; }
+.sm-profile-opening i:nth-child(3) { --origin: 44%; --x: 24px; --y: -39px; --angle: -30deg; --piece: #2a8099; }
+.sm-profile-opening i:nth-child(4) { --origin: 56%; --x: 43px; --y: -15px; --angle: 40deg; --piece: #759843; }
+.sm-profile-opening i:nth-child(5) { --origin: 68%; --x: -39px; --y: 30px; --angle: 80deg; --piece: #8c62c2; }
+.sm-profile-opening i:nth-child(6) { --origin: 78%; --x: 37px; --y: 30px; --angle: -20deg; --piece: #c75572; }
+.sm-profile-opening[data-cosmetic="OPENING_STARFALL"] i {
+  width: 13px;
+  height: 13px;
+  clip-path: polygon(50% 0, 62% 34%, 100% 38%, 72% 61%, 81% 100%, 50% 78%, 19% 100%, 28% 61%, 0 38%, 38% 34%);
+  background: #da9b30;
+}
+.sm-profile-opening[data-cosmetic="OPENING_CURTAIN"]::before,
+.sm-profile-opening[data-cosmetic="OPENING_CURTAIN"]::after {
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: repeating-linear-gradient(90deg, #7655ae 0 7px, #674695 7px 12px);
+  transform: translateX(var(--curtain-end, -100%));
+  content: '';
+}
+.sm-profile-opening[data-cosmetic="OPENING_CURTAIN"]::after {
+  inset: 0 0 0 50%;
+  transform: translateX(var(--curtain-end, 100%));
+}
+.sm-profile-opening[data-cosmetic="OPENING_CURTAIN"][data-preview]::before { --curtain-end: -82%; }
+.sm-profile-opening[data-cosmetic="OPENING_CURTAIN"][data-preview]::after { --curtain-end: 82%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.sm-profile-head, .sm-chat__head, .store-cosmetic__picture) .sm-picture-effect { animation: sm-picture-pulse 1.7s ease-in-out 2; }
+  :is(.sm-profile-head, .sm-chat__head) .sm-avatar__frame { animation: sm-frame-pulse 2.4s ease-in-out 2; }
+  .sm-profile-opening:not([data-preview]) { animation: sm-opening-fade 850ms ease-out both; }
+  .sm-profile-opening i { animation: sm-opening-confetti 650ms ease-out both; }
+  .sm-profile-opening[data-cosmetic="OPENING_STARFALL"] i { animation-name: sm-opening-starfall; }
+  .sm-profile-opening[data-cosmetic="OPENING_CURTAIN"]::before,
+  .sm-profile-opening[data-cosmetic="OPENING_CURTAIN"]::after { animation: sm-opening-curtain 700ms ease-out both; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sm-avatar:hover .sm-picture-effect { animation: sm-picture-pulse 1.7s ease-in-out 2; }
+  .sm-avatar:hover .sm-avatar__frame { animation: sm-frame-pulse 2.4s ease-in-out 2; }
+}
+@keyframes sm-frame-pulse { 50% { transform: scale(1.035); } }
+@keyframes sm-picture-pulse { 50% { opacity: .55; transform: scale(.9); } }
+@keyframes sm-opening-fade { 0%, 62% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sm-opening-confetti { from { opacity: 0; transform: scale(.25); } }
+@keyframes sm-opening-starfall { from { opacity: 0; transform: translate(var(--x), -65px); } }
+@keyframes sm-opening-curtain { from { transform: translateX(0); } }

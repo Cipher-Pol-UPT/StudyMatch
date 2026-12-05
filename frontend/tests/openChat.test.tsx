@@ -25,7 +25,8 @@ configure({ asyncUtilTimeout: 5000 });
 vi.setConfig({ testTimeout: 15000 });
 
 const me: ChatContactData = { number: 9, name: 'Test Teacher', role: 'TEACHER' };
-const ana: ChatContactData = { number: 50001, name: 'Test Ana', role: 'STUDENT' };
+const ana: ChatContactData = { number: 50001, name: 'Test Ana', role: 'STUDENT',
+  wearing: { FRAME: 'FRAME_NEON', PICTURE_EFFECT: 'EFFECT_GLOW', NAME_GRADIENT: 'GRADIENT_AURORA' } };
 const CHAT = 7;
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -83,6 +84,10 @@ describe('open a chat', () => {
     const texts = messages.getAllByText(/minute|project|tell me/).map(node => node.firstChild?.textContent);
     expect(texts).toEqual(['Hi, do you have a minute?', 'It is about the project.', 'Sure, tell me.']);
     expect(messages.getAllByText('Test Ana')).toHaveLength(1);
+    expect(messages.getByText('Test Ana').getAttribute('data-cosmetic')).toBe('GRADIENT_AURORA');
+    const avatar = messages.getByRole('img', { name: 'Test Ana' });
+    expect(avatar.querySelector('.sm-avatar__frame')?.getAttribute('src')).toContain('04-icy-blue.png');
+    expect(avatar.querySelector('[data-cosmetic="EFFECT_GLOW"]')).toBeTruthy();
     expect(messages.getByText('(edited)')).toBeTruthy();
     expect(screen.getByText('This is the start of your conversation with Test.')).toBeTruthy();
     await waitFor(() => expect(calls).toContain(`PUT /api/chats/${CHAT}/read`));

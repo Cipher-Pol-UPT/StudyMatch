@@ -20,8 +20,8 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const getCard = (name: string) => within(screen.getByRole('article', { name }));
 const select = (name: string) => fireEvent.click(screen.getByRole('tab', { name }));
 
-function open() {
-  render(<StudyMatchProvider><StorePage /></StudyMatchProvider>);
+function open(onWearingChanged?: Parameters<typeof StorePage>[0]['onWearingChanged']) {
+  render(<StudyMatchProvider><StorePage onWearingChanged={onWearingChanged} /></StudyMatchProvider>);
 }
 
 function backend({
@@ -126,8 +126,9 @@ describe('student store', () => {
     // Arrange
     const bought: OwnedItem = { ...neon, boughtAt: laurel.boughtAt, worn: false };
     const mutate = vi.fn((_path: string, method: string) => json(method === 'PUT' ? { FRAME: neon.code } : {}));
+    const onWearingChanged = vi.fn();
     backend({ inventory: [bought, laurel, pack], mutate });
-    open();
+    open(onWearingChanged);
     await screen.findByText('200');
     select('My items');
 
@@ -141,6 +142,7 @@ describe('student store', () => {
     expect(mutate.mock.calls).toEqual([
       ['/api/students/me/items/1/worn', 'PUT'], ['/api/students/me/items/1/worn', 'DELETE'],
     ]);
+    expect(onWearingChanged.mock.calls).toEqual([[{ FRAME: neon.code }], [{}]]);
   });
 
   it('reloads offers when a purchase is rejected after the store changes', async () => {

@@ -2,9 +2,12 @@ import { AtSign,GraduationCap,Languages,Lock,Pencil,Sparkles,Star } from 'lucide
 import { useState,type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../i18n';
+import type { WornItems } from '../../../types/store';
 import { AchievementBadge,AchievementDialog } from '../../achievements/Achievement';
 import type { AchievementId,AchievementState } from '../../achievements/catalog';
 import { Avatar } from '../../components/avatar/Avatar';
+import { CosmeticName, OpeningEffect } from '../../cosmetics/Cosmetics';
+import { itemName } from '../../cosmetics/catalogue';
 import { DeveloperBadge,StatusPill,type ProfileKey } from '../../components/badge/Badge';
 import { Button } from '../../components/button/Button';
 import { Card } from '../../components/card/Card';
@@ -28,6 +31,7 @@ export interface StudentProfile {
   name: string;
   // one of StudyMatch's developers: a badge beside the name (#546)
   developer?: boolean;
+  wearing?: WornItems;
   studentNumber: string;
   institutionalEmail: string;
   curricularYear: number;
@@ -56,6 +60,7 @@ export interface ProfileHeaderProps {
   profile: StudentProfile;
   viewer?: ProfileViewer;
   editable?: boolean;
+  playOpening?: boolean;
   onAvatarChange?: (image: CroppedImage | null) => void;
   onBannerChange?: (image: CroppedImage | null) => void;
   onBannerPresetChange?: (preset: BannerPreset) => void;
@@ -63,10 +68,12 @@ export interface ProfileHeaderProps {
   className?: string;
 }
 
-export function ProfileHeader({ profile: p, viewer = { showPrivate: false, canEdit: false }, editable, onAvatarChange, onBannerChange, onBannerPresetChange, actions, className }: ProfileHeaderProps) {
-  useTranslation();
+export function ProfileHeader({ profile: p, viewer = { showPrivate: false, canEdit: false }, editable, playOpening, onAvatarChange, onBannerChange, onBannerPresetChange, actions, className }: ProfileHeaderProps) {
+  const { t } = useTranslation();
+  const title = p.wearing?.TITLE;
   return (
     <header className={cx('sm-profile-head', className)}>
+      {playOpening && <OpeningEffect key={p.studentNumber} code={p.wearing?.OPENING_EFFECT} />}
       {editable && onBannerChange ? (
         <BannerUploader src={p.bannerUrl} preset={p.bannerPreset} onImageChange={onBannerChange} onPresetChange={onBannerPresetChange} />
       ) : (
@@ -75,15 +82,16 @@ export function ProfileHeader({ profile: p, viewer = { showPrivate: false, canEd
       <div className="sm-profile-head__body">
         <div className="sm-profile-head__avatar">
           {editable && onAvatarChange ? (
-            <AvatarUploader name={p.name} src={p.avatarUrl} onChange={onAvatarChange} size={128} />
+            <AvatarUploader name={p.name} src={p.avatarUrl} onChange={onAvatarChange} size={128} wearing={p.wearing} />
           ) : (
             <span className="sm-profile-head__ring">
-              <Avatar name={p.name} src={p.avatarUrl ?? undefined} size={128} />
+              <Avatar name={p.name} src={p.avatarUrl ?? undefined} size={128} wearing={p.wearing} />
             </span>
           )}
         </div>
         <div className="sm-profile-head__text">
-          <h1 className="sm-profile-head__name">{p.name}{p.developer && <DeveloperBadge withLabel />}</h1>
+          <h1 className="sm-profile-head__name"><CosmeticName name={p.name} gradient={p.wearing?.NAME_GRADIENT} />{p.developer && <DeveloperBadge withLabel />}</h1>
+          {title && <div className="sm-profile-head__title" data-cosmetic={title}>{itemName(title, t)}</div>}
           <div className="sm-profile-head__meta">
             {/* the degree and year are private: someone else's public profile comes without them */}
             {p.programme && (
@@ -174,6 +182,7 @@ export function ProfileView({ profile: p, viewer = { showPrivate: false, canEdit
       <ProfileHeader
         profile={p}
         viewer={viewer}
+        playOpening
         editable={isSelf}
         onAvatarChange={onAvatarChange}
         onBannerChange={onBannerChange}
@@ -320,9 +329,9 @@ export function ProfileCard({ profile: p, onClick }: { profile: StudentProfile; 
       <ProfileBanner src={p.bannerUrl} preset={p.bannerPreset} height={84} />
       <div className="sm-profile-card__body">
         <span className="sm-profile-head__ring sm-profile-card__avatar">
-          <Avatar name={p.name} src={p.avatarUrl ?? undefined} size={64} />
+          <Avatar name={p.name} src={p.avatarUrl ?? undefined} size={64} wearing={p.wearing} />
         </span>
-        <b>{p.name}{p.developer && <DeveloperBadge />}</b>
+        <b><CosmeticName name={p.name} gradient={p.wearing?.NAME_GRADIENT} />{p.developer && <DeveloperBadge />}</b>
         <span className="sm-caption">
           {p.programme} {i18n.t('ui.curricular_year', {year:p.curricularYear})}
         </span>

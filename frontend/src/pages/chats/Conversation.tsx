@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { ArrowLeft, Ban, Clock, Ellipsis, Search } from 'lucide-react';
+import { ArrowLeft, Ban, Ellipsis, Search } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -13,15 +13,16 @@ import { markMentions } from './mentionText';
 import { useMentions } from './useMentions';
 import { useNotificationLevel } from './useNotificationLevel';
 import { typingLine, useTyping } from './useTyping';
-import { Banner, buttonClass, DeveloperBadge, ChatComposer, ChatGif, ChatGifButton, ChatGifPicker, ChatDay, ChatHead, ChatJump, ChatMessage, ChatMessageEditor, ChatMessages, ChatOlder, ChatEmojiPicker, ChatReplyBar, ChatTyping, ChatStart, ChatThread, ConfirmDialog, Dialog, Button, Menu, EMOJI_CATEGORIES, flashMessage, IconButton, SearchField, useToast, type ChatQuote, type ChatReaction, type MenuEntry, ChatStickerButton, ChatStickerPicker, ANIMATED_STICKERS, orderedPacks, packInSeason, StickerArt, type ChatGifResults, type ChatStickerPack } from '../../studymatch-ui';
+import { Banner, buttonClass, DeveloperBadge, ChatComposer, ChatGif, ChatGifButton, ChatGifPicker, ChatDay, ChatHead, ChatJump, ChatMessage, ChatMessageEditor, ChatMessages, ChatOlder, ChatEmojiPicker, ChatReplyBar, ChatTyping, ChatStart, ChatThread, ConfirmDialog, Dialog, Button, Menu, EMOJI_CATEGORIES, flashMessage, IconButton, SearchField, useToast, type ChatQuote, type ChatReaction, type MenuEntry, ChatStickerButton, ANIMATED_STICKERS, StickerArt, type ChatGifResults } from '../../studymatch-ui';
 import type { Sticker } from '../../types/enums';
 import { MESSAGE_MAX_LENGTH, type ChatContactData, type DirectChatData, type MessageData, type MessageDeletedData, type MessageQuoteData, type ReactionData } from '../../types/chat';
 import { ACCEPT, fileProblem, MAX_FILE_MB, MAX_FILES } from './attachmentFiles';
 import { ComposerFiles, MessageFiles, PendingFiles, type OpenImage } from './AttachmentViews';
 import { ChatSearch } from './ChatSearch';
+import { ConversationStickerPicker } from './ConversationStickerPicker';
 import { newMessageKey, useConversation, type ThreadMessage } from './conversations';
 import { lineOf } from './messageText';
-import { recentStickers, rememberSticker } from './recentStickers';
+import { rememberSticker } from './recentStickers';
 import { useChatHistory } from './useChatHistory';
 import { useGifSearch, useMessageGifs, type GifSearch } from './useGifs';
 
@@ -34,6 +35,7 @@ export interface ConversationProps {
   chat: ConversationChat;
   // your number, to tell your own messages apart
   me: number;
+  student?: boolean;
   // where someone's profile is, for the people who have one you can open
   profilePath?: (contact: ChatContactData) => string | undefined;
   // who has the app open, for the green dots (#223)
@@ -80,7 +82,7 @@ const photoOf = (author: ChatContactData) => author.role === 'STUDENT' ? `/api/s
 
 // a DM or a group chat: its history, live messages while it's open, editing and deleting your own, and the message box
 // (#203, #205, #207, #209, #227)
-export function Conversation({ chat, me, profilePath, online, blocked, onBlocksChanged, menuItems }: ConversationProps) {
+export function Conversation({ chat, me, student = false, profilePath, online, blocked, onBlocksChanged, menuItems }: ConversationProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   // the other person in a DM; a group chat has none
@@ -476,7 +478,7 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
     if (!item.reply) return undefined;
     const original = item.replyTo;
     if (!original) return { text: t('chats.originalDeleted'), gone: true };
-    return { author: nameOf(original.author), text: lineOf(original, t), label: t('chats.goToOriginal', { name: nameOf(original.author) }), onClick: () => goTo(original.id) };
+    return { author: nameOf(original.author), gradient: original.author.wearing?.NAME_GRADIENT, text: lineOf(original, t), label: t('chats.goToOriginal', { name: nameOf(original.author) }), onClick: () => goTo(original.id) };
   };
   const discard = (message: ThreadMessage) =>
     update(current => ({ ...current, error: undefined, messages: current.messages.filter(m => m.key !== message.key) }));
@@ -545,7 +547,7 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
   );
 
   const head = (
-    <ChatHead name={name} avatarSrc={avatarSrc} subtitle={contact && isOnline(contact) ? t('chats.online') : line} online={!!contact && isOnline(contact)}
+    <ChatHead name={name} wearing={contact?.wearing} avatarSrc={avatarSrc} subtitle={contact && isOnline(contact) ? t('chats.online') : line} online={!!contact && isOnline(contact)}
       backLabel={t('chats.back')} onBack={() => navigate('/chats')} group={!contact} badge={contact?.developer && <DeveloperBadge />}
       profileHref={contact ? profilePath?.(contact) : undefined} linkAs={Link} profileLabel={t('chats.openProfile', { name })}
       actions={<>{chatId !== null && (searching
@@ -580,7 +582,7 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
   };
   // the top of the conversation once its first message is on screen, or a hint to say hi when there's none
   const start = history.loading || history.hasMore ? null
-    : <ChatStart name={name} avatarSrc={avatarSrc} group={!contact}>{youBlocked ? t('chats.blockedStart', { line }) : startText()}</ChatStart>;
+    : <ChatStart name={name} wearing={contact?.wearing} avatarSrc={avatarSrc} group={!contact}>{youBlocked ? t('chats.blockedStart', { line }) : startText()}</ChatStart>;
 
   return (
     <ChatThread label={t('chats.with', { name })} scrollRef={scroll} onScroll={onScroll} head={head}
@@ -633,7 +635,7 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
                   hidden={item.message && !item.mine && blocked?.has(item.author.number) && !shown.has(item.message.id)
                     ? { label: t('chats.fromBlocked'), onShow: () => setShown(current => new Set(current).add(item.message!.id)) } : undefined} text={markMentions(item.text, item.mentions, me)}
                   mentioned={!item.mine && !!item.mentions?.some(person => person.number === me)} quote={quoteOf(item)} sticker={item.sticker ? <StickerArt id={item.sticker} animated={ANIMATED_STICKERS.has(item.sticker)} className="sm-sticker--pop" /> : undefined}
-                  gif={item.gifId ? <ChatGif gif={gifs.get(item.gifId)} unavailableLabel={t('chats.gifs.unavailable')} /> : undefined} first={first} author={item.author.name} authorBadge={item.author.developer && <DeveloperBadge />} online={isOnline(item.author)} avatarSrc={photoOf(item.author)}
+                  gif={item.gifId ? <ChatGif gif={gifs.get(item.gifId)} unavailableLabel={t('chats.gifs.unavailable')} /> : undefined} first={first} author={item.author.name} wearing={item.author.wearing} authorBadge={item.author.developer && <DeveloperBadge />} online={isOnline(item.author)} avatarSrc={photoOf(item.author)}
                   time={timeFormat.format(sentAt)} dateTime={item.sentAt} status={status}
                   editedLabel={item.editedAt ? t('chats.edited') : undefined}
                   editedTitle={item.editedAt ? t('chats.editedAt', { when: editedFormat.format(new Date(item.editedAt)) }) : undefined}
@@ -660,11 +662,7 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
       <Dialog open={viewing !== null} onClose={() => setViewing(null)} title={viewing?.name ?? ''} size="lg">
         {viewing && <img className="sm-msg__lightbox" src={viewing.src} alt={viewing.name} />}
       </Dialog>
-      {stickers && (
-        <ChatStickerPicker anchor={stickers} label={t('chats.pickSticker')} searchLabel={t('chats.searchStickers')} hint={t('chats.stickerKeys')}
-          inSeasonLabel={t('chats.inSeason')} animatedLabel={t('chats.animated')} emptyLabel={query => t('chats.noStickers', { query })}
-          onClose={closeStickers} onPick={sendStickerNow} packs={stickerPacks(t)} />
-      )}
+      {stickers && <ConversationStickerPicker anchor={stickers} student={student} onClose={closeStickers} onPick={sendStickerNow} />}
       {gifPanel && (
         <GifPanel anchor={gifPanel} onPick={sendGifNow} onClose={closeGifs} />
       )}
@@ -688,17 +686,6 @@ export function Conversation({ chat, me, profilePath, online, blocked, onBlocksC
         }} />
     </ChatThread>
   );
-}
-
-// the picker's packs: the ones you sent last, then the one in season, then the rest
-function stickerPacks(t: TFunction): ChatStickerPack[] {
-  const item = (id: Sticker) => ({ id, name: t(`stickers.${id}`), animated: ANIMATED_STICKERS.has(id) });
-  const recent = recentStickers();
-  const season = packInSeason(new Date());
-  return [
-    ...(recent.length ? [{ id: 'recent', name: t('chats.stickerPacks.recent'), icon: <Clock size={20} aria-hidden />, stickers: recent.map(item) }] : []),
-    ...orderedPacks(new Date()).map(pack => ({ id: pack.id, name: t(`chats.stickerPacks.${pack.id}`), inSeason: pack.id === season, stickers: pack.stickers.map(item) })),
-  ];
 }
 
 // a message's row, to go to it
