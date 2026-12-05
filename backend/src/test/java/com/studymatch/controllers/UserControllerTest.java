@@ -12,6 +12,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -195,6 +196,28 @@ class UserControllerTest {
     assertEquals(ErrorCode.ACCOUNT_BLOCKED, e.getCode());
     verify(securityContextRepository, never()).saveContext(any(), any(), any());
     assertNull(SecurityContextHolder.getContext().getAuthentication());
+  }
+
+  @Test
+  @DisplayName("A blocked user's right password neither clears their earlier failures nor counts as one")
+  void blockedLoginKeepsFailures() {
+    // Arrange - one try short of the account limit
+    when(authenticationManager.authenticate(any())).thenThrow(new BadCredentialsException("bad credentials"));
+    for (int i = 0; i < LoginAttemptLimiter.MAX_FAILURES_PER_ACCOUNT - 1; i++) {
+      assertThrows(BadCredentialsException.class, () -> controller.login(LOGIN, request, response));
+    }
+
+    // Act - the right password, on an account that's blocked
+    doReturn(authenticated).when(authenticationManager).authenticate(any());
+    when(userService.getByInstitutionalEmail(EMAIL)).thenReturn(teacher);
+    teacher.block("test reason");
+    assertThrows(StudyMatchException.class, () -> controller.login(LOGIN, request, response));
+
+    // Assert - the 4 failures are still there and the blocked login added none, so 1 more is let in, then 429
+    doThrow(new BadCredentialsException("bad credentials")).when(authenticationManager).authenticate(any());
+    assertThrows(BadCredentialsException.class, () -> controller.login(LOGIN, request, response));
+    StudyMatchException e = assertThrows(StudyMatchException.class, () -> controller.login(LOGIN, request, response));
+    assertEquals(ErrorCode.TOO_MANY_LOGIN_ATTEMPTS, e.getCode());
   }
 
   // create account
