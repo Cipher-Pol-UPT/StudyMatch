@@ -2,6 +2,7 @@ package com.studymatch.controllers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -13,6 +14,8 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -116,9 +119,13 @@ class JoinStudyRoomIntegrationTest {
     notEnrolledStudent = saveStudent("it.join.notenrolled@example.com", "Not Enrolled Student");
     passedStudent = saveStudent("it.join.passed@example.com", "Passed Student");
 
-    // the enrolled student is studying maths this year, the passed one finished it
+    // The enrolled student is studying maths this year, the passed student took it last year.
     enrolmentRepository.save(new Enrolment(enrolledStudent, mathsEdition.getClassSection("T1")));
-    Enrolment passedEnrolment = new Enrolment(passedStudent, mathsEdition.getClassSection("T1"));
+    SubjectEdition oldEdition = new SubjectEdition(maths, academicYearRepository.save(new AcademicYear(2090)),
+        Set.of(teacher));
+    oldEdition.addClassSection("T1");
+    subjectEditionRepository.save(oldEdition);
+    Enrolment passedEnrolment = new Enrolment(passedStudent, oldEdition.getClassSection("T1"));
     passedEnrolment.setFinalGrade(15);
     enrolmentRepository.save(passedEnrolment);
 
@@ -164,11 +171,12 @@ class JoinStudyRoomIntegrationTest {
   }
 
   @Test
-  @DisplayName("An eligible student joins and becomes a participant")
+  @DisplayName("A currently enrolled student can join a closed room")
   void studentJoins() throws Exception {
     // Act + Assert
     join(room.getId(), session)
         .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.open").value(false))
         .andExpect(jsonPath("$.participantCount").value(1))
         .andExpect(jsonPath("$.status").value("SCHEDULED"));
 
@@ -188,8 +196,8 @@ class JoinStudyRoomIntegrationTest {
   }
 
   @Test
-  @DisplayName("A student who already passed the subject can't join")
-  void passedCannotJoin() throws Exception {
+  @DisplayName("A student who passed last year can't join a closed room")
+  void pastStudentCannotJoinClosedRoom() throws Exception {
     // Arrange
     MockHttpSession passed = loginAndGetSession(passedStudent.getInstitutionalEmail());
 
@@ -197,6 +205,76 @@ class JoinStudyRoomIntegrationTest {
     join(room.getId(), passed)
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("NOT_ELIGIBLE_FOR_STUDYROOM"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = { 7, 15 })
+  @DisplayName("A student who failed or passed last year can join an open room outside their degree")
+  void pastStudentCanJoinOpenRoom(int grade) throws Exception {
+    Enrolment past = enrolmentRepository.findByStudent(passedStudent).getFirst();
+    past.setFinalGrade(grade);
+    StudyRoom openRoom = saveOpenRoom();
+    MockHttpSession studentSession = loginAndGetSession(passedStudent.getInstitutionalEmail());
+
+    mockMvc.perform(get("/study-rooms/" + openRoom.getId()).session(studentSession))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.open").value(true))
+        .andExpect(jsonPath("$.canJoin").value(true));
+    join(openRoom.getId(), studentSession).andExpect(status().isCreated());
+  }
+
+  @Test
+  @DisplayName("A student can join a closed room if they passed the subject in the current edition")
+  void passedInCurrentEditionCanJoinClosedRoom() throws Exception {
+    Enrolment current = new Enrolment(passedStudent, mathsEdition.getClassSection("T1"));
+    current.setFinalGrade(15);
+    enrolmentRepository.save(current);
+
+    join(room.getId(), loginAndGetSession(passedStudent.getInstitutionalEmail())).andExpect(status().isCreated());
+  }
+
+  @Test
+  @DisplayName("An open room in a later year's subject can be joined through a shared degree placement")
+  void sharedDegreeStudentCanJoinOpenRoom() throws Exception {
+    maths.addDegree(tutor.getDegree(), 1, 1);
+    maths.addDegree(notEnrolledStudent.getDegree(), 3, 1);
+    subjectRepository.saveAndFlush(maths);
+    StudyRoom openRoom = saveOpenRoom();
+    MockHttpSession studentSession = loginAndGetSession(notEnrolledStudent.getInstitutionalEmail());
+
+    mockMvc.perform(get("/study-rooms/?subjectId=" + maths.getId()).session(studentSession))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(2));
+    join(openRoom.getId(), studentSession).andExpect(status().isCreated());
+  }
+
+  @Test
+  @DisplayName("An open room outside a student's degree and history stays off their list and can't be joined")
+  void unrelatedStudentCannotJoinOpenRoom() throws Exception {
+    StudyRoom openRoom = saveOpenRoom();
+    MockHttpSession studentSession = loginAndGetSession(notEnrolledStudent.getInstitutionalEmail());
+
+    mockMvc.perform(get("/study-rooms/?subjectId=" + maths.getId()).session(studentSession))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(0));
+    mockMvc.perform(get("/study-rooms/" + openRoom.getId()).session(studentSession))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.canJoin").value(false));
+    join(openRoom.getId(), studentSession)
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("NOT_ELIGIBLE_FOR_STUDYROOM"));
+  }
+
+  private StudyRoom saveOpenRoom() {
+    return studyRoomRepository.save(new StudyRoom(mathsRole, tomorrowAt(16), tomorrowAt(18), 5, "open room", LINK, true));
+  }
+
+  @Test
+  @DisplayName("A tutor can't join their own room")
+  void tutorCannotJoinOwnRoom() throws Exception {
+    join(saveOpenRoom().getId(), loginAndGetSession(tutor.getInstitutionalEmail()))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("TUTOR_CANNOT_JOIN_OWN_STUDYROOM"));
   }
 
   @Test

@@ -176,6 +176,22 @@ class EditStudyRoomIntegrationTest {
   }
 
   @Test
+  @DisplayName("Editing can open and close a StudyRoom, and omitting open keeps the saved value")
+  void editsRoomAccess() throws Exception {
+    String request = body(tomorrowAt(14), tomorrowAt(16), 5, LINK);
+    String fields = request.substring(0, request.length() - 1);
+    update(room.getId(), fields + ", \"open\": true}")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.open").value(true));
+    update(room.getId(), request)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.open").value(true));
+    update(room.getId(), fields + ", \"open\": false}")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.open").value(false));
+  }
+
+  @Test
   @DisplayName("A student who doesn't host the room can't edit it")
   void notHostCannotEdit() throws Exception {
     // Arrange

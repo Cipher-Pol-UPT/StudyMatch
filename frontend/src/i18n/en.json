@@ -1177,7 +1177,7 @@
     "DAY_OFF_OVERLAPS": "It falls on {{reason}}, from {{firstDay}} to {{lastDay}}, which is already marked.",
     "ATTENDEE_NOT_A_PARTICIPANT": "Student {{number}} didn't join this StudyRoom.",
     "ROOM_ALREADY_RATED": "You have already rated this StudyRoom.",
-    "NOT_ELIGIBLE_FOR_STUDYROOM": "Only Students enrolled in this Subject who haven't passed it can join.",
+    "NOT_ELIGIBLE_FOR_STUDYROOM": "You can join if you're enrolled in this subject this year. For an open StudyRoom, the subject can also be in your degree or enrolment history.",
     "JOINED_STUDYROOM_OVERLAP": "This overlaps a StudyRoom you already joined or are hosting ({{subject}}, {{startsAt}} – {{endsAt}}).",
     "NOT_ELIGIBLE_FOR_TUTORING": "Only Students whose final grade is in the top 5% of their edition can tutor this Subject.",
     "TUTOR_APPLICATION_ALREADY_PENDING": "You already have a Pending application for this Subject.",

@@ -130,6 +130,7 @@ class ViewStudyRoomsIntegrationTest {
     viewer = saveStudent("it.vr.viewer@example.com", "Viewer Student");
     ana = saveStudent("it.vr.ana@example.com", "Ana View");
     bruno = saveStudent("it.vr.bruno@example.com", "Bruno View");
+    physics.addDegree(viewer.getDegree(), 2, 1);
 
     mathsRole = saveTutorRole(tutor, maths);
     physicsRole = saveTutorRole(tutor, physics);
@@ -267,6 +268,38 @@ class ViewStudyRoomsIntegrationTest {
   }
 
   @Test
+  @DisplayName("A tutor who passed last year can see a different tutor's room outside their degree")
+  void tutorCanSeeAnotherTutorsRoom() throws Exception {
+    SubjectEdition oldEdition = new SubjectEdition(maths, academicYearRepository.save(new AcademicYear(2090)),
+        Set.of(teacher));
+    oldEdition.addClassSection("T1");
+    subjectEditionRepository.save(oldEdition);
+    Enrolment past = new Enrolment(tutor, oldEdition.getClassSection("T1"));
+    past.setFinalGrade(17);
+    enrolmentRepository.save(past);
+    StudyRoom peerRoom = studyRoomRepository.save(new StudyRoom(otherMathsRole, daysFromNowAt(4, 14),
+        daysFromNowAt(4, 16), 5, "revision with another tutor", LINK, true));
+
+    listAs(tutor.getInstitutionalEmail(), "?subjectId=" + maths.getId())
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[?(@.id == " + fullRoom.getId() + ")]").isNotEmpty())
+        .andExpect(jsonPath("$[?(@.id == " + peerRoom.getId() + ")]").isNotEmpty());
+    detailAs(tutor.getInstitutionalEmail(), peerRoom.getId())
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.canJoin").value(true));
+  }
+
+  @Test
+  @DisplayName("A joined room remains on the list after completion even outside the student's degree and history")
+  void completedJoinedRoomRemainsVisible() throws Exception {
+    listAs(ana.getInstitutionalEmail(), "?subjectId=" + maths.getId())
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[?(@.id == " + completedRoom.getId() + ")]").isNotEmpty())
+        .andExpect(jsonPath("$[?(@.id == " + fullRoom.getId() + ")]").isNotEmpty())
+        .andExpect(jsonPath("$[?(@.id == " + openRoom.getId() + ")]").isEmpty());
+  }
+
+  @Test
   @DisplayName("A filter that matches nothing is an empty list, not an error")
   void noMatches() throws Exception {
     // a subject that can't exist, so no room (mine or otherwise) matches it
@@ -286,7 +319,7 @@ class ViewStudyRoomsIntegrationTest {
   // picking one
 
   @Test
-  @DisplayName("An open room shows its description, the tutor's rating in that subject, and can be joined")
+  @DisplayName("A current student can join a closed room and sees the tutor's rating")
   void detailOfOpenRoom() throws Exception {
     detailAs(viewer.getInstitutionalEmail(), openRoom.getId())
         .andExpect(status().isOk())
@@ -296,6 +329,7 @@ class ViewStudyRoomsIntegrationTest {
         .andExpect(jsonPath("$.tutorRatingCount").value(1))
         .andExpect(jsonPath("$.hosted").value(false))
         .andExpect(jsonPath("$.joined").value(false))
+        .andExpect(jsonPath("$.open").value(false))
         .andExpect(jsonPath("$.canJoin").value(true))
         .andExpect(jsonPath("$.link").value(Matchers.nullValue()));
   }

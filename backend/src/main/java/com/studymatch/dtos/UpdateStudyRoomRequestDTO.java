@@ -15,6 +15,7 @@ public record UpdateStudyRoomRequestDTO(
     @Size(max = 500) String description,
     @NotNull @Min(2) @Max(20) Integer capacity,
     // null asks the server to create a new Meet link
-    @Pattern(regexp = "^https://meet\\.google\\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}(\\?.*)?$") String link) {
+    @Pattern(regexp = "^https://meet\\.google\\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}(\\?.*)?$") String link,
+    Boolean open) {
 
 }
