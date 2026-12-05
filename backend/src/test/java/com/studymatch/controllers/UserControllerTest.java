@@ -16,6 +16,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
@@ -44,6 +45,7 @@ import com.studymatch.enums.Role;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.Teacher;
+import com.studymatch.security.LoginAttemptLimiter;
 import com.studymatch.services.UserService;
 
 class UserControllerTest {
@@ -66,7 +68,8 @@ class UserControllerTest {
     userService = mock(UserService.class);
     authenticationManager = mock(AuthenticationManager.class);
     securityContextRepository = mock(SecurityContextRepository.class);
-    controller = new UserController(userService, authenticationManager, securityContextRepository);
+    controller = new UserController(userService, authenticationManager, securityContextRepository,
+        new LoginAttemptLimiter(Clock.systemUTC()));
 
     teacher = new Teacher("t@example.com", EMAIL, "Test Teacher", "hash");
     teacher.setMustChangePassword(false);
