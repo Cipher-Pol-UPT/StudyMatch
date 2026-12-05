@@ -85,20 +85,28 @@ public class UserController {
       }
       throw e;
     }
+
+    User user;
+    try {
+      user = userService.getByInstitutionalEmail(authentication.getName());
+      if (user.isBlocked()) {
+        throw new StudyMatchException(ErrorCode.ACCOUNT_BLOCKED);
+      }
+
+      if (request.getSession(false) != null) {
+        request.changeSessionId();
+      }
+      SecurityContext context = SecurityContextHolder.createEmptyContext();
+      context.setAuthentication(authentication);
+      SecurityContextHolder.setContext(context);
+      securityContextRepository.saveContext(context, request, response);
+    } catch (RuntimeException e) {
+      // right password but no session (blocked...): not a guess, but not a login that clears the failures either
+      loginAttemptLimiter.release(attempt);
+      throw e;
+    }
+    // only a login that really got a session clears the account's failures
     loginAttemptLimiter.succeeded(attempt);
-
-    User user = userService.getByInstitutionalEmail(authentication.getName());
-    if (user.isBlocked()) {
-      throw new StudyMatchException(ErrorCode.ACCOUNT_BLOCKED);
-    }
-
-    if (request.getSession(false) != null) {
-      request.changeSessionId();
-    }
-    SecurityContext context = SecurityContextHolder.createEmptyContext();
-    context.setAuthentication(authentication);
-    SecurityContextHolder.setContext(context);
-    securityContextRepository.saveContext(context, request, response);
 
     return ResponseEntity.ok(CurrentUserDTO.from(user));
   }
