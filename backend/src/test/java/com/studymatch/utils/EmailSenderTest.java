@@ -3,6 +3,7 @@ package com.studymatch.utils;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -99,6 +100,71 @@ class EmailSenderTest {
     // Act + Assert
     assertThrows(MailSendException.class,
         () -> emailSender.sendAccountCredentials("ana@example.com", "Ana Test", "ana.test@test.com", "Ab3dEf7hJk9m"));
+  }
+
+  // support tickets
+
+  @Test
+  @DisplayName("The ticket email goes to the guest with the subject they wrote and their link")
+  void supportTicketLink() {
+    // Act
+    emailSender.sendSupportTicketLink("guest@example.com", "Can't log in", "https://test.com/support/abc123");
+
+    // Assert
+    SimpleMailMessage message = sentMessage();
+    assertEquals("no-reply@test.com", message.getFrom());
+    assertArrayEquals(new String[] { "guest@example.com" }, message.getTo());
+    assertTrue(message.getText().contains("Can't log in"));
+    assertTrue(message.getText().contains("https://test.com/support/abc123"));
+  }
+
+  @Test
+  @DisplayName("If the ticket email fails, the ticket is still saved (nothing blows up)")
+  void failedSupportTicketLinkDoesNotThrow() {
+    // Arrange
+    doThrow(new MailSendException("mail server down")).when(mailSender).send(any(SimpleMailMessage.class));
+
+    // Act + Assert
+    assertDoesNotThrow(
+        () -> emailSender.sendSupportTicketLink("guest@example.com", "Can't log in", "https://test.com/support/abc123"));
+  }
+
+  @Test
+  @DisplayName("An answered ticket says there's a new answer, with the new link")
+  void supportTicketAnswered() {
+    // Act
+    emailSender.sendSupportTicketUpdate("guest@example.com", "Can't log in", "https://test.com/support/new1", false);
+
+    // Assert
+    String text = sentMessage().getText();
+    assertTrue(text.contains("Responderam ao seu pedido \"Can't log in\""));
+    assertTrue(text.contains("There's a new answer on your request \"Can't log in\""));
+    assertTrue(text.contains("https://test.com/support/new1"));
+    assertFalse(text.contains("resolved"));
+  }
+
+  @Test
+  @DisplayName("A resolved ticket says it was resolved")
+  void supportTicketResolved() {
+    // Act
+    emailSender.sendSupportTicketUpdate("guest@example.com", "Can't log in", "https://test.com/support/new2", true);
+
+    // Assert
+    String text = sentMessage().getText();
+    assertTrue(text.contains("Foi resolvido o seu pedido \"Can't log in\""));
+    assertTrue(text.contains("We resolved your request \"Can't log in\""));
+    assertFalse(text.contains("new answer"));
+  }
+
+  @Test
+  @DisplayName("If the update email fails, the answer is still saved (nothing blows up)")
+  void failedSupportTicketUpdateDoesNotThrow() {
+    // Arrange
+    doThrow(new MailSendException("mail server down")).when(mailSender).send(any(SimpleMailMessage.class));
+
+    // Act + Assert
+    assertDoesNotThrow(() -> emailSender.sendSupportTicketUpdate("guest@example.com", "Can't log in",
+        "https://test.com/support/new3", true));
   }
 
 }

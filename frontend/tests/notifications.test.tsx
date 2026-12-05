@@ -149,6 +149,30 @@ describe('notifications', () => {
     expect(bellButton().getAttribute('aria-label')).toBe('Notifications');
   });
 
+  it('shows the unread ones again when mark all as read fails', async () => {
+    answer([cancelled, group]);
+    let fail: (error: Error) => void = () => {};
+    vi.mocked(markAllNotificationsRead).mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+    renderAt('/notifications');
+    await screen.findByText('A StudyRoom was cancelled');
+
+    fireEvent.click(within(list()).getByRole('button', { name: 'Mark all as read' }));
+    expect(within(list()).queryAllByLabelText('Unread')).toHaveLength(0);
+    fail(new Error('POST /notifications/read failed with status 503'));
+
+    await waitFor(() => expect(within(list()).getAllByLabelText('Unread')).toHaveLength(2));
+  });
+
+  it('lets you try again when the notifications fail to load', async () => {
+    answer([cancelled]);
+    vi.mocked(getNotifications).mockRejectedValueOnce(new Error('GET /notifications failed with status 503'));
+    renderAt('/notifications');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('A StudyRoom was cancelled')).toBeTruthy();
+  });
+
   it("the bell shows the backend's unread count and the newest ones, and opens one from there", async () => {
     answer([application, cancelled], 25);
     renderAt('/', 'TEACHER');

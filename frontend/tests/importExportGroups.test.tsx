@@ -44,6 +44,7 @@ function backend(saved: AssignmentGroupsData, imported: () => Response = () => r
     if (path === '/api/chats/unread-count') return reply(0);
     // the side menu's waiting tutor applications, none here
     if (path === '/api/academic-years/') return reply([]);
+    if (path === '/api/subject-editions/groups/import/template') return new Response('groupNumber,studentNumber\n', { status: 200 });
     calls.push(`${method} ${path}${url.search}`);
     if (method === 'GET' && path === GROUPS) return reply(saved);
     if (method === 'GET' && path === '/api/subject-editions/7/assignments/1') return rule();
@@ -164,6 +165,42 @@ describe('import groups (teacher)', () => {
 
     expect(await within(dialog).findByText('The file is missing these columns: groupNumber.')).toBeTruthy();
     expect(screen.queryByText('Check the imported groups')).toBeNull();
+  });
+
+  it('downloads the template as groups.csv', async () => {
+    backend({ draft: [], published: [] });
+    URL.createObjectURL = vi.fn(() => 'blob:test');
+    URL.revokeObjectURL = vi.fn();
+    const names: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { names.push(this.download); });
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Import' }, { timeout: 3000 }));
+
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Download template' }));
+
+    await vi.waitFor(() => expect(names).toEqual(['groups.csv']));
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
+  });
+
+  it('doesn\'t import when the assignment stopped being group work', async () => {
+    const calls = backend({ draft: [], published: [] }, undefined, () => reply({ ...assignment, grouping: null }));
+    open();
+    const dialog = await importFile();
+
+    expect(await within(dialog).findByText('This assignment is not group work.')).toBeTruthy();
+    expect(calls.some(call => call.startsWith(`POST ${GROUPS}/import`))).toBe(false);
+  });
+
+  it('lists every problem of a group when it has more than one', async () => {
+    const lonely = { ...group(32, 2, [leo], 'DRAFT'), sharedLanguages: [] };
+    backend({ draft: [], published: [] }, () => reply({ ...preview, groups: [preview.groups[0], { origin: 'LEFTOVER', group: lonely }] }, 201));
+    open();
+    await importFile();
+
+    await screen.findByText('Check the imported groups');
+    const warnings = card('Test Leo').querySelector('.edit-groups__warnings') as HTMLElement;
+    const problems = within(warnings).getAllByRole('listitem').map(item => item.textContent);
+    expect(problems).toEqual(['Smaller than the minimum of 3.', 'These students have no language in common.']);
   });
 });
 
