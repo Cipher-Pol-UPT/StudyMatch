@@ -2255,6 +2255,7 @@
     "animated": "Animado",
     "stickerKeys": "Enter para enviar · Esc para fechar",
     "stickerPacks": {
+      "owned": "Os meus autocolantes",
       "everyday": "Dia a dia",
       "exams": "Exames",
       "christmas": "Natal",

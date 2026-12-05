@@ -76,6 +76,7 @@ export function HomePage({ currentUser, profile, failed }: HomePageProps) {
         year={profile.curricularYear}
         programme={profile.programme}
         traits={profile.personality}
+        skin={profile.wearing?.PASS_SKIN}
       />
     ) : null;
   }

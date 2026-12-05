@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { getMyProfile } from '../../api/students';
 import type { StudentProfile } from '../../studymatch-ui';
 import type { StudentProfileData } from '../../types/studentProfile';
+import type { WornItems } from '../../types/store';
 import { toProfileView } from '../profile/toProfileView';
 
 export function useMyProfile() {
   const [state, setState] = useState<{ profile: StudentProfile | null; failed: boolean }>({ profile: null, failed: false });
+  const [wearing, showWearing] = useState<WornItems>();
 
   useEffect(() => {
     let alive = true;
@@ -21,5 +23,6 @@ export function useMyProfile() {
     setState({ profile: toProfileView(saved), failed: false });
   }
 
-  return { ...state, showSavedProfile };
+  const profile = state.profile && wearing ? { ...state.profile, wearing } : state.profile;
+  return { profile, failed: state.failed, showSavedProfile, showWearing };
 }

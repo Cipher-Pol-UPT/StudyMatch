@@ -29,6 +29,19 @@ export const STORE_FRAME_ART: Readonly<Record<string, string>> = {
   FRAME_INK_WARRIOR: '30-ink-warrior.png',
 };
 
+export const PICTURE_EFFECTS = new Set(['EFFECT_GLOW', 'EFFECT_SPARKLES', 'EFFECT_PARTICLES']);
+export const NAME_GRADIENTS = new Set(['GRADIENT_SUNSET', 'GRADIENT_OCEAN', 'GRADIENT_AURORA']);
+export const PASS_SKINS = new Set([
+  'PASS_MIDNIGHT', 'PASS_HOLOGRAM', 'PASS_CAMPUS',
+  'PASS_FIELD_NOTES', 'PASS_OBSERVATORY', 'PASS_PRISM',
+]);
+export const OPENING_EFFECTS = new Set(['OPENING_CONFETTI', 'OPENING_CURTAIN', 'OPENING_STARFALL']);
+
+export function frameUrl(code?: string) {
+  if (!code || !Object.hasOwn(STORE_FRAME_ART, code)) return undefined;
+  return `${import.meta.env.BASE_URL}profile-frames/${STORE_FRAME_ART[code]}`;
+}
+
 // New server items can be shown before this client has their label.
 export function itemName(code: string, t: TFunction) {
   const fallback = code.replace(/^(FRAME|EFFECT|GRADIENT|PASS|TITLE|OPENING|STICKER)_/, '')

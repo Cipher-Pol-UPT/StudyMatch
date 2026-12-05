@@ -2,10 +2,12 @@ import type { DailyStore, OwnedItem, StorePurchase, WornItems } from '../types/s
 import { request } from './client';
 import { getMyMissions } from './missions';
 
+export const getOwnedStoreItems = () => request<OwnedItem[]>('GET', '/students/me/items');
+
 export async function getStudentStore() {
   const [store, inventory, missions] = await Promise.all([
     request<DailyStore>('GET', '/store/'),
-    request<OwnedItem[]>('GET', '/students/me/items'),
+    getOwnedStoreItems(),
     getMyMissions(),
   ]);
   return { ...store, inventory, ...missions };

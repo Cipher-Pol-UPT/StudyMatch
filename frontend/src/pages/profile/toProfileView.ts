@@ -11,6 +11,7 @@ export function toProfileView(data: StudentProfileData, myAttendance?: MyAttenda
   return {
     name: data.name,
     developer: data.developer,
+    wearing: data.wearing,
     studentNumber: String(data.number),
     institutionalEmail: privateProfile?.institutionalEmail ?? '',
     programme: privateProfile?.degree ?? '',

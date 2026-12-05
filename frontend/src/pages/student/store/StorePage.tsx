@@ -7,21 +7,21 @@ import { DataLoadState } from '../../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../../hooks/useRemoteData';
 import { appLanguage } from '../../../i18n/language';
 import { Button, ConfirmDialog, EmptyState, StatusPill, Tabs, tabPanelProps, useToast } from '../../../studymatch-ui';
-import type { OwnedItem, StoreOffer } from '../../../types/store';
+import type { OwnedItem, StoreOffer, WornItems } from '../../../types/store';
 import { CoinBalanceCard, MissionList } from '../missions/MissionPanels';
 import { StoreItemCard } from './StoreItemCard';
-import { itemName } from './StoreItemCard.shared';
+import { itemName } from '../../../studymatch-ui/cosmetics/catalogue';
 import './store.css';
 
 type StoreTab = 'today' | 'inventory' | 'missions';
 type StoreData = Awaited<ReturnType<typeof getStudentStore>>;
 
-export function StorePage() {
+export function StorePage({ onWearingChanged }: { onWearingChanged?: (wearing: WornItems) => void }) {
   const { t } = useTranslation();
   const { data, error, retry } = useRemoteData('student-store', getStudentStore);
   const [tab, setTab] = useState<StoreTab>('today');
 
-  if (data) return <StoreView initial={data} refresh={retry} tab={tab} onTabChange={setTab} />;
+  if (data) return <StoreView initial={data} refresh={retry} tab={tab} onTabChange={setTab} onWearingChanged={onWearingChanged} />;
   return (
     <div className="role-page">
       <header><h1 className="sm-h2">{t('nav.store')}</h1></header>
@@ -30,11 +30,12 @@ export function StorePage() {
   );
 }
 
-function StoreView({ initial, refresh, tab, onTabChange }: {
+function StoreView({ initial, refresh, tab, onTabChange, onWearingChanged }: {
   initial: StoreData;
   refresh: () => void;
   tab: StoreTab;
   onTabChange: (tab: StoreTab) => void;
+  onWearingChanged?: (wearing: WornItems) => void;
 }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
@@ -94,6 +95,7 @@ function StoreView({ initial, refresh, tab, onTabChange }: {
     setPending(item.id);
     try {
       const worn = await setStoreItemWorn(item.id, !item.worn);
+      onWearingChanged?.(worn);
       setStore(current => ({
         ...current,
         inventory: current.inventory.map(owned => ({ ...owned, worn: worn[owned.kind] === owned.code })),

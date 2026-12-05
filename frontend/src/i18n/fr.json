@@ -2255,6 +2255,7 @@
     "animated": "Animés",
     "stickerKeys": "Entrez pour envoyer · ESC à fermer",
     "stickerPacks": {
+      "owned": "Mes stickers",
       "everyday": "Tous les jours",
       "exams": "Examens",
       "christmas": "Noël",

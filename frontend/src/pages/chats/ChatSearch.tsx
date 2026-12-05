@@ -104,7 +104,7 @@ export function ChatSearch({ chatId, query, onClose, onJump, nameOf }: ChatSearc
       <>
         <ul className="sm-chat__results" aria-label={t('chats.searchResults')}>
           {current.messages.map(message => (
-            <ChatResult key={message.id} author={nameOf(message.author)} time={when(message.sentAt)} dateTime={message.sentAt} onClick={() => jump(message.id)}>
+            <ChatResult key={message.id} author={nameOf(message.author)} gradient={message.author.wearing?.NAME_GRADIENT} time={when(message.sentAt)} dateTime={message.sentAt} onClick={() => jump(message.id)}>
               {highlight(message.text, searched)}
             </ChatResult>
           ))}

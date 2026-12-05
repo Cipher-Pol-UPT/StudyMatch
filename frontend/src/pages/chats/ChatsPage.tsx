@@ -23,6 +23,7 @@ import { useOnline } from './useOnline';
 export interface ChatsPageProps {
   // your number, to tell your own messages apart in the list
   me: number;
+  student?: boolean;
   // where someone's profile is, for the people who have one you can open
   profilePath?: (contact: ChatContactData) => string | undefined;
   // the Blocked users page instead of a conversation (#225)
@@ -44,7 +45,7 @@ const pictureOf = (chat: ChatSummaryData) => {
 };
 
 // Chats: the list (#201) and the open conversation; this page starts DMs (#199) and group chats (#227)
-export function ChatsPage({ me, profilePath, view }: ChatsPageProps) {
+export function ChatsPage({ me, profilePath, view, student = false }: ChatsPageProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { number, chatId, openChatId } = useParams();
@@ -90,7 +91,7 @@ export function ChatsPage({ me, profilePath, view }: ChatsPageProps) {
     return (
       <ChatRows label={t('chats.title')}>
         {chats.map(chat => (
-          <ChatRow key={chat.chatId} name={chat.name} group={!chat.contact} linkAs={Link} badge={chat.contact?.developer && <DeveloperBadge />}
+          <ChatRow key={chat.chatId} name={chat.name} wearing={chat.contact?.wearing} group={!chat.contact} linkAs={Link} badge={chat.contact?.developer && <DeveloperBadge />}
             avatarSrc={chat.contact ? photoOf(chat.contact) : pictureOf(chat)}
             href={chat.contact ? `/chats/direct/${chat.contact.number}` : `/chats/group/${chat.chatId}`}
             preview={previewOf(chat, me, blocked, t)} time={chat.lastMessage ? when(chat.lastMessage.sentAt) : undefined} dateTime={chat.lastMessage?.sentAt}
@@ -103,9 +104,9 @@ export function ChatsPage({ me, profilePath, view }: ChatsPageProps) {
 
   const thread = () => {
     if (view === 'blocked') return <BlockedUsers people={blocks.data} error={blocks.error} onChanged={blocksChanged} />;
-    if (number) return <DirectConversation key={number} number={Number(number)} me={me} profilePath={profilePath} online={online} blocked={blocked} onBlocksChanged={blocksChanged} />;
+    if (number) return <DirectConversation key={number} number={Number(number)} me={me} student={student} profilePath={profilePath} online={online} blocked={blocked} onBlocksChanged={blocksChanged} />;
     if (chatId) {
-      return <GroupConversation key={chatId} chatId={Number(chatId)} me={me} profilePath={profilePath}
+      return <GroupConversation key={chatId} chatId={Number(chatId)} me={me} student={student} profilePath={profilePath}
         summary={chats?.find(chat => !chat.contact && String(chat.chatId) === chatId)} listLoaded={chats !== null} listError={error} online={online} blocked={blocked}
         onLeft={() => { navigate('/chats'); remove(Number(chatId)); }} onEdited={edit} />;
     }
@@ -147,14 +148,14 @@ function previewOf(chat: ChatSummaryData, me: number, blocked: ReadonlySet<numbe
 }
 
 // the DM with one person: found by their number, then its messages and the message box
-interface DirectConversationProps extends Pick<ChatsPageProps, 'me' | 'profilePath'> {
+interface DirectConversationProps extends Pick<ChatsPageProps, 'me' | 'profilePath' | 'student'> {
   number: number;
   online: ReadonlySet<number>;
   blocked: ReadonlySet<number>;
   onBlocksChanged: () => void;
 }
 
-function DirectConversation({ number, me, profilePath, online, blocked, onBlocksChanged }: DirectConversationProps) {
+function DirectConversation({ number, me, student, profilePath, online, blocked, onBlocksChanged }: DirectConversationProps) {
   const { t } = useTranslation();
   const load = useCallback(() => Number.isInteger(number) ? getDirectChat(number) : Promise.reject(notFound()), [number]);
   const chat = useRemoteData(`direct-chat:${number}`, load);
@@ -165,11 +166,11 @@ function DirectConversation({ number, me, profilePath, online, blocked, onBlocks
   }
 
   // unblocking here opens the DM again, with its history, so it's asked for again
-  return <Conversation chat={{ kind: 'direct', chat: chat.data }} me={me} profilePath={profilePath} online={online} blocked={blocked}
+  return <Conversation chat={{ kind: 'direct', chat: chat.data }} me={me} student={student} profilePath={profilePath} online={online} blocked={blocked}
     onBlocksChanged={() => { onBlocksChanged(); if (chat.data?.blocked) chat.retry(); }} />;
 }
 
-interface GroupConversationProps extends Pick<ChatsPageProps, 'me' | 'profilePath'> {
+interface GroupConversationProps extends Pick<ChatsPageProps, 'me' | 'profilePath' | 'student'> {
   chatId: number;
   // its row in the chat list, with its name and picture, kept up to date by the list
   summary?: ChatSummaryData;
@@ -186,7 +187,7 @@ interface GroupConversationProps extends Pick<ChatsPageProps, 'me' | 'profilePat
 }
 
 // a group chat by its id: its members, then its messages and the message box (#227)
-function GroupConversation({ chatId, me, profilePath, summary, listLoaded, listError, online, blocked, onLeft, onEdited }: GroupConversationProps) {
+function GroupConversation({ chatId, me, student, profilePath, summary, listLoaded, listError, online, blocked, onLeft, onEdited }: GroupConversationProps) {
   const { t } = useTranslation();
   const load = useCallback(() => Number.isInteger(chatId) ? getChatMembers(chatId) : Promise.reject(notFound()), [chatId]);
   const members = useRemoteData(`chat-members:${chatId}`, load);
@@ -240,7 +241,7 @@ function GroupConversation({ chatId, me, profilePath, summary, listLoaded, listE
   const owner = everyone[0]?.number === me;
   return (
     <>
-      <Conversation chat={{ kind: 'group', chatId, name: summary.name, pictureSrc: pictureOf(summary), members: latest ?? members.data }} me={me}
+      <Conversation chat={{ kind: 'group', chatId, name: summary.name, pictureSrc: pictureOf(summary), members: latest ?? members.data }} me={me} student={student}
         profilePath={profilePath} online={online} blocked={blocked} menuItems={menuItems} />
       <AddMembersDialog open={adding} chatId={chatId} name={summary.name} onClose={() => setAdding(false)}
         onAdded={(now, added) => {
@@ -304,7 +305,7 @@ function BlockedUsers({ people, error, onChanged }: { people?: ChatContactData[]
     return (
       <ul className="sm-chat__blocked-list" aria-label={t('chats.blockedUsers')}>
         {people.map(person => (
-          <ChatPersonRow key={person.number} name={person.name} avatarSrc={photoOf(person)} badge={person.developer && <DeveloperBadge />}
+          <ChatPersonRow key={person.number} name={person.name} wearing={person.wearing} avatarSrc={photoOf(person)} badge={person.developer && <DeveloperBadge />}
             subtitle={t('chats.contactLine', { role: t(`roles.${person.role}`), number: person.number })}
             action={<Button size="sm" variant="secondary" onClick={() => void unblock(person)} aria-label={t('chats.unblockPerson', { name: person.name })}>{t('chats.unblock')}</Button>} />
         ))}

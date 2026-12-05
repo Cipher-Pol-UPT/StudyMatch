@@ -42,7 +42,7 @@ function ContactSearch({ onPick }: { onPick: (contact: ChatContactData) => void 
         <>
           <ChatPeople label={t('chats.people')}>
             {people.content.map(contact => (
-              <ChatPerson key={contact.number} name={contact.name} tag={t(`roles.${contact.role}`)}
+              <ChatPerson key={contact.number} name={contact.name} wearing={contact.wearing} tag={t(`roles.${contact.role}`)}
                 subtitle={t('chats.contactLine', { role: t(`roles.${contact.role}`), number: contact.number })}
                 onPick={() => onPick(contact)} />
             ))}

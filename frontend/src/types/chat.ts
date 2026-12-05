@@ -1,4 +1,5 @@
 import type { ChatEventType, Role, Sticker } from './enums';
+import type { WornItems } from './store';
 
 // what the backend pushes over the websocket, the payload depends on the type
 export interface ChatEvent<T = unknown> {
@@ -8,7 +9,7 @@ export interface ChatEvent<T = unknown> {
 
 // someone you can message, a row of the New message search
 // developer: one of StudyMatch's developers, with a badge beside the name wherever a chat shows it (#545, #546)
-export interface ChatContactData { number: number; name: string; role: Role; developer?: boolean }
+export interface ChatContactData { number: number; name: string; role: Role; developer?: boolean; wearing?: WornItems }
 
 // your DM with someone: chatId is null until the first message creates it, or while you've blocked them
 export interface DirectChatData { chatId: number | null; contact: ChatContactData; blocked: boolean }

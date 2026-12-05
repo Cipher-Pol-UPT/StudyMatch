@@ -3,9 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import i18n from '../src/i18n';
-import { itemName, STORE_FRAME_ART } from '../src/pages/student/store/StoreItemCard.shared';
+import { itemName, STORE_FRAME_ART } from '../src/studymatch-ui/cosmetics/catalogue';
 import { StoreItemPreview } from '../src/pages/student/store/StoreItemPreview';
-import { StudyMatchProvider } from '../src/studymatch-ui';
+import { StudentPass, StudyMatchProvider } from '../src/studymatch-ui';
 import { STICKER_PACKS } from '../src/studymatch-ui/stickers/catalog';
 import { Sticker, StoreItemKind } from '../src/types/enums';
 import type { StoreItem } from '../src/types/store';
@@ -19,6 +19,21 @@ for (const [, code, sticker] of sql.matchAll(/\('(STICKER_[A-Z_]+)', '(STUDY_[A-
 }
 
 describe('the first store collection', () => {
+  it('applies the equipped pass skin across the flip and restores the default when removed', () => {
+    const pass = (skin?: string) => <StudyMatchProvider>
+      <StudentPass name="Test Ana" number="50001" year={2} skin={skin} />
+    </StudyMatchProvider>;
+    const { container, rerender } = render(pass('PASS_FIELD_NOTES'));
+
+    fireEvent.click(screen.getByRole('button', { name: /Test Ana/ }));
+    expect(container.querySelectorAll('.sm-pass-scene[data-cosmetic="PASS_FIELD_NOTES"] .sm-pass')).toHaveLength(2);
+    expect(container.querySelector('.sm-pass__pattern')).toBeNull();
+
+    rerender(pass());
+    expect(container.querySelector('.sm-pass-scene')?.hasAttribute('data-cosmetic')).toBe(false);
+    expect(container.querySelector('.sm-pass__pattern')).toBeTruthy();
+  });
+
   it('has priced, named items of every kind and a unique asset for every frame', () => {
     for (const kind of StoreItemKind) {
       expect(entries.filter(entry => entry[2] === kind).length).toBeGreaterThanOrEqual(3);

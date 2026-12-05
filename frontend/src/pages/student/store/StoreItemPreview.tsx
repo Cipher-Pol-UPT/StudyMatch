@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { IconButton, StickerArt, type IconComponent } from '../../../studymatch-ui';
 import type { StoreItemKind } from '../../../types/enums';
 import type { StoreItem } from '../../../types/store';
-import { STORE_FRAME_ART } from './StoreItemCard.shared';
+import { CosmeticName, OpeningEffect, PictureEffect } from '../../../studymatch-ui/cosmetics/Cosmetics';
+import { frameUrl, NAME_GRADIENTS, OPENING_EFFECTS, PASS_SKINS, PICTURE_EFFECTS } from '../../../studymatch-ui/cosmetics/catalogue';
 import './storeCosmetics.css';
 
 const FALLBACK_ICON: Record<StoreItemKind, IconComponent> = {
@@ -12,37 +13,28 @@ const FALLBACK_ICON: Record<StoreItemKind, IconComponent> = {
   PASS_SKIN: IdCard, TITLE: Award, OPENING_EFFECT: Star,
 };
 
-const PICTURE_EFFECTS = new Set(['EFFECT_GLOW', 'EFFECT_SPARKLES', 'EFFECT_PARTICLES']);
-const GRADIENTS = new Set(['GRADIENT_SUNSET', 'GRADIENT_OCEAN', 'GRADIENT_AURORA']);
-const PASS_SKINS = new Set([
-  'PASS_MIDNIGHT', 'PASS_HOLOGRAM', 'PASS_CAMPUS',
-  'PASS_FIELD_NOTES', 'PASS_OBSERVATORY', 'PASS_PRISM',
-]);
-const OPENING_EFFECTS = new Set(['OPENING_CONFETTI', 'OPENING_CURTAIN', 'OPENING_STARFALL']);
-
 export function StoreItemPreview({ item, name }: { item: StoreItem; name: string }) {
   const { t } = useTranslation();
   const [run, setRun] = useState(0);
   const Icon = FALLBACK_ICON[item.kind];
-  const frame = item.kind === 'FRAME' ? STORE_FRAME_ART[item.code] : undefined;
+  const frame = item.kind === 'FRAME' ? frameUrl(item.code) : undefined;
   const opening = item.kind === 'OPENING_EFFECT' && OPENING_EFFECTS.has(item.code);
 
   function art() {
     if (frame) return (
       <div className="store-cosmetic__frame">
         <SampleAvatar />
-        <img src={`${import.meta.env.BASE_URL}profile-frames/${frame}`} alt="" loading="lazy" decoding="async" />
+        <img src={frame} alt="" loading="lazy" decoding="async" />
       </div>
     );
     if (item.kind === 'PICTURE_EFFECT' && PICTURE_EFFECTS.has(item.code)) return (
       <div className="store-cosmetic__picture">
         <SampleAvatar />
-        <Sparkles className="store-cosmetic__sparkles" size={44} />
-        <span className="store-cosmetic__particles"><i /><i /><i /><i /></span>
+        <PictureEffect code={item.code} />
       </div>
     );
-    if (item.kind === 'NAME_GRADIENT' && GRADIENTS.has(item.code)) return (
-      <div className="store-cosmetic__name"><span>StudyMatch</span></div>
+    if (item.kind === 'NAME_GRADIENT' && NAME_GRADIENTS.has(item.code)) return (
+      <div className="store-cosmetic__name"><CosmeticName name="StudyMatch" gradient={item.code} /></div>
     );
     if (item.kind === 'PASS_SKIN' && PASS_SKINS.has(item.code)) return (
       <div className="store-cosmetic__pass">
@@ -57,7 +49,7 @@ export function StoreItemPreview({ item, name }: { item: StoreItem; name: string
     if (opening) return (
       <div className="store-cosmetic__opening" key={run}>
         <SampleAvatar />
-        <span><i /><i /><i /><i /><i /><i /></span>
+        <OpeningEffect code={item.code} preview />
       </div>
     );
     if (item.stickers.length) return item.stickers.map(sticker => (
