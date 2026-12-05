@@ -6,6 +6,8 @@ export const LANGUAGES = [
   { value: 'es', label: 'Español', locale: 'es-ES' },
   { value: 'fr', label: 'Français', locale: 'fr-FR' },
   { value: 'de', label: 'Deutsch', locale: 'de-DE' },
+  { value: 'it', label: 'Italiano', locale: 'it-IT' },
+  { value: 'nl', label: 'Nederlands', locale: 'nl-NL' },
 ] as const;
 
 export type AppLanguage = (typeof LANGUAGES)[number]['value'];

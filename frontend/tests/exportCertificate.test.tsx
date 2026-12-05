@@ -53,7 +53,7 @@ beforeEach(async () => {
 });
 
 describe('export certificate', () => {
-  it.each(['en', 'it-IT'])('exports the selected achievement in English when the app language is %s', async language => {
+  it.each(['en', 'ja-JP'])('exports the selected achievement in English when the app language is %s', async language => {
     // i18next normalizes unsupported tags before the dialog can see them.
     i18n.language = language;
     vi.mocked(exportCertificate).mockResolvedValue(new Blob(['%PDF-']));
@@ -81,14 +81,14 @@ describe('export certificate', () => {
     await waitFor(() => expect(exportCertificate).toHaveBeenCalledWith({ achievements: ['FIRST_STUDYROOM', 'MENTOR'], language: 'pt' }));
   });
 
-  it('lets the student export a certificate in German', async () => {
+  it.each(['de', 'it', 'nl'])('lets the student export a certificate in %s', async language => {
     vi.mocked(exportCertificate).mockResolvedValue(new Blob(['%PDF-']));
     renderAchievements();
     const dialog = await exportFrom(/Mentor/);
-    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Language of the PDF' }), { target: { value: 'de' } });
+    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Language of the PDF' }), { target: { value: language } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Download PDF' }));
 
-    await waitFor(() => expect(exportCertificate).toHaveBeenCalledWith({ achievements: ['MENTOR'], language: 'de' }));
+    await waitFor(() => expect(exportCertificate).toHaveBeenCalledWith({ achievements: ['MENTOR'], language }));
   });
 
   it("can't download with no achievement chosen", async () => {

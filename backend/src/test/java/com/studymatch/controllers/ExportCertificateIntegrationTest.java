@@ -192,7 +192,7 @@ class ExportCertificateIntegrationTest {
   @DisplayName("An unsupported language is refused")
   void unknownLanguage() throws Exception {
     // Act + Assert
-    export(session, "{\"achievements\":[\"MENTOR\"],\"language\":\"it\"}")
+    export(session, "{\"achievements\":[\"MENTOR\"],\"language\":\"ja\"}")
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.fieldErrors[0].field").value("language"));
@@ -203,7 +203,9 @@ class ExportCertificateIntegrationTest {
   @CsvSource({
       "es, Certificado de logros, Registro de logros, 10 de enero de 2026",
       "fr, Certificat de réussite, Relevé des réussites, 10 janvier 2026",
-      "de, Leistungszertifikat, Leistungsübersicht, 10. Januar 2026"
+      "de, Leistungszertifikat, Leistungsübersicht, 10. Januar 2026",
+      "it, Certificato di traguardo, Attestato dei traguardi, 10 gennaio 2026",
+      "nl, Certificaat van prestatie, Overzicht van prestaties, 10 januari 2026"
   })
   void localizesCertificatesAndRecords(String language, String certificateTitle, String recordTitle, String date)
       throws Exception {

@@ -204,7 +204,9 @@ class ExportGroupsIntegrationTest {
       "es, Grupo 1, Número de estudiante, 1 estudiante, 2 estudiantes",
       "fr, Groupe 1, Numéro étudiant, 1 étudiant, 2 étudiants",
       "de, Gruppe 1, Matrikelnummer, 1 Studierender, 2 Studierende",
-      "it, Group 1, Student number, 1 student, 2 students"
+      "it, Gruppo 1, Numero di matricola, 1 studente, 2 studenti",
+      "nl, Groep 1, Studentnummer, 1 student, 2 studenten",
+      "ja, Group 1, Student number, 1 student, 2 students"
   })
   void localizesPdfHeadings(String language, String heading, String studentNumber, String singular, String plural)
       throws Exception {
