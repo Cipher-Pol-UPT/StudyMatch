@@ -7,6 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.studymatch.models.CustomChat;
 import com.studymatch.models.Message;
 import com.studymatch.validation.PlainText;
+import com.studymatch.validation.PlainTexts;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
@@ -18,7 +19,7 @@ public record SendAttachmentsRequestDTO(@NotEmpty List<MultipartFile> files,
 
   // mentions as one form field each, the same as without files (#239)
   public SendAttachmentsRequestDTO {
-    text = text == null ? "" : text.strip();
+    text = text == null ? "" : PlainTexts.stripMultiline(text);
     mentions = mentions == null ? List.of() : mentions;
   }
 

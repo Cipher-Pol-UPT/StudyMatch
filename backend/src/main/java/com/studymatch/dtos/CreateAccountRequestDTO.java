@@ -2,6 +2,7 @@ package com.studymatch.dtos;
 
 import com.studymatch.enums.Role;
 import com.studymatch.validation.PlainText;
+import com.studymatch.validation.PlainTexts;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -18,7 +19,7 @@ public record CreateAccountRequestDTO(
 
   public CreateAccountRequestDTO {
     if (name != null) {
-      name = name.trim();
+      name = PlainTexts.strip(name);
     }
     if (personalEmail != null) {
       personalEmail = personalEmail.trim().toLowerCase();

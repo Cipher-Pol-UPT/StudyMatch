@@ -1,6 +1,7 @@
 package com.studymatch.dtos;
 
 import com.studymatch.validation.PlainText;
+import com.studymatch.validation.PlainTexts;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
@@ -18,7 +19,7 @@ public record RegisterStudentRequestDTO(
 
   public RegisterStudentRequestDTO {
     if (name != null) {
-      name = name.trim();
+      name = PlainTexts.strip(name);
     }
     if (personalEmail != null) {
       personalEmail = personalEmail.trim().toLowerCase();

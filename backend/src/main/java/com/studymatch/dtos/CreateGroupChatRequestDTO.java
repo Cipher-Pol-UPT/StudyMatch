@@ -3,6 +3,7 @@ package com.studymatch.dtos;
 import java.util.List;
 
 import com.studymatch.validation.PlainText;
+import com.studymatch.validation.PlainTexts;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,7 +15,7 @@ public record CreateGroupChatRequestDTO(@NotBlank @Size(max = 50) @PlainText Str
 
   public CreateGroupChatRequestDTO {
     if (name != null) {
-      name = name.strip();
+      name = PlainTexts.strip(name);
     }
   }
 

@@ -2,6 +2,7 @@ package com.studymatch.dtos;
 
 import com.studymatch.models.Message;
 import com.studymatch.validation.PlainText;
+import com.studymatch.validation.PlainTexts;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -12,7 +13,7 @@ public record EditMessageRequestDTO(
 
   public EditMessageRequestDTO {
     if (text != null) {
-      text = text.strip();
+      text = PlainTexts.stripMultiline(text);
     }
   }
 

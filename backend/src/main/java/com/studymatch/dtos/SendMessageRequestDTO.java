@@ -6,6 +6,7 @@ import com.studymatch.enums.Sticker;
 import com.studymatch.models.CustomChat;
 import com.studymatch.models.Message;
 import com.studymatch.validation.PlainText;
+import com.studymatch.validation.PlainTexts;
 
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -19,7 +20,7 @@ public record SendMessageRequestDTO(@Size(max = Message.MAX_TEXT_LENGTH) @PlainT
 
   // mentions are the numbers picked after @, saved with it, not read from the text (#239)
   public SendMessageRequestDTO {
-    text = text == null ? "" : text.strip();
+    text = text == null ? "" : PlainTexts.stripMultiline(text);
     mentions = mentions == null ? List.of() : mentions;
   }
 

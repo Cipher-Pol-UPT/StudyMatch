@@ -4,6 +4,7 @@ import java.time.LocalDate;
 
 import com.studymatch.models.DayOff;
 import com.studymatch.validation.PlainText;
+import com.studymatch.validation.PlainTexts;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -17,7 +18,7 @@ public record DayOffRequestDTO(
 
   public DayOffRequestDTO {
     if (reason != null) {
-      reason = reason.trim();
+      reason = PlainTexts.strip(reason);
     }
   }
 
