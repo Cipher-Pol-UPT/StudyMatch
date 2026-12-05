@@ -14,7 +14,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.studymatch.dtos.CategoryRequestDTO;
+import com.studymatch.dtos.CreateGroupChatRequestDTO;
+import com.studymatch.dtos.EditMessageRequestDTO;
 import com.studymatch.dtos.FieldErrorDTO;
+import com.studymatch.dtos.RegisterStudentRequestDTO;
 import com.studymatch.dtos.ReplyTicketRequestDTO;
 
 import jakarta.validation.ConstraintViolation;
@@ -72,6 +75,43 @@ class PlainTextValidatorTest {
 
     // Assert
     assertEquals(List.of(new FieldErrorDTO("text", "INVALID", Map.of())), errors);
+  }
+
+  // these DTOs tidy the name in their constructor, before the validation runs
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(strings = { "\tAna Silva", "Ana Silva\n", "\r\nAna Silva", "Ana Silva\u0000", " \tAna Silva " })
+  @DisplayName("A control character at either end of a name is still INVALID, the tidying doesn't take it off")
+  void controlCharacterAtTheEdge(String name) {
+    // Act
+    List<FieldErrorDTO> student = errors(new RegisterStudentRequestDTO(name, "ana@example.com", "Computer Science", 1));
+    List<FieldErrorDTO> chat = errors(new CreateGroupChatRequestDTO(name, null, List.of()));
+
+    // Assert
+    assertEquals(List.of(new FieldErrorDTO("name", "INVALID", Map.of())), student);
+    assertEquals(List.of(new FieldErrorDTO("name", "INVALID", Map.of())), chat);
+  }
+
+  @Test
+  @DisplayName("Spaces around a name are still taken off, and the name is fine")
+  void spacesAreStillTrimmed() {
+    // Act
+    RegisterStudentRequestDTO student = new RegisterStudentRequestDTO("  Ana Silva ", "ana@example.com", "Computer Science", 1);
+
+    // Assert
+    assertEquals("Ana Silva", student.name());
+    assertTrue(errors(student).isEmpty());
+  }
+
+  @Test
+  @DisplayName("A message loses the line breaks around it, but a control character at its edge is refused")
+  void messageEdges() {
+    // Act
+    EditMessageRequestDTO tidied = new EditMessageRequestDTO("\n\t hello\r\n");
+    List<FieldErrorDTO> refused = errors(new EditMessageRequestDTO("hello\u0000\n"));
+
+    // Assert
+    assertEquals("hello", tidied.text());
+    assertEquals(List.of(new FieldErrorDTO("text", "INVALID", Map.of())), refused);
   }
 
   @Test
