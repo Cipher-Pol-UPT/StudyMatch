@@ -16,7 +16,7 @@ What's real is smaller: logins can be guessed without limit, a few inputs aren't
 | --- | --- | --- | --- | --- |
 | No limit on failed logins | Medium | manual test 7 | #617 | Open |
 | The frontend's pages have no CSP, anti-clickjacking or nosniff header | Medium | ZAP, frontend scan | #618 | Open |
-| The groups CSV export writes names as they are, so a name starting with `=` runs as a formula in Excel | Low | reading the code after ZAP's XSS alerts | #619 | Open |
+| The groups CSV export writes names as they are, so a name starting with `=` runs as a formula in Excel | Low | reading the code after ZAP's XSS alerts | #619 | Fixed |
 | Names accept line breaks and other control characters | Low | ZAP, staff scans | #620 | Open |
 | A broken multipart upload is a 500 instead of a 400 | Low | ZAP, every logged-in scan | #621 | Open |
 | The `XSRF-TOKEN` cookie has no `SameSite` | Low | ZAP, every scan | #622 | Open |
@@ -103,6 +103,8 @@ ZAP saved `<script>alert(1);</script>` and similar in a category name, ticket su
 - emails are plain text (`SimpleMailMessage`), not HTML
 
 Manual test 6 checks the same with a payload of our own. The one place where stored text is dangerous is a file opened in another program, which is how we found the CSV issue.
+
+Fixed in #619: the groups export puts a `'` in front of a name or email that starts with `=`, `+`, `-`, `@`, a tab or a carriage return, so Excel and LibreOffice show it as text. The import only reads the two number columns, so an export with a name like `=1+1` still imports back.
 
 ### Buffer Overflow (Medium): false positive, but it shows a 500
 
