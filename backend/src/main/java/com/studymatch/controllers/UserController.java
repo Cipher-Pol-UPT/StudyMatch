@@ -69,17 +69,19 @@ public class UserController {
   @ErrorCodes({ ErrorCode.INVALID_CREDENTIALS, ErrorCode.ACCOUNT_BLOCKED, ErrorCode.TOO_MANY_LOGIN_ATTEMPTS })
   public ResponseEntity<CurrentUserDTO> login(@Valid @RequestBody LoginRequestDTO loginRequest,
       HttpServletRequest request, HttpServletResponse response) {
-    String ip = request.getRemoteAddr();
-    loginAttemptLimiter.check(loginRequest.email(), ip);
+    // counted from here, so a wrong password stays counted and a right one is taken back out
+    LoginAttemptLimiter.Attempt attempt = loginAttemptLimiter.admit(loginRequest.email(), request.getRemoteAddr());
     Authentication authentication;
     try {
       authentication = authenticationManager.authenticate(
           UsernamePasswordAuthenticationToken.unauthenticated(loginRequest.email(), loginRequest.password()));
-    } catch (AuthenticationException e) {
-      loginAttemptLimiter.failed(loginRequest.email(), ip);
+    } catch (RuntimeException e) {
+      if (!(e instanceof AuthenticationException)) {
+        loginAttemptLimiter.release(attempt);
+      }
       throw e;
     }
-    loginAttemptLimiter.succeeded(loginRequest.email());
+    loginAttemptLimiter.succeeded(attempt);
 
     User user = userService.getByInstitutionalEmail(authentication.getName());
     if (user.isBlocked()) {
