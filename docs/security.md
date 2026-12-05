@@ -15,13 +15,13 @@ What's real is smaller: logins can be guessed without limit, a few inputs aren't
 | Finding | Risk | Found by | Issue | Status |
 | --- | --- | --- | --- | --- |
 | No limit on failed logins | Medium | manual test 7 | #617 | Fixed |
-| The frontend's pages have no CSP, anti-clickjacking or nosniff header | Medium | ZAP, frontend scan | #618 | Open |
+| The frontend's pages have no CSP, anti-clickjacking or nosniff header | Medium | ZAP, frontend scan | #618 | Fixed |
 | The groups CSV export writes names as they are, so a name starting with `=` runs as a formula in Excel | Low | reading the code after ZAP's XSS alerts | #619 | Fixed |
 | Names accept line breaks and other control characters | Low | ZAP, staff scans | #620 | Open |
 | A broken multipart upload is a 500 instead of a 400 | Low | ZAP, every logged-in scan | #621 | Fixed |
-| The `XSRF-TOKEN` cookie has no `SameSite` | Low | ZAP, every scan | #622 | Open |
+| The `XSRF-TOKEN` cookie has no `SameSite` | Low | ZAP, every scan | #622 | Fixed |
 | Spring Boot 4.1.1 brings a Tomcat and a Jackson with known CVEs, fixed in 4.1.2 | Low | Trivy | #623 | Fixed |
-| `react-router` 7.18.4 and some build tools have known CVEs | Low | npm audit, Trivy | #624 | Open |
+| `react-router` 7.18.4 and some build tools have known CVEs | Low | npm audit, Trivy | #624 | Fixed |
 
 When a fix is merged, its status here becomes "Fixed in #PR".
 
@@ -61,7 +61,7 @@ One account per role, all from the [demo accounts](../README.md#demo-accounts). 
 | [staff-high-strength](security/zap/staff-high-strength.md) | Sofia Staff | High | 390 s | 2 | 1 | 4 | 4 |
 | [admin](security/zap/admin.md) | Ana Admin | Default | 80 s | 1 | 1 | 3 | 3 |
 | [admin-high-strength](security/zap/admin-high-strength.md) | Ana Admin | High | 100 s | 1 | 1 | 3 | 6 |
-| [frontend](security/zap/frontend.md) | none | Default | - | 0 | 2 | 2 | 2 |
+| [frontend](security/zap/frontend.md) | none | Default | 80 s | 0 | 0 | 1 | 2 |
 
 Without a login 99% of the answers were 401, which is the point of that scan: someone without a session only reaches the login, the OpenAPI definition and the public endpoints (certificates and support tickets). The staff scans take longest because staff pass the role check on most write endpoints, so their requests go further into the code.
 
@@ -122,9 +122,13 @@ Only on `XSRF-TOKEN`. `csrf.spa()` puts the token in a cookie that the frontend 
 
 Also only on `XSRF-TOKEN`. `JSESSIONID` already has `SameSite=Lax` (`server.servlet.session.cookie.same-site` in `application.properties`). The CSRF cookie doesn't, so the browser sends it on cross-site requests. The token check still stops CSRF, since another site can't read the cookie to put it in the header, but the cookie should match the session's.
 
+Fixed in #622: `CookieConfig` makes Tomcat write every cookie as `SameSite=Lax` unless it sets its own, so the CSRF cookie gets it and stays readable by JavaScript. A test on a real server checks the `Set-Cookie` header and logs in with the token.
+
 ### The frontend's headers (Medium and Low): real
 
 `Content Security Policy (CSP) Header Not Set`, `Missing Anti-clickjacking Header` and `X-Content-Type-Options Header Missing` on every page and file `vite preview` serves. The backend's answers have all three (Spring Security adds `X-Frame-Options: DENY` and `nosniff`), but the pages are served by something else. Without them another site can frame StudyMatch (clickjacking), and nothing limits where scripts load from if an XSS ever gets in.
+
+Fixed in #618: `vite.config.ts` sends the three headers from `npm run dev` and `vite preview`, and the policy itself is in `src/securityHeaders.ts`, where `tests/securityHeaders.test.ts` checks it. The policy allows our own origin, Google Fonts, GIPHY (`api.giphy.com` and `*.giphy.com` images), the Spotify player in a frame, `blob:` and `data:` images, and `frame-ancestors 'none'`. Scripts get `'wasm-unsafe-eval'`, because the 3D map's model decoder is WebAssembly; it doesn't allow `eval` for JavaScript. The chat's websocket is covered by `'self'`, so `ws:` and `wss:`, which would allow any host, aren't in it. Only `npm run dev` adds `'unsafe-inline'` for scripts and styles, since Vite's hot reload needs it and the built app has no inline code. We went through every page of the build as a student with the policy on (the map, a chat with its websocket, the profile's Spotify player, a certificate PDF and an image preview) and the browser refused nothing. GIFs weren't tried, since there's no GIPHY key locally. ZAP 2.17.1 scanned the build again with the same Default policy, from Docker, so the report shows the preview as `host.docker.internal:4173`. The CSP, anti-clickjacking and nosniff alerts are gone, and it raised nothing about the policy itself; what's left is the timestamp-looking number and the comments explained below.
 
 ### Informational and the rest
 
@@ -219,7 +223,7 @@ ZAP doesn't speak STOMP, so we tested `/ws` with raw STOMP frames from a small N
 The libraries we use can have known vulnerabilities even when our code is fine. We checked both sides on 2026-12-04, and the full lists are in [dependency-scan.md](security/dependency-scan.md):
 
 - **Backend:** Trivy 0.76.2 on the built jar, so every library inside it is checked, not only the ones in `pom.xml`. 18 findings: 4 critical in the embedded Tomcat 11.0.24 and 10 high in Jackson. The Tomcat ones are about FORM and DIGEST login, HTTP/2 and `web.xml` constraints, none of which we use, and the Jackson ones need huge crafted JSON. Spring Boot 4.1.2 already brings the fixed versions, so it's a version bump. Fixed in #623 with 4.1.3, and Trivy finds nothing left in the jar.
-- **Frontend:** `npm audit` and Trivy on `package-lock.json`. 15 packages, but only 3 are in `dependencies`. `react-router` 7.18.4 has a DoS and a prototype pollution in framework mode, and we use `BrowserRouter`, but 7.18.5 fixes them. `cross-spawn` comes in through `cross-env`, a CLI tool, and the issue is on Windows. The other 12 are build and lint tools that never reach the browser (#624).
+- **Frontend:** `npm audit` and Trivy on `package-lock.json`. 15 packages, but only 3 are in `dependencies`. `react-router` 7.18.4 has a DoS and a prototype pollution in framework mode, and we use `BrowserRouter`, but 7.18.5 fixes them. `cross-spawn` comes in through `cross-env`, a CLI tool, and the issue is on Windows. The other 12 are build and lint tools that never reach the browser. Fixed in #624: all 15 are updated and `npm audit` finds nothing left.
 
 ## Secrets in the git history
 
