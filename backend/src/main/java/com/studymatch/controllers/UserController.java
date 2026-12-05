@@ -6,6 +6,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -36,6 +37,7 @@ import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.ErrorCodes;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.User;
+import com.studymatch.security.LoginAttemptLimiter;
 import com.studymatch.services.UserService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -52,21 +54,32 @@ public class UserController {
   private final UserService userService;
   private final AuthenticationManager authenticationManager;
   private final SecurityContextRepository securityContextRepository;
+  private final LoginAttemptLimiter loginAttemptLimiter;
 
   public UserController(UserService userService, AuthenticationManager authenticationManager,
-      SecurityContextRepository securityContextRepository) {
+      SecurityContextRepository securityContextRepository, LoginAttemptLimiter loginAttemptLimiter) {
     this.userService = userService;
     this.authenticationManager = authenticationManager;
     this.securityContextRepository = securityContextRepository;
+    this.loginAttemptLimiter = loginAttemptLimiter;
   }
 
   @PostMapping("login")
   @Operation(summary = "Log in with the institutional email, starts the session")
-  @ErrorCodes({ ErrorCode.INVALID_CREDENTIALS, ErrorCode.ACCOUNT_BLOCKED })
+  @ErrorCodes({ ErrorCode.INVALID_CREDENTIALS, ErrorCode.ACCOUNT_BLOCKED, ErrorCode.TOO_MANY_LOGIN_ATTEMPTS })
   public ResponseEntity<CurrentUserDTO> login(@Valid @RequestBody LoginRequestDTO loginRequest,
       HttpServletRequest request, HttpServletResponse response) {
-    Authentication authentication = authenticationManager.authenticate(
-        UsernamePasswordAuthenticationToken.unauthenticated(loginRequest.email(), loginRequest.password()));
+    String ip = request.getRemoteAddr();
+    loginAttemptLimiter.check(loginRequest.email(), ip);
+    Authentication authentication;
+    try {
+      authentication = authenticationManager.authenticate(
+          UsernamePasswordAuthenticationToken.unauthenticated(loginRequest.email(), loginRequest.password()));
+    } catch (AuthenticationException e) {
+      loginAttemptLimiter.failed(loginRequest.email(), ip);
+      throw e;
+    }
+    loginAttemptLimiter.succeeded(loginRequest.email());
 
     User user = userService.getByInstitutionalEmail(authentication.getName());
     if (user.isBlocked()) {
