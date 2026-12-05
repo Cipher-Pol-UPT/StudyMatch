@@ -2,6 +2,8 @@ package com.studymatch.exceptions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -15,12 +17,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.mock.http.MockHttpInputMessage;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.ExceptionHandlerMethodResolver;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -120,6 +126,49 @@ class GlobalExceptionHandlerTest {
     // Assert
     assertEquals(413, response.getStatusCode().value());
     assertEquals("FILE_TOO_LARGE", response.getBody().code());
+  }
+
+  @Test
+  @DisplayName("A file too big keeps its own handler, every other broken upload goes to INVALID_FILE")
+  void closestUploadHandler() {
+    // Arrange - the same lookup spring does, a file too big is a MultipartException too
+    ExceptionHandlerMethodResolver resolver = new ExceptionHandlerMethodResolver(GlobalExceptionHandler.class);
+
+    // Act
+    String tooLarge = resolver.resolveMethod(new MaxUploadSizeExceededException(1024)).getName();
+    String broken = resolver.resolveMethod(new MultipartException("Stream ended unexpectedly")).getName();
+
+    // Assert
+    assertEquals("handleFileTooLarge", tooLarge);
+    assertEquals("handleBrokenUpload", broken);
+  }
+
+  @Test
+  @DisplayName("A broken upload is 400 INVALID_FILE")
+  void brokenUpload() {
+    // Act
+    ResponseEntity<ErrorResponseDTO> response = handler.handleBrokenUpload(new MultipartException("Stream ended unexpectedly"));
+
+    // Assert
+    assertEquals(400, response.getStatusCode().value());
+    assertEquals("INVALID_FILE", response.getBody().code());
+  }
+
+  @Test
+  @DisplayName("Something that isn't multipart sent to an upload is INVALID_FILE, to a JSON endpoint it goes back to spring")
+  void notAnUpload() throws Exception {
+    // Arrange
+    var toUpload = new HttpMediaTypeNotSupportedException(MediaType.APPLICATION_JSON, List.of(MediaType.MULTIPART_FORM_DATA));
+    var toJson = new HttpMediaTypeNotSupportedException(MediaType.TEXT_PLAIN, List.of(MediaType.APPLICATION_JSON));
+
+    // Act
+    ResponseEntity<ErrorResponseDTO> response = handler.handleNotAnUpload(toUpload);
+    var thrown = assertThrows(HttpMediaTypeNotSupportedException.class, () -> handler.handleNotAnUpload(toJson));
+
+    // Assert
+    assertEquals(400, response.getStatusCode().value());
+    assertEquals("INVALID_FILE", response.getBody().code());
+    assertSame(toJson, thrown);
   }
 
   @Test

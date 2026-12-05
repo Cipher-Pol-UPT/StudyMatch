@@ -105,7 +105,8 @@ public class MessageController {
   @Operation(summary = SEND)
   @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.REPLIED_MESSAGE_NOT_FOUND, ErrorCode.TOO_MANY_ATTACHMENTS,
       ErrorCode.ATTACHMENT_TYPE_NOT_ALLOWED, ErrorCode.ATTACHMENT_TOO_LARGE, ErrorCode.ATTACHMENT_CONTENT_MISMATCH,
-      ErrorCode.FILE_TOO_LARGE })
+      ErrorCode.FILE_TOO_LARGE,
+      ErrorCode.INVALID_FILE })
   public ResponseEntity<MessageDTO> sendAttachments(@PathVariable Long chatId,
       @Valid @ModelAttribute SendAttachmentsRequestDTO sendRequest, Authentication authentication) {
     User user = userService.getByInstitutionalEmail(authentication.getName());
@@ -155,7 +156,8 @@ public class MessageController {
   @Operation(summary = SEND_DIRECT)
   @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.DIRECT_CHAT_ALREADY_EXISTS, ErrorCode.UNBLOCK_TO_MESSAGE,
       ErrorCode.REPLIED_MESSAGE_NOT_FOUND, ErrorCode.TOO_MANY_ATTACHMENTS, ErrorCode.ATTACHMENT_TYPE_NOT_ALLOWED,
-      ErrorCode.ATTACHMENT_TOO_LARGE, ErrorCode.ATTACHMENT_CONTENT_MISMATCH, ErrorCode.FILE_TOO_LARGE })
+      ErrorCode.ATTACHMENT_TOO_LARGE, ErrorCode.ATTACHMENT_CONTENT_MISMATCH, ErrorCode.FILE_TOO_LARGE,
+      ErrorCode.INVALID_FILE })
   public ResponseEntity<MessageDTO> sendDirectAttachments(@PathVariable Long number,
       @Valid @ModelAttribute SendAttachmentsRequestDTO sendRequest, Authentication authentication) {
     User user = userService.getByInstitutionalEmail(authentication.getName());
