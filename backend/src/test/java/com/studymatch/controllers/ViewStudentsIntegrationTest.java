@@ -178,9 +178,10 @@ class ViewStudentsIntegrationTest {
   }
 
   @Test
-  @DisplayName("19 digits don't fit a student number, so they're searched as a name instead of crashing (boundary)")
+  @DisplayName("A number past Long.MAX_VALUE is searched as a name instead of crashing (boundary)")
   void staffSearchTooLongNumber() throws Exception {
-    staffSearch("1".repeat(19)).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+    // Long.MAX_VALUE + 1, so without the length check Long.valueOf would throw
+    staffSearch("9223372036854775808").andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
   }
 
   @Test
