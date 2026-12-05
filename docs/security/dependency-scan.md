@@ -40,6 +40,8 @@ After #623 (2026-12-05), Spring Boot 4.1.3 brings Tomcat 11.0.27, Jackson 2.21.8
 | High | `react-router` | 7.18.4 | 7.18.5, 8.5.1 | CVE-2026-139995 | React Router: Unauthenticated denial of service via unbounded route-manifest path expansion during SSR documen |
 | High | `react-router` | 7.18.4 | 7.18.5, 8.5.1 | CVE-2026-139996 | react-router: react-router: Application disruption via prototype pollution during data deserialization |
 
+After #624 (2026-12-05), Trivy 0.77.0 on the new `package-lock.json` reads 83 packages and finds 0 vulnerabilities.
+
 ## Frontend: npm audit
 
 `npm audit` on `frontend/`: 15 packages (1 critical, 5 high, 9 moderate). With `--omit=dev`, only 3 of them are in `dependencies`; the rest are build and lint tools that never reach the browser.
@@ -61,3 +63,5 @@ After #623 (2026-12-05), Spring Boot 4.1.3 brings Tomcat 11.0.27, Jackson 2.21.8
 | Moderate | `eslint` | 10.0.0-alpha.0 - 10.14.0 | no | through minimatch |
 | Moderate | `minimatch` | 7.0.0 - 11.0.7 | no | GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249 |
 | Moderate | `typescript-eslint` | <=8.72.2 | no | through @typescript-eslint/eslint-plugin, @typescript-eslint/parser, @typescript-eslint/typescript-estree, @typescript-eslint/utils |
+
+After #624 (2026-12-05), `npm audit fix` moved 46 packages within their ranges, among them `react-router` and `react-router-dom` to 7.18.7, `cross-spawn` to 7.1.2, `vite` to 8.4.1, `undici` to 8.14.1, `zod` to 4.6.7 and `minimatch` to 11.0.10, and `package.json` now asks for `react-router-dom` 7.18.7 or later. `npm audit` finds 0 vulnerabilities, with and without `--omit=dev`.
