@@ -27,6 +27,8 @@ Raw results behind the dependencies section of [security.md](../security.md#depe
 | Medium | `tools.jackson.core:jackson-databind` | 3.1.5 | 3.1.6, 3.2.2 | CVE-2026-19032 | com.fasterxml.jackson.core/jackson-databind: tools.jackson.core/jackson-databind: Jackson-databind: Uncontroll |
 | Medium | `tools.jackson.core:jackson-databind` | 3.1.5 | 3.1.6, 3.2.2 | CVE-2026-83557 | com.fasterxml.jackson.core/jackson-databind: tools.jackson.core/jackson-databind: jackson-databind: Path trave |
 
+After #623 (2026-12-05), Spring Boot 4.1.3 brings Tomcat 11.0.27, Jackson 2.21.8 and Jackson 3.1.8. Trivy 0.77.0 on the new jar reads 137 libraries and finds 0 vulnerabilities.
+
 ## Frontend: Trivy
 
 `frontend/package-lock.json`, with Trivy 0.76.2.
