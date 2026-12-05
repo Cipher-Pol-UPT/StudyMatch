@@ -2041,13 +2041,35 @@ WHERE n.created_at <= LOCALTIMESTAMP
     AND (x.params ->> 'assignment') IS NOT DISTINCT FROM (n.params ->> 'assignment')
     AND (x.params ->> 'achievement') IS NOT DISTINCT FROM (n.params ->> 'achievement'));
 
--- the store's catalogue (#550): the first items of each kind, drawn by the frontend from their code. #553 adds the
--- rest, stickers included: an item that sells a sticker makes it paid, so none of the free ones are sold here
+-- The store's first priced cosmetics (#553). The frontend draws each item from its code.
 INSERT INTO store_item (code, kind, price, active)
 VALUES
   ('FRAME_NEON', 'FRAME', 120, TRUE),
   ('FRAME_LAUREL', 'FRAME', 150, TRUE),
   ('FRAME_ORBIT', 'FRAME', 200, TRUE),
+  ('FRAME_RED_LIGHTNING', 'FRAME', 180, TRUE),
+  ('FRAME_INK_BERRIES', 'FRAME', 155, TRUE),
+  ('FRAME_PINK_BLOSSOMS', 'FRAME', 130, TRUE),
+  ('FRAME_ROSE_PINK', 'FRAME', 120, TRUE),
+  ('FRAME_AMBER_ORANGE', 'FRAME', 120, TRUE),
+  ('FRAME_MINT_GREEN', 'FRAME', 120, TRUE),
+  ('FRAME_WESTERN', 'FRAME', 165, TRUE),
+  ('FRAME_CAT_BLACK', 'FRAME', 120, TRUE),
+  ('FRAME_CAT_WHITE', 'FRAME', 120, TRUE),
+  ('FRAME_CAT_GOLD', 'FRAME', 120, TRUE),
+  ('FRAME_ENERGY_RED', 'FRAME', 150, TRUE),
+  ('FRAME_ENERGY_GREEN', 'FRAME', 150, TRUE),
+  ('FRAME_ENERGY_BLUE', 'FRAME', 150, TRUE),
+  ('FRAME_ENERGY_TEAL', 'FRAME', 150, TRUE),
+  ('FRAME_ENERGY_PINK', 'FRAME', 150, TRUE),
+  ('FRAME_ENERGY_ORANGE', 'FRAME', 150, TRUE),
+  ('FRAME_DUEL', 'FRAME', 195, TRUE),
+  ('FRAME_INK_TITLE', 'FRAME', 175, TRUE),
+  ('FRAME_INK_PORTRAITS', 'FRAME', 185, TRUE),
+  ('FRAME_RAVEN', 'FRAME', 180, TRUE),
+  ('FRAME_CAMPER', 'FRAME', 155, TRUE),
+  ('FRAME_METALLIC', 'FRAME', 145, TRUE),
+  ('FRAME_INK_WARRIOR', 'FRAME', 190, TRUE),
   ('EFFECT_GLOW', 'PICTURE_EFFECT', 80, TRUE),
   ('EFFECT_SPARKLES', 'PICTURE_EFFECT', 100, TRUE),
   ('EFFECT_PARTICLES', 'PICTURE_EFFECT', 140, TRUE),
@@ -2057,10 +2079,44 @@ VALUES
   ('PASS_MIDNIGHT', 'PASS_SKIN', 110, TRUE),
   ('PASS_HOLOGRAM', 'PASS_SKIN', 180, TRUE),
   ('PASS_CAMPUS', 'PASS_SKIN', 70, TRUE),
+  ('PASS_FIELD_NOTES', 'PASS_SKIN', 100, TRUE),
+  ('PASS_OBSERVATORY', 'PASS_SKIN', 150, TRUE),
+  ('PASS_PRISM', 'PASS_SKIN', 175, TRUE),
   ('TITLE_NIGHT_OWL', 'TITLE', 50, TRUE),
   ('TITLE_DEAN_LIST', 'TITLE', 75, TRUE),
   ('TITLE_GROUP_GLUE', 'TITLE', 60, TRUE),
+  ('TITLE_EARLY_BIRD', 'TITLE', 50, TRUE),
+  ('TITLE_DEADLINE_HERO', 'TITLE', 75, TRUE),
+  ('TITLE_CURIOUS_MIND', 'TITLE', 60, TRUE),
   ('OPENING_CONFETTI', 'OPENING_EFFECT', 160, TRUE),
   ('OPENING_CURTAIN', 'OPENING_EFFECT', 140, TRUE),
-  ('OPENING_STARFALL', 'OPENING_EFFECT', 220, TRUE)
+  ('OPENING_STARFALL', 'OPENING_EFFECT', 220, TRUE),
+  ('STICKER_ROCKET', 'STICKER', 55, TRUE),
+  ('STICKER_TROPHY', 'STICKER', 65, TRUE),
+  ('STICKER_STUDY_KIT', 'STICKER', 90, TRUE),
+  ('STICKER_FOCUS_TIMER', 'STICKER', 60, TRUE),
+  ('STICKER_FLASHCARDS', 'STICKER', 65, TRUE),
+  ('STICKER_STUDY_PALS', 'STICKER', 105, TRUE)
 ON CONFLICT (code) DO NOTHING;
+
+-- Paid stickers are new IDs. The existing chat stickers stay free (#553).
+ALTER TABLE IF EXISTS message DROP CONSTRAINT IF EXISTS message_sticker_check;
+ALTER TABLE IF EXISTS store_item_stickers DROP CONSTRAINT IF EXISTS store_item_stickers_sticker_check;
+
+INSERT INTO store_item_stickers (store_item_id, sticker)
+SELECT item.id, pack.sticker
+FROM (VALUES
+  ('STICKER_ROCKET', 'STUDY_ROCKET'),
+  ('STICKER_TROPHY', 'STUDY_TROPHY'),
+  ('STICKER_STUDY_KIT', 'STUDY_BOOKS'),
+  ('STICKER_STUDY_KIT', 'STUDY_LIGHTBULB'),
+  ('STICKER_FOCUS_TIMER', 'STUDY_TIMER'),
+  ('STICKER_FLASHCARDS', 'STUDY_FLASHCARDS'),
+  ('STICKER_STUDY_PALS', 'STUDY_SPROUT'),
+  ('STICKER_STUDY_PALS', 'STUDY_PUZZLE')
+) AS pack(code, sticker)
+JOIN store_item item ON item.code = pack.code
+WHERE NOT EXISTS (
+  SELECT 1 FROM store_item_stickers saved WHERE saved.store_item_id = item.id AND saved.sticker = pack.sticker
+)
+ON CONFLICT DO NOTHING;
