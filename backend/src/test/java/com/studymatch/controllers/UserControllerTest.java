@@ -11,11 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
@@ -28,6 +30,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -44,6 +47,7 @@ import com.studymatch.enums.Role;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.Teacher;
+import com.studymatch.security.LoginAttemptLimiter;
 import com.studymatch.services.UserService;
 
 class UserControllerTest {
@@ -66,7 +70,8 @@ class UserControllerTest {
     userService = mock(UserService.class);
     authenticationManager = mock(AuthenticationManager.class);
     securityContextRepository = mock(SecurityContextRepository.class);
-    controller = new UserController(userService, authenticationManager, securityContextRepository);
+    controller = new UserController(userService, authenticationManager, securityContextRepository,
+        new LoginAttemptLimiter(Clock.systemUTC()));
 
     teacher = new Teacher("t@example.com", EMAIL, "Test Teacher", "hash");
     teacher.setMustChangePassword(false);
@@ -156,6 +161,24 @@ class UserControllerTest {
     // Assert
     verify(userService, never()).getByInstitutionalEmail(anyString());
     verify(securityContextRepository, never()).saveContext(any(), any(), any());
+  }
+
+  @Test
+  @DisplayName("Logins that broke on the user lookup (database down) don't use up the account's or the ip's tries")
+  void lookupFailureDoesntCount() {
+    // Arrange - as many as the ip allows, all on the same account, which allows far fewer
+    when(authenticationManager.authenticate(any()))
+        .thenThrow(new InternalAuthenticationServiceException("database down"));
+    for (int i = 0; i < LoginAttemptLimiter.MAX_FAILURES_PER_IP; i++) {
+      assertThrows(InternalAuthenticationServiceException.class, () -> controller.login(LOGIN, request, response));
+    }
+
+    // Act - the database is back (doReturn, when() would call the mock that still throws)
+    doReturn(authenticated).when(authenticationManager).authenticate(any());
+    when(userService.getByInstitutionalEmail(EMAIL)).thenReturn(teacher);
+
+    // Assert - neither limit was touched, so it isn't 429
+    assertDoesNotThrow(() -> controller.login(LOGIN, request, response));
   }
 
   @Test

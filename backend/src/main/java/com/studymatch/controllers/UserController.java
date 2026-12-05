@@ -4,8 +4,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -36,6 +38,7 @@ import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.ErrorCodes;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.User;
+import com.studymatch.security.LoginAttemptLimiter;
 import com.studymatch.services.UserService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -52,21 +55,37 @@ public class UserController {
   private final UserService userService;
   private final AuthenticationManager authenticationManager;
   private final SecurityContextRepository securityContextRepository;
+  private final LoginAttemptLimiter loginAttemptLimiter;
 
   public UserController(UserService userService, AuthenticationManager authenticationManager,
-      SecurityContextRepository securityContextRepository) {
+      SecurityContextRepository securityContextRepository, LoginAttemptLimiter loginAttemptLimiter) {
     this.userService = userService;
     this.authenticationManager = authenticationManager;
     this.securityContextRepository = securityContextRepository;
+    this.loginAttemptLimiter = loginAttemptLimiter;
   }
 
   @PostMapping("login")
   @Operation(summary = "Log in with the institutional email, starts the session")
-  @ErrorCodes({ ErrorCode.INVALID_CREDENTIALS, ErrorCode.ACCOUNT_BLOCKED })
+  @ErrorCodes({ ErrorCode.INVALID_CREDENTIALS, ErrorCode.ACCOUNT_BLOCKED, ErrorCode.TOO_MANY_LOGIN_ATTEMPTS })
   public ResponseEntity<CurrentUserDTO> login(@Valid @RequestBody LoginRequestDTO loginRequest,
       HttpServletRequest request, HttpServletResponse response) {
-    Authentication authentication = authenticationManager.authenticate(
-        UsernamePasswordAuthenticationToken.unauthenticated(loginRequest.email(), loginRequest.password()));
+    // counted from here, so a wrong password stays counted and a right one is taken back out
+    LoginAttemptLimiter.Attempt attempt = loginAttemptLimiter.admit(loginRequest.email(), request.getRemoteAddr());
+    Authentication authentication;
+    try {
+      authentication = authenticationManager.authenticate(
+          UsernamePasswordAuthenticationToken.unauthenticated(loginRequest.email(), loginRequest.password()));
+    } catch (RuntimeException e) {
+      // a service exception is the lookup itself breaking (the database down...), not a wrong password
+      if (e instanceof AuthenticationException && !(e instanceof AuthenticationServiceException)) {
+        loginAttemptLimiter.failed(attempt);
+      } else {
+        loginAttemptLimiter.release(attempt);
+      }
+      throw e;
+    }
+    loginAttemptLimiter.succeeded(attempt);
 
     User user = userService.getByInstitutionalEmail(authentication.getName());
     if (user.isBlocked()) {

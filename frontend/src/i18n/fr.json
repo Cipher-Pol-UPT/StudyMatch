@@ -1213,6 +1213,7 @@
     "MOVE_OPTION_INVALID": "Ce créneau ne convient plus. Rechargez les options.",
     "NO_CURRENT_ACADEMIC_YEAR": "Il n'y a pas encore d'année académique. Le personnel doit commencer par une première.",
     "TOO_MANY_TICKETS": "Vous pouvez envoyer jusqu'à {{max}} demandes une heure. Veuillez réessayer plus tard.",
+    "TOO_MANY_LOGIN_ATTEMPTS": "Trop de tentatives de connexion échouées. Attendez {{minutes}} min et réessayez.",
     "TICKET_ALREADY_RESOLVED": "Ce ticket est déjà résolu.",
     "SEMESTER_DATES_MISSING": "Le semestre a besoin de ses dates de début et de fin d'abord.",
     "NOTHING_TO_SCHEDULE": "Aucune classe de ce semestre n’a de matière à planifier.",

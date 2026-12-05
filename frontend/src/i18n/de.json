@@ -1213,6 +1213,7 @@
     "MOVE_OPTION_INVALID": "Dieser Termin passt nicht mehr. Laden Sie die Optionen erneut.",
     "NO_CURRENT_ACADEMIC_YEAR": "Es gibt noch kein Studienjahr. Mitarbeitende müssen zuerst eines anlegen.",
     "TOO_MANY_TICKETS": "Sie können bis zu {{max}} Anfragen pro Stunde senden. Bitte versuchen Sie es später noch einmal.",
+    "TOO_MANY_LOGIN_ATTEMPTS": "Zu viele fehlgeschlagene Anmeldeversuche. Warten Sie {{minutes}} Min. und versuchen Sie es erneut.",
     "TICKET_ALREADY_RESOLVED": "Dieses Ticket ist bereits aufgelöst.",
     "SEMESTER_DATES_MISSING": "Das Semester braucht zunächst seine Start- und Endtermine.",
     "NOTHING_TO_SCHEDULE": "Für keine Klasse dieses Semesters gibt es ein Fach einzuplanen.",
