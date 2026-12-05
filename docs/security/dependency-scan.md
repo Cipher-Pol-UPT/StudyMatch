@@ -38,6 +38,8 @@ Raw results behind the dependencies section of [security.md](../security.md#depe
 | High | `react-router` | 7.18.4 | 7.18.5, 8.5.1 | CVE-2026-139995 | React Router: Unauthenticated denial of service via unbounded route-manifest path expansion during SSR documen |
 | High | `react-router` | 7.18.4 | 7.18.5, 8.5.1 | CVE-2026-139996 | react-router: react-router: Application disruption via prototype pollution during data deserialization |
 
+After #624 (2026-12-05), Trivy 0.77.0 on the new `package-lock.json` reads 83 packages and finds 0 vulnerabilities.
+
 ## Frontend: npm audit
 
 `npm audit` on `frontend/`: 15 packages (1 critical, 5 high, 9 moderate). With `--omit=dev`, only 3 of them are in `dependencies`; the rest are build and lint tools that never reach the browser.
