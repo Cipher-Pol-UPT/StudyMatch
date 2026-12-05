@@ -9,6 +9,7 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -20,6 +21,7 @@ import org.apache.commons.csv.DuplicateHeaderMode;
 
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
+import com.studymatch.validation.PlainTexts;
 
 // the reading every CSV import shares, what a line means is up to each reader
 public final class CsvFiles {
@@ -77,7 +79,8 @@ public final class CsvFiles {
         .setSkipHeaderRecord(true)
         .setIgnoreHeaderCase(true)
         .setDuplicateHeaderMode(DuplicateHeaderMode.DISALLOW) // two "name" columns, which one is right?
-        .setTrim(true)
+        // no setTrim: it would take a tab or a NUL off the edge of a name before @PlainText sees it (#620),
+        // value() takes only the spaces off instead
         .setIgnoreEmptyLines(false) // still skipped below, but counted so the row numbers match the spreadsheet
         .get();
 
@@ -107,9 +110,14 @@ public final class CsvFiles {
     return lines;
   }
 
-  // a short line just has nothing in its last columns
+  // a short line just has nothing in its last columns. the spaces around the cell go, a control character stays so
+  // the validation can refuse it, and a header with spaces around it (" name ") still counts as that column
   public static String value(CSVRecord record, String column) {
-    return record.isSet(column) ? record.get(column) : "";
+    String header = record.getParser().getHeaderNames().stream()
+        .filter(name -> PlainTexts.strip(name).equalsIgnoreCase(column))
+        .findFirst()
+        .orElse(column);
+    return record.isSet(header) ? PlainTexts.strip(record.get(header)) : "";
   }
 
   // strict on purpose: Excel's plain "CSV" isn't UTF-8 and would turn João into JoÃ£o without anyone noticing
@@ -134,8 +142,13 @@ public final class CsvFiles {
   }
 
   private static void checkColumns(List<String> headerNames, List<String> columns) {
+    List<String> names = headerNames.stream().map(name -> PlainTexts.strip(name).toLowerCase(Locale.ROOT)).toList();
+    // "name" and " name" are the same column, the parser only sees them as different
+    if (names.stream().distinct().count() < names.size()) {
+      throw new StudyMatchException(ErrorCode.CSV_INVALID);
+    }
     List<String> missing = columns.stream()
-        .filter(column -> headerNames.stream().noneMatch(column::equalsIgnoreCase))
+        .filter(column -> !names.contains(column.toLowerCase(Locale.ROOT)))
         .toList();
     if (!missing.isEmpty()) {
       throw new StudyMatchException(ErrorCode.CSV_MISSING_COLUMNS, Map.of("columns", String.join(", ", missing)));
