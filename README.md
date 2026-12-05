@@ -183,10 +183,11 @@ The backend tests use the real PostgreSQL, so the database from step 2 has to be
 .\mvnw.cmd clean test package    # Windows
 ```
 
-This runs every test and builds `target/studymatch-<version>.jar` (the version is the one in `pom.xml`). The jar runs the backend without Maven or an IDE, on the same port and with the same settings as step 3:
+This runs every test and builds `target/studymatch-<version>.jar` (the version is the one in `pom.xml`). The jar runs the backend without Maven or an IDE, with the same settings as step 3 and on the same port 8080, so stop the backend from step 3 first (Ctrl+C in its terminal):
 
 ```bash
-java -jar target/studymatch-<version>.jar
+java -jar target/studymatch-*.jar                          # macOS / Linux
+java -jar (Resolve-Path target\studymatch-*.jar)           # Windows (PowerShell)
 ```
 
 The frontend tests are `npm test` in `frontend/`. More on both, and on the coverage report, in [docs/testing.md](docs/testing.md).
