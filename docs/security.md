@@ -118,7 +118,7 @@ Only on `XSRF-TOKEN`. `csrf.spa()` puts the token in a cookie that the frontend 
 
 Also only on `XSRF-TOKEN`. `JSESSIONID` already has `SameSite=Lax` (`server.servlet.session.cookie.same-site` in `application.properties`). The CSRF cookie doesn't, so the browser sends it on cross-site requests. The token check still stops CSRF, since another site can't read the cookie to put it in the header, but the cookie should match the session's.
 
-Fixed in #622: `SecurityConfig` gives the CSRF cookie `SameSite=Lax` and keeps it readable by JavaScript. A test on a real server checks the `Set-Cookie` header and logs in with the token.
+Fixed in #622: `CookieConfig` makes Tomcat write every cookie as `SameSite=Lax` unless it sets its own, so the CSRF cookie gets it and stays readable by JavaScript. A test on a real server checks the `Set-Cookie` header and logs in with the token.
 
 ### The frontend's headers (Medium and Low): real
 

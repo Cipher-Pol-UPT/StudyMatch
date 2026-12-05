@@ -88,7 +88,7 @@ Unknown frontend addresses show a translated 404 at the requested URL (#513). It
 
 ### CSRF
 
-A session cookie is sent automatically, so another website could make your browser send a POST to StudyMatch with your session. To stop that, the backend uses Spring Security's `csrf.spa()`: it sets an `XSRF-TOKEN` cookie that JavaScript can read (SameSite=Lax like the session's, set in `SecurityConfig` since this cookie doesn't read the session property), and every POST, PUT, PATCH or DELETE has to send the same value back in the `X-XSRF-TOKEN` header. `client.ts` does that on every request. Another site can make the browser send our cookies, but it can't read them, so it can't fill in the header. A missing or wrong token gets 403 `CSRF_TOKEN_INVALID`.
+A session cookie is sent automatically, so another website could make your browser send a POST to StudyMatch with your session. To stop that, the backend uses Spring Security's `csrf.spa()`: it sets an `XSRF-TOKEN` cookie that JavaScript can read (SameSite=Lax like the session's, from Tomcat's cookie processor in `CookieConfig`, since this cookie doesn't read the session property), and every POST, PUT, PATCH or DELETE has to send the same value back in the `X-XSRF-TOKEN` header. `client.ts` does that on every request. Another site can make the browser send our cookies, but it can't read them, so it can't fill in the header. A missing or wrong token gets 403 `CSRF_TOKEN_INVALID`.
 
 Swagger UI does the same thing (`springdoc.swagger-ui.csrf.enabled=true`), so "Try it out" works after logging in through `POST /users/login` on the same page.
 
