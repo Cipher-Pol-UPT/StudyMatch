@@ -2,6 +2,8 @@ package com.studymatch.dtos;
 
 import java.util.List;
 
+import com.studymatch.validation.PlainText;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -14,7 +16,7 @@ import jakarta.validation.constraints.Size;
 // the edition refuses it with AT_LEAST_ONE_TEACHER_REQUIRED.
 // The weekly sessions replace the whole plan, null leaves it as it is and an empty list clears it
 public record UpdateSubjectRequestDTO(
-    @NotBlank @Size(max = 100) String name,
+    @NotBlank @Size(max = 100) @PlainText String name,
     @NotNull @Min(1) @Max(60) Integer ects,
     List<@NotNull Long> teacherNumbers,
     List<@Valid @NotNull WeeklySessionDTO> weeklySessions) {

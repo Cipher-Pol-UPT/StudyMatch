@@ -17,7 +17,7 @@ What's real is smaller: logins can be guessed without limit, a few inputs aren't
 | No limit on failed logins | Medium | manual test 7 | #617 | Open |
 | The frontend's pages have no CSP, anti-clickjacking or nosniff header | Medium | ZAP, frontend scan | #618 | Fixed |
 | The groups CSV export writes names as they are, so a name starting with `=` runs as a formula in Excel | Low | reading the code after ZAP's XSS alerts | #619 | Fixed |
-| Names accept line breaks and other control characters | Low | ZAP, staff scans | #620 | Open |
+| Names accept line breaks and other control characters | Low | ZAP, staff scans | #620 | Fixed |
 | A broken multipart upload is a 500 instead of a 400 | Low | ZAP, every logged-in scan | #621 | Fixed |
 | The `XSRF-TOKEN` cookie has no `SameSite` | Low | ZAP, every scan | #622 | Fixed |
 | Spring Boot 4.1.1 brings a Tomcat and a Jackson with known CVEs, fixed in 4.1.2 | Low | Trivy | #623 | Fixed |
@@ -117,6 +117,12 @@ Fixed in #621: a broken body, or one without a boundary, is now `400 INVALID_FIL
 ### Cookie No HttpOnly Flag (Low): on purpose
 
 Only on `XSRF-TOKEN`. `csrf.spa()` puts the token in a cookie that the frontend reads with JavaScript and sends back in the `X-XSRF-TOKEN` header (double submit). An HttpOnly token would break every request that changes something. `JSESSIONID`, the one that matters, is HttpOnly and never shows in this alert.
+
+### Control characters in names (Low): real
+
+The staff scans saved a category named `any?\r\nSet-cookie: Tamper=...`. That's not a header injection: the name only goes out inside JSON. Still, a line break in a name breaks lists, CSV files, PDFs and emails.
+
+Fixed in #620. Names, ticket subjects and class sections now refuse every control character with `INVALID`, line breaks and tabs too. Free text like messages and notes keeps its line breaks and tabs. Old names stay until someone edits them.
 
 ### Cookie without SameSite Attribute (Low): real, minor
 

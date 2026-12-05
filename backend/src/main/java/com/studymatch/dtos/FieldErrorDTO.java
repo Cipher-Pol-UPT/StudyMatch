@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.studymatch.validation.PlainText;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.metadata.ConstraintDescriptor;
@@ -20,6 +21,9 @@ public record FieldErrorDTO(String field, String code, Map<String, Object> param
 
   // the annotation's name becomes the code (@NotBlank -> NOT_BLANK) and its limits become params
   public static FieldErrorDTO fromConstraint(String field, ConstraintDescriptor<?> descriptor) {
+    if (descriptor.getAnnotation() instanceof PlainText) {
+      return new FieldErrorDTO(field, "INVALID", Map.of());
+    }
     String code = toUpperSnakeCase(descriptor.getAnnotation().annotationType().getSimpleName());
     Map<String, Object> params = new LinkedHashMap<>(descriptor.getAttributes());
     params.keySet().removeAll(IGNORED_ATTRIBUTES);

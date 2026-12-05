@@ -61,7 +61,7 @@ public class NoteController {
   @Operation(summary = "Change one of your notes' text, colour or position, only what's sent changes. "
       + "Someone else's note is NOT_FOUND")
   @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.NOTE_TOO_LONG, ErrorCode.INVALID_NOTE_POSITION })
-  public ResponseEntity<NoteDTO> update(@PathVariable Long id, @RequestBody UpdateNoteRequestDTO request,
+  public ResponseEntity<NoteDTO> update(@PathVariable Long id, @Valid @RequestBody UpdateNoteRequestDTO request,
       Authentication authentication) {
     return ResponseEntity.ok(noteService.update(me(authentication).getNumber(), id, request));
   }

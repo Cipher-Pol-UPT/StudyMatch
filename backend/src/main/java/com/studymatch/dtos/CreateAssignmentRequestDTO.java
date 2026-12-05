@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.studymatch.enums.AssignmentType;
+import com.studymatch.validation.PlainText;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.FutureOrPresent;
@@ -17,7 +18,7 @@ import jakarta.validation.constraints.Size;
 // weight comes as a whole percentage (30 = 30%). No grouping means individual work; the size order and
 // "only projects can be group work" are checked by the models
 public record CreateAssignmentRequestDTO(
-    @NotBlank @Size(max = 100) String name,
+    @NotBlank @Size(max = 100) @PlainText String name,
     @NotNull AssignmentType type,
     @NotNull @FutureOrPresent LocalDate date,
     @NotNull @Min(1) @Max(100) Integer weight,

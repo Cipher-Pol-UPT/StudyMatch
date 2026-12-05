@@ -3,6 +3,8 @@ package com.studymatch.dtos;
 import java.time.LocalDate;
 
 import com.studymatch.models.DayOff;
+import com.studymatch.validation.PlainText;
+import com.studymatch.validation.PlainTexts;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -12,11 +14,11 @@ import jakarta.validation.constraints.Size;
 public record DayOffRequestDTO(
     @NotNull LocalDate firstDay,
     LocalDate lastDay,
-    @NotBlank @Size(max = DayOff.REASON_MAX_LENGTH) String reason) {
+    @NotBlank @Size(max = DayOff.REASON_MAX_LENGTH) @PlainText String reason) {
 
   public DayOffRequestDTO {
     if (reason != null) {
-      reason = reason.trim();
+      reason = PlainTexts.strip(reason);
     }
   }
 
