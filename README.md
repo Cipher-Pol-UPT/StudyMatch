@@ -174,6 +174,23 @@ npm run dev
 
 The app opens on **http://localhost:5173**.
 
+### 5. Run the tests and build the jar
+
+The backend tests use the real PostgreSQL, so the database from step 2 has to be up first, or they fail to connect. In `backend/`:
+
+```bash
+./mvnw clean test package        # macOS / Linux
+.\mvnw.cmd clean test package    # Windows
+```
+
+This runs every test and builds `target/studymatch-<version>.jar` (the version is the one in `pom.xml`). The jar runs the backend without Maven or an IDE, on the same port and with the same settings as step 3:
+
+```bash
+java -jar target/studymatch-<version>.jar
+```
+
+The frontend tests are `npm test` in `frontend/`. More on both, and on the coverage report, in [docs/testing.md](docs/testing.md).
+
 `npm run dev` and `vite preview` send three security headers on every page and file: a `Content-Security-Policy`, `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`. The policy is in `frontend/src/securityHeaders.ts`, and `frontend/vite.config.ts` sends it. It allows our own origin plus Google Fonts, GIPHY and the Spotify player, and no site can put StudyMatch in a frame. `npm run dev` also allows inline scripts and styles, which Vite's hot reload needs. Whoever hosts the built `dist/` with something other than `vite preview` has to send the same headers with the preview's policy.
 
 ### Configuration

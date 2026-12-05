@@ -4,7 +4,7 @@
 
 ### Backend
 
-The integration tests use the real PostgreSQL from Docker, so start it first:
+The integration tests use the real PostgreSQL from Docker, so start it first. Without it every `@SpringBootTest` fails to connect, and so does the build below, since it runs the tests too:
 
 ```bash
 cd backend
@@ -12,6 +12,7 @@ docker compose up -d
 ./mvnw test                          # every test
 ./mvnw test -Dtest=GradeServiceTest  # one class
 ./mvnw verify                        # tests + coverage report
+./mvnw clean test package            # tests + target/studymatch-<version>.jar
 ```
 
 After `./mvnw verify`, open `backend/target/site/jacoco/index.html` in a browser. It shows line and branch coverage per package and class, and inside a class it colours each line: green is covered, red isn't, yellow is a branch where only some of the cases ran.
