@@ -582,6 +582,7 @@
     }
   },
   "rooms": {
+    "openToOtherStudents": "Autoriser les étudiants qui ne suivent pas cette matière à participer",
     "title": "StudyRooms",
     "join": "Rejoindre",
     "leave": "Quitter",
@@ -732,6 +733,9 @@
     "emptyBody": "Une fois validée, la matière apparaîtra ici."
   },
   "studyRooms": {
+    "openAccess": "Ouvert aux étudiants qui ne suivent pas cette matière",
+    "closedAccess": "Seuls les étudiants qui suivent cette matière cette année peuvent participer.",
+    "available": "Places disponibles",
     "heading": "StudyRooms",
     "intro": "Un espace pour vous concentrer, poser des questions et progresser ensemble. Trouvez une séance qui vous convient.",
     "filters": "Filtres",

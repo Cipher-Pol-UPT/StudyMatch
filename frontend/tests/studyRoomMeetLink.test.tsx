@@ -24,7 +24,7 @@ const STUDENT = 50002;
 const room = (link: string | null): StudyRoomData => ({
   id: 4, subjectId: 3, subjectName: 'Programming I', tutorNumber: TUTOR, tutorName: 'Ana Silva',
   startsAt: '2099-05-10T14:00:00', endsAt: '2099-05-10T15:30:00', description: 'Loops', capacity: 6, link,
-  status: 'SCHEDULED', participantCount: 2, availablePlaces: 4,
+  status: 'SCHEDULED', participantCount: 2, availablePlaces: 4, open: false,
 });
 
 function preview(data: StudyRoomData, student: number, timing: { started?: boolean; ended?: boolean } = {}) {

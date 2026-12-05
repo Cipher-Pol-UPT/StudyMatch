@@ -582,6 +582,7 @@
     }
   },
   "rooms": {
+    "openToOtherStudents": "Consenti l’accesso agli studenti che non seguono questa materia",
     "title": "StudyRooms",
     "join": "Partecipa",
     "leave": "Esci",
@@ -732,6 +733,9 @@
     "emptyBody": "Quando superi una materia, compare qui."
   },
   "studyRooms": {
+    "openAccess": "Aperta agli studenti che non seguono questa materia",
+    "closedAccess": "Possono partecipare solo gli studenti che seguono questa materia quest’anno.",
+    "available": "Posti disponibili",
     "heading": "StudyRooms",
     "intro": "Uno spazio condiviso per concentrarsi, fare domande e fare progressi insieme. Trova una sessione adatta a te.",
     "filters": "Filtri",
@@ -2255,6 +2259,7 @@
     "animated": "Animati",
     "stickerKeys": "Invio per inviare · Esc per chiudere",
     "stickerPacks": {
+      "owned": "I miei adesivi",
       "everyday": "Tutti i giorni",
       "exams": "Esami",
       "christmas": "Natale",

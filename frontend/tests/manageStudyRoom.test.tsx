@@ -38,7 +38,7 @@ const inDays = (days: number, hour: number) => {
 const room = (changes: Partial<StudyRoomData> = {}): StudyRoomData => ({
   id: 1, subjectId: 7, subjectName: 'Test Quality', tutorNumber: tutor.number, tutorName: tutor.name,
   startsAt: inDays(3, 14), endsAt: inDays(3, 15), description: 'Test regression tests', capacity: 8,
-  link: 'https://meet.google.com/abc-defg-hij', status: 'SCHEDULED', participantCount: 5, availablePlaces: 3, ...changes,
+  link: 'https://meet.google.com/abc-defg-hij', status: 'SCHEDULED', participantCount: 5, availablePlaces: 3, open: false, ...changes,
 });
 
 async function openHosting() {
@@ -95,10 +95,25 @@ describe('manage my StudyRoom', () => {
     expect(await screen.findByText('StudyRoom updated.')).toBeTruthy();
     expect(updateStudyRoom).toHaveBeenCalledWith(1, {
       startsAt: room().startsAt.slice(0, 16), endsAt: room().endsAt.slice(0, 16), capacity: 10,
-      link: 'https://meet.google.com/abc-defg-hij', description: 'Test regression tests',
+      link: 'https://meet.google.com/abc-defg-hij', description: 'Test regression tests', open: false,
     });
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit StudyRoom' })).toBeNull());
     expect(screen.getByText(/5\/10/)).toBeTruthy();
+  });
+
+  it('preselects open access and lets the tutor close the room to other students', async () => {
+    vi.mocked(getStudyRooms).mockResolvedValue([room({ open: true })]);
+    vi.mocked(updateStudyRoom).mockResolvedValue(room());
+    const dialog = await openEdit();
+    const toggle = within(dialog).getByRole('switch', { name: 'Let students outside this subject join' });
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+
+    fireEvent.click(toggle);
+    save(dialog);
+
+    expect(await screen.findByText('StudyRoom updated.')).toBeTruthy();
+    expect(updateStudyRoom).toHaveBeenCalledWith(1, expect.objectContaining({ open: false }));
+    expect(screen.queryByText('Open to students outside this subject')).toBeNull();
   });
 
   it('shows a capacity below the participants under Places', async () => {

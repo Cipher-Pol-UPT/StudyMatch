@@ -11,13 +11,13 @@ const mocks = vi.hoisted(() => {
   const rooms: StudyRoomData[] = [
     { id: 1, subjectId: 1, subjectName: 'Programming Lab', tutorNumber: 9001, tutorName: 'Tiago Costa',
       startsAt: '2026-10-05T17:30:00', endsAt: '2026-10-05T18:30:00', description: 'Clean code, clear thinking',
-      capacity: 12, link: null, status: 'SCHEDULED', participantCount: 5, availablePlaces: 7 },
+      capacity: 12, link: null, status: 'SCHEDULED', participantCount: 5, availablePlaces: 7, open: false },
     { id: 2, subjectId: 2, subjectName: 'Statistics', tutorNumber: 9002, tutorName: 'Leonor Faria',
       startsAt: '2026-10-06T17:30:00', endsAt: '2026-10-06T18:30:00', description: 'Making sense of probability',
-      capacity: 12, link: 'https://meet.google.com/abc-defg-hij', status: 'SCHEDULED', participantCount: 6, availablePlaces: 6 },
+      capacity: 12, link: 'https://meet.google.com/abc-defg-hij', status: 'SCHEDULED', participantCount: 6, availablePlaces: 6, open: false },
     { id: 3, subjectId: 1, subjectName: 'Programming Lab', tutorNumber: studentNumber, tutorName: 'Manu Yepes',
       startsAt: '2026-10-07T17:30:00', endsAt: '2026-10-07T18:30:00', description: 'Java collections in practice',
-      capacity: 12, link: 'https://meet.google.com/xyz-wxyz-xyz', status: 'SCHEDULED', participantCount: 0, availablePlaces: 12 },
+      capacity: 12, link: 'https://meet.google.com/xyz-wxyz-xyz', status: 'SCHEDULED', participantCount: 0, availablePlaces: 12, open: false },
   ];
   // Physics was passed, and Calculus is from last year but still in progress, so neither is taken this year
   const subjects = [{ id: 1, code: 'PL', name: 'Programming Lab' }, { id: 2, code: 'ST', name: 'Statistics' },
@@ -29,7 +29,7 @@ const mocks = vi.hoisted(() => {
   // a Calculus room someone else hosts, which isn't the student's
   const calculusRoom = (id: number, startsAt: string): StudyRoomData => ({ id, subjectId: 3, subjectName: 'Calculus', tutorNumber: 9003,
     tutorName: 'Rui Mota', startsAt, endsAt: startsAt.replace('T17', 'T18'), description: 'Limits', capacity: 12, link: null,
-    status: 'SCHEDULED', participantCount: 1, availablePlaces: 11 });
+    status: 'SCHEDULED', participantCount: 1, availablePlaces: 11, open: false });
   const detailOf = (id: number): StudyRoomDetailData => {
     const room = rooms.find((item) => item.id === id)!;
     return { ...room, tutorAverageRating: 4.9, tutorRatingCount: 18,
@@ -175,7 +175,7 @@ describe('study rooms', () => {
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: /^View Clean code/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Selected study room' });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Join' }));
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Join' }));
     await waitFor(() => expect(joinStudyRoom).toHaveBeenCalledWith(1));
     expect(await within(dialog).findByText('6/12 · 6 left')).toBeTruthy();
   });

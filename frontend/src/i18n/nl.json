@@ -582,6 +582,7 @@
     }
   },
   "rooms": {
+    "openToOtherStudents": "Laat studenten die dit vak niet volgen deelnemen",
     "title": "StudyRooms",
     "join": "Aanmelden",
     "leave": "Afmelden",
@@ -732,6 +733,9 @@
     "emptyBody": "Zodra je voor een vak slaagt, verschijnt het hier."
   },
   "studyRooms": {
+    "openAccess": "Open voor studenten die dit vak niet volgen",
+    "closedAccess": "Alleen studenten die dit vak dit jaar volgen, kunnen deelnemen.",
+    "available": "Plaatsen beschikbaar",
     "heading": "StudyRooms",
     "intro": "Een gedeelde plek om je te concentreren, vragen te stellen en samen vooruit te komen. Zoek een sessie die bij je past.",
     "filters": "Filters",
@@ -2255,6 +2259,7 @@
     "animated": "Geanimeerd",
     "stickerKeys": "Enter om te versturen · Esc om te sluiten",
     "stickerPacks": {
+      "owned": "Mijn stickers",
       "everyday": "Elke dag",
       "exams": "Tentamens",
       "christmas": "Kerst",

@@ -39,7 +39,7 @@ const LINK = 'https://meet.google.com/abc-defg-hij';
 const room = (changes: Partial<StudyRoomData> = {}): StudyRoomData => ({
   id: 1, subjectId: 1, subjectName: 'Test Quality', tutorNumber: 9001, tutorName: 'Test Tutor',
   startsAt: '2026-10-06T14:00:00', endsAt: '2026-10-06T15:30:00', description: 'Test regression tests',
-  capacity: 8, link: null, status: 'SCHEDULED', participantCount: 3, availablePlaces: 5, ...changes,
+  capacity: 8, link: null, status: 'SCHEDULED', participantCount: 3, availablePlaces: 5, open: false, ...changes,
 });
 const other = room({ id: 2, subjectId: 2, subjectName: 'Databases', tutorName: 'Other Tutor', description: 'Joins and indexes', startsAt: '2026-10-07T10:00:00', endsAt: '2026-10-07T11:00:00' });
 

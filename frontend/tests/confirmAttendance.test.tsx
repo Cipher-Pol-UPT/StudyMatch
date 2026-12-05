@@ -37,7 +37,7 @@ const inHours = (hours: number) => {
 const ended = (changes: Partial<StudyRoomData> = {}): StudyRoomData => ({
   id: 1, subjectId: 7, subjectName: 'Test Quality', tutorNumber: tutor.number, tutorName: tutor.name,
   startsAt: inHours(-2), endsAt: inHours(-1), description: 'Test regression tests', capacity: 8,
-  link: 'https://meet.google.com/abc-defg-hij', status: 'SCHEDULED', participantCount: 3, availablePlaces: 5, ...changes,
+  link: 'https://meet.google.com/abc-defg-hij', status: 'SCHEDULED', participantCount: 3, availablePlaces: 5, open: false, ...changes,
 });
 
 const participants = [

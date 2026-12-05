@@ -44,7 +44,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   const [subjectId, setSubjectId] = useState<number | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [detail, setDetail] = useState<StudyRoomDetailData | null>(null);
-  const [ratingRevision, setRatingRevision] = useState(0);
+  const [detailRevision, setDetailRevision] = useState(0);
   const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<Date | null>(null);
   // a joined room waiting for Leave to be confirmed, and the room a join clashed with (#44)
@@ -123,7 +123,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
     return () => {
       alive = false;
     };
-  }, [selectedId, ratingRevision]);
+  }, [selectedId, detailRevision]);
 
   const studentNumber = currentUser.number;
   // the filter's subjects: the ones taken this year and the ones tutored, where the student hosts rooms
@@ -207,7 +207,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
     setSaving(true);
     try {
       replaceRoom(await updateStudyRoom(room.id, {
-        startsAt: draft.startsAt, endsAt: draft.endsAt, capacity: draft.capacity, link: draft.link || null, description: draft.description || null,
+        startsAt: draft.startsAt, endsAt: draft.endsAt, capacity: draft.capacity, link: draft.link || null, description: draft.description || null, open: draft.open,
       }));
       close();
       toast.success(t('rooms.saved'));
@@ -295,7 +295,12 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
     setRooms((previous) => previous.map((item) => (item.id === updated.id ? updated : item)));
     // a suggestion just joined stays in the row as Joined until the next visit
     setSuggestions((previous) => previous?.map((item) => (item.id === updated.id ? updated : item)));
-    setDetail((previous) => previous?.id === updated.id ? { ...previous, ...updated, joined, hosted: false } : previous);
+    if (!joined && selectedId === updated.id) {
+      setDetail(null);
+      setDetailRevision(revision => revision + 1);
+    } else {
+      setDetail((previous) => previous?.id === updated.id ? { ...previous, ...updated, joined, hosted: false } : previous);
+    }
     toast.success(t(joined ? 'studyRooms.joinedNotice' : 'studyRooms.leftNotice', { topic: roomTopic(updated) }));
   };
 
@@ -311,7 +316,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
       }) });
     }
     if (code === 'STUDYROOM_ALREADY_STARTED' || code === 'STUDYROOM_CLOSED') setLocked((previous) => new Set(previous).add(room.id));
-    if (code === 'STUDYROOM_FULL' || code === 'ALREADY_JOINED_STUDYROOM' || code === 'NOT_A_PARTICIPANT') refresh(room);
+    if (code === 'STUDYROOM_FULL' || code === 'ALREADY_JOINED_STUDYROOM' || code === 'NOT_A_PARTICIPANT' || code === 'NOT_ELIGIBLE_FOR_STUDYROOM') refresh(room);
     if (code !== 'ALREADY_JOINED_STUDYROOM') toast.danger(t(`errors.${code}`, params));
   };
 
@@ -365,7 +370,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
 
       <TutorRatings now={now} notificationRoom={ratingRoom} onCloseNotification={onCloseRatingLink}
         onRatingDialogChange={setRatingDialogOpen}
-        onRated={() => setRatingRevision(revision => revision + 1)} />
+        onRated={() => setDetailRevision(revision => revision + 1)} />
 
       <Dialog open={creating} onClose={() => setCreating(false)} title={t('rooms.newRoom')} description={t('rooms.newRoomDescription')} size="lg">
         <CreateStudyRoomForm
@@ -415,7 +420,10 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
 
       <Dialog open={view === 'calendar' && !!selectedRoom && !ratingDialogOpen} onClose={() => openRoom(null)} title={t('studyRooms.selectedRoom')} className="study-rooms-dialog">
         {selectedRoom && (
-          preview(detail ?? selectedRoom, { rating: detail?.tutorAverageRating, ratingCount: detail?.tutorRatingCount, actions: manage(selectedRoom) })
+          preview(detail ?? selectedRoom, {
+            rating: detail?.tutorAverageRating, ratingCount: detail?.tutorRatingCount, actions: manage(selectedRoom),
+            canJoin: detail?.canJoin, checkingEligibility: !detail && selectedRoom.open === false,
+          })
         )}
       </Dialog>
 
