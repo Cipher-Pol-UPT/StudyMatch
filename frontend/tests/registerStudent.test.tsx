@@ -214,7 +214,7 @@ describe('import students from a CSV file', () => {
   it('downloads the template as students.csv', async () => {
     mockBackend({
       'GET /api/degrees/': { status: 200, body: DEGREES },
-      'GET /api/students/import/template': { status: 200, body: new Blob(['name,personalEmail,degreeProgramme,curricularYear\n']) },
+      'GET /api/students/import/template': { status: 200, body: 'name,personalEmail,degreeProgramme,curricularYear' },
     });
     URL.createObjectURL = vi.fn(() => 'blob:test');
     URL.revokeObjectURL = vi.fn();
@@ -225,7 +225,7 @@ describe('import students from a CSV file', () => {
     fireEvent.click(await screen.findByRole('tab', { name: 'Import from CSV' }));
     fireEvent.click(screen.getByRole('button', { name: 'Download template' }));
 
-    await waitFor(() => expect(downloads).toEqual(['students.csv']), { timeout: 3000 });
+    await waitFor(() => expect(downloads).toEqual(['students.csv']));
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
   });
 
