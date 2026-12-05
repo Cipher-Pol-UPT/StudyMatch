@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, DoorOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button, EmptyState, IconButton } from '../../studymatch-ui';
 import type { StudyRoomData } from '../../types/studyRooms';
@@ -83,19 +83,27 @@ export function StudyRoomCalendar({ month, onMonthChange, rooms, nextRooms, sele
                       <div className="study-rooms-calendar__events">
                         {(byDay.get(key) ?? []).map((room) => {
                           const start = new Date(room.startsAt);
+                          const label = t('studyRooms.openRoom', { topic: topicOf(room), date: dateFormat.format(day) });
+                          const access = room.open ? t('studyRooms.openAccess') : '';
                           return (
                             <button
                               id={`study-room-event-${room.id}`}
                               key={room.id}
                               type="button"
                               className="study-rooms-calendar__event"
-                              aria-label={t('studyRooms.openRoom', { topic: topicOf(room), date: dateFormat.format(day) })}
+                              aria-label={access ? `${label}. ${access}` : label}
                               aria-pressed={selectedRoomId === room.id}
                               title={`${topicOf(room)} · ${timeFormat.format(start)}`}
                               onClick={() => onSelect(room)}
                             >
                               <i style={{ background: subjectColor(room.subjectId) }} aria-hidden />
-                              <span><b>{topicOf(room)}</b><small>{timeFormat.format(start)}</small></span>
+                              <span>
+                                <b>{topicOf(room)}</b>
+                                <small>{timeFormat.format(start)}</small>
+                                {access && <span className="study-rooms-calendar__access" title={access}>
+                                  <DoorOpen size={12} aria-hidden /><span>{t('studyRooms.open')}</span>
+                                </span>}
+                              </span>
                             </button>
                           );
                         })}

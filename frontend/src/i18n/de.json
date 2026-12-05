@@ -582,6 +582,7 @@
     }
   },
   "rooms": {
+    "openToOtherStudents": "Teilnahme für Studierende außerhalb dieses Fachs erlauben",
     "title": "StudyRooms",
     "join": "Teilnehmen",
     "leave": "Verlassen",
@@ -732,6 +733,9 @@
     "emptyBody": "Sobald Sie ein Fach bestanden haben, wird es hier angezeigt."
   },
   "studyRooms": {
+    "openAccess": "Offen für Studierende außerhalb dieses Fachs",
+    "closedAccess": "Nur Studierende, die dieses Fach in diesem Jahr belegen, können teilnehmen.",
+    "available": "Freie Plätze",
     "heading": "StudyRooms",
     "intro": "Hier können Sie konzentriert lernen, Fragen stellen und gemeinsam Fortschritte machen. Finden Sie einen Termin, der zu Ihnen passt.",
     "filters": "Filter",

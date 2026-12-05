@@ -582,6 +582,7 @@
     }
   },
   "rooms": {
+    "openToOtherStudents": "Permitir que se unan estudiantes que no cursan esta asignatura",
     "title": "StudyRooms",
     "join": "Unirse",
     "leave": "Salir",
@@ -732,6 +733,9 @@
     "emptyBody": "Cuando apruebes una asignatura, aparecerá aquí."
   },
   "studyRooms": {
+    "openAccess": "Abierta a estudiantes que no cursan esta asignatura",
+    "closedAccess": "Solo pueden unirse los estudiantes que cursan esta asignatura este año.",
+    "available": "Plazas disponibles",
     "heading": "StudyRooms",
     "intro": "Un espacio para concentrarte, hacer preguntas y avanzar en equipo. Busca una sesión que te venga bien.",
     "filters": "Filtros",

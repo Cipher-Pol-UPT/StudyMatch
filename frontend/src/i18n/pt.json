@@ -582,6 +582,7 @@
     }
   },
   "rooms": {
+    "openToOtherStudents": "Permitir inscrições de estudantes que não frequentam esta unidade curricular",
     "title": "Salas de estudo",
     "join": "Participar",
     "leave": "Sair",
@@ -732,6 +733,9 @@
     "emptyBody": "Quando obtiver aprovação numa unidade curricular, aparece aqui."
   },
   "studyRooms": {
+    "openAccess": "Aberta a estudantes de fora da unidade curricular",
+    "closedAccess": "Só se podem inscrever estudantes que frequentam esta unidade curricular este ano.",
+    "available": "Há vagas",
     "heading": "Salas de estudo",
     "intro": "Um espaço para se concentrar, tirar dúvidas e progredir em conjunto. Encontre uma sessão à sua medida.",
     "filters": "Filtros",

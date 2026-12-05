@@ -582,6 +582,7 @@
     }
   },
   "rooms": {
+    "openToOtherStudents": "Let students outside this subject join",
     "title": "StudyRooms",
     "join": "Join",
     "leave": "Leave",
@@ -732,6 +733,9 @@
     "emptyBody": "Once you pass a subject, it shows up here."
   },
   "studyRooms": {
+    "openAccess": "Open to students outside this subject",
+    "closedAccess": "Only students taking this subject this year can join.",
+    "available": "Places available",
     "heading": "StudyRooms",
     "intro": "A shared space to focus, ask questions and make progress together. Find a session that works for you.",
     "filters": "Filters",
