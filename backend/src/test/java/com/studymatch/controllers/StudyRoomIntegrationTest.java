@@ -178,12 +178,22 @@ class StudyRoomIntegrationTest {
         .andExpect(jsonPath("$.subjectName").value("Test Maths"))
         .andExpect(jsonPath("$.tutorNumber").value(tutor.getNumber()))
         .andExpect(jsonPath("$.capacity").value(5))
+        .andExpect(jsonPath("$.open").value(false))
         .andExpect(jsonPath("$.link").value(LINK))
         .andExpect(jsonPath("$.status").value("SCHEDULED"))
         .andExpect(jsonPath("$.participantCount").value(0));
 
     // Assert
     assertEquals(1, studyRoomRepository.findOverlapping(tutor.getNumber(), tomorrowAt(14), tomorrowAt(16)).size());
+  }
+
+  @Test
+  @DisplayName("A tutor can create a room that is open to students outside the current edition")
+  void createsOpenStudyRoom() throws Exception {
+    String request = body(maths.getId(), tomorrowAt(14), tomorrowAt(16), 5, LINK);
+    create(request.substring(0, request.length() - 1) + ", \"open\": true}")
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.open").value(true));
   }
 
   @Test

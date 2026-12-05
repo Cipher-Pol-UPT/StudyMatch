@@ -200,15 +200,17 @@ class CancelStudyRoomIntegrationTest {
   }
 
   @Test
-  @DisplayName("A cancelled room leaves the calendar")
-  void cancelledRoomLeavesCalendar() throws Exception {
+  @DisplayName("A cancelled room remains in the host's list")
+  void cancelledRoomRemainsInHostList() throws Exception {
     // Arrange
     cancel(room.getId(), session, "{}").andExpect(status().isOk());
 
     // Act + Assert
-    mockMvc.perform(get("/study-rooms/").with(csrf()).session(session))
+    mockMvc.perform(get("/study-rooms/").param("subjectId", room.getTutorRole().getSubject().getId().toString())
+        .session(session))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$[?(@.id == " + room.getId() + ")]").isEmpty());
+        .andExpect(jsonPath("$[0].id").value(room.getId()))
+        .andExpect(jsonPath("$[0].status").value("CANCELLED"));
   }
 
   @Test

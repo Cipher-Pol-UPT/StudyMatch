@@ -141,6 +141,7 @@ class StudyRoomSuggestionsIntegrationTest {
     physicsEdition = subjectEditionRepository.save(physicsEdition);
 
     ana = saveStudent("it.suggest.ana@example.com", "Ana Suggest");
+    physics.addDegree(ana.getDegree(), 2, 1);
     bea = saveStudent("it.suggest.bea@example.com", "Bea Suggest");
     Student tutor = saveStudent("it.suggest.tutor@example.com", "Tutor Suggest");
     Student other = saveStudent("it.suggest.other@example.com", "Other Suggest");
@@ -172,7 +173,7 @@ class StudyRoomSuggestionsIntegrationTest {
     full.join(bea);
     StudyRoom cancelled = room(mathsRole, at(3, 9), at(3, 10), 5);
     cancelled.cancel(null);
-    room(physicsRole, at(3, 10), at(3, 11), 5);
+    studyRoomRepository.save(new StudyRoom(physicsRole, at(3, 10), at(3, 11), 5, "open later subject", LINK, true));
     fits = room(mathsRole, at(3, 14), at(3, 15), 5);
     fitsLater = room(mathsRole, at(4, 14), at(4, 15), 5);
     fitsLast = room(mathsRole, at(5, 14), at(5, 15), 5);

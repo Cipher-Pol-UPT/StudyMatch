@@ -52,7 +52,7 @@ class CreateStudyRoomRequestDTOTest {
   @DisplayName("The description is optional")
   void missingDescriptionIsValid() {
     // Arrange
-    CreateStudyRoomRequestDTO request = new CreateStudyRoomRequestDTO(1L, STARTS_AT, ENDS_AT, null, 5, LINK);
+    CreateStudyRoomRequestDTO request = new CreateStudyRoomRequestDTO(1L, STARTS_AT, ENDS_AT, null, 5, LINK, false);
 
     // Act
     Set<ConstraintViolation<CreateStudyRoomRequestDTO>> violations = validator.validate(request);
@@ -150,21 +150,21 @@ class CreateStudyRoomRequestDTOTest {
   @DisplayName("The subject is required")
   void missingSubjectIsInvalid() {
     // Act + Assert
-    assertOnlyViolation(new CreateStudyRoomRequestDTO(null, STARTS_AT, ENDS_AT, "test room", 5, LINK), "subjectId");
+    assertOnlyViolation(new CreateStudyRoomRequestDTO(null, STARTS_AT, ENDS_AT, "test room", 5, LINK, false), "subjectId");
   }
 
   @Test
   @DisplayName("The start is required")
   void missingStartIsInvalid() {
     // Act + Assert
-    assertOnlyViolation(new CreateStudyRoomRequestDTO(1L, null, ENDS_AT, "test room", 5, LINK), "startsAt");
+    assertOnlyViolation(new CreateStudyRoomRequestDTO(1L, null, ENDS_AT, "test room", 5, LINK, false), "startsAt");
   }
 
   @Test
   @DisplayName("The end is required")
   void missingEndIsInvalid() {
     // Act + Assert
-    assertOnlyViolation(new CreateStudyRoomRequestDTO(1L, STARTS_AT, null, "test room", 5, LINK), "endsAt");
+    assertOnlyViolation(new CreateStudyRoomRequestDTO(1L, STARTS_AT, null, "test room", 5, LINK, false), "endsAt");
   }
 
   @Test
@@ -196,15 +196,15 @@ class CreateStudyRoomRequestDTOTest {
   }
 
   private static CreateStudyRoomRequestDTO withCapacity(Integer capacity) {
-    return new CreateStudyRoomRequestDTO(1L, STARTS_AT, ENDS_AT, "test room", capacity, LINK);
+    return new CreateStudyRoomRequestDTO(1L, STARTS_AT, ENDS_AT, "test room", capacity, LINK, false);
   }
 
   private static CreateStudyRoomRequestDTO withDescription(int length) {
-    return new CreateStudyRoomRequestDTO(1L, STARTS_AT, ENDS_AT, "a".repeat(length), 5, LINK);
+    return new CreateStudyRoomRequestDTO(1L, STARTS_AT, ENDS_AT, "a".repeat(length), 5, LINK, false);
   }
 
   private static CreateStudyRoomRequestDTO withLink(String link) {
-    return new CreateStudyRoomRequestDTO(1L, STARTS_AT, ENDS_AT, "test room", 5, link);
+    return new CreateStudyRoomRequestDTO(1L, STARTS_AT, ENDS_AT, "test room", 5, link, false);
   }
 
 }

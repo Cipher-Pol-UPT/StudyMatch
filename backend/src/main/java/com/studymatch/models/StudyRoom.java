@@ -6,11 +6,14 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import org.hibernate.annotations.ColumnDefault;
+
 import com.studymatch.enums.StudyRoomStatus;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -54,6 +57,10 @@ public class StudyRoom {
   @Max(20)
   private int capacity;
 
+  @Column(nullable = false)
+  @ColumnDefault("false")
+  private boolean open;
+
   @Enumerated(EnumType.STRING)
   @NotNull
   private StudyRoomStatus status = StudyRoomStatus.SCHEDULED;
@@ -69,6 +76,11 @@ public class StudyRoom {
 
   public StudyRoom(TutorRole tutorRole, LocalDateTime startsAt, LocalDateTime endsAt, int capacity,
       String description, String link) {
+    this(tutorRole, startsAt, endsAt, capacity, description, link, false);
+  }
+
+  public StudyRoom(TutorRole tutorRole, LocalDateTime startsAt, LocalDateTime endsAt, int capacity,
+      String description, String link, boolean open) {
     validateTimes(startsAt, endsAt);
     this.tutorRole = tutorRole;
     this.startsAt = startsAt;
@@ -76,6 +88,7 @@ public class StudyRoom {
     this.capacity = capacity;
     this.description = description;
     this.link = link;
+    this.open = open;
   }
 
   public Long getId() {
@@ -104,6 +117,10 @@ public class StudyRoom {
 
   public int getCapacity() {
     return capacity;
+  }
+
+  public boolean isOpen() {
+    return open;
   }
 
   public StudyRoomStatus getStatus() {
@@ -146,6 +163,11 @@ public class StudyRoom {
   }
 
   public void update(LocalDateTime startsAt, LocalDateTime endsAt, int capacity, String description, String link) {
+    update(startsAt, endsAt, capacity, description, link, open);
+  }
+
+  public void update(LocalDateTime startsAt, LocalDateTime endsAt, int capacity, String description, String link,
+      boolean open) {
     requireOpenAndNotStarted();
     validateTimes(startsAt, endsAt);
     if (capacity < participations.size()) {
@@ -157,6 +179,7 @@ public class StudyRoom {
     this.capacity = capacity;
     this.description = description;
     this.link = link;
+    this.open = open;
   }
 
   public void cancel(String cancellationReason) {

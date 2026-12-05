@@ -9,7 +9,7 @@ import com.studymatch.models.StudyRoom;
 public record StudyRoomDetailDTO(Long id, Long subjectId, String subjectName, Long tutorNumber, String tutorName,
     LocalDateTime startsAt, LocalDateTime endsAt, String description, int capacity, String link,
     StudyRoomStatus status, int participantCount, int availablePlaces, Double tutorAverageRating, long tutorRatingCount,
-    boolean hosted, boolean joined, boolean canJoin) {
+    boolean hosted, boolean joined, boolean canJoin, boolean open) {
 
   public static StudyRoomDetailDTO from(StudyRoom room, Double tutorAverageRating, long tutorRatingCount,
       boolean hosted, boolean joined, boolean canJoin) {
@@ -20,7 +20,7 @@ public record StudyRoomDetailDTO(Long id, Long subjectId, String subjectName, Lo
         room.getTutorRole().getSubject().getName(), room.getTutorRole().getStudent().getNumber(),
         room.getTutorRole().getStudent().getName(), room.getStartsAt(), room.getEndsAt(), room.getDescription(),
         room.getCapacity(), link, room.getStatus(), participants, room.getCapacity() - participants,
-        tutorAverageRating, tutorRatingCount, hosted, joined, canJoin);
+        tutorAverageRating, tutorRatingCount, hosted, joined, canJoin, room.isOpen());
   }
 
 }
