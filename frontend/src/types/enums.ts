@@ -74,7 +74,7 @@ export type ScheduleStatus = typeof ScheduleStatus[number];
 export const GenerationStatus = ["RUNNING", "DONE", "FAILED"] as const;
 export type GenerationStatus = typeof GenerationStatus[number];
 
-export const Sticker = ["HELLO", "THANK_YOU", "ON_IT", "COFFEE_BREAK", "EXAM_PANIC", "ALL_NIGHTER", "PASSED", "GRADUATED", "SANTA", "SNOWMAN", "GIFT", "REINDEER", "BUNNY", "HATCHING", "EGG_HUNT", "CHOCOLATE", "GHOST", "PUMPKIN", "WITCH", "VAMPIRE", "SUNGLASSES", "ICE_CREAM", "POOL_FLOAT", "SARDINE", "LAUGHING", "MIND_BLOWN", "PARTY", "LOVE"] as const;
+export const Sticker = ["HELLO", "THANK_YOU", "ON_IT", "COFFEE_BREAK", "EXAM_PANIC", "ALL_NIGHTER", "PASSED", "GRADUATED", "SANTA", "SNOWMAN", "GIFT", "REINDEER", "BUNNY", "HATCHING", "EGG_HUNT", "CHOCOLATE", "GHOST", "PUMPKIN", "WITCH", "VAMPIRE", "SUNGLASSES", "ICE_CREAM", "POOL_FLOAT", "SARDINE", "LAUGHING", "MIND_BLOWN", "PARTY", "LOVE", "STUDY_ROCKET", "STUDY_TROPHY", "STUDY_BOOKS", "STUDY_LIGHTBULB", "STUDY_TIMER", "STUDY_FLASHCARDS", "STUDY_SPROUT", "STUDY_PUZZLE"] as const;
 export type Sticker = typeof Sticker[number];
 
 export const HomeCard = ["STUDENT_PASS", "GETTING_STARTED", "NEXT_ACHIEVEMENT", "TUTORING", "QUICK_ACTIONS", "WEEK", "STICKY_NOTES"] as const;

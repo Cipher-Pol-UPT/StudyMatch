@@ -76,7 +76,7 @@ function StoreView({ initial, refresh, tab, onTabChange }: {
         items: current.items.map(offer => offer.id === item.id ? { ...offer, owned: true } : offer),
         inventory: [result.item, ...current.inventory.filter(owned => owned.id !== result.item.id)],
       }));
-      toast.success(t('store.purchased', { item: itemName(result.item.code) }));
+      toast.success(t('store.purchased', { item: itemName(result.item.code, t) }));
     } catch (error) {
       if (isBackendError(error) && (error.code === 'ITEM_NOT_IN_STORE' || error.code === 'ITEM_ALREADY_OWNED')) {
         setRefreshDue(true);
@@ -158,7 +158,7 @@ function StoreView({ initial, refresh, tab, onTabChange }: {
       </div>
       {selected && (
         <ConfirmDialog open onClose={() => setSelected(undefined)} onConfirm={() => buy(selected)}
-          title={t('store.confirmTitle')} description={t('store.confirmBody', { item: itemName(selected.code), price: price(selected.price) })}
+          title={t('store.confirmTitle')} description={t('store.confirmBody', { item: itemName(selected.code, t), price: price(selected.price) })}
           confirmLabel={t('store.confirmPurchase')} icon={ShoppingBag} />
       )}
     </div>

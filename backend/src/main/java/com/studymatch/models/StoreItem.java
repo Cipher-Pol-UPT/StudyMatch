@@ -15,6 +15,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -52,7 +53,7 @@ public class StoreItem {
   // a sticker item's stickers, one or a pack, and none for the other kinds. A sticker some item sells is only for
   // whoever bought it, the rest stay free for everyone
   @ElementCollection
-  @CollectionTable(name = "store_item_stickers")
+  @CollectionTable(name = "store_item_stickers", joinColumns = @JoinColumn(name = "store_item_id"))
   @Enumerated(EnumType.STRING)
   @Column(name = "sticker", length = Sticker.MAX_NAME_LENGTH, nullable = false)
   private Set<Sticker> stickers = EnumSet.noneOf(Sticker.class);

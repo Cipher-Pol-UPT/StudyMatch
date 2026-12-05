@@ -44,7 +44,17 @@ public enum Sticker {
   LAUGHING,
   MIND_BLOWN,
   PARTY,
-  LOVE;
+  LOVE,
+
+  // store exclusives
+  STUDY_ROCKET,
+  STUDY_TROPHY,
+  STUDY_BOOKS,
+  STUDY_LIGHTBULB,
+  STUDY_TIMER,
+  STUDY_FLASHCARDS,
+  STUDY_SPROUT,
+  STUDY_PUZZLE;
 
   // the longest name, for the column
   public static final int MAX_NAME_LENGTH = 32;

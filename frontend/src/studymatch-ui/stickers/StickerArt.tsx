@@ -673,6 +673,100 @@ const ART: Record<StickerId, (u: U) => ReactNode> = {
     </>
   ),
 
+  STUDY_ROCKET: (u) => (
+    <>
+      <Blob u={u} />
+      <Face eyes="happy" mouth="open" />
+      <g transform="rotate(18 89 47)">
+        <path d="M89 18 Q106 33 97 55 H81 Q72 34 89 18Z" fill="#eaf5ff" stroke={INK} strokeWidth="2" />
+        <path d="M89 18 Q98 27 99 32 H79 Q81 25 89 18Z M81 49 L75 62 L85 56 M97 49 L103 62 L94 56" fill="#f45275" />
+        <circle cx="89" cy="40" r="5" fill="#4a86ef" />
+        <path d="M84 58 Q84 67 89 72 Q95 65 94 58Z" fill="#ffb436" />
+      </g>
+      <Sparkle x={27} y={31} s={9} fill="#ffc93c" />
+    </>
+  ),
+  STUDY_TROPHY: (u) => (
+    <>
+      <Blob u={u} />
+      <Face eyes="happy" mouth="open" />
+      <path d="M39 19 H31 Q30 40 47 42 M81 19 H89 Q90 40 73 42"
+        fill="none" stroke="#dc821d" strokeWidth="5" strokeLinecap="round" />
+      <path d="M39 13 H81 L76 32 Q73 48 64 48 V55 H73 L75 61 H45 L47 55 H56 V48 Q46 47 44 32Z"
+        fill="#ffd162" stroke="#9e5018" strokeWidth="2" />
+      <Sparkle x={60} y={30} s={8} fill="#fff5c3" />
+    </>
+  ),
+  STUDY_BOOKS: (u) => (
+    <>
+      <Blob u={u} />
+      <Face eyes="happy" mouth="open" />
+      <g stroke={INK} strokeWidth="2" strokeLinejoin="round">
+        <path d="M37 84 Q25 84 25 93 Q25 101 37 102 H96 V83Z" fill="#ffb359" />
+        <path d="M40 89 H95 V97 H40 Q33 97 33 93 Q33 89 40 89Z" fill="#fff2db" />
+        <path d="M31 70 H87 Q97 70 97 79 Q97 87 87 88 H31Z" fill="#5edbc9" />
+        <path d="M32 75 H86 Q90 75 90 79 Q90 83 86 83 H32Z" fill="#effdfa" />
+      </g>
+    </>
+  ),
+  STUDY_LIGHTBULB: (u) => (
+    <>
+      <Blob u={u} />
+      <Face eyes="happy" mouth="open" />
+      <path d="M76 37 A15 15 0 1 1 104 37 Q100 44 97 48 H83 Q80 42 76 37Z"
+        fill="#ffe17f" stroke="#a86523" strokeWidth="2" />
+      <path d="M84 49 H96 M85 54 H95 M87 59 H93" {...line('#815830', 2.5)} />
+      <path d="M90 10 V15 M105 16 L102 20 M76 17 L79 21" {...line('#ffc93c', 2.7)} />
+      <Sparkle x={89} y={31} s={6} fill="#fff9cd" />
+    </>
+  ),
+
+  STUDY_TIMER: (u) => (
+    <>
+      <Blob u={u} />
+      <Face eyes="happy" mouth="open" />
+      <g transform="rotate(13 87 49)">
+        <path d="M87 20 V27 M82 20 H92 M97 29 L101 25" {...line(INK, 3)} />
+        <circle cx="87" cy="43" r="15" fill="#ffbe74" stroke={INK} strokeWidth="2" />
+        <circle cx="87" cy="43" r="11" fill="#fff1d2" />
+        <path d="M87 35 V43 L93 46" {...line(INK, 2)} />
+      </g>
+      <Sparkle x={27} y={31} s={6} fill="#f3bd55" />
+    </>
+  ),
+  STUDY_FLASHCARDS: (u) => (
+    <>
+      <Blob u={u} />
+      <Face eyes="happy" mouth="open" />
+      <g stroke={INK} strokeWidth="2">
+        <rect x="29" y="70" width="57" height="27" rx="5" fill="#ffadbf" transform="rotate(-12 57 84)" />
+        <rect x="41" y="72" width="54" height="29" rx="5" fill="#a9e7f2" transform="rotate(8 68 87)" />
+        <rect x="37" y="79" width="52" height="25" rx="5" fill="#fff0b0" />
+      </g>
+      <path d="M48 88 H76 M48 95 H65" {...line('#69537d', 2)} />
+    </>
+  ),
+  STUDY_SPROUT: (u) => (
+    <>
+      <Blob u={u} />
+      <Face eyes="happy" mouth="open" />
+      <path d="M60 52 Q63 31 54 22" {...line('#285642', 3)} />
+      <path d="M60 35 Q43 36 39 19 Q56 18 60 35Z M62 35 Q63 17 81 13 Q83 31 62 35Z"
+        fill="#7fe0a2" stroke="#285642" strokeWidth="2" />
+      <Sparkle x={89} y={34} s={6} fill="#ffdf91" />
+    </>
+  ),
+  STUDY_PUZZLE: (u) => (
+    <>
+      <Blob u={u} />
+      <Face eyes="happy" mouth="open" />
+      <path d="M79 22 H89 Q86 12 94 13 Q101 13 99 22 H109 V33 Q101 30 101 37
+        Q101 44 109 41 V52 H98 Q101 43 94 43 Q86 43 89 52 H79 V41 Q70 44 70 37 Q70 30 79 33Z"
+        transform="rotate(12 92 34)" fill="#b3a5ff" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <Sparkle x={31} y={31} s={7} fill="#ffd37c" />
+    </>
+  ),
+
   SARDINE: (u) => (
     <>
       <defs>
