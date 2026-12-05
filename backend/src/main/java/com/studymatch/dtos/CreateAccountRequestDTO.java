@@ -1,6 +1,7 @@
 package com.studymatch.dtos;
 
 import com.studymatch.enums.Role;
+import com.studymatch.validation.PlainText;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -11,7 +12,7 @@ import jakarta.validation.constraints.Size;
 // username is only the part before the @, the domain is added by the System
 public record CreateAccountRequestDTO(
     @NotNull Role type,
-    @NotBlank @Size(max = 100) String name,
+    @NotBlank @Size(max = 100) @PlainText String name,
     @NotBlank @Email @Size(max = 254) String personalEmail,
     @NotBlank @Size(max = 64) @Pattern(regexp = "[a-z0-9]+(\\.[a-z0-9]+)*") String username) {
 
