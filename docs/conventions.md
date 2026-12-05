@@ -130,7 +130,7 @@ import { Button } from './studymatch-ui';
 
 ### Text and translations
 
-All text goes through i18next (`t('...')`), never written straight into a component. The page says not to translate it (`translate="no"` and the `notranslate` meta in `index.html`): the app has its own languages, and a browser translating it rewrites the text React keeps track of, which crashes the page (#480). Keep the same translation keys in `en.json`, `pt.json`, `es.json`, `fr.json` and `de.json`. Error codes are under `errors`, field validation codes under `validation`, and each enum has its own namespace (`roles`, `enrolmentStatuses`...). A backend error is shown with:
+All text goes through i18next (`t('...')`), never written straight into a component. The page says not to translate it (`translate="no"` and the `notranslate` meta in `index.html`): the app has its own languages, and a browser translating it rewrites the text React keeps track of, which crashes the page (#480). Keep the same translation keys in `en.json`, `pt.json`, `es.json`, `fr.json`, `de.json`, `it.json` and `nl.json`. A new language also needs the backend's PDF texts, `certificates/messages_<code>.properties` and `groups/messages_<code>.properties`, and its code in `ExportLocales`, or the certificate export refuses it. Error codes are under `errors`, field validation codes under `validation`, and each enum has its own namespace (`roles`, `enrolmentStatuses`...). A backend error is shown with:
 
 ```tsx
 t(`errors.${error.code}`, error.params ?? {})
