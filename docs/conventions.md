@@ -66,6 +66,8 @@ The params fill in the translation (`"... Weight available: {{remaining}}%."` in
 { "code": "VALIDATION_FAILED", "fieldErrors": [ { "field": "value", "code": "DECIMAL_MAX", "params": { "value": "20", "inclusive": true } } ] }
 ```
 
+Text a person types gets `@PlainText` (`com.studymatch.validation`), which refuses control characters and comes back as `INVALID` with no params. A name, a subject or a class is one line, so `@PlainText` also refuses line breaks and tabs. Messages, descriptions, notes and other free text use `@PlainText(multiline = true)`, which keeps them.
+
 Adding a new code means touching four files, in the same position in each:
 
 1. `backend/.../exceptions/ErrorCode.java`, with its HTTP status
