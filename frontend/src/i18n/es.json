@@ -1213,6 +1213,7 @@
     "MOVE_OPTION_INVALID": "Esa opción ya no está disponible. Vuelve a cargar las opciones.",
     "NO_CURRENT_ACADEMIC_YEAR": "Todavía no hay un curso académico. El personal debe iniciar uno.",
     "TOO_MANY_TICKETS": "Puedes enviar hasta {{max}} solicitudes por hora. Inténtalo más tarde.",
+    "TOO_MANY_LOGIN_ATTEMPTS": "Demasiados intentos fallidos de inicio de sesión. Espera {{minutes}} min y vuelve a intentarlo.",
     "TICKET_ALREADY_RESOLVED": "Esta solicitud ya está resuelta.",
     "SEMESTER_DATES_MISSING": "El semestre necesita sus fechas de inicio y fin primero.",
     "NOTHING_TO_SCHEDULE": "Ninguna clase de este semestre tiene asignaturas que programar.",

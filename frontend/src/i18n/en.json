@@ -1213,6 +1213,7 @@
     "MOVE_OPTION_INVALID": "That option doesn't fit anymore. Load the options again.",
     "NO_CURRENT_ACADEMIC_YEAR": "There's no academic year yet. Staff has to start one first.",
     "TOO_MANY_TICKETS": "You can send up to {{max}} requests an hour. Please try again later.",
+    "TOO_MANY_LOGIN_ATTEMPTS": "Too many failed logins. Wait {{minutes}} min and try again.",
     "TICKET_ALREADY_RESOLVED": "This ticket is already resolved.",
     "SEMESTER_DATES_MISSING": "The semester needs its start and end dates first.",
     "NOTHING_TO_SCHEDULE": "No class of this semester has a subject to schedule.",

@@ -1213,6 +1213,7 @@
     "MOVE_OPTION_INVALID": "Essa opção já não é possível. Carregue as opções novamente.",
     "NO_CURRENT_ACADEMIC_YEAR": "Ainda não existe nenhum ano letivo. Os serviços académicos têm de iniciar um primeiro.",
     "TOO_MANY_TICKETS": "Pode enviar até {{max}} pedidos por hora. Tente novamente mais tarde.",
+    "TOO_MANY_LOGIN_ATTEMPTS": "Demasiadas tentativas de início de sessão falhadas. Aguarde {{minutes}} min e tente novamente.",
     "TICKET_ALREADY_RESOLVED": "Este pedido já está resolvido.",
     "SEMESTER_DATES_MISSING": "O semestre precisa primeiro das datas de início e de fim.",
     "NOTHING_TO_SCHEDULE": "Nenhuma turma deste semestre tem uma unidade curricular para agendar.",

@@ -14,6 +14,8 @@ export default defineConfig({
         rewrite: path => path.replace(/^\/api/, ''),
         // also forwards the chat websocket (/api/ws)
         ws: true,
+        // the user's ip in X-Forwarded-For, the backend limits failed logins by it (#617)
+        xfwd: true,
       },
     },
   },

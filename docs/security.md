@@ -14,7 +14,7 @@ What's real is smaller: logins can be guessed without limit, a few inputs aren't
 
 | Finding | Risk | Found by | Issue | Status |
 | --- | --- | --- | --- | --- |
-| No limit on failed logins | Medium | manual test 7 | #617 | Open |
+| No limit on failed logins | Medium | manual test 7 | #617 | Fixed |
 | The frontend's pages have no CSP, anti-clickjacking or nosniff header | Medium | ZAP, frontend scan | #618 | Fixed |
 | The groups CSV export writes names as they are, so a name starting with `=` runs as a formula in Excel | Low | reading the code after ZAP's XSS alerts | #619 | Fixed |
 | Names accept line breaks and other control characters | Low | ZAP, staff scans | #620 | Fixed |
@@ -195,6 +195,8 @@ Run against the same local backend with the demo accounts, straight to 8080. Whe
 - **Expected:** after a few failures, slowed down or locked for a while.
 - **Observed:** 30 times `401`, no delay, no lock, and the right password logged in straight after.
 - **Conclusion:** **real.** Nothing limits guessing, by account or by IP. The support form has a limit (`TOO_MANY_TICKETS`), the login doesn't. It has its own issue.
+- **Fixed in #617:** after 5 failed logins on an account in 15 minutes, the next one is `429 TOO_MANY_LOGIN_ATTEMPTS` with `retryAfter` (seconds) and `minutes`, even with the right password, until the oldest failure is 15 minutes old. One IP gets 20 failures in 15 minutes across every account. A successful login clears the account's count, not the IP's, and an email nobody has counts the same, so the answer doesn't say whether it exists. An attempt counts as soon as it's let in, before the password is checked, so logins sent at the same moment can't all slip past the limit; a right password takes it back out. A login that broke before the password could be checked (the database down during the user lookup) doesn't count at all. Only a login that ends with a session clears the account's count: a blocked account with the right password gets `ACCOUNT_BLOCKED`, and that attempt neither counts nor clears the earlier failures. The counts are kept in memory, so a restart clears them. Someone can still lock another person out for 15 minutes on purpose by typing wrong passwords; that's the price of the limit.
+- **The IP behind the proxy:** every request reaches the backend through Vite's proxy, so the backend saw everyone as `127.0.0.1` and an IP limit would have been one limit for all users. The proxy now sends `X-Forwarded-For` (`xfwd: true`), and the backend believes it only when the request comes from `127.0.0.1` or `::1` (`server.tomcat.remoteip.internal-proxies`), so someone calling the backend directly can't choose their IP. A proxy on another machine has to be added to that property. The guest ticket limit gets the real IP the same way.
 
 ### 8. No session at all
 
