@@ -224,13 +224,23 @@ class JoinStudyRoomIntegrationTest {
   }
 
   @Test
-  @DisplayName("A student can join a closed room if they passed the subject in the current edition")
-  void passedInCurrentEditionCanJoinClosedRoom() throws Exception {
-    Enrolment current = new Enrolment(passedStudent, mathsEdition.getClassSection("T1"));
+  @DisplayName("A student who passed this year's edition can join an open room but can't join a closed one")
+  void passedInCurrentEditionNeedsOpenRoom() throws Exception {
+    Enrolment current = enrolmentRepository.findByStudent(enrolledStudent).getFirst();
     current.setFinalGrade(15);
-    enrolmentRepository.save(current);
+    enrolmentRepository.saveAndFlush(current);
+    StudyRoom openRoom = saveOpenRoom();
 
-    join(room.getId(), loginAndGetSession(passedStudent.getInstitutionalEmail())).andExpect(status().isCreated());
+    mockMvc.perform(get("/study-rooms/" + room.getId()).session(session))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.canJoin").value(false));
+    join(room.getId(), session)
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("NOT_ELIGIBLE_FOR_STUDYROOM"));
+    mockMvc.perform(get("/study-rooms/" + openRoom.getId()).session(session))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.canJoin").value(true));
+    join(openRoom.getId(), session).andExpect(status().isCreated());
   }
 
   @Test

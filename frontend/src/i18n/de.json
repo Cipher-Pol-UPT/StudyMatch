@@ -1177,7 +1177,7 @@
     "DAY_OFF_OVERLAPS": "Das Datum fällt in den bereits eingetragenen Zeitraum für „{{reason}}“ vom {{firstDay}} bis zum {{lastDay}}.",
     "ATTENDEE_NOT_A_PARTICIPANT": "Die studierende Person mit der Matrikelnummer {{number}} ist diesem StudyRoom nicht beigetreten.",
     "ROOM_ALREADY_RATED": "Sie haben diesen StudyRoom bereits bewertet.",
-    "NOT_ELIGIBLE_FOR_STUDYROOM": "Sie können teilnehmen, wenn Sie dieses Jahr für das Fach eingeschrieben sind. Bei einem offenen StudyRoom kann das Fach auch zu Ihrem Studiengang gehören oder in Ihrem Belegungsverlauf stehen.",
+    "NOT_ELIGIBLE_FOR_STUDYROOM": "Sie können teilnehmen, wenn Sie dieses Jahr für das Fach eingeschrieben sind und es noch nicht bestanden haben, oder wenn der StudyRoom offen ist und das Fach zu Ihrem Studiengang gehört oder in Ihrem Belegungsverlauf steht.",
     "JOINED_STUDYROOM_OVERLAP": "Dieser Termin überschneidet sich mit einem StudyRoom, für den Sie angemeldet sind oder den Sie leiten ({{subject}}, {{startsAt}} – {{endsAt}}).",
     "NOT_ELIGIBLE_FOR_TUTORING": "Nur Studierende, deren Abschlussnote zu den besten 5 % ihrer Fachveranstaltung gehört, können ein Tutorium für dieses Fach anbieten.",
     "TUTOR_APPLICATION_ALREADY_PENDING": "Sie haben bereits eine offene Bewerbung für dieses Fach.",

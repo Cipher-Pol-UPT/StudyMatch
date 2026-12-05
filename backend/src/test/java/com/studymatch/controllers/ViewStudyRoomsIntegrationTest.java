@@ -290,11 +290,17 @@ class ViewStudyRoomsIntegrationTest {
   }
 
   @Test
-  @DisplayName("A joined room remains on the list after completion even outside the student's degree and history")
-  void completedJoinedRoomRemainsVisible() throws Exception {
+  @DisplayName("Joined rooms outside the student's subjects appear only while active")
+  void onlyActiveJoinedRoomsAreVisible() throws Exception {
+    StudyRoom cancelledJoined = new StudyRoom(mathsRole, tomorrowAt(14), tomorrowAt(16), 5, "cancelled joined", LINK);
+    cancelledJoined.join(ana);
+    cancelledJoined.cancel(null);
+    studyRoomRepository.save(cancelledJoined);
+
     listAs(ana.getInstitutionalEmail(), "?subjectId=" + maths.getId())
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$[?(@.id == " + completedRoom.getId() + ")]").isNotEmpty())
+        .andExpect(jsonPath("$[?(@.id == " + completedRoom.getId() + ")]").isEmpty())
+        .andExpect(jsonPath("$[?(@.id == " + cancelledJoined.getId() + ")]").isEmpty())
         .andExpect(jsonPath("$[?(@.id == " + fullRoom.getId() + ")]").isNotEmpty())
         .andExpect(jsonPath("$[?(@.id == " + openRoom.getId() + ")]").isEmpty());
   }

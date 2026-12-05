@@ -137,11 +137,11 @@ public class StudyRoomService {
     return StudyRoomDTO.from(saved);
   }
 
-  // The calendar shows personal rooms and active rooms in subjects visible to the student (#634).
+  // The calendar shows active rooms the student hosts, joined or can see by subject (#634).
   @Transactional(readOnly = true)
   public List<StudyRoomDTO> listRooms(Long viewerNumber, Long subjectId, String tutor, String topic, LocalDate date) {
     List<Specification<StudyRoom>> filters = new ArrayList<>();
-    filters.add(personalTo(viewerNumber).or(activeRooms().and(subjectVisibleTo(viewerNumber))));
+    filters.add(activeRooms().and(personalTo(viewerNumber).or(subjectVisibleTo(viewerNumber))));
     if (subjectId != null) {
       filters.add((room, query, where) -> where.equal(room.get("tutorRole").get("subject").get("id"), subjectId));
     }
@@ -205,9 +205,11 @@ public class StudyRoomService {
         ratingService.countRatings(tutorRole), hosted, joined, canJoin);
   }
 
-  // Current enrolment admits students to any room; other students need an open room in a visible subject.
+  // Students still taking the subject can join closed rooms. Other students need an open room in a visible subject.
   private boolean isEligible(Long studentNumber, StudyRoom room) {
-    return enrolmentService.isEnrolledInCurrentEdition(studentNumber, room.getTutorRole().getSubject())
+    Subject subject = room.getTutorRole().getSubject();
+    return (enrolmentService.isEnrolledInCurrentEdition(studentNumber, subject)
+        && !enrolmentService.hasPassed(studentNumber, subject))
         || (room.isOpen() && studyRoomRepository.exists(subjectVisibleTo(studentNumber)
             .and((candidate, query, where) -> where.equal(candidate.get("id"), room.getId()))));
   }

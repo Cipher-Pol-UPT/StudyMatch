@@ -1177,7 +1177,7 @@
     "DAY_OFF_OVERLAPS": "Coincide com {{reason}}, de {{firstDay}} a {{lastDay}}, que já está marcado.",
     "ATTENDEE_NOT_A_PARTICIPANT": "O estudante {{number}} não se inscreveu nesta StudyRoom.",
     "ROOM_ALREADY_RATED": "Já avaliou esta StudyRoom.",
-    "NOT_ELIGIBLE_FOR_STUDYROOM": "Pode inscrever-se se estiver inscrito nesta unidade curricular este ano. Num StudyRoom aberto, a unidade curricular também pode fazer parte do seu curso ou do seu histórico de inscrições.",
+    "NOT_ELIGIBLE_FOR_STUDYROOM": "Pode inscrever-se se estiver inscrito nesta unidade curricular este ano e ainda não a tiver concluído com aproveitamento, ou se o StudyRoom estiver aberto e a unidade curricular fizer parte do seu curso ou do seu histórico de inscrições.",
     "JOINED_STUDYROOM_OVERLAP": "Sobrepõe-se a uma sala de estudo em que já está inscrito ou que orienta ({{subject}}, {{startsAt}} – {{endsAt}}).",
     "NOT_ELIGIBLE_FOR_TUTORING": "Só os estudantes cuja nota final está entre os 5% melhores da sua edição podem ser tutores desta unidade curricular.",
     "TUTOR_APPLICATION_ALREADY_PENDING": "Já tem uma candidatura pendente para esta unidade curricular.",
