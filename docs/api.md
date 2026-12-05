@@ -4,7 +4,7 @@ This is the map of the backend's endpoints. The details (request and response bo
 
 The backend runs on `http://localhost:8080`; the frontend calls the same paths with `/api` in front. Every endpoint needs a login except the first three under Users, the certificate a QR code opens and the `/support/` ones under Tickets. Requests that change something (POST, PUT, PATCH, DELETE) need the `X-XSRF-TOKEN` header, see [architecture.md](architecture.md#csrf).
 
-Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` with the code's HTTP status, see [conventions.md](conventions.md#error-codes). A logged-in user who is blocked, hasn't changed their first password or hasn't taken this year's personality test gets 403 on almost everything, see [architecture.md](architecture.md#account-state).
+Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` with the code's HTTP status, see [conventions.md](conventions.md#error-codes). Every upload (the CSV imports and chat attachments) is `FILE_TOO_LARGE` over 51 MB, and `INVALID_FILE` when the body isn't multipart or doesn't arrive whole. A logged-in user who is blocked, hasn't changed their first password or hasn't taken this year's personality test gets 403 on almost everything, see [architecture.md](architecture.md#account-state).
 
 "Logged in" in the tables means any role.
 

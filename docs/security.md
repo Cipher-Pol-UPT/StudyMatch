@@ -18,7 +18,7 @@ What's real is smaller: logins can be guessed without limit, a few inputs aren't
 | The frontend's pages have no CSP, anti-clickjacking or nosniff header | Medium | ZAP, frontend scan | #618 | Open |
 | The groups CSV export writes names as they are, so a name starting with `=` runs as a formula in Excel | Low | reading the code after ZAP's XSS alerts | #619 | Open |
 | Names accept line breaks and other control characters | Low | ZAP, staff scans | #620 | Open |
-| A broken multipart upload is a 500 instead of a 400 | Low | ZAP, every logged-in scan | #621 | Open |
+| A broken multipart upload is a 500 instead of a 400 | Low | ZAP, every logged-in scan | #621 | Fixed |
 | The `XSRF-TOKEN` cookie has no `SameSite` | Low | ZAP, every scan | #622 | Open |
 | Spring Boot 4.1.1 brings a Tomcat and a Jackson with known CVEs, fixed in 4.1.2 | Low | Trivy | #623 | Open |
 | `react-router` 7.18.4 and some build tools have known CVEs | Low | npm audit, Trivy | #624 | Open |
@@ -109,6 +109,8 @@ Manual test 6 checks the same with a payload of our own. The one place where sto
 On the three CSV imports (`/students/import/preview`, enrolments and groups). Java can't overflow a buffer like this. ZAP sent a long, broken multipart body, and the alert is based on the answer coming back with `Connection: close`.
 
 The answer was a `500 Internal Server Error`: the log has `MultipartException: Failed to parse multipart servlet request` caused by `MalformedStreamException: Stream ended unexpectedly`. `GlobalExceptionHandler` handles a file that's too large, but not a broken one. It leaks nothing (Spring's default error body, no stack trace), but it should be a 400 in our `{ code }` format.
+
+Fixed in #621: a broken body, or one without a boundary, is now `400 INVALID_FILE`, and so is something that isn't multipart sent to an upload. A file that's too large keeps `FILE_TOO_LARGE`. The test sends a cut-off body to a real server, since MockMvc never parses multipart.
 
 ### Cookie No HttpOnly Flag (Low): on purpose
 
