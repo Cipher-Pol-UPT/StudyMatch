@@ -138,6 +138,31 @@ class NoteIntegrationTest {
   }
 
   @Test
+  @DisplayName("A note keeps its line breaks and tabs, they're text that has more than one line")
+  void createWithLineBreaks() throws Exception {
+    // Act + Assert - the JSON escapes become the real characters
+    create(session, "{\"text\":\"pens\\nbooks\\r\\n\\tcalculator\",\"colour\":\"YELLOW\",\"x\":0,\"y\":0}")
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.text").value("pens\nbooks\r\n\tcalculator"));
+  }
+
+  @Test
+  @DisplayName("Any other control character in a note is INVALID, on POST and on PATCH (#620)")
+  void controlCharacterInNote() throws Exception {
+    // Arrange
+    Note note = noteRepository.save(new Note(ana, "draft", NoteColour.YELLOW, 10, 20));
+
+    // Act + Assert - an escape character, what colours text in a terminal
+    create(session, "{\"text\":\"red \\u001b[31m\",\"colour\":\"YELLOW\",\"x\":0,\"y\":0}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.fieldErrors[0].field").value("text"))
+        .andExpect(jsonPath("$.fieldErrors[0].code").value("INVALID"));
+    change(note.getId(), "{\"text\":\"red \\u001b[31m\"}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.fieldErrors[0].code").value("INVALID"));
+  }
+
+  @Test
   @DisplayName("POST /notes/ with 20 notes already is NOTE_LIMIT_REACHED")
   void createOverTheLimit() throws Exception {
     // Arrange
