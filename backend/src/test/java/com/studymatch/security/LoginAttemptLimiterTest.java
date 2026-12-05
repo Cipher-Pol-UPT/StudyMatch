@@ -3,6 +3,7 @@ package com.studymatch.security;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -36,17 +37,28 @@ class LoginAttemptLimiterTest {
   private MovingClock clock;
   private LoginAttemptLimiter limiter;
 
-  // a clock the test moves by hand
+  // a clock the test moves by hand, and whose next read can be held up after it has read the time
   private static final class MovingClock extends Clock {
     private volatile Instant now = Instant.parse("2026-12-05T10:00:00Z");
+    private volatile Runnable onNextRead;
 
     void advance(Duration duration) {
       now = now.plus(duration);
     }
 
+    void holdNextRead(Runnable hold) {
+      onNextRead = hold;
+    }
+
     @Override
     public Instant instant() {
-      return now;
+      Instant value = now;
+      Runnable hold = onNextRead;
+      if (hold != null) {
+        onNextRead = null;
+        hold.run();
+      }
+      return value;
     }
 
     @Override
@@ -66,10 +78,10 @@ class LoginAttemptLimiterTest {
     limiter = new LoginAttemptLimiter(clock);
   }
 
-  // attempts that never succeed, so each one stays counted like a wrong password
+  // wrong passwords, each one stays counted
   private void fail(String email, String ip, int times) {
     for (int i = 0; i < times; i++) {
-      limiter.admit(email, ip);
+      limiter.failed(limiter.admit(email, ip));
     }
   }
 
@@ -167,6 +179,54 @@ class LoginAttemptLimiterTest {
     assertDoesNotThrow(() -> limiter.admit(EMAIL, OTHER_IP));
     limiter.admit("other@studymatch.com", IP);
     refused("other@studymatch.com", IP);
+  }
+
+  @Test
+  @DisplayName("A login still being checked when another one succeeds still counts if its password was wrong")
+  void pendingSurvivesSuccess() {
+    // Arrange - one login let in and still checking its password, then a right one on the same account
+    LoginAttemptLimiter.Attempt slow = limiter.admit(EMAIL, IP);
+    limiter.succeeded(limiter.admit(EMAIL, IP));
+
+    // Act - the slow one turns out wrong
+    limiter.failed(slow);
+
+    // Assert - it counts, so 4 more failures reach the limit
+    fail(EMAIL, IP, LoginAttemptLimiter.MAX_FAILURES_PER_ACCOUNT - 1);
+    refused(EMAIL, IP);
+  }
+
+  @Test
+  @DisplayName("A login that read the clock first is stored first, so it also leaves the window first")
+  void attemptsStayInTimeOrder() throws Exception {
+    // Arrange - the first login reads 10:00 and is held up there, the second one comes at 10:10
+    CountDownLatch reading = new CountDownLatch(1);
+    CountDownLatch go = new CountDownLatch(1);
+    clock.holdNextRead(() -> {
+      reading.countDown();
+      try {
+        go.await(500, TimeUnit.MILLISECONDS);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
+    });
+    Thread first = new Thread(() -> limiter.failed(limiter.admit(EMAIL, IP)));
+    first.start();
+    assertTrue(reading.await(5, TimeUnit.SECONDS));
+    clock.advance(Duration.ofMinutes(10));
+    Thread second = new Thread(() -> limiter.failed(limiter.admit(EMAIL, OTHER_IP)));
+    second.start();
+
+    // Act - if the clock were read outside the lock, the second would get in first and the 10:00 one after it
+    second.join(2000);
+    go.countDown();
+    first.join(5000);
+    second.join(5000);
+
+    // Assert - at 10:16 the 10:00 one is gone and only the 10:10 one counts, so 4 more are let in
+    clock.advance(Duration.ofMinutes(6));
+    fail(EMAIL, IP, LoginAttemptLimiter.MAX_FAILURES_PER_ACCOUNT - 2);
+    assertDoesNotThrow(() -> limiter.admit(EMAIL, IP));
   }
 
   @Test
