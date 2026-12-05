@@ -1177,7 +1177,7 @@
     "DAY_OFF_OVERLAPS": "Cette date recoupe une période déjà enregistrée pour « {{reason}} », du {{firstDay}} au {{lastDay}}.",
     "ATTENDEE_NOT_A_PARTICIPANT": "L'étudiant {{number}} n'a pas rejoint ce StudyRoom.",
     "ROOM_ALREADY_RATED": "Vous avez déjà évalué ce StudyRoom.",
-    "NOT_ELIGIBLE_FOR_STUDYROOM": "Seuls les étudiants inscrits dans cette matière qui ne l’ont pas encore validée peuvent rejoindre le StudyRoom.",
+    "NOT_ELIGIBLE_FOR_STUDYROOM": "Vous pouvez rejoindre le StudyRoom si vous êtes inscrit à cette matière cette année et que vous ne l’avez pas encore validée, ou si le StudyRoom est ouvert et que la matière fait partie de votre cursus ou de votre historique d’inscriptions.",
     "JOINED_STUDYROOM_OVERLAP": "Ce créneau chevauche un StudyRoom auquel vous êtes inscrit ou que vous animez ({{subject}}, {{startsAt}} – {{endsAt}}).",
     "NOT_ELIGIBLE_FOR_TUTORING": "Seuls les étudiants dont la note finale figure parmi les 5 % les plus élevées de leur édition peuvent assurer le tutorat dans cette matière.",
     "TUTOR_APPLICATION_ALREADY_PENDING": "Vous avez déjà une candidature en attente dans cette matière.",

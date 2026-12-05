@@ -77,8 +77,7 @@ public interface EnrolmentRepository extends JpaRepository<Enrolment, Long> {
     long getStudents();
   }
 
-  // StudyRoom suggestions (#449): the subjects a student can join StudyRooms of, in one query. The same rule as
-  // joining: enrolled in this year's edition and not passed in any year
+  // StudyRoom suggestions (#449): subjects the student is taking this year and hasn't passed yet.
   @Query("""
       select distinct e.subjectEdition.subject from Enrolment e
       where e.student.number = :studentNumber and e.subjectEdition.academicYear = :academicYear

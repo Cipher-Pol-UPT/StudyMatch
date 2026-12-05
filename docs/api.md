@@ -136,16 +136,16 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | GET | `/tutor-applications/?subjectId=` | Teacher of the subject's current edition | the Pending applications, with the applicant's grade, rank and previous ratings |
 | POST | `/tutor-applications/{id}/approve` | Teacher of the subject's current edition | approve the application, making the student the subject's tutor |
 | POST | `/tutor-applications/{id}/reject` | Teacher of the subject's current edition | reject the application, with an optional reason |
-| POST | `/study-rooms/` | Student who tutors the subject | create a StudyRoom, with the tutor's Meet link or, without one, a link the server creates on Google |
-| PUT | `/study-rooms/{id}` | the room's tutor | edit a StudyRoom before it starts (the subject can't change), with the same time, overlap and capacity rules as creating |
-| GET | `/study-rooms/` | Student | the open StudyRooms (not cancelled, not completed), filtered by subject, tutor, topic or date |
-| GET | `/study-rooms/suggestions` | Student | up to three StudyRooms that fit your week, the soonest first: rooms you could join that end within the next 42 days and don't overlap your lessons, evaluation sessions or other StudyRooms, `[]` when nothing fits |
-| GET | `/study-rooms/{id}` | Student | one StudyRoom's description, the tutor's rating in that subject, and whether you can join |
+| POST | `/study-rooms/` | Student who tutors the subject | create a StudyRoom with a supplied Meet link or a link the server creates. Optional `open` defaults to `false`. Set it to `true` to admit students who can see the room and have passed the subject or aren't currently enrolled |
+| PUT | `/study-rooms/{id}` | the room's tutor | edit a StudyRoom before it starts, with the same time, overlap and capacity rules as creating. The subject is fixed. Omitting `open` keeps its saved value |
+| GET | `/study-rooms/` | Student | active rooms you host or joined, plus active rooms for subjects in your degree through `DegreeSubject` or in your enrolment history. Sorted by start and filtered by subject, tutor, topic or date. Each room includes `open` |
+| GET | `/study-rooms/suggestions` | Student | up to three available rooms of subjects you're taking this year, the soonest first, ending within the next 42 days and fitting around your lessons, evaluation sessions and other StudyRooms. Returns `[]` when nothing fits |
+| GET | `/study-rooms/{id}` | Student | one StudyRoom's description, tutor rating, `open` flag and `canJoin` under the same subject eligibility rule as Join |
 | GET | `/study-rooms/{id}/participants` | the room's tutor | who joined, and whether they attended |
 | POST | `/study-rooms/{id}/attendance` | the room's tutor | confirm who attended once the room ended, within 48 hours |
 | POST | `/study-rooms/{id}/rating` | Student who attended | rate the tutor, 1 to 5 stars and an optional comment, once per room within 7 days |
 | GET | `/ratings/pending` | Student | your attended StudyRooms with an open rating window and no rating yet, earliest deadline first |
-| POST | `/study-rooms/{id}/join` | Student enrolled in the subject | join an open StudyRoom, becoming a participant |
+| POST | `/study-rooms/{id}/join` | Student | join an available StudyRoom if you're enrolled in the current edition and haven't passed the subject, or if `open` is true and the subject is in your degree or enrolment history. Returns `NOT_ELIGIBLE_FOR_STUDYROOM` as HTTP 403 when that subject rule is not met |
 | POST | `/study-rooms/{id}/leave` | Student who joined | leave a StudyRoom before it starts, freeing the place |
 | POST | `/study-rooms/{id}/cancel` | the room's tutor | cancel a StudyRoom before it starts, with an optional reason |
 | GET | `/students/{number}/ratings` | Anyone logged in | a tutor's ratings and comments, newest first, without who wrote them |

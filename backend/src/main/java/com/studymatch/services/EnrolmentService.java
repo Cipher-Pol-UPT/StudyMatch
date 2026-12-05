@@ -153,7 +153,7 @@ public class EnrolmentService {
         .orElse(false);
   }
 
-  // StudyRoom suggestions (#449): the subjects isEnrolledInCurrentEdition and not hasPassed, in one query
+  // StudyRoom suggestions (#449): the subjects the student is taking this year and hasn't passed yet.
   public List<Subject> listStudyRoomSubjects(Long studentNumber) {
     return academicYearService.findCurrent()
         .map(year -> enrolmentRepository.findStudyRoomSubjects(studentNumber, year, EnrolmentStatus.PASSED))

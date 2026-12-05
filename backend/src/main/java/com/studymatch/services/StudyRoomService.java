@@ -31,6 +31,8 @@ import com.studymatch.events.MissionActivityEvent;
 import com.studymatch.events.TutorActivityEvent;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
+import com.studymatch.models.DegreeSubject;
+import com.studymatch.models.Enrolment;
 import com.studymatch.models.Participation;
 import com.studymatch.models.Student;
 import com.studymatch.models.StudyRoom;
@@ -39,6 +41,10 @@ import com.studymatch.models.TutorRole;
 import com.studymatch.repositories.StudyRoomRepository;
 import com.studymatch.utils.MeetLinkGenerator;
 import com.studymatch.utils.SearchPatterns;
+
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 
 @Service
 public class StudyRoomService {
@@ -72,7 +78,7 @@ public class StudyRoomService {
 
     // the constructor checks the times first, so a past or backwards room is reported before any overlap
     StudyRoom room = new StudyRoom(tutorRole, request.startsAt(), request.endsAt(), request.capacity(),
-        request.description(), request.link());
+        request.description(), request.link(), Boolean.TRUE.equals(request.open()));
 
     List<StudyRoom> overlapping = studyRoomRepository.findOverlapping(tutorNumber, request.startsAt(),
         request.endsAt());
@@ -102,7 +108,8 @@ public class StudyRoomService {
     // so a past or backwards room is reported before any overlap (the same as create).
     // a null link keeps the current one for now, so the entity never holds a null before the checks pass
     room.update(request.startsAt(), request.endsAt(), request.capacity(), request.description(),
-        request.link() != null ? request.link() : room.getLink());
+        request.link() != null ? request.link() : room.getLink(),
+        request.open() != null ? request.open() : room.isOpen());
 
     // the room's own old slot must not count as an overlap, so drop it from the tutor's overlapping rooms
     List<StudyRoom> overlapping = studyRoomRepository.findOverlapping(tutorNumber, request.startsAt(),
@@ -130,12 +137,11 @@ public class StudyRoomService {
     return StudyRoomDTO.from(saved);
   }
 
-  // view StudyRooms (#43): the calendar only shows rooms that aren't cancelled and aren't completed,
-  // every filter is optional
+  // The calendar shows active rooms the student hosts, joined or can see by subject (#634).
   @Transactional(readOnly = true)
   public List<StudyRoomDTO> listRooms(Long viewerNumber, Long subjectId, String tutor, String topic, LocalDate date) {
     List<Specification<StudyRoom>> filters = new ArrayList<>();
-    filters.add(open());
+    filters.add(activeRooms().and(personalTo(viewerNumber).or(subjectVisibleTo(viewerNumber))));
     if (subjectId != null) {
       filters.add((room, query, where) -> where.equal(room.get("tutorRole").get("subject").get("id"), subjectId));
     }
@@ -162,7 +168,7 @@ public class StudyRoomService {
   }
 
   // StudyRoom suggestions (#449): the rooms of the student's subjects they could join that end by `until`, as far as
-  // the busy times go, and clash with none of them, the soonest first. Eligible as for joining: enrolled this year, not passed
+  // the busy times go, and clash with none of them, the soonest first. Only subjects they are taking this year.
   @Transactional(readOnly = true)
   public List<StudyRoomDTO> suggest(Long studentNumber, List<CalendarEventDTO> busy, LocalDateTime until) {
     List<Long> subjectIds = enrolmentService.listStudyRoomSubjects(studentNumber).stream().map(Subject::getId).toList();
@@ -194,16 +200,47 @@ public class StudyRoomService {
     boolean joined = room.getParticipations().stream()
         .anyMatch(participation -> participation.getStudent().getNumber().equals(viewerNumber));
     // the same checks the Join use case (#45) enforces, so the option is only shown when it can work
-    boolean canJoin = !hosted && !joined && room.getStatus() == StudyRoomStatus.SCHEDULED
-        && LocalDateTime.now().isBefore(room.getStartsAt()) && isEligible(viewerNumber, tutorRole.getSubject());
+    boolean canJoin = !hosted && !joined && room.isOpenToJoin() && isEligible(viewerNumber, room);
     return StudyRoomDetailDTO.from(room, ratingService.getAverageStars(tutorRole),
         ratingService.countRatings(tutorRole), hosted, joined, canJoin);
   }
 
-  // join StudyRoom (#45): eligible when enrolled in the subject's current edition and hasn't passed it
-  private boolean isEligible(Long studentNumber, Subject subject) {
-    return enrolmentService.isEnrolledInCurrentEdition(studentNumber, subject)
-        && !enrolmentService.hasPassed(studentNumber, subject);
+  // Students still taking the subject can join closed rooms. Other students need an open room in a visible subject.
+  private boolean isEligible(Long studentNumber, StudyRoom room) {
+    Subject subject = room.getTutorRole().getSubject();
+    return (enrolmentService.isEnrolledInCurrentEdition(studentNumber, subject)
+        && !enrolmentService.hasPassed(studentNumber, subject))
+        || (room.isOpen() && studyRoomRepository.exists(subjectVisibleTo(studentNumber)
+            .and((candidate, query, where) -> where.equal(candidate.get("id"), room.getId()))));
+  }
+
+  private static Specification<StudyRoom> subjectVisibleTo(Long studentNumber) {
+    return (room, query, where) -> {
+      Path<Subject> subject = room.get("tutorRole").get("subject");
+      Subquery<Integer> degreeMembership = query.subquery(Integer.class);
+      Root<DegreeSubject> degreeSubject = degreeMembership.from(DegreeSubject.class);
+      Root<Student> student = degreeMembership.from(Student.class);
+      degreeMembership.select(where.literal(1)).where(where.equal(student.get("number"), studentNumber),
+          where.equal(degreeSubject.get("degree"), student.get("degree")),
+          where.equal(degreeSubject.get("subject"), subject));
+
+      Subquery<Integer> pastEnrolment = query.subquery(Integer.class);
+      Root<Enrolment> enrolment = pastEnrolment.from(Enrolment.class);
+      pastEnrolment.select(where.literal(1)).where(where.equal(enrolment.get("student").get("number"), studentNumber),
+          where.equal(enrolment.get("subjectEdition").get("subject"), subject));
+      return where.or(where.exists(degreeMembership), where.exists(pastEnrolment));
+    };
+  }
+
+  private static Specification<StudyRoom> personalTo(Long studentNumber) {
+    return (room, query, where) -> {
+      Subquery<Integer> joined = query.subquery(Integer.class);
+      Root<Participation> participation = joined.from(Participation.class);
+      joined.select(where.literal(1)).where(where.equal(participation.get("studyRoom"), room),
+          where.equal(participation.get("student").get("number"), studentNumber));
+      return where.or(where.equal(room.get("tutorRole").get("student").get("number"), studentNumber),
+          where.exists(joined));
+    };
   }
 
   // the link is private: only the tutor and the students who joined see it
@@ -214,7 +251,7 @@ public class StudyRoomService {
   }
 
   // stored SCHEDULED and still inside the 48h confirmation window, so getStatus() isn't COMPLETED
-  private static Specification<StudyRoom> open() {
+  private static Specification<StudyRoom> activeRooms() {
     return (room, query, where) -> where.and(
         where.equal(room.get("status"), StudyRoomStatus.SCHEDULED),
         where.greaterThanOrEqualTo(room.get("endsAt"),
@@ -279,8 +316,8 @@ public class StudyRoomService {
         .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
     Long studentNumber = student.getNumber();
 
-    // eligibility (#45): enrolled in the subject's current edition and hasn't passed it
-    if (!isEligible(studentNumber, room.getTutorRole().getSubject())) {
+    // Let the model report own-room and already-joined errors even if eligibility has changed.
+    if (!canSeeLink(room, studentNumber) && !isEligible(studentNumber, room)) {
       throw new StudyMatchException(ErrorCode.NOT_ELIGIBLE_FOR_STUDYROOM);
     }
 
@@ -288,7 +325,9 @@ public class StudyRoomService {
     List<StudyRoom> overlapping = new ArrayList<>();
     overlapping.addAll(studyRoomRepository.findJoinedOverlapping(studentNumber, roomId, room.getStartsAt(),
         room.getEndsAt()));
-    overlapping.addAll(studyRoomRepository.findOverlapping(studentNumber, room.getStartsAt(), room.getEndsAt()));
+    studyRoomRepository.findOverlapping(studentNumber, room.getStartsAt(), room.getEndsAt()).stream()
+        .filter(other -> !roomId.equals(other.getId()))
+        .forEach(overlapping::add);
     if (!overlapping.isEmpty()) {
       StudyRoom conflict = overlapping.get(0);
       throw new StudyMatchException(ErrorCode.JOINED_STUDYROOM_OVERLAP, Map.of(
