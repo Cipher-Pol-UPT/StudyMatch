@@ -21,7 +21,6 @@ import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -57,7 +56,7 @@ public class SecurityConfig {
   public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityErrorWriter errorWriter,
       UserService userService, SecurityContextRepository securityContextRepository) throws Exception {
     http
-        .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokenRepository()))
+        .csrf(csrf -> csrf.spa())
         .cors(Customizer.withDefaults())
         .securityContext(context -> context.securityContextRepository(securityContextRepository))
         .authorizeHttpRequests(auth -> auth
@@ -78,14 +77,6 @@ public class SecurityConfig {
         .addFilterAfter(new AccountStateFilter(userService, errorWriter), AuthorizationFilter.class);
 
     return http.build();
-  }
-
-  // the cookie spa() makes, readable by javascript since the frontend sends it back in a header, plus the
-  // SameSite the session cookie gets from application.properties, which this one doesn't read
-  private static CookieCsrfTokenRepository csrfTokenRepository() {
-    CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
-    repository.setCookieCustomizer(cookie -> cookie.sameSite("Lax"));
-    return repository;
   }
 
   @Bean
