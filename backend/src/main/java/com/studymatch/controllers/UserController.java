@@ -76,7 +76,9 @@ public class UserController {
       authentication = authenticationManager.authenticate(
           UsernamePasswordAuthenticationToken.unauthenticated(loginRequest.email(), loginRequest.password()));
     } catch (RuntimeException e) {
-      if (!(e instanceof AuthenticationException)) {
+      if (e instanceof AuthenticationException) {
+        loginAttemptLimiter.failed(attempt);
+      } else {
         loginAttemptLimiter.release(attempt);
       }
       throw e;
