@@ -15,6 +15,8 @@ public class GroupCsvWriter {
 
   public static final List<String> COLUMNS = List.of("groupNumber", "studentNumber", "name", "institutionalEmail");
 
+  private static final String FORMULA_STARTS = "=+-@\t\r";
+
   // only what the file shows, never the statute (GR7)
   public record Row(int groupNumber, Long studentNumber, String name, String institutionalEmail) {
   }
@@ -24,13 +26,19 @@ public class GroupCsvWriter {
     StringBuilder out = new StringBuilder(CsvFiles.template(COLUMNS));
     try (CSVPrinter printer = new CSVPrinter(out, CSVFormat.DEFAULT)) {
       for (Row row : rows) {
-        printer.printRecord(row.groupNumber(), row.studentNumber(), row.name(),
-            row.institutionalEmail() == null ? "" : row.institutionalEmail());
+        printer.printRecord(row.groupNumber(), row.studentNumber(), textCell(row.name()),
+            row.institutionalEmail() == null ? "" : textCell(row.institutionalEmail()));
       }
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
     return out.toString().getBytes(StandardCharsets.UTF_8);
+  }
+
+  // a text that starts like a formula would run when the teacher opens the file in Excel or LibreOffice, a ' in
+  // front makes them show it as text. the import never reads the name or email, so it doesn't need taking off
+  private static String textCell(String text) {
+    return !text.isEmpty() && FORMULA_STARTS.indexOf(text.charAt(0)) >= 0 ? "'" + text : text;
   }
 
 }
