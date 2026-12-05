@@ -15,7 +15,7 @@ What's real is smaller: logins can be guessed without limit, a few inputs aren't
 | Finding | Risk | Found by | Issue | Status |
 | --- | --- | --- | --- | --- |
 | No limit on failed logins | Medium | manual test 7 | #617 | Open |
-| The frontend's pages have no CSP, anti-clickjacking or nosniff header | Medium | ZAP, frontend scan | #618 | Open |
+| The frontend's pages have no CSP, anti-clickjacking or nosniff header | Medium | ZAP, frontend scan | #618 | Fixed |
 | The groups CSV export writes names as they are, so a name starting with `=` runs as a formula in Excel | Low | reading the code after ZAP's XSS alerts | #619 | Open |
 | Names accept line breaks and other control characters | Low | ZAP, staff scans | #620 | Open |
 | A broken multipart upload is a 500 instead of a 400 | Low | ZAP, every logged-in scan | #621 | Open |
@@ -121,6 +121,8 @@ Also only on `XSRF-TOKEN`. `JSESSIONID` already has `SameSite=Lax` (`server.serv
 ### The frontend's headers (Medium and Low): real
 
 `Content Security Policy (CSP) Header Not Set`, `Missing Anti-clickjacking Header` and `X-Content-Type-Options Header Missing` on every page and file `vite preview` serves. The backend's answers have all three (Spring Security adds `X-Frame-Options: DENY` and `nosniff`), but the pages are served by something else. Without them another site can frame StudyMatch (clickjacking), and nothing limits where scripts load from if an XSS ever gets in.
+
+Fixed in #618: `vite.config.ts` sends the three headers from `npm run dev` and `vite preview`. The policy allows our own origin, Google Fonts, GIPHY (`api.giphy.com` and `*.giphy.com` images), the Spotify player in a frame, `blob:` and `data:` images, and `frame-ancestors 'none'`. Scripts get `'wasm-unsafe-eval'`, because the 3D map's model decoder is WebAssembly; it doesn't allow `eval` for JavaScript. The chat's websocket is covered by `'self'`, so `ws:` and `wss:`, which would allow any host, aren't in it. Only `npm run dev` adds `'unsafe-inline'` for scripts and styles, since Vite's hot reload needs it and the built app has no inline code. We went through every page of the build as a student with the policy on (the map, a chat with its websocket, the profile's Spotify player, a certificate PDF and an image preview) and the browser refused nothing. GIFs weren't tried, since there's no GIPHY key locally.
 
 ### Informational and the rest
 

@@ -174,6 +174,8 @@ npm run dev
 
 The app opens on **http://localhost:5173**.
 
+`npm run dev` and `vite preview` send three security headers on every page and file: a `Content-Security-Policy`, `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`. The policy is in `frontend/vite.config.ts`. It allows our own origin plus Google Fonts, GIPHY and the Spotify player, and no site can put StudyMatch in a frame. `npm run dev` also allows inline scripts and styles, which Vite's hot reload needs. Whoever hosts the built `dist/` with something other than `vite preview` has to send the same headers with the preview's policy.
+
 ### Configuration
 
 Everything has a default that matches `docker-compose.yml`, so nothing needs to be set to run it locally. Set these environment variables to point somewhere else, or put them in `backend/.env` as `NAME=value` lines (git ignores it, and the tests never read its Google or mail keys):
