@@ -12,7 +12,7 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 
 | Method | Path | Who | What it does |
 | --- | --- | --- | --- |
-| POST | `/users/login` | anyone | log in with the institutional email, starts the session |
+| POST | `/users/login` | anyone | log in with the institutional email, starts the session. After 5 failed logins on an account in 15 minutes, or 20 from one IP, it's `TOO_MANY_LOGIN_ATTEMPTS` (429) with `retryAfter` in seconds and `minutes`, even with the right password, until the oldest failure is 15 minutes old. A successful login clears the account's count |
 | POST | `/users/forgot-password` | anyone | email a reset code to the personal email (always 204) |
 | POST | `/users/reset-password` | anyone | set a new password with the reset code |
 | POST | `/users/logout` | logged in | end the session (204) |
