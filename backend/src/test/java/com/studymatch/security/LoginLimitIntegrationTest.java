@@ -3,13 +3,21 @@ package com.studymatch.security;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.lessThanOrEqualTo;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -144,6 +152,39 @@ class LoginLimitIntegrationTest {
         .andExpect(status().isTooManyRequests())
         .andExpect(jsonPath("$.code").value("TOO_MANY_LOGIN_ATTEMPTS"));
     login(email, PASSWORD, "192.0.2.201").andExpect(status().isOk());
+  }
+
+  @Test
+  @DisplayName("Wrong passwords sent all at once still stop after 5, the others are 429 before the password is checked")
+  void concurrentLogins() throws Exception {
+    // Arrange - an email nobody has, the other threads can't see this test's teacher before it rolls back
+    String nobody = "nobody." + email;
+    int logins = 12;
+    ExecutorService pool = Executors.newFixedThreadPool(logins);
+    CountDownLatch start = new CountDownLatch(1);
+    List<Future<Integer>> statuses = new ArrayList<>();
+
+    // Act
+    try {
+      for (int i = 0; i < logins; i++) {
+        String from = "192.0.2." + (100 + i);
+        statuses.add(pool.submit(() -> {
+          start.await();
+          return login(nobody, "WrongPass1", from).andReturn().getResponse().getStatus();
+        }));
+      }
+      start.countDown();
+      List<Integer> answers = new ArrayList<>();
+      for (Future<Integer> status : statuses) {
+        answers.add(status.get(30, TimeUnit.SECONDS));
+      }
+
+      // Assert
+      assertEquals(LoginAttemptLimiter.MAX_FAILURES_PER_ACCOUNT, answers.stream().filter(code -> code == 401).count());
+      assertEquals(logins - LoginAttemptLimiter.MAX_FAILURES_PER_ACCOUNT, answers.stream().filter(code -> code == 429).count());
+    } finally {
+      pool.shutdownNow();
+    }
   }
 
 }
