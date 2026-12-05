@@ -176,7 +176,8 @@ public class SubjectEditionController {
   @Operation(summary = "Enrol the students of a CSV in one class, in one step. Each row gets its result")
   @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.SUBJECT_EDITION_NOT_CURRENT,
       ErrorCode.CLASS_SECTION_NOT_IN_SUBJECT_EDITION, ErrorCode.CSV_EMPTY, ErrorCode.CSV_MISSING_COLUMNS,
-      ErrorCode.CSV_TOO_MANY_ROWS, ErrorCode.CSV_WRONG_ENCODING, ErrorCode.CSV_INVALID, ErrorCode.FILE_TOO_LARGE })
+      ErrorCode.CSV_TOO_MANY_ROWS, ErrorCode.CSV_WRONG_ENCODING, ErrorCode.CSV_INVALID, ErrorCode.FILE_TOO_LARGE,
+      ErrorCode.INVALID_FILE })
   public ResponseEntity<List<EnrolmentResultDTO>> importEnrolments(@PathVariable Long id,
       @RequestPart("file") MultipartFile file, @RequestParam String classSection) throws IOException {
     List<EnrolmentCsvReader.Row> rows = enrolmentCsvReader.read(file.getBytes());
@@ -340,7 +341,8 @@ public class SubjectEditionController {
   @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ASSIGNMENT_NOT_GROUP_WORK, ErrorCode.GROUPS_ALREADY_PUBLISHED,
       ErrorCode.GROUP_IMPORT_INVALID_ROWS, ErrorCode.GROUP_FILE_NOT_THIS_EDITION,
       ErrorCode.NOT_ENOUGH_STUDENTS_FOR_GROUPS, ErrorCode.CSV_EMPTY, ErrorCode.CSV_MISSING_COLUMNS,
-      ErrorCode.CSV_TOO_MANY_ROWS, ErrorCode.CSV_WRONG_ENCODING, ErrorCode.CSV_INVALID, ErrorCode.FILE_TOO_LARGE })
+      ErrorCode.CSV_TOO_MANY_ROWS, ErrorCode.CSV_WRONG_ENCODING, ErrorCode.CSV_INVALID, ErrorCode.FILE_TOO_LARGE,
+      ErrorCode.INVALID_FILE })
   public ResponseEntity<GroupImportDTO> importGroups(@PathVariable Long id, @PathVariable Long assignmentId,
       @RequestPart("file") MultipartFile file, @RequestParam(defaultValue = "false") boolean replacePublished,
       Authentication authentication) throws IOException {
