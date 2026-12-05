@@ -49,14 +49,8 @@ public class Reaction {
   @JoinColumn(name = "hidden_from_number")
   private User hiddenFrom;
 
+  // new reactions are only made by ReactionRepository.upsert, so JPA's constructor is the only one
   protected Reaction() {
-  }
-
-  public Reaction(Message message, User user, String emoji, User hiddenFrom) {
-    this.message = message;
-    this.user = user;
-    this.emoji = emoji;
-    this.hiddenFrom = hiddenFrom;
   }
 
   public Long getId() {
@@ -73,10 +67,6 @@ public class Reaction {
 
   public String getEmoji() {
     return emoji;
-  }
-
-  public User getHiddenFrom() {
-    return hiddenFrom;
   }
 
   public void replace(String emoji, User hiddenFrom) {
