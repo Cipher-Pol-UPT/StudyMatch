@@ -19,7 +19,7 @@ What's real is smaller: logins can be guessed without limit, a few inputs aren't
 | The groups CSV export writes names as they are, so a name starting with `=` runs as a formula in Excel | Low | reading the code after ZAP's XSS alerts | #619 | Fixed |
 | Names accept line breaks and other control characters | Low | ZAP, staff scans | #620 | Open |
 | A broken multipart upload is a 500 instead of a 400 | Low | ZAP, every logged-in scan | #621 | Fixed |
-| The `XSRF-TOKEN` cookie has no `SameSite` | Low | ZAP, every scan | #622 | Open |
+| The `XSRF-TOKEN` cookie has no `SameSite` | Low | ZAP, every scan | #622 | Fixed |
 | Spring Boot 4.1.1 brings a Tomcat and a Jackson with known CVEs, fixed in 4.1.2 | Low | Trivy | #623 | Fixed |
 | `react-router` 7.18.4 and some build tools have known CVEs | Low | npm audit, Trivy | #624 | Open |
 
@@ -121,6 +121,8 @@ Only on `XSRF-TOKEN`. `csrf.spa()` puts the token in a cookie that the frontend 
 ### Cookie without SameSite Attribute (Low): real, minor
 
 Also only on `XSRF-TOKEN`. `JSESSIONID` already has `SameSite=Lax` (`server.servlet.session.cookie.same-site` in `application.properties`). The CSRF cookie doesn't, so the browser sends it on cross-site requests. The token check still stops CSRF, since another site can't read the cookie to put it in the header, but the cookie should match the session's.
+
+Fixed in #622: `CookieConfig` makes Tomcat write every cookie as `SameSite=Lax` unless it sets its own, so the CSRF cookie gets it and stays readable by JavaScript. A test on a real server checks the `Set-Cookie` header and logs in with the token.
 
 ### The frontend's headers (Medium and Low): real
 
