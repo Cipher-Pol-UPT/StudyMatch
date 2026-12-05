@@ -270,6 +270,37 @@ class RegisterStudentIntegrationTest {
   }
 
   @Test
+  @DisplayName("A name in the CSV with a control character at either end is INVALID, spaces around it are still fine (#620)")
+  void previewControlCharacterAtTheEdge() throws Exception {
+    // Arrange
+    String csv = HEADER
+        + "\tAna Test,ana.csv@example.com,IT Test Degree,1\n"
+        + "\"Rui Test\u0000\",rui.csv@example.com,IT Test Degree,1\n"
+        + "  Eva Test  ,eva.csv@example.com,IT Test Degree,1\n";
+
+    // Act + Assert
+    preview(csv)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].errors[0].field").value("name"))
+        .andExpect(jsonPath("$[0].errors[0].code").value("INVALID"))
+        .andExpect(jsonPath("$[1].errors[0].field").value("name"))
+        .andExpect(jsonPath("$[1].errors[0].code").value("INVALID"))
+        .andExpect(jsonPath("$[2].student.name").value("Eva Test"))
+        .andExpect(jsonPath("$[2].errors").isEmpty());
+  }
+
+  @Test
+  @DisplayName("Spaces around the column names are fine, the header still matches")
+  void previewHeaderWithSpaces() throws Exception {
+    // Act + Assert
+    preview(" name , personalEmail ,degreeProgramme, curricularYear\nAna Test,ana.csv@example.com,IT Test Degree,1\n")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].student.name").value("Ana Test"))
+        .andExpect(jsonPath("$[0].student.curricularYear").value(1))
+        .andExpect(jsonPath("$[0].errors").isEmpty());
+  }
+
+  @Test
   @DisplayName("A file without the right columns is a file-level error")
   void previewWrongColumns() throws Exception {
     preview("nome,email\nAna,ana@example.com\n")
