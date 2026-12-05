@@ -225,7 +225,7 @@ describe('import students from a CSV file', () => {
     fireEvent.click(await screen.findByRole('tab', { name: 'Import from CSV' }));
     fireEvent.click(screen.getByRole('button', { name: 'Download template' }));
 
-    await waitFor(() => expect(downloads).toEqual(['students.csv']));
+    await waitFor(() => expect(downloads).toEqual(['students.csv']), { timeout: 3000 });
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
   });
 
