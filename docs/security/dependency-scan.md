@@ -59,3 +59,5 @@ Raw results behind the dependencies section of [security.md](../security.md#depe
 | Moderate | `eslint` | 10.0.0-alpha.0 - 10.14.0 | no | through minimatch |
 | Moderate | `minimatch` | 7.0.0 - 11.0.7 | no | GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249 |
 | Moderate | `typescript-eslint` | <=8.72.2 | no | through @typescript-eslint/eslint-plugin, @typescript-eslint/parser, @typescript-eslint/typescript-estree, @typescript-eslint/utils |
+
+After #624 (2026-12-05), `npm audit fix` moved 46 packages within their ranges, among them `react-router` and `react-router-dom` to 7.18.7, `cross-spawn` to 7.1.2, `vite` to 8.4.1, `undici` to 8.14.1, `zod` to 4.6.7 and `minimatch` to 11.0.10, and `package.json` now asks for `react-router-dom` 7.18.7 or later. `npm audit` finds 0 vulnerabilities, with and without `--omit=dev`.
