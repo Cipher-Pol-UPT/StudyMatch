@@ -151,11 +151,14 @@ describe('notifications', () => {
 
   it('shows the unread ones again when mark all as read fails', async () => {
     answer([cancelled, group]);
-    vi.mocked(markAllNotificationsRead).mockRejectedValueOnce(new Error('POST /notifications/read failed with status 503'));
+    let fail: (error: Error) => void = () => {};
+    vi.mocked(markAllNotificationsRead).mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
     renderAt('/notifications');
     await screen.findByText('A StudyRoom was cancelled');
 
     fireEvent.click(within(list()).getByRole('button', { name: 'Mark all as read' }));
+    expect(within(list()).queryAllByLabelText('Unread')).toHaveLength(0);
+    fail(new Error('POST /notifications/read failed with status 503'));
 
     await waitFor(() => expect(within(list()).getAllByLabelText('Unread')).toHaveLength(2));
   });
