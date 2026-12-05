@@ -2255,6 +2255,7 @@
     "animated": "Geanimeerd",
     "stickerKeys": "Enter om te versturen · Esc om te sluiten",
     "stickerPacks": {
+      "owned": "Mijn stickers",
       "everyday": "Elke dag",
       "exams": "Tentamens",
       "christmas": "Kerst",
