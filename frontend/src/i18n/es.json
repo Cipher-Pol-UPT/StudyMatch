@@ -1103,6 +1103,7 @@
     "CSV_WRONG_ENCODING": "El archivo no es UTF-8. En Excel, guárdalo como \"CSV UTF-8\".",
     "CSV_INVALID": "No se pudo leer el archivo CSV. Comprueba que todas las comillas estén cerradas.",
     "FILE_TOO_LARGE": "El archivo es demasiado grande.",
+    "INVALID_FILE": "El archivo no llegó completo. Intenta subirlo de nuevo.",
     "AT_LEAST_ONE_LANGUAGE_REQUIRED": "Selecciona al menos un idioma.",
     "INVALID_BANNER": "Usa una imagen JPG o PNG de hasta 5 MB.",
     "INVALID_PROFILE_PHOTO": "Usa una imagen JPG o PNG de hasta 1 MB.",

@@ -180,7 +180,8 @@ public class StudentController {
   @PreAuthorize("hasRole('STAFF')")
   @Operation(summary = "Read a students CSV and check every row, nothing is saved. Row problems come in each row's errors")
   @ErrorCodes({ ErrorCode.CSV_EMPTY, ErrorCode.CSV_MISSING_COLUMNS, ErrorCode.CSV_TOO_MANY_ROWS,
-      ErrorCode.CSV_WRONG_ENCODING, ErrorCode.CSV_INVALID, ErrorCode.FILE_TOO_LARGE })
+      ErrorCode.CSV_WRONG_ENCODING, ErrorCode.CSV_INVALID, ErrorCode.FILE_TOO_LARGE,
+      ErrorCode.INVALID_FILE })
   public ResponseEntity<List<ImportPreviewRowDTO>> previewImport(@RequestPart("file") MultipartFile file)
       throws IOException {
     return ResponseEntity.ok(studentService.previewImport(csvReader.read(file.getBytes())));

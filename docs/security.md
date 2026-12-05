@@ -16,11 +16,11 @@ What's real is smaller: logins can be guessed without limit, a few inputs aren't
 | --- | --- | --- | --- | --- |
 | No limit on failed logins | Medium | manual test 7 | #617 | Fixed |
 | The frontend's pages have no CSP, anti-clickjacking or nosniff header | Medium | ZAP, frontend scan | #618 | Open |
-| The groups CSV export writes names as they are, so a name starting with `=` runs as a formula in Excel | Low | reading the code after ZAP's XSS alerts | #619 | Open |
+| The groups CSV export writes names as they are, so a name starting with `=` runs as a formula in Excel | Low | reading the code after ZAP's XSS alerts | #619 | Fixed |
 | Names accept line breaks and other control characters | Low | ZAP, staff scans | #620 | Open |
-| A broken multipart upload is a 500 instead of a 400 | Low | ZAP, every logged-in scan | #621 | Open |
+| A broken multipart upload is a 500 instead of a 400 | Low | ZAP, every logged-in scan | #621 | Fixed |
 | The `XSRF-TOKEN` cookie has no `SameSite` | Low | ZAP, every scan | #622 | Open |
-| Spring Boot 4.1.1 brings a Tomcat and a Jackson with known CVEs, fixed in 4.1.2 | Low | Trivy | #623 | Open |
+| Spring Boot 4.1.1 brings a Tomcat and a Jackson with known CVEs, fixed in 4.1.2 | Low | Trivy | #623 | Fixed |
 | `react-router` 7.18.4 and some build tools have known CVEs | Low | npm audit, Trivy | #624 | Open |
 
 When a fix is merged, its status here becomes "Fixed in #PR".
@@ -104,11 +104,15 @@ ZAP saved `<script>alert(1);</script>` and similar in a category name, ticket su
 
 Manual test 6 checks the same with a payload of our own. The one place where stored text is dangerous is a file opened in another program, which is how we found the CSV issue.
 
+Fixed in #619: the groups export puts a `'` in front of a name or email that starts with `=`, `+`, `-`, `@`, a tab or a carriage return, so Excel and LibreOffice show it as text. The import only reads the two number columns, so an export with a name like `=1+1` still imports back.
+
 ### Buffer Overflow (Medium): false positive, but it shows a 500
 
 On the three CSV imports (`/students/import/preview`, enrolments and groups). Java can't overflow a buffer like this. ZAP sent a long, broken multipart body, and the alert is based on the answer coming back with `Connection: close`.
 
 The answer was a `500 Internal Server Error`: the log has `MultipartException: Failed to parse multipart servlet request` caused by `MalformedStreamException: Stream ended unexpectedly`. `GlobalExceptionHandler` handles a file that's too large, but not a broken one. It leaks nothing (Spring's default error body, no stack trace), but it should be a 400 in our `{ code }` format.
+
+Fixed in #621: a broken body, or one without a boundary, is now `400 INVALID_FILE`, and so is something that isn't multipart sent to an upload. A file that's too large keeps `FILE_TOO_LARGE`. The test sends a cut-off body to a real server, since MockMvc never parses multipart.
 
 ### Cookie No HttpOnly Flag (Low): on purpose
 
@@ -214,7 +218,7 @@ ZAP doesn't speak STOMP, so we tested `/ws` with raw STOMP frames from a small N
 
 The libraries we use can have known vulnerabilities even when our code is fine. We checked both sides on 2026-12-04, and the full lists are in [dependency-scan.md](security/dependency-scan.md):
 
-- **Backend:** Trivy 0.76.2 on the built jar, so every library inside it is checked, not only the ones in `pom.xml`. 18 findings: 4 critical in the embedded Tomcat 11.0.24 and 10 high in Jackson. The Tomcat ones are about FORM and DIGEST login, HTTP/2 and `web.xml` constraints, none of which we use, and the Jackson ones need huge crafted JSON. Spring Boot 4.1.2 already brings the fixed versions, so it's a version bump (#623).
+- **Backend:** Trivy 0.76.2 on the built jar, so every library inside it is checked, not only the ones in `pom.xml`. 18 findings: 4 critical in the embedded Tomcat 11.0.24 and 10 high in Jackson. The Tomcat ones are about FORM and DIGEST login, HTTP/2 and `web.xml` constraints, none of which we use, and the Jackson ones need huge crafted JSON. Spring Boot 4.1.2 already brings the fixed versions, so it's a version bump. Fixed in #623 with 4.1.3, and Trivy finds nothing left in the jar.
 - **Frontend:** `npm audit` and Trivy on `package-lock.json`. 15 packages, but only 3 are in `dependencies`. `react-router` 7.18.4 has a DoS and a prototype pollution in framework mode, and we use `BrowserRouter`, but 7.18.5 fixes them. `cross-spawn` comes in through `cross-env`, a CLI tool, and the issue is on Windows. The other 12 are build and lint tools that never reach the browser (#624).
 
 ## Secrets in the git history
