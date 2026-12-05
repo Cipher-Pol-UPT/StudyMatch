@@ -20,7 +20,7 @@ What's real is smaller: logins can be guessed without limit, a few inputs aren't
 | Names accept line breaks and other control characters | Low | ZAP, staff scans | #620 | Open |
 | A broken multipart upload is a 500 instead of a 400 | Low | ZAP, every logged-in scan | #621 | Open |
 | The `XSRF-TOKEN` cookie has no `SameSite` | Low | ZAP, every scan | #622 | Open |
-| Spring Boot 4.1.1 brings a Tomcat and a Jackson with known CVEs, fixed in 4.1.2 | Low | Trivy | #623 | Open |
+| Spring Boot 4.1.1 brings a Tomcat and a Jackson with known CVEs, fixed in 4.1.2 | Low | Trivy | #623 | Fixed |
 | `react-router` 7.18.4 and some build tools have known CVEs | Low | npm audit, Trivy | #624 | Open |
 
 When a fix is merged, its status here becomes "Fixed in #PR".
@@ -212,7 +212,7 @@ ZAP doesn't speak STOMP, so we tested `/ws` with raw STOMP frames from a small N
 
 The libraries we use can have known vulnerabilities even when our code is fine. We checked both sides on 2026-12-04, and the full lists are in [dependency-scan.md](security/dependency-scan.md):
 
-- **Backend:** Trivy 0.76.2 on the built jar, so every library inside it is checked, not only the ones in `pom.xml`. 18 findings: 4 critical in the embedded Tomcat 11.0.24 and 10 high in Jackson. The Tomcat ones are about FORM and DIGEST login, HTTP/2 and `web.xml` constraints, none of which we use, and the Jackson ones need huge crafted JSON. Spring Boot 4.1.2 already brings the fixed versions, so it's a version bump (#623).
+- **Backend:** Trivy 0.76.2 on the built jar, so every library inside it is checked, not only the ones in `pom.xml`. 18 findings: 4 critical in the embedded Tomcat 11.0.24 and 10 high in Jackson. The Tomcat ones are about FORM and DIGEST login, HTTP/2 and `web.xml` constraints, none of which we use, and the Jackson ones need huge crafted JSON. Spring Boot 4.1.2 already brings the fixed versions, so it's a version bump. Fixed in #623 with 4.1.3, and Trivy finds nothing left in the jar.
 - **Frontend:** `npm audit` and Trivy on `package-lock.json`. 15 packages, but only 3 are in `dependencies`. `react-router` 7.18.4 has a DoS and a prototype pollution in framework mode, and we use `BrowserRouter`, but 7.18.5 fixes them. `cross-spawn` comes in through `cross-env`, a CLI tool, and the issue is on Windows. The other 12 are build and lint tools that never reach the browser (#624).
 
 ## Secrets in the git history
