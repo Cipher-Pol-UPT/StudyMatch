@@ -2024,6 +2024,8 @@
     "date": "Fecha",
     "start": "Inicio",
     "end": "Fin",
+    "cantTeachAt": "{{time}} · no puedes dar clase",
+    "cantTeachThatDay": "Marcaste {{times}} en este día como horas en las que no puedes dar clase.",
     "time": "Hora",
     "roomColumn": "Aula",
     "students": "Estudiantes",
