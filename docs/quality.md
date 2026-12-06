@@ -1,6 +1,6 @@
 # Quality report
 
-The Sprint 3 quality work in one page: the metrics from SonarQube Cloud, the metric we picked ourselves, where coverage is weak, and two improvements written up from problem to verification. The numbers are from `main` on 6 December 2026. The details behind them are in [testing.md](testing.md), [performance.md](performance.md) and [security.md](security.md), and the live analysis is on [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Cipher-Pol-UPT_StudyMatch).
+The Sprint 3 quality work in one page: the metrics from SonarQube Cloud, the metric we picked ourselves, where coverage is weak, and two improvements written up from problem to verification. The numbers are from `main` on 6 December 2026, after #722 was merged. The details behind them are in [testing.md](testing.md), [performance.md](performance.md) and [security.md](security.md), and the live analysis is on [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Cipher-Pol-UPT_StudyMatch).
 
 ## Summary
 
@@ -10,8 +10,8 @@ The Sprint 3 quality work in one page: the metrics from SonarQube Cloud, the met
 | Branch coverage | 91.0% (backend 94.1%, frontend 88.9%) | The frontend is lower because many branches are display cases (loading, empty, error states) that are cheap to miss. The rules that matter are higher, see [Weak spots](#weak-spots). |
 | Cyclomatic complexity | 12,671 over 6,499 functions, about 2 per function | Most functions have one or two paths, which is what keeping services one per entity and rules in the models gives. Cognitive complexity is 5,740, under one per function. |
 | Duplicated lines | 0.0% | Shared pieces live once: `studymatch-ui` on the frontend, `ModelTestData` and the helpers in the tests. Tests are left out of the analysis, see [testing.md](testing.md#sonarqube). |
-| Maintainability issues | Rating A, technical debt ratio 0.0%, 7 code smells | The 7 were 4 `parseFloat`/`parseInt`, 2 trailing-slash regexes and one `tabIndex`. All are fixed or dismissed with a reason in #721, which leaves none. |
-| Reliability | 1 bug, rating C | The username pattern could backtrack on a very long input. #721 makes it possessive, which brings the rating to A with nothing left open. |
+| Maintainability issues | Rating A, technical debt ratio 0.0%, 0 code smells | There were 7 before #721: 4 `parseFloat`/`parseInt`, 2 trailing-slash regexes and one `tabIndex`. #721 fixed six and dismissed the `tabIndex` with a reason, and SonarQube's scan of `main` after it shows none. |
+| Reliability | 0 bugs, rating A | It was C before #721 because of one bug: the username pattern could backtrack on a very long input. #721 made it possessive, and the scan of `main` after the merge shows reliability A and no open issue of any kind. |
 | Security | 0 vulnerabilities, rating A, 100% of hotspots reviewed | Every hotspot was looked at and marked by whoever's PR added it. CodeQL found one alert in the same period, a [false positive](https://github.com/Cipher-Pol-UPT/StudyMatch/security/code-scanning/1) dismissed in #720. |
 | Merged PRs with an approving review (team metric) | 329 of 330 (99.7%) | Nothing reaches `main` without a second person reading it, see below. |
 
@@ -56,7 +56,7 @@ The one file of real logic with no coverage is `MissionBookingJob`, which runs e
 
 **Modification.** The pattern's quantifiers are possessive, so the engine never backtracks into them. A dot is never part of `[a-z0-9]`, so the same usernames pass and fail as before. The trailing slashes are trimmed with a loop, and the parses use `Number.parseFloat` and `Number.parseInt`. The cropper's `tabIndex` stays: the frame is `role="application"` and moved with the arrow keys, so it has to take focus. It's dismissed on SonarQube as a false positive with that reason.
 
-**Verification.** `CreateAccountRequestDTOTest` (19 tests) and `CreateAccountIntegrationTest` (9) pass unchanged, and so do the 1,172 frontend tests. Once #721 is merged, SonarQube's analysis of `main` has reliability A and no open issues.
+**Verification.** `CreateAccountRequestDTOTest` (19 tests) and `CreateAccountIntegrationTest` (9) pass unchanged, and so do the 1,172 frontend tests. SonarQube's scan of `main` after #721 was merged (#722) shows reliability A, 0 bugs, 0 code smells and no open issues.
 
 ## Performance, from the load test
 
