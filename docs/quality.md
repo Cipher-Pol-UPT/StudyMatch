@@ -12,7 +12,7 @@ The Sprint 3 quality work in one page: the metrics from SonarQube Cloud, the met
 | Duplicated lines | 0.0% | Shared pieces live once: `studymatch-ui` on the frontend, `ModelTestData` and the helpers in the tests. Tests are left out of the analysis, see [testing.md](testing.md#sonarqube). |
 | Maintainability issues | Rating A, technical debt ratio 0.0%, 7 code smells | The 7 were 4 `parseFloat`/`parseInt`, 2 trailing-slash regexes and one `tabIndex`. All are fixed or dismissed with a reason in #721, which leaves none. |
 | Reliability | 1 bug, rating C | The username pattern could backtrack on a very long input. #721 makes it possessive, which brings the rating to A with nothing left open. |
-| Security | 0 vulnerabilities, rating A, 100% of hotspots reviewed | Every hotspot was looked at and marked by whoever's PR added it. CodeQL found one alert in the same period, a false positive, see [security.md](security.md#codeql). |
+| Security | 0 vulnerabilities, rating A, 100% of hotspots reviewed | Every hotspot was looked at and marked by whoever's PR added it. CodeQL found one alert in the same period, a [false positive](https://github.com/Cipher-Pol-UPT/StudyMatch/security/code-scanning/1) dismissed in #720. |
 | Merged PRs with an approving review (team metric) | 329 of 330 (99.7%) | Nothing reaches `main` without a second person reading it, see below. |
 
 ## The team-selected metric
@@ -20,6 +20,17 @@ The Sprint 3 quality work in one page: the metrics from SonarQube Cloud, the met
 We picked **the share of merged pull requests that had an approving review**. Coverage says the code ran in a test; it doesn't say anyone checked the test asserts the right thing, or that the change does what the issue asked. A review does, and on this project a lot of what reviews caught never shows up in a metric: a rule checked in the frontend but not the backend, a missing role check, a query per row in a list, a translation missing in one language.
 
 It's also the metric our process is built around. `main` needs one approval and both Sonar checks before a merge ([contributing.md](contributing.md)), so the number shows whether that rule held in practice. It did for 329 of 330 merged PRs. The one without an approval is #84, merged on 10 October, in the project's first weeks.
+
+## Raising coverage
+
+Coverage didn't get this high by itself. #640 went looking for what wasn't tested and #646 added the tests: the CSV template downloads, a row refused at import, a failed import keeping its preview, notifications failing to load and coming back, a search number past `Long.MAX_VALUE`, and more. Measured before and after:
+
+| | Before | After |
+| --- | --- | --- |
+| Backend (SonarQube, `main` then the PR) | 97.1% | 97.3% |
+| Frontend (`vitest --coverage`, counted the way SonarQube does) | 91.95% | 92.16% |
+
+The frontend numbers come from Vitest because SonarQube only reports the folders a PR changes, and #646 changed no frontend source. They're comparable with each other, not with SonarQube's own frontend number.
 
 ## Weak spots
 
