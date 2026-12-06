@@ -148,6 +148,8 @@ public class TutorApplicationService {
     TutorApplication application = getApplication(applicationId);
     checkCanDecide(application.getSubject(), teacher.getNumber());
 
+    // a grade corrected to a fail while it waited can't make a tutor, the teacher can still reject it (#659)
+    enrolmentService.getPassedEnrolment(application.getStudent(), application.getSubject().getId());
     TutorRole role = application.approve(teacher);
     tutorRoleService.save(role);
     notifyDecision(application, NotificationType.TUTOR_APPLICATION_APPROVED);
