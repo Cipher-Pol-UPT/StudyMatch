@@ -52,6 +52,8 @@ Everyone sees the public part: name, banner, photo, about me, skills, interests,
 
 The student themselves, Staff, and the teachers of any edition the student is enrolled in also see the private part: institutional email, degree, curricular year, personality profile, attendance, and whether the student has any academic history yet.
 
+A teacher who opens a student from a subject's Students tab also gets a "This subject edition" card above the profile: the class, the category level, the attendance in that subject, and the student's grade in each of the edition's assignments with its weight, then the final grade, or "Not graded yet" (#670). The grades come from the same grade sheet as the Grades tab (`GET /subject-editions/{id}/grades`).
+
 On the frontend a student opens a classmate's profile at `/classmates/{number}`, from the head of a DM with them: the public part, with a Message button to that DM. Their own number opens My profile instead. Teachers in Chats have no profile, so their name isn't a link (#286). It also opens from a subject's students (#299).
 
 A student lists the students of an edition they're enrolled in with `GET /subject-editions/{id}/classmates`, any edition they have an enrolment in, finished or not. Each row has only the public part: number, name and class, with the photo from `/students/{number}/pfp`. They're in the list themselves so the page can link their own row to My profile. Accounts blocked by an admin aren't listed. Blocking someone's DMs doesn't hide them here, it only affects chat. A student who isn't enrolled gets `NOT_FOUND`, the same as for an edition that doesn't exist, so the call doesn't reveal which editions exist (#298).
