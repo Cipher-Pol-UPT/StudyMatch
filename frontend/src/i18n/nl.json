@@ -2016,6 +2016,8 @@
     "date": "Datum",
     "start": "Begin",
     "end": "Einde",
+    "cantTeachAt": "{{time}} · niet beschikbaar",
+    "cantTeachThatDay": "Je hebt {{times}} op deze dag aangeduid als tijden waarop je niet kunt lesgeven.",
     "time": "Tijd",
     "roomColumn": "Lokaal",
     "students": "Studenten",

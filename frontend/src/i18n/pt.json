@@ -2016,6 +2016,8 @@
     "date": "Data",
     "start": "Início",
     "end": "Fim",
+    "cantTeachAt": "{{time}} · não pode dar aulas",
+    "cantTeachThatDay": "Marcou {{times}} neste dia como horas em que não pode dar aulas.",
     "time": "Hora",
     "roomColumn": "Sala",
     "students": "Estudantes",
