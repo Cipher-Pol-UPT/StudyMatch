@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, Clock, DoorOpen, Users } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock, DoorOpen, Globe, Text, Users } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -22,10 +22,13 @@ export function EventCard({ event, role, onClose }: EventCardProps) {
     { icon: Clock, label: t('calendar.card.hours'), value: whenOf(event, t('calendar.allDay')) },
     { icon: Users, label: t('calendar.card.class'), value: event.classSection },
     { icon: DoorOpen, label: t('calendar.card.room'), value: event.room },
+    // a StudyRoom says who can join it and what it's about (#664)
+    { icon: Globe, label: t('calendar.card.who'), value: event.open === null ? null : t(event.open ? 'calendar.card.anyone' : 'calendar.card.subjectOnly') },
+    { icon: Text, label: t('calendar.card.description'), value: event.description },
   ];
   return (
     <Dialog open onClose={onClose} size="sm" title={event.title}
-      description={[t(`calendar.type.${event.type}`), event.subject !== event.title ? event.subject : null].filter(Boolean).join(' · ')}
+      description={[t(`calendar.type.${event.type}`), event.open ? t('calendar.openRoom') : null, event.subject !== event.title ? event.subject : null].filter(Boolean).join(' · ')}
       className="calendar-card" footer={link && (
         <Link className={buttonClass({ variant: 'primary' })} to={link.to}>
           <span className="sm-btn__label">{t(link.label)}</span>

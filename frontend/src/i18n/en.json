@@ -2805,17 +2805,22 @@
       "day": "Day",
       "hours": "Hours",
       "class": "Class",
-      "room": "Room"
+      "room": "Room",
+      "who": "Who can join",
+      "anyone": "Students from any subject",
+      "subjectOnly": "Students of this subject",
+      "description": "Description"
     },
     "open": {
       "subject": "Open the subject",
-      "rooms": "Open StudyRooms",
+      "rooms": "See in StudyRooms",
       "students": "Open the students",
       "assignments": "Open the assignments",
       "sessions": "Open the sessions"
     },
     "classOf": "Class {{classSection}}",
-    "roomOf": "Room {{room}}"
+    "roomOf": "Room {{room}}",
+    "openRoom": "Open to everyone"
   },
   "campusMap": {
     "spaceNames": {
