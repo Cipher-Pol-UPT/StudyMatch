@@ -104,6 +104,9 @@ class TutorRoleServiceTest {
     ReflectionTestUtils.setField(rated, "id", 10L);
     TutorRole unrated = ModelTestData.tutorRole(tutor);
     ReflectionTestUtils.setField(unrated, "id", 11L);
+    // two subjects with the same name, told apart by their id (#711)
+    ReflectionTestUtils.setField(rated.getSubject(), "id", 3L);
+    ReflectionTestUtils.setField(unrated.getSubject(), "id", 4L);
     List<Student> students = List.of(tutor, other);
     List<TutorRole> roles = List.of(rated, unrated);
     when(tutorRoleRepository.findWithSubjectByStudentIn(students)).thenReturn(roles);
@@ -115,7 +118,7 @@ class TutorRoleServiceTest {
 
     // Assert
     assertEquals(Set.of(1L), badges.keySet());
-    assertEquals(List.of(new TutorBadgeDTO("Test Subject", null, 4.5, 2), new TutorBadgeDTO("Test Subject", null, null, 0)),
+    assertEquals(List.of(new TutorBadgeDTO("Test Subject", 3L, 4.5, 2), new TutorBadgeDTO("Test Subject", 4L, null, 0)),
         badges.get(1L));
   }
 

@@ -39,6 +39,7 @@ import com.studymatch.dtos.EnrolmentResultDTO.Result;
 import com.studymatch.dtos.TutorRankingDTO;
 import com.studymatch.dtos.UnfinishedEnrolmentDTO;
 import com.studymatch.enums.EnrolmentStatus;
+import com.studymatch.enums.RoomType;
 import com.studymatch.enums.StatuteType;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
@@ -48,6 +49,7 @@ import com.studymatch.models.ClassSection;
 import com.studymatch.models.Enrolment;
 import com.studymatch.models.Lesson;
 import com.studymatch.models.ModelTestData;
+import com.studymatch.models.Room;
 import com.studymatch.models.Student;
 import com.studymatch.models.Subject;
 import com.studymatch.models.SubjectEdition;
@@ -682,6 +684,25 @@ class EnrolmentServiceTest {
     InOrder order = inOrder(absenceService, lessonService);
     order.verify(absenceService).deleteAbsences(lesson);
     order.verify(lessonService).deleteLesson(lesson);
+  }
+
+  @Test
+  @DisplayName("Deleting seeded attendance deletes the lesson even when it has a room and an end time")
+  void seededLessonIsDeletedWithItsAbsences() {
+    ClassSection classSection = classSectionOfEdition7();
+    Room room = new Room("401", "Main building", 4, RoomType.CLASSROOM, 30, "p4/s401");
+    Lesson lesson = new Lesson(classSection, LESSON_START, LESSON_START.plusHours(2), room, 0);
+    // The seed writes room and end time without a published session.
+    ReflectionTestUtils.setField(lesson, "session", null);
+    lesson.registerAttendance();
+    when(lessonService.getLesson(classSection, LESSON_START)).thenReturn(lesson);
+
+    enrolmentService.deleteLesson(7L, "T1", LESSON_START);
+
+    InOrder order = inOrder(absenceService, lessonService);
+    order.verify(absenceService).deleteAbsences(lesson);
+    order.verify(lessonService).deleteLesson(lesson);
+    assertTrue(lesson.isAttendanceRegistered());
   }
 
   @Test
