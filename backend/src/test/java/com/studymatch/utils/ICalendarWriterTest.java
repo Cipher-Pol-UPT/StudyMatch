@@ -20,13 +20,13 @@ class ICalendarWriterTest {
 
   private static CalendarEventDTO lesson(LocalDateTime start) {
     return new CalendarEventDTO(CalendarEventType.LESSON, 7L, "Databases", 3L, "DB", "Databases", false,
-        start.toLocalDate(), start, start.plusHours(2), "T1", "B104", null);
+        start.toLocalDate(), start, start.plusHours(2), "T1", "B104", null, null, null);
   }
 
   // a session of assignment 9
   private static CalendarEventDTO session(long sessionId, LocalDateTime start, String room) {
     return new CalendarEventDTO(CalendarEventType.EVALUATION_SESSION, 9L, "Exam", 3L, "DB", "Databases", false,
-        start.toLocalDate(), start, start.plusHours(2), null, room, sessionId);
+        start.toLocalDate(), start, start.plusHours(2), null, room, sessionId, null, null);
   }
 
   @Test
@@ -71,7 +71,7 @@ class ICalendarWriterTest {
     // Arrange
     LocalDateTime start = LocalDateTime.of(2026, 12, 1, 9, 0);
     CalendarEventDTO lesson = new CalendarEventDTO(CalendarEventType.LESSON, 8L, "Databases", 3L, "DB", "Databases",
-        false, start.toLocalDate(), start, null, "T1", null, null);
+        false, start.toLocalDate(), start, null, "T1", null, null, null, null);
 
     // Act
     String ics = ICalendarWriter.write(List.of(lesson), NOW);
@@ -86,7 +86,7 @@ class ICalendarWriterTest {
   void assignmentIsAllDay() {
     // Arrange
     CalendarEventDTO assignment = new CalendarEventDTO(CalendarEventType.ASSIGNMENT, 5L, "Project", 3L, "DB",
-        "Databases", true, LocalDate.of(2026, 12, 31), null, null, null, null, null);
+        "Databases", true, LocalDate.of(2026, 12, 31), null, null, null, null, null, null, null);
 
     // Act
     String ics = ICalendarWriter.write(List.of(assignment), NOW);
@@ -116,7 +116,7 @@ class ICalendarWriterTest {
     // Arrange
     LocalDateTime start = LocalDateTime.of(2026, 12, 2, 16, 0);
     CalendarEventDTO room = new CalendarEventDTO(CalendarEventType.STUDY_ROOM, 4L, "Databases", null, "DB",
-        "Databases", false, start.toLocalDate(), start, start.plusHours(1), null, null, null);
+        "Databases", false, start.toLocalDate(), start, start.plusHours(1), null, null, null, true, "Recursion");
 
     // Act
     String ics = ICalendarWriter.write(List.of(room), NOW);

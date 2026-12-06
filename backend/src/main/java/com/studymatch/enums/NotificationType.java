@@ -14,6 +14,7 @@ public enum NotificationType {
   STUDYROOM_CANCELLED(NotificationCategory.STUDY_ROOMS),
   STUDYROOM_RATING_OPEN(NotificationCategory.STUDY_ROOMS),
   ACHIEVEMENT_EARNED(NotificationCategory.ACHIEVEMENTS),
+  MISSION_COMPLETED(NotificationCategory.MISSIONS),
   GROUP_PUBLISHED(NotificationCategory.GROUPS),
   GROUP_UPDATED(NotificationCategory.GROUPS),
   TICKET_ANSWERED(null),

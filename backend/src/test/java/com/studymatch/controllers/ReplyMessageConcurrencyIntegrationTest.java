@@ -22,13 +22,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.studymatch.dtos.MessageDTO;
 import com.studymatch.dtos.SendMessageRequestDTO;
-import com.studymatch.enums.NotificationTarget;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.Degree;
@@ -94,11 +94,11 @@ class ReplyMessageConcurrencyIntegrationTest {
   void cleanUp() {
     otherThread.shutdownNow();
     transaction.executeWithoutResult(status -> messageRepository.deleteByChat(chat));
-    // the replies notified the other side, and the notifications point at the students
-    notificationRepository.deleteAll(notificationRepository.findAll().stream()
-        .filter(notification -> notification.getTarget() == NotificationTarget.CHAT
-            && notification.getTargetId().equals(chat.getId()))
-        .toList());
+    // the replies notified the other side, and sending completed missions (#680): all point at the students
+    for (Student student : List.of(ana, rui)) {
+      notificationRepository.deleteAll(
+          notificationRepository.findByRecipientNumber(student.getNumber(), Pageable.unpaged()).getContent());
+    }
     chatRepository.deleteById(chat.getId());
     studentRepository.deleteAll(List.of(ana, rui));
     degreeRepository.delete(degree);

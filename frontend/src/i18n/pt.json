@@ -1025,7 +1025,7 @@
       "more": "+{{count}} mais"
     },
     "layout": {
-      "open": "Personalizar início",
+      "open": "Editar início",
       "title": "Personalize o seu início",
       "body": "Esconda os cartões de que não precisa e mova os outros para cima ou para baixo. O início muda à medida que altera, e Guardar mantém-no na sua conta, igual em qualquer dispositivo.",
       "moveUp": "Mover {{card}} para cima",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} está agora em {{position}} de {{total}}.",
       "reset": "Repor a predefinição",
       "saved": "Início guardado.",
-      "empty": "Todos os cartões estão escondidos. Personalizar início volta a mostrá-los.",
+      "empty": "Todos os cartões estão escondidos.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Cartão de estudante",
@@ -1262,6 +1262,7 @@
   "validation": {
     "NOT_BLANK": "Este campo é obrigatório.",
     "NOT_NULL": "Este campo é obrigatório.",
+    "WHOLE_NUMBER": "Indique um número inteiro.",
     "NOT_EMPTY": "Este campo não pode estar vazio.",
     "SIZE": "Utilize entre {{min}} e {{max}} caracteres ou elementos.",
     "SIZE_MAX": "Utilize no máximo {{max}} caracteres ou elementos.",
@@ -2450,6 +2451,10 @@
         "title": "Nova conquista: {{achievement}}",
         "body": "Está na sua página de conquistas, com o certificado."
       },
+      "MISSION_COMPLETED": {
+        "title": "Missão concluída: {{mission}}",
+        "body": "Ganhou {{coins}} moedas para gastar na Loja."
+      },
       "GROUP_PUBLISHED": {
         "title": "O seu grupo está pronto",
         "body": "Está no grupo {{number}} de {{assignment}} em {{subject}}."
@@ -2552,6 +2557,10 @@
         "ACHIEVEMENTS": {
           "title": "Conquistas",
           "description": "Uma conquista nova."
+        },
+        "MISSIONS": {
+          "title": "Missões",
+          "description": "Uma missão concluída e as moedas que deu."
         }
       }
     }
@@ -2815,17 +2824,22 @@
       "day": "Dia",
       "hours": "Horas",
       "class": "Turma",
-      "room": "Sala"
+      "room": "Sala",
+      "who": "Quem pode entrar",
+      "openRule": "Estudantes desta unidade curricular e outros que a têm no seu curso ou histórico de inscrições",
+      "subjectOnly": "Estudantes desta unidade curricular",
+      "description": "Descrição"
     },
     "open": {
       "subject": "Abrir a unidade curricular",
-      "rooms": "Abrir StudyRooms",
+      "rooms": "Ver nas StudyRooms",
       "students": "Abrir os estudantes",
       "assignments": "Abrir os trabalhos",
       "sessions": "Abrir as sessões"
     },
     "classOf": "Turma {{classSection}}",
-    "roomOf": "Sala {{room}}"
+    "roomOf": "Sala {{room}}",
+    "openRoom": "Aberta"
   },
   "campusMap": {
     "spaceNames": {

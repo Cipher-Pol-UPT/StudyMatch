@@ -816,7 +816,7 @@
       "16": "I keep in the background.",
       "17": "I am not really interested in others.",
       "18": "I make a mess of things.",
-      "19": "I seldom feel blue.",
+      "19": "I seldom feel sad.",
       "20": "I do not have a good imagination."
     }
   },
@@ -1025,7 +1025,7 @@
       "more": "+{{count}} more"
     },
     "layout": {
-      "open": "Customize home",
+      "open": "Edit home",
       "title": "Customize your home",
       "body": "Hide the cards you don't need and move the others up or down. The home below changes as you go, and Save keeps it on your account, so it's the same on every device.",
       "moveUp": "Move {{card}} up",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} is now {{position}} of {{total}}.",
       "reset": "Back to default",
       "saved": "Home saved.",
-      "empty": "Every card is hidden. Customize home shows them again.",
+      "empty": "All home cards are hidden.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Student pass",
@@ -1262,6 +1262,7 @@
   "validation": {
     "NOT_BLANK": "This field is required.",
     "NOT_NULL": "This field is required.",
+    "WHOLE_NUMBER": "Enter a whole number.",
     "NOT_EMPTY": "This field must not be empty.",
     "SIZE": "Use between {{min}} and {{max}} characters or items.",
     "SIZE_MAX": "Use at most {{max}} characters or items.",
@@ -2450,6 +2451,10 @@
         "title": "New achievement: {{achievement}}",
         "body": "It's on your achievements page, with its certificate."
       },
+      "MISSION_COMPLETED": {
+        "title": "Mission completed: {{mission}}",
+        "body": "You earned {{coins}} coins to spend in the Store."
+      },
       "GROUP_PUBLISHED": {
         "title": "Your group is ready",
         "body": "You're in group {{number}} for {{assignment}} in {{subject}}."
@@ -2552,6 +2557,10 @@
         "ACHIEVEMENTS": {
           "title": "Achievements",
           "description": "A new achievement."
+        },
+        "MISSIONS": {
+          "title": "Missions",
+          "description": "A mission completed and the coins it gave."
         }
       }
     }
@@ -2815,17 +2824,22 @@
       "day": "Day",
       "hours": "Hours",
       "class": "Class",
-      "room": "Room"
+      "room": "Room",
+      "who": "Who can join",
+      "openRule": "Students of this subject, and others with it in their degree or enrolment history",
+      "subjectOnly": "Students of this subject",
+      "description": "Description"
     },
     "open": {
       "subject": "Open the subject",
-      "rooms": "Open StudyRooms",
+      "rooms": "See in StudyRooms",
       "students": "Open the students",
       "assignments": "Open the assignments",
       "sessions": "Open the sessions"
     },
     "classOf": "Class {{classSection}}",
-    "roomOf": "Room {{room}}"
+    "roomOf": "Room {{room}}",
+    "openRoom": "Open"
   },
   "campusMap": {
     "spaceNames": {

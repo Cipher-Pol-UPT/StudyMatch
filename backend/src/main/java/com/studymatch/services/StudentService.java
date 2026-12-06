@@ -112,9 +112,11 @@ public class StudentService {
     return student.getWearing();
   }
 
+  // the student comes back locked, so a mission can tell them about its coins (#680)
   @Transactional(propagation = Propagation.MANDATORY)
-  public void lockForCoinUpdate(Long studentNumber) {
-    studentRepository.findLockedByNumber(studentNumber).orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
+  public Student lockForCoinUpdate(Long studentNumber) {
+    return studentRepository.findLockedByNumber(studentNumber)
+        .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
   }
 
   // view students (staff): every filter is optional, only the ones given end up in the query
