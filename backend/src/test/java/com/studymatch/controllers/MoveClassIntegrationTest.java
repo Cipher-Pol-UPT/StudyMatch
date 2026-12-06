@@ -285,6 +285,31 @@ class MoveClassIntegrationTest {
   }
 
   @Test
+  @DisplayName("the teacher's published classes are listed for the grid, only their own and saved slots too (#662)")
+  void listsTheTeachersClasses() throws Exception {
+    // Arrange: a saved slot on the class, which the check would leave out
+    markUnavailable("MONDAY 10:00").andExpect(status().isOk());
+
+    // Act + Assert: T1 is teacher A's, T2 at the same time is teacher B's and isn't listed
+    mockMvc.perform(get("/teachers/me/unavailability/classes").session(teacher))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$", hasSize(1)))
+        .andExpect(jsonPath("$[0].subject").value("IT Move Databases"))
+        .andExpect(jsonPath("$[0].classSection").value("T1"))
+        .andExpect(jsonPath("$[0].semester").value(1))
+        .andExpect(jsonPath("$[0].day").value("MONDAY"))
+        .andExpect(jsonPath("$[0].start").value("09:00"))
+        .andExpect(jsonPath("$[0].end").value("11:00"));
+  }
+
+  @Test
+  @DisplayName("Staff can't list a teacher's classes for the grid (#662)")
+  void staffCantListClasses() throws Exception {
+    mockMvc.perform(get("/teachers/me/unavailability/classes").session(staff))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
   @DisplayName("saving a slot in a published class opens one move request, and saving again doesn't open another")
   void savingOpensOneRequest() throws Exception {
     markUnavailable("MONDAY 10:00").andExpect(status().isOk());

@@ -1,23 +1,22 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { createMemoryRouter, Link, RouterProvider, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { AvailabilityPage } from '../src/pages/teacher/availability/AvailabilityPage';
 import { StudyMatchProvider } from '../src/studymatch-ui';
-import type { CalendarEventData } from '../src/types/calendar';
-import type { UnavailableSlotData } from '../src/types/unavailability';
+import type { ClassInSlotData, UnavailableSlotData } from '../src/types/unavailability';
 
 interface Sent { method: string; body: unknown }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
-// answers the GET with what was saved, the calendar with the teacher's lessons (none by default),
+// answers the GET with what was saved, the classes with the teacher's published ones (none by default),
 // and the PUT with what the test says (by default, what was sent)
-function backend(saved: UnavailableSlotData[], onPut?: (slots: UnavailableSlotData[]) => Response, lessons: CalendarEventData[] = []) {
+function backend(saved: UnavailableSlotData[], onPut?: (slots: UnavailableSlotData[]) => Response, classes: ClassInSlotData[] = []) {
   const sent: Sent[] = [];
   vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (input, init) => {
     const method = init?.method ?? 'GET';
     const body = init?.body ? JSON.parse(String(init.body)) : null;
-    if (String(input).includes('/calendar')) return json(lessons);
+    if (String(input).endsWith('/unavailability/classes')) return json(classes);
     sent.push({ method, body });
     if (method === 'GET') return json(saved);
     return onPut ? onPut(body.slots) : json(body.slots);
@@ -25,25 +24,26 @@ function backend(saved: UnavailableSlotData[], onPut?: (slots: UnavailableSlotDa
   return sent;
 }
 
-function open() {
-  render(
-    <StudyMatchProvider>
-      <MemoryRouter initialEntries={['/availability']}>
-        <Link to="/calendar">Go to the calendar</Link>
-        <Routes>
-          <Route path="/availability" element={<AvailabilityPage />} />
-          <Route path="/calendar" element={<p>Calendar page</p>} />
-        </Routes>
-      </MemoryRouter>
-    </StudyMatchProvider>,
-  );
+// a menu that moves with navigate() instead of a link, like the account menu or the quick search
+function MenuButton() {
+  const navigate = useNavigate();
+  return <button type="button" onClick={() => navigate('/calendar')}>Open the calendar</button>;
 }
-// a lesson on Tuesday 8 December 2026, 10:00 to 11:30
-const lesson: CalendarEventData = {
-  type: 'LESSON', id: 1, title: 'Test Quality', subjectEditionId: 10, subjectCode: 'TQ', subject: 'Test Quality', allDay: false,
-  date: '2026-12-08', startsAt: '2026-12-08T10:00:00', endsAt: '2026-12-08T11:30:00', classSection: 'T1', room: 'B.104',
-  open: null, description: null,
-} as CalendarEventData;
+
+// a data router, like the app's, coming from the calendar to Availability, so Back goes back to it
+function open() {
+  const router = createMemoryRouter([
+    { path: '/calendar', element: <p>Calendar page</p> },
+    { path: '/availability', element: <><Link to="/calendar">Go to the calendar</Link><MenuButton /><AvailabilityPage /></> },
+  ], { initialEntries: ['/calendar', '/availability'], initialIndex: 1 });
+  render(<StudyMatchProvider><RouterProvider router={router} /></StudyMatchProvider>);
+  return router;
+}
+// a class on Tuesdays, 10:00 to 11:30, in the second semester
+const lesson: ClassInSlotData = {
+  subjectEditionId: 10, subjectCode: 'TQ', subject: 'Test Quality', classSection: 'T1', semester: 2,
+  day: 'TUESDAY', start: '10:00', end: '11:30',
+};
 const pressed = async (name: string) => (await slot(name)).getAttribute('aria-pressed');
 const slot = (name: string) => screen.findByRole('button', { name });
 
@@ -114,15 +114,17 @@ describe('teacher availability', () => {
     expect(await screen.findByText("There's no academic year yet. Staff has to start one first.")).toBeTruthy();
     expect((await slot('Thursday, 14:00 to 14:30')).getAttribute('aria-pressed')).toBe('true');
   });
-  it("shows the teacher's classes on the grid, named, and marking over one still works", async () => {
-    backend([], undefined, [lesson]);
+  it("shows the teacher's classes of both semesters on the grid, named, and marking over one still works", async () => {
+    backend([], undefined, [lesson, { ...lesson, subject: 'Databases', classSection: 'P2', semester: 1, start: '11:00', end: '12:00' }]);
     open();
 
-    const first = await screen.findByRole('button', { name: 'Tuesday, 10:00 to 10:30, your class Test Quality · T1' });
+    const first = await screen.findByRole('button', { name: 'Tuesday, 10:00 to 10:30, your class Test Quality · T1 · Semester 2' });
     expect(first.hasAttribute('data-class')).toBe(true);
-    expect(screen.getByRole('button', { name: 'Tuesday, 11:00 to 11:30, your class Test Quality · T1' })).toBeTruthy();
-    // it ends at 11:30
-    expect((await slot('Tuesday, 11:30 to 12:00')).hasAttribute('data-class')).toBe(false);
+    // a half hour with a class in each semester names both
+    expect(screen.getByRole('button', { name: 'Tuesday, 11:00 to 11:30, your class Test Quality · T1 · Semester 2, Databases · P2 · Semester 1' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tuesday, 11:30 to 12:00, your class Databases · P2 · Semester 1' })).toBeTruthy();
+    // they end at 12:00
+    expect((await slot('Tuesday, 12:00 to 12:30')).hasAttribute('data-class')).toBe(false);
     fireEvent.click(first);
     expect(first.getAttribute('aria-pressed')).toBe('true');
   });
@@ -189,6 +191,23 @@ describe('teacher availability', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Go to the calendar' }));
     dialog = screen.getByRole('dialog', { name: 'Leave without saving?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Leave' }));
+    expect(await screen.findByText('Calendar page')).toBeTruthy();
+  });
+
+  it('asks too for a menu that navigates and for the browser\'s Back', async () => {
+    backend([]);
+    const router = open();
+    fireEvent.click(await slot('Monday, 08:00 to 08:30'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open the calendar' }));
+    let dialog = await screen.findByRole('dialog', { name: 'Leave without saving?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Stay' }));
+    expect(await pressed('Monday, 08:00 to 08:30')).toBe('true');
+
+    await act(() => router.navigate(-1));
+    dialog = await screen.findByRole('dialog', { name: 'Leave without saving?' });
+    expect(router.state.location.pathname).toBe('/availability');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Leave' }));
     expect(await screen.findByText('Calendar page')).toBeTruthy();
   });
