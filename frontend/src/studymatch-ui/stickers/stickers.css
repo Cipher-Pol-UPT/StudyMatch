@@ -1,4 +1,5 @@
-.sm-sticker { display: block; overflow: visible; filter: var(--sm-art-filter); /* the theme turns the drawings too (#557) */ }
+/* never turned by the theme: a sticker in a chat looks the same for whoever reads it (#668) */
+.sm-sticker { display: block; overflow: visible; }
 .sm-sticker__object,
 .sm-sticker__shadow,
 .sm-sticker__twinkle,

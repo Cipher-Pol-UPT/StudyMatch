@@ -159,7 +159,8 @@ class PresentationSessionsRollbackIntegrationTest {
 
     // Act
     StudyMatchException failed = assertThrows(StudyMatchException.class,
-        () -> evaluationSessionService.createPresentations(edition.getId(), project.getId(), request));
+        () -> evaluationSessionService.createPresentations(edition.getId(), project.getId(), request,
+            teacher.getNumber()));
 
     // Assert
     assertEquals(ErrorCode.ROOM_TAKEN, failed.getCode());

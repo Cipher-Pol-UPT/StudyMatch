@@ -239,6 +239,25 @@ describe('notifications', () => {
     expect(screen.queryByRole('dialog', { name: 'First StudyRoom' })).toBeNull();
   });
 
+  it('closing a new achievement marks it read, so another browser does not show it again', async () => {
+    answer([achievement, cancelled]);
+    renderAt('/notifications');
+
+    const badge = await screen.findByRole('dialog', { name: 'First StudyRoom' });
+    expect(markNotificationRead).not.toHaveBeenCalled();
+    fireEvent.click(within(badge).getAllByRole('button', { name: 'Close' }).at(-1)!);
+    expect(markNotificationRead).toHaveBeenCalledWith(4);
+    expect(markNotificationRead).toHaveBeenCalledTimes(1);
+
+    // another browser: nothing remembered here, and the backend has it read now
+    cleanup();
+    localStorage.clear();
+    answer([{ ...achievement, read: true }, cancelled]);
+    renderAt('/notifications');
+    await screen.findByText('A StudyRoom was cancelled');
+    expect(screen.queryByRole('dialog', { name: 'First StudyRoom' })).toBeNull();
+  });
+
   it('has every message in Portuguese too', async () => {
     await i18n.changeLanguage('pt');
     answer([group]);
