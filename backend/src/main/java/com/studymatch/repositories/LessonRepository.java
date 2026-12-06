@@ -60,7 +60,8 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
       + " and not exists (select a from Absence a where a.lesson = l)")
   int deleteOfYearBetween(AcademicYear year, LocalDateTime from, LocalDateTime to);
 
-  // only published lessons have an end and a room, the ones made for attendance never clash
+  // a room is taken at a time: timetabled and seeded lessons have an end and a room, only the ones made for
+  // attendance have neither and never clash
   boolean existsByRoomAndStartsAtLessThanAndEndsAtGreaterThan(Room room, LocalDateTime endsAt,
       LocalDateTime startsAt);
 

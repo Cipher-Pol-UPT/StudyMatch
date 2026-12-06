@@ -86,9 +86,10 @@ public class Lesson {
     return session;
   }
 
-  // A lesson with an end stays on the timetable when its attendance record is cleared.
+  // A timetable lesson has a session; seeded history and the ones made for attendance don't, so only the former
+  // stays on the timetable when its attendance record is cleared.
   public boolean isPublished() {
-    return endsAt != null;
+    return session != null;
   }
 
   public boolean isAttendanceRegistered() {

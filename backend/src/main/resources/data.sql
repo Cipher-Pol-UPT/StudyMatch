@@ -1358,18 +1358,13 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM day_off d WHERE d.academic_year = 2026);
 
 -- lessons: every class of this semester has its weekly sessions every week so far, each on a day and time the class
--- keeps. Each session gets its planned duration and a stable choice of active room of its type. A subject without
--- a plan gets one two-hour classroom lesson a week. Days without classes are skipped, and each start adds only
--- the past lessons that are still missing, with attendance already registered.
-WITH lesson_rooms AS (
-  SELECT type, coalesce(array_agg(id ORDER BY code) FILTER (WHERE space IS NOT NULL), array_agg(id ORDER BY code)) AS ids
-  FROM room
-  WHERE active
-  GROUP BY type
-)
-INSERT INTO lesson (class_section_id, starts_at, ends_at, room_id, attendance_registered)
-SELECT cs.id, l.starts_at, l.starts_at + w.minutes * INTERVAL '1 minute',
-  r.ids[1 + pg_temp.pick(cs.id || ':' || w.position || 'room', cardinality(r.ids))::int], true
+-- keeps. Each session gets its planned duration and a room of its type. A subject without a plan gets one two-hour
+-- classroom lesson a week. Days without classes are skipped, and each start adds only the past lessons that are
+-- still missing, with attendance already registered.
+CREATE TEMP TABLE seed_sessions AS
+SELECT cs.id AS class_section_id, w.position, w.room_type, w.minutes,
+  pg_temp.pick(cs.id || ':' || w.position || 'day', 5)::int AS day_index,
+  pg_temp.pick(cs.id || ':' || w.position || 'time', 25 - w.minutes / 30)::int AS time_index
 FROM class_section cs
 JOIN subject_edition e ON e.id = cs.subject_edition_id AND e.academic_year = 2026
 JOIN gen_home h ON h.subject_id = e.subject_id AND h.semester = 1
@@ -1377,17 +1372,70 @@ CROSS JOIN LATERAL (
   SELECT w.position, w.minutes, w.room_type FROM weekly_session w WHERE w.subject_id = e.subject_id
   UNION ALL
   SELECT 0, 120, 'CLASSROOM' WHERE NOT EXISTS (SELECT 1 FROM weekly_session w WHERE w.subject_id = e.subject_id)
-) AS w
-JOIN lesson_rooms r ON r.type = w.room_type
-CROSS JOIN generate_series(0, 19) AS week
-CROSS JOIN LATERAL (
-  SELECT CAST(DATE '2026-09-14' + week * 7 + pg_temp.pick(cs.id || ':' || w.position || 'day', 5)::int AS timestamp)
-    + TIME '08:00' + pg_temp.pick(cs.id || ':' || w.position || 'time', 25 - w.minutes / 30) * INTERVAL '30 minutes'
-    AS starts_at
-) AS l
-WHERE l.starts_at < LOCALTIMESTAMP
+) AS w;
+
+-- the greedy room per session: for each room type and day, the sessions in time order each take the first room whose
+-- last session already ended, so overlapping sessions never share one and each type only uses the rooms it needs
+CREATE OR REPLACE FUNCTION pg_temp.session_rooms()
+RETURNS TABLE (class_section_id bigint, session_index int, room_index int) AS $$
+DECLARE
+  current_key text := '';
+  room_ends int[];
+  r int;
+  rec record;
+BEGIN
+  FOR rec IN
+    SELECT s.class_section_id, s.position, s.room_type, s.day_index,
+      s.time_index * 30 AS start_min, s.time_index * 30 + s.minutes AS end_min
+    FROM seed_sessions s
+    ORDER BY s.room_type, s.day_index, s.time_index, s.time_index * 30 + s.minutes, s.class_section_id, s.position
+  LOOP
+    IF rec.room_type || ':' || rec.day_index <> current_key THEN
+      current_key := rec.room_type || ':' || rec.day_index;
+      room_ends := '{}';
+    END IF;
+    r := 1;
+    WHILE r <= coalesce(array_length(room_ends, 1), 0) AND room_ends[r] > rec.start_min LOOP
+      r := r + 1;
+    END LOOP;
+    IF r > coalesce(array_length(room_ends, 1), 0) THEN
+      room_ends := room_ends || rec.end_min;
+    ELSE
+      room_ends[r] := rec.end_min;
+    END IF;
+    class_section_id := rec.class_section_id;
+    session_index := rec.position;
+    room_index := r;
+    RETURN NEXT;
+  END LOOP;
+END;
+$$ LANGUAGE plpgsql;
+
+WITH lesson_rooms AS (
+  SELECT type, coalesce(array_agg(id ORDER BY code) FILTER (WHERE space IS NOT NULL), array_agg(id ORDER BY code)) AS ids
+  FROM room
+  WHERE active
+  GROUP BY type
+),
+assigned AS (
+  SELECT sr.class_section_id, sr.room_index, s.room_type, s.day_index, s.time_index, s.minutes
+  FROM pg_temp.session_rooms() sr
+  JOIN seed_sessions s ON s.class_section_id = sr.class_section_id AND s.position = sr.session_index
+),
+weeks AS (
+  SELECT a.*, week, CAST(DATE '2026-09-14' + week * 7 + a.day_index AS timestamp)
+    + TIME '08:00' + a.time_index * INTERVAL '30 minutes' AS starts_at
+  FROM assigned a
+  CROSS JOIN generate_series(0, 19) AS week
+)
+INSERT INTO lesson (class_section_id, starts_at, ends_at, room_id, attendance_registered)
+SELECT w.class_section_id, w.starts_at, w.starts_at + w.minutes * INTERVAL '1 minute',
+  CASE WHEN w.room_index <= cardinality(lr.ids) THEN lr.ids[w.room_index] END, true
+FROM weeks w
+JOIN lesson_rooms lr ON lr.type = w.room_type
+WHERE w.starts_at < LOCALTIMESTAMP
   AND NOT EXISTS (SELECT 1 FROM day_off d
-    WHERE d.academic_year = 2026 AND CAST(l.starts_at AS date) BETWEEN d.first_day AND d.last_day)
+    WHERE d.academic_year = 2026 AND CAST(w.starts_at AS date) BETWEEN d.first_day AND d.last_day)
 ON CONFLICT (class_section_id, starts_at) DO NOTHING;
 
 ANALYZE lesson, student_group, student_group_members, chat;
