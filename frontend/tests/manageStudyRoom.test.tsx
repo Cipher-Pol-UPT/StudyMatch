@@ -201,7 +201,9 @@ describe('manage my StudyRoom', () => {
     vi.mocked(getStudyRooms).mockResolvedValue([room(), room({ id: 2, description: 'Test later room', startsAt: inDays(5, 14), endsAt: inDays(5, 15) })]);
     vi.mocked(updateStudyRoom).mockResolvedValue(room({ startsAt: inDays(7, 14), endsAt: inDays(7, 15) }));
     const card = await openHosting();
-    fireEvent.click(within(card.parentElement as HTMLElement).getByRole('button', { name: 'Edit' }));
+    // Edit and Cancel are inside the room's card (#672)
+    expect(within(card).getByRole('button', { name: 'Cancel StudyRoom' })).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'Edit' }));
 
     save(screen.getByRole('dialog', { name: 'Edit StudyRoom' }));
 

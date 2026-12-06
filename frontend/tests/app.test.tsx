@@ -160,7 +160,8 @@ describe('app start', () => {
     expect(parent.getAttribute('href')).toBe('/subjects');
     fireEvent.click(parent);
     expect(await screen.findByRole('heading', { level: 1, name: 'My subjects' })).toBeTruthy();
-    expect(screen.getByRole('navigation', { name: 'Workspace breadcrumb' }).textContent).toBe('Home');
+    // the section's own page ends on its name (#672)
+    expect(screen.getByRole('navigation', { name: 'Workspace breadcrumb' }).textContent).toBe('HomeSubjects');
   });
 
   it('sends a user with a one-time password to change it first', async () => {

@@ -296,6 +296,8 @@
     "staffIntro": "Zoek geregistreerde studenten en open een student om alle gegevens te zien.",
     "noGrade": "Nog geen cijfers",
     "noAttendance": "Niet van toepassing / nog geen lessen",
+    "attendanceNotApplicable": "Niet van toepassing",
+    "noLessonsYet": "Nog geen lessen",
     "noPersonality": "Nog niet gedaan",
     "noMatches": "Geen studenten die aan deze filters voldoen",
     "noStudents": "Geen studenten geregistreerd",
@@ -643,6 +645,10 @@
     "endedBody": "Geef aan wie er was. Alleen zij kunnen je beoordelen, en de StudyRoom sluit vanzelf 48 uur nadat hij is afgelopen.",
     "attendanceConfirmed": "Aanwezigheid bevestigd. De StudyRoom is afgerond.",
     "meetLinkEmpty": "Laat dit leeg, dan wordt er een nieuwe Meet-link voor je gemaakt.",
+    "meetLinkExample": "Bijvoorbeeld https://meet.google.com/abc-defg-hij",
+    "addLink": "Voeg een link toe of kies Maak een Meet-link voor me aan.",
+    "useMeetLink": "Gebruik een Google Meet-link, zoals https://meet.google.com/abc-defg-hij.",
+    "descriptionHint": "Studenten zien dit als de titel van de StudyRoom.",
     "meetOwnOnly": "Automatische Meet-links zijn nog niet ingesteld in StudyMatch, dus plak een Google Meet-link die je al hebt.",
     "nobodyJoined": "Niemand heeft zich voor deze StudyRoom aangemeld.",
     "confirmAttendees_zero": "Bevestigen dat niemand kwam",
@@ -775,6 +781,10 @@
     "openRoom": "{{topic}} bekijken, {{date}}",
     "roomCount_one": "{{count}} StudyRoom",
     "roomCount_other": "{{count}} StudyRooms",
+    "moreRooms_one": "+{{count}} meer",
+    "moreRooms_other": "+{{count}} meer",
+    "moreRoomsLabel_one": "Nog {{count}} StudyRoom tonen op {{date}}",
+    "moreRoomsLabel_other": "Nog {{count}} StudyRooms tonen op {{date}}",
     "places": "Plaatsen",
     "placesLeft_one": "nog {{count}} vrij",
     "placesLeft_other": "nog {{count}} vrij",
@@ -926,7 +936,7 @@
   "achievements": {
     "FIRST_STUDYROOM": {
       "name": "Eerste StudyRoom",
-      "description": "Deelname aan een eerste StudyRoom.",
+      "description": "Erkenning voor het geven van een eerste StudyRoom als tutor.",
       "criteria": "Geef je eerste StudyRoom als tutor."
     },
     "DEDICATED_TUTOR": {
@@ -1352,7 +1362,7 @@
     "average": "Gemiddeld",
     "developing": "In ontwikkeling",
     "only_you_your_teachers_and_staff_see_this": "Alleen jij, je docenten en de medewerkers zien dit",
-    "private": "Privé",
+    "only_the_student_their_teachers_and_staff_see_this": "Alleen de student, diens docenten en de medewerkers zien dit",
     "nothing_added_yet": "Nog niets toegevoegd.",
     "edit_profile": "Profiel bewerken",
     "about": "Over",

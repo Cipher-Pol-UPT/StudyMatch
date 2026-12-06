@@ -79,7 +79,14 @@ describe('open a ticket', () => {
     renderAt('/help');
     fireEvent.click(await screen.findByRole('button', { name: 'New ticket' }));
     const send = within(dialog()).getByRole('button', { name: 'Send ticket' });
-    expect(send.hasAttribute('disabled')).toBe(true);
+    // empty, it says what's missing instead of staying grey (#672), and sends nothing
+    fireEvent.click(send);
+    expect(await within(dialog()).findByText('Check the highlighted fields.')).toBeTruthy();
+    for (const field of ['Category', 'Subject', 'Description']) {
+      expect(within(dialog()).getByLabelText(field).getAttribute('aria-invalid')).toBe('true');
+    }
+    expect(within(dialog()).getAllByText('This field is required.')).toHaveLength(3);
+    expect(openTicket).not.toHaveBeenCalled();
 
     fireEvent.change(within(dialog()).getByLabelText('Category'), { target: { value: 'ACCOUNT' } });
     expect(within(dialog()).getByText('The administrators answer account questions.')).toBeTruthy();

@@ -109,14 +109,15 @@ export function StudyRoomPreview({ room, studentNumber, rating, ratingCount, onT
           )}
         </div>
       </footer>
+      {/* a hosted room's Edit and Cancel belong to its card, not below it (#672) */}
+      {actions && <div className="study-room-preview__actions">{actions}</div>}
     </Card>
   );
-  if (!actions && !notice) return card;
+  if (!notice) return card;
   return (
     <div className="study-room-preview-wrap">
       {notice}
       {card}
-      {actions && <div className="study-room-preview__actions">{actions}</div>}
     </div>
   );
 }

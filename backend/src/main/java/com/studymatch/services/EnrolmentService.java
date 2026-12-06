@@ -557,7 +557,8 @@ public class EnrolmentService {
     Student student = enrolment.getStudent();
     return new EditionStudentDTO(student.getNumber(), student.getName(), enrolment.getClassSection().getCode(),
         PersonalityProfileDTO.from(student.getPersonalityProfile()),
-        getCategoryLevel(student, categoryOf(enrolment).getId()), attendanceUnlessStatute(enrolment));
+        getCategoryLevel(student, categoryOf(enrolment).getId()), attendanceUnlessStatute(enrolment),
+        student.hasActiveStatute());
   }
 
   // finished subjects only, weighted by ECTS, so a 10 ECTS subject counts twice as much as a 5 ECTS one

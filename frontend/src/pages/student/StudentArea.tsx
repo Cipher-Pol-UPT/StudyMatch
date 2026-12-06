@@ -116,6 +116,11 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
   if (parent && !notFound && !hasPageBreadcrumbs) {
     breadcrumbs.push({ label: t(`nav.${parent.key}`), href: parent.path });
   }
+  // a section's own page ends on its name, not on Home (#672)
+  const page = pages.find(item => item.path.toLowerCase() === path);
+  if (page && page.path !== '/' && !notFound && !hasPageBreadcrumbs) {
+    breadcrumbs.push({ label: t(`nav.${page.key}`), href: undefined });
+  }
 
   return (
     <NotificationsProvider role={currentUser.role}>
