@@ -188,6 +188,30 @@ public class EnrolmentService {
     return attendanceRate(enrolmentRepository.findByStudent(student));
   }
 
+  // view students (#718): getAttendanceRate for a whole page in three selects, not a few per enrolment, by student
+  // number. a student without lessons yet isn't in it
+  public Map<Long, Double> getAttendanceRates(Collection<Student> students) {
+    if (students.isEmpty()) {
+      return Map.of();
+    }
+    List<Enrolment> enrolments = enrolmentRepository.findWithSubjectByStudentIn(students);
+    Map<Long, Long> lessons = lessonService.countLessonsByClass(enrolments.stream()
+        .map(Enrolment::getClassSection).distinct().toList());
+    Map<Long, Long> absences = absenceService.countUnjustifiedAbsencesByEnrolment(enrolments);
+    Map<Long, Double> rates = new HashMap<>();
+    enrolments.stream()
+        .collect(Collectors.groupingBy(enrolment -> enrolment.getStudent().getNumber()))
+        .forEach((number, ofStudent) -> {
+          Double rate = attendanceRate(ofStudent,
+              enrolment -> lessons.getOrDefault(enrolment.getClassSection().getId(), 0L),
+              enrolment -> absences.getOrDefault(enrolment.getId(), 0L));
+          if (rate != null) {
+            rates.put(number, rate);
+          }
+        });
+    return rates;
+  }
+
   // what generate groups knows about a student, null where there's nothing yet
   public record GroupingEvidence(Double level, Double attendance) {
   }

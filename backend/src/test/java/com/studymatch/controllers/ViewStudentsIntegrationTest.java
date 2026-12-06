@@ -152,6 +152,31 @@ class ViewStudentsIntegrationTest {
   }
 
   @Test
+  @DisplayName("The page's attendance is worked out for all of it at once, but each student still gets their own (#718)")
+  void wholePageEachTheirOwn() throws Exception {
+    // Arrange: rui's class has had 1 lesson and he has a justified absence in it, which doesn't count
+    Lesson ruiLesson = lessonRepository.save(new Lesson(section("T2"), LocalDateTime.now().minusHours(2)));
+    Enrolment ruiEnrolment = enrolmentRepository.findByStudent(rui).getFirst();
+    absenceRepository.save(new Absence(ruiLesson, ruiEnrolment, true));
+
+    // Act + Assert: ana 1 absence in 2 lessons, rui none unjustified in 1
+    staffList("")
+        .andExpect(jsonPath("$.content[0].attendance").value(50.0))
+        .andExpect(jsonPath("$.content[0].averageGrade").value(14.0))
+        .andExpect(jsonPath("$.content[1].attendance").value(100.0))
+        .andExpect(jsonPath("$.content[1].averageGrade").doesNotExist());
+
+    // Arrange: a statute takes ana's attendance away (GR7), not her average or rui's attendance
+    ana.assignStatute(StatuteType.WORKING_STUDENT, LocalDate.now().plusMonths(3));
+
+    // Act + Assert
+    staffList("")
+        .andExpect(jsonPath("$.content[0].attendance").doesNotExist())
+        .andExpect(jsonPath("$.content[0].averageGrade").value(14.0))
+        .andExpect(jsonPath("$.content[1].attendance").value(100.0));
+  }
+
+  @Test
   @DisplayName("Filters can be combined, and search finds part of a name or the exact number")
   void staffFilters() throws Exception {
     staffList("&curricularYear=1").andExpect(jsonPath("$.content[*].name").value("Rui View"));
