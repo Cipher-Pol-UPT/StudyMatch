@@ -1585,7 +1585,7 @@
     "edition": "Subject edition",
     "how": "How to choose the students",
     "choose": "Choose students",
-    "select": "Select",
+    "selectPage": "Select every student on this page",
     "enrolSelected_one": "Enrol {{count}} student",
     "enrolSelected_other": "Enrol {{count}} students",
     "noStudentsBody": "Try another name or number.",
