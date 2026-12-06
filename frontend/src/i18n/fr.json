@@ -2809,7 +2809,8 @@
       "day": "Jour",
       "hours": "Heures",
       "class": "Classe",
-      "room": "Salle"
+      "room": "Salle",
+      "showOnMap": "Afficher sur le plan"
     },
     "open": {
       "subject": "Ouvrir la matière",
@@ -3020,6 +3021,7 @@
     "unplaced": "Position à confirmer",
     "otherRooms": "Autres salles de cet étage",
     "notOnModel": "Pas encore sur le modèle",
+    "linkedRoomNotOnMap": "La salle {{room}} ne figure pas encore sur le plan.",
     "close": "Fermer",
     "places_one": "Siège {{count}}",
     "places_other": "Sièges {{count}}",

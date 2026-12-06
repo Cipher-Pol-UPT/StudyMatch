@@ -2809,7 +2809,8 @@
       "day": "Dia",
       "hours": "Horas",
       "class": "Turma",
-      "room": "Sala"
+      "room": "Sala",
+      "showOnMap": "Mostrar no mapa"
     },
     "open": {
       "subject": "Abrir a unidade curricular",
@@ -3020,6 +3021,7 @@
     "unplaced": "Posição por confirmar",
     "otherRooms": "Outras salas deste piso",
     "notOnModel": "ainda não está no modelo",
+    "linkedRoomNotOnMap": "A sala {{room}} ainda não está no mapa.",
     "close": "Fechar",
     "places_one": "{{count}} lugar",
     "places_other": "{{count}} lugares",
