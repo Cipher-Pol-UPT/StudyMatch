@@ -170,10 +170,16 @@ class ApproveTutorApplicationIntegrationTest {
         .andExpect(status().isOk());
   }
 
+  // one status of maths' decided ones
   private ResultActions list(MockHttpSession session, String status) throws Exception {
-    return mockMvc.perform(get("/tutor-applications/").session(session)
+    return mockMvc.perform(get("/tutor-applications/decided").session(session)
         .param("subjectId", maths.getId().toString())
         .param("status", status));
+  }
+
+  // both statuses of every subject the teacher teaches this year
+  private ResultActions listAll(MockHttpSession session, int page) throws Exception {
+    return mockMvc.perform(get("/tutor-applications/decided").session(session).param("page", String.valueOf(page)));
   }
 
   @Test
@@ -191,21 +197,21 @@ class ApproveTutorApplicationIntegrationTest {
     // Act + Assert
     list(teacherSession, "APPROVED")
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$", hasSize(1)))
-        .andExpect(jsonPath("$[0].studentName").value("Applicant Student"))
-        .andExpect(jsonPath("$[0].finalGrade").value(18))
-        .andExpect(jsonPath("$[0].status").value("APPROVED"))
-        .andExpect(jsonPath("$[0].decidedBy").value("Test Teacher"))
-        .andExpect(jsonPath("$[0].decidedAt").exists())
-        .andExpect(jsonPath("$[0].rejectionReason").doesNotExist());
+        .andExpect(jsonPath("$.content", hasSize(1)))
+        .andExpect(jsonPath("$.content[0].studentName").value("Applicant Student"))
+        .andExpect(jsonPath("$.content[0].finalGrade").value(18))
+        .andExpect(jsonPath("$.content[0].status").value("APPROVED"))
+        .andExpect(jsonPath("$.content[0].decidedBy").value("Test Teacher"))
+        .andExpect(jsonPath("$.content[0].decidedAt").exists())
+        .andExpect(jsonPath("$.content[0].rejectionReason").doesNotExist());
     list(teacherSession, "REJECTED")
-        .andExpect(jsonPath("$", hasSize(1)))
-        .andExpect(jsonPath("$[0].studentName").value("Second Student"))
-        .andExpect(jsonPath("$[0].status").value("REJECTED"))
-        .andExpect(jsonPath("$[0].decidedBy").value("Test Teacher"))
-        .andExpect(jsonPath("$[0].decidedAt").exists())
-        .andExpect(jsonPath("$[0].rejectionReason").value("not this year"));
-    // pending stays the default, and they're not pending any more
+        .andExpect(jsonPath("$.content", hasSize(1)))
+        .andExpect(jsonPath("$.content[0].studentName").value("Second Student"))
+        .andExpect(jsonPath("$.content[0].status").value("REJECTED"))
+        .andExpect(jsonPath("$.content[0].decidedBy").value("Test Teacher"))
+        .andExpect(jsonPath("$.content[0].decidedAt").exists())
+        .andExpect(jsonPath("$.content[0].rejectionReason").value("not this year"));
+    // and they're not pending any more
     mockMvc.perform(get("/tutor-applications/").session(teacherSession).param("subjectId", maths.getId().toString()))
         .andExpect(jsonPath("$", hasSize(0)));
   }
@@ -222,7 +228,7 @@ class ApproveTutorApplicationIntegrationTest {
 
     // Act + Assert
     list(teacherSession, "REJECTED")
-        .andExpect(jsonPath("$[*].studentName").value(contains("Second Student", "Applicant Student")));
+        .andExpect(jsonPath("$.content[*].studentName").value(contains("Second Student", "Applicant Student")));
   }
 
   @Test
@@ -230,10 +236,10 @@ class ApproveTutorApplicationIntegrationTest {
   void noDecidedApplications() throws Exception {
     list(teacherSession, "APPROVED")
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$", hasSize(0)));
+        .andExpect(jsonPath("$.content", hasSize(0)));
     list(teacherSession, "REJECTED")
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$", hasSize(0)));
+        .andExpect(jsonPath("$.content", hasSize(0)));
   }
 
   @Test
@@ -250,11 +256,11 @@ class ApproveTutorApplicationIntegrationTest {
     // Act + Assert
     list(teacherSession, "APPROVED")
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$[*].studentName").value(contains("Second Student", "Applicant Student")))
-        .andExpect(jsonPath("$[0].finalGrade").value(17))
-        .andExpect(jsonPath("$[1].finalGrade").doesNotExist())
-        .andExpect(jsonPath("$[1].position").doesNotExist())
-        .andExpect(jsonPath("$[1].decidedBy").value("Test Teacher"));
+        .andExpect(jsonPath("$.content[*].studentName").value(contains("Second Student", "Applicant Student")))
+        .andExpect(jsonPath("$.content[0].finalGrade").value(17))
+        .andExpect(jsonPath("$.content[1].finalGrade").doesNotExist())
+        .andExpect(jsonPath("$.content[1].position").doesNotExist())
+        .andExpect(jsonPath("$.content[1].decidedBy").value("Test Teacher"));
   }
 
   @Test
@@ -264,7 +270,7 @@ class ApproveTutorApplicationIntegrationTest {
     Enrolment corrected = enrolmentRepository.findByStudent(applicant).getFirst();
     corrected.setFinalGrade(8);
     enrolmentRepository.saveAndFlush(corrected);
-    list(teacherSession, "PENDING")
+    mockMvc.perform(get("/tutor-applications/").session(teacherSession).param("subjectId", maths.getId().toString()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].finalGrade").doesNotExist());
 
@@ -298,9 +304,10 @@ class ApproveTutorApplicationIntegrationTest {
   }
 
   @Test
-  @DisplayName("Another subject's teacher can't list decided ones, and CANCELLED or a made-up status is refused (#659)")
+  @DisplayName("Another subject's teacher can't list decided ones, and PENDING, CANCELLED or a made-up status is refused (#659)")
   void decidedListChecks() throws Exception {
     // Arrange
+    approve(application);
     Teacher other = teacherRepository.save(new Teacher("it.appr.lister@example.com", "it.appr.lister@studymatch.com",
         "Other Teacher", passwordEncoder.encode(PASSWORD)));
     other.setMustChangePassword(false);
@@ -311,12 +318,47 @@ class ApproveTutorApplicationIntegrationTest {
     list(otherSession, "APPROVED")
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
-    list(teacherSession, "CANCELLED")
-        .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
-    list(teacherSession, "DECIDED")
-        .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+    // they teach nothing this year, so every subject of theirs is none
+    listAll(otherSession, 0)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.content", hasSize(0)))
+        .andExpect(jsonPath("$.totalElements").value(0));
+    for (String notDecided : List.of("PENDING", "CANCELLED", "DECIDED")) {
+      list(teacherSession, notDecided)
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+    }
+  }
+
+  @Test
+  @DisplayName("Without a subject, every subject's decisions come together, 20 a page, the newest first (#659)")
+  void decidedOfEverySubjectPaged() throws Exception {
+    // Arrange: 20 rejected in physics, then maths' one approved last, so it's the newest
+    Subject physics = subjectRepository.save(new Subject("IT-APPR-PHYS", "Test Physics", 6, maths.getCategory()));
+    subjectEditionRepository.save(new SubjectEdition(physics, mathsEdition.getAcademicYear(), Set.of(teacher)));
+    for (int i = 0; i < 20; i++) {
+      Student student = saveStudent("it.appr.physics" + i + "@example.com", "Physics Student " + i);
+      TutorApplication rejected = new TutorApplication(student, physics, "physics motivation");
+      rejected.reject(teacher, null);
+      tutorApplicationRepository.save(rejected);
+    }
+    tutorApplicationRepository.flush();
+    approve(application);
+
+    // Act + Assert
+    listAll(teacherSession, 0)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.content", hasSize(20)))
+        .andExpect(jsonPath("$.totalElements").value(21))
+        .andExpect(jsonPath("$.totalPages").value(2))
+        .andExpect(jsonPath("$.content[0].studentName").value("Applicant Student"))
+        .andExpect(jsonPath("$.content[0].subjectId").value(maths.getId()))
+        .andExpect(jsonPath("$.content[0].status").value("APPROVED"))
+        .andExpect(jsonPath("$.content[1].subjectId").value(physics.getId()))
+        .andExpect(jsonPath("$.content[1].finalGrade").doesNotExist());
+    listAll(teacherSession, 1)
+        .andExpect(jsonPath("$.content", hasSize(1)))
+        .andExpect(jsonPath("$.content[0].status").value("REJECTED"));
   }
 
   @Test

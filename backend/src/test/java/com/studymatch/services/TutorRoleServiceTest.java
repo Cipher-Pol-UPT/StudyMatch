@@ -6,10 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -86,6 +89,40 @@ class TutorRoleServiceTest {
 
     // Assert
     assertTrue(badges.isEmpty());
+  }
+
+  @Test
+  @DisplayName("Many students' badges come back by student number, rated or not, and a non-tutor has none (#659)")
+  void tutorBadgesOfManyStudents() {
+    // Arrange
+    ReflectionTestUtils.setField(tutor, "number", 1L);
+    Student other = ModelTestData.student("Other Student");
+    ReflectionTestUtils.setField(other, "number", 2L);
+    TutorRole rated = ModelTestData.tutorRole(tutor);
+    ReflectionTestUtils.setField(rated, "id", 10L);
+    TutorRole unrated = ModelTestData.tutorRole(tutor);
+    ReflectionTestUtils.setField(unrated, "id", 11L);
+    List<Student> students = List.of(tutor, other);
+    List<TutorRole> roles = List.of(rated, unrated);
+    when(tutorRoleRepository.findWithSubjectByStudentIn(students)).thenReturn(roles);
+    when(ratingService.getAverageStars(roles)).thenReturn(Map.of(10L, 4.5));
+    when(ratingService.countRatings(roles)).thenReturn(Map.of(10L, 2L));
+
+    // Act
+    Map<Long, List<TutorBadgeDTO>> badges = tutorRoleService.getTutorBadges(students);
+
+    // Assert
+    assertEquals(Set.of(1L), badges.keySet());
+    assertEquals(List.of(new TutorBadgeDTO("Test Subject", 4.5, 2), new TutorBadgeDTO("Test Subject", null, 0)),
+        badges.get(1L));
+  }
+
+  @Test
+  @DisplayName("No students means no query and no badges (#659)")
+  void noStudentsNoBadges() {
+    // Act + Assert
+    assertTrue(tutorRoleService.getTutorBadges(List.<Student>of()).isEmpty());
+    verifyNoInteractions(tutorRoleRepository, ratingService);
   }
 
   @Test
