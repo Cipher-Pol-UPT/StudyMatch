@@ -1,6 +1,8 @@
 import type { StudyRoomStatus } from './enums';
 
 export interface TutorSubjectData { subjectId: number; subjectName: string }
+// whether the server can create the Meet link, so the form only offers it then (#681)
+export interface MeetLinksData { automatic: boolean }
 export interface SubjectData { id: number; name: string }
 // Apply for tutoring (#40): a subject you passed, your rank in it and whether you can apply
 export interface TutorEligibleSubjectData {

@@ -632,6 +632,7 @@
     "endedBody": "Marca quién asistió. Solo esas personas podrán valorarte. El StudyRoom se cierra automáticamente 48 horas después de terminar.",
     "attendanceConfirmed": "La asistencia confirmada, la StudyRoom está completa.",
     "meetLinkEmpty": "Deja el campo en blanco para que se genere un enlace de Meet.",
+    "meetOwnOnly": "Los enlaces automáticos de Meet aún no están configurados en StudyMatch, así que pega un enlace de Google Meet que ya tengas.",
     "nobodyJoined": "Nadie se unió a este StudyRoom.",
     "confirmAttendees_zero": "Confirma que no vino nadie.",
     "leaveTitle": "¿Salir de este StudyRoom?",
