@@ -241,6 +241,27 @@ class ApproveTutorApplicationIntegrationTest {
   }
 
   @Test
+  @DisplayName("A grade corrected to a fail before the decision can't be approved, only rejected (#659)")
+  void correctedGradeNotApproved() throws Exception {
+    // Arrange
+    Enrolment corrected = enrolmentRepository.findByStudent(applicant).getFirst();
+    corrected.setFinalGrade(8);
+    enrolmentRepository.saveAndFlush(corrected);
+    list(teacherSession, "PENDING")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].finalGrade").doesNotExist());
+
+    // Act + Assert
+    mockMvc.perform(post("/tutor-applications/" + application.getId() + "/approve").with(csrf()).session(teacherSession))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("NOT_ELIGIBLE_FOR_TUTORING"));
+    assertTrue(tutorRoleRepository.findByStudentNumberAndSubjectId(applicant.getNumber(), maths.getId()).isEmpty());
+    mockMvc.perform(post("/tutor-applications/" + application.getId() + "/reject").with(csrf()).session(teacherSession))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("REJECTED"));
+  }
+
+  @Test
   @DisplayName("Another subject's teacher can't list decided ones, and CANCELLED or a made-up status is refused (#659)")
   void decidedListChecks() throws Exception {
     // Arrange
