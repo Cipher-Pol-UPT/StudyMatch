@@ -65,9 +65,9 @@ function cardHeadings() {
 }
 
 async function openEditor() {
-  const customize = await screen.findByRole('button', { name: 'Customize home' });
-  await waitFor(() => expect((customize as HTMLButtonElement).disabled).toBe(false));
-  fireEvent.click(customize);
+  const edit = await screen.findByRole<HTMLButtonElement>('button', { name: 'Edit home' });
+  await waitFor(() => expect(edit.disabled).toBe(false));
+  fireEvent.click(edit);
 }
 
 const custom = layoutOf(['STUDENT_PASS', true], ['GETTING_STARTED', true], ['NEXT_ACHIEVEMENT', true], ['TUTORING', true],
@@ -145,7 +145,7 @@ describe('the student home follows the saved layout', () => {
 
     // Assert
     await waitFor(() => expect(cardHeadings()).toEqual(['Quick actions', 'This week', 'Notes']));
-    expect((screen.getByRole('button', { name: 'Customize home' }) as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Edit home' }).disabled).toBe(false);
   });
 
   it('shows the default home when the reply has no list of cards', async () => {
@@ -159,7 +159,7 @@ describe('the student home follows the saved layout', () => {
     await waitFor(() => expect(cardHeadings()).toEqual(['Quick actions', 'This week', 'Notes']));
   });
 
-  it('says so when every card is hidden', async () => {
+  it('keeps editing available when every card is hidden', async () => {
     // Arrange
     mockBackend(DEFAULT_LAYOUT.map(entry => ({ ...entry, visible: false })));
 
@@ -167,8 +167,10 @@ describe('the student home follows the saved layout', () => {
     renderHome();
 
     // Assert
-    expect(await screen.findByText('Every card is hidden. Customize home shows them again.')).toBeTruthy();
+    expect(await screen.findByText('All home cards are hidden.')).toBeTruthy();
     expect(cardHeadings()).toEqual([]);
+    await openEditor();
+    expect(screen.getByRole('region', { name: 'Customize your home' })).toBeTruthy();
   });
 
   it('keeps the pass beside the greeting while it\'s first, and moves it down with the cards after that', async () => {
@@ -188,6 +190,18 @@ describe('the student home follows the saved layout', () => {
 });
 
 describe('customizing the home', () => {
+  it('shows a focusable Edit home button before the card list on the default home', async () => {
+    mockBackend(DEFAULT_LAYOUT);
+    renderHome(withPass);
+
+    const cards = await screen.findByRole('heading', { name: 'Quick actions' });
+    const edit = screen.getByRole<HTMLButtonElement>('button', { name: 'Edit home' });
+    expect(edit.tabIndex).toBe(0);
+    expect(edit.disabled).toBe(false);
+    expect(edit.closest('header')).toBeNull();
+    expect(edit.compareDocumentPosition(cards) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('changes the home as you go and saves the whole layout', async () => {
     // Arrange
     const fetchMock = mockBackend(DEFAULT_LAYOUT);
@@ -206,7 +220,7 @@ describe('customizing the home', () => {
     expect(savedBodies(fetchMock)).toEqual([{ cards: layoutOf(['STUDENT_PASS', true], ['GETTING_STARTED', true],
       ['NEXT_ACHIEVEMENT', true], ['TUTORING', true], ['WEEK', true], ['QUICK_ACTIONS', true], ['STICKY_NOTES', false]) }]);
     expect(screen.queryByText('Customize your home')).toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Customize home' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit home' }));
     expect(cardHeadings()).toEqual(['This week', 'Quick actions']);
   });
 
@@ -224,6 +238,7 @@ describe('customizing the home', () => {
     expect(cardHeadings()).toEqual(['This week', 'Quick actions']);
     expect(savedBodies(fetchMock)).toEqual([]);
     expect(screen.queryByText('Customize your home')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit home' }));
   });
 
   it('goes back to the default layout, which saves like any other', async () => {
@@ -285,7 +300,7 @@ describe('customizing the home', () => {
     await openEditor();
 
     // Assert
-    expect(document.activeElement).toBe(document.querySelector('.home__editor'));
-    expect(screen.queryByRole('button', { name: 'Customize home' })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Customize your home' }));
+    expect(screen.queryByRole('button', { name: 'Edit home' })).toBeNull();
   });
 });

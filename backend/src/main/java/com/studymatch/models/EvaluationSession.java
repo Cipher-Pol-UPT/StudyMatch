@@ -1,5 +1,6 @@
 package com.studymatch.models;
 
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Collections;
@@ -94,6 +95,22 @@ public class EvaluationSession {
     if (!startsAt.isAfter(LocalDateTime.now())) {
       throw new StudyMatchException(ErrorCode.SESSION_IN_PAST);
     }
+  }
+
+  // inside the teaching week like a lesson (#657): Monday to Friday, 8:00 to 20:00, on one day. onGrid also asks for
+  // the hour or half hour at both ends, which a presentation slot cut from a period doesn't need
+  public static void checkHours(LocalDateTime startsAt, LocalDateTime endsAt, boolean onGrid) {
+    boolean inWeek = startsAt.getDayOfWeek().compareTo(DayOfWeek.FRIDAY) <= 0
+        && startsAt.toLocalDate().equals(endsAt.toLocalDate())
+        && !startsAt.toLocalTime().isBefore(UnavailableSlot.DAY_START)
+        && !endsAt.toLocalTime().isAfter(UnavailableSlot.DAY_END);
+    if (!inWeek || (onGrid && !(onGrid(startsAt) && onGrid(endsAt)))) {
+      throw new StudyMatchException(ErrorCode.SESSION_OUTSIDE_HOURS);
+    }
+  }
+
+  private static boolean onGrid(LocalDateTime time) {
+    return time.getMinute() % UnavailableSlot.SLOT_MINUTES == 0 && time.getSecond() == 0 && time.getNano() == 0;
   }
 
   public void reschedule(LocalDateTime startsAt, LocalDateTime endsAt, Room room) {

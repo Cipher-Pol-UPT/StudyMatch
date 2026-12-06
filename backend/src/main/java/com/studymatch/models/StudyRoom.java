@@ -1,6 +1,8 @@
 package com.studymatch.models;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
@@ -32,6 +34,10 @@ import jakarta.validation.constraints.Size;
 public class StudyRoom {
 
   public static final int CONFIRMATION_WINDOW_HOURS = 48;
+  // when a StudyRoom can be and how long it lasts (#658)
+  public static final LocalTime OPENS = LocalTime.of(8, 0);
+  public static final LocalTime CLOSES = LocalTime.of(23, 0);
+  public static final Duration LONGEST = Duration.ofHours(4);
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -190,7 +196,7 @@ public class StudyRoom {
 
   public void join(Student student) {
     requireOpenAndNotStarted();
-    if (student.equals(tutorRole.getStudent())) {
+    if (sameStudent(student, tutorRole.getStudent())) {
       throw new StudyMatchException(ErrorCode.TUTOR_CANNOT_JOIN_OWN_STUDYROOM);
     }
     if (findParticipation(student) != null) {
@@ -230,9 +236,14 @@ public class StudyRoom {
 
   private Participation findParticipation(Student student) {
     return participations.stream()
-        .filter(p -> p.getStudent().equals(student))
+        .filter(p -> sameStudent(student, p.getStudent()))
         .findFirst()
         .orElse(null);
+  }
+
+  private static boolean sameStudent(Student student, Student other) {
+    Long number = student.getNumber();
+    return number == null ? student == other : number.equals(other.getNumber());
   }
 
   private void requireOpen() {
@@ -255,6 +266,18 @@ public class StudyRoom {
     }
     if (!endsAt.isAfter(startsAt)) {
       throw new StudyMatchException(ErrorCode.STUDYROOM_ENDS_BEFORE_START);
+    }
+  }
+
+  // create and edit StudyRoom (#658): on one day between 8:00 and 23:00, at most 4 hours. only the tutor's
+  // requests go through it, so rooms made in tests at any hour still work
+  public static void checkLimits(LocalDateTime startsAt, LocalDateTime endsAt) {
+    if (!startsAt.toLocalDate().equals(endsAt.toLocalDate()) || startsAt.toLocalTime().isBefore(OPENS)
+        || endsAt.toLocalTime().isAfter(CLOSES)) {
+      throw new StudyMatchException(ErrorCode.STUDYROOM_OUTSIDE_HOURS);
+    }
+    if (endsAt.isAfter(startsAt.plus(LONGEST))) {
+      throw new StudyMatchException(ErrorCode.STUDYROOM_TOO_LONG);
     }
   }
 

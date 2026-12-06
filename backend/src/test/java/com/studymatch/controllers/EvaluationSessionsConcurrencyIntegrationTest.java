@@ -146,7 +146,7 @@ class EvaluationSessionsConcurrencyIntegrationTest {
   private void book(Assignment assignment, Student student) {
     evaluationSessionService.createSessions(edition.getId(), assignment.getId(),
         new SessionRequestDTO(DAY, LocalTime.of(9, 0), LocalTime.of(11, 0), List.of(room.getId()), null, null,
-            List.of(student.getNumber())));
+            List.of(student.getNumber())), teacher.getNumber());
   }
 
   @Test
