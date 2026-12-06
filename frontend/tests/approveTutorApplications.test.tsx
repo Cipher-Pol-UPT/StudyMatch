@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { TeacherTutorApplicationsPage } from '../src/pages/teacher/TeacherTutorApplicationsPage';
@@ -72,12 +72,19 @@ function stubBackend(conflict = false) {
   return fetchApi;
 }
 
-function renderApplications(path = '/tutor-applications', conflict = false, setMenu = vi.fn()) {
+// the browser's Back button, for the tests that go through the history
+function Back() {
+  const navigate = useNavigate();
+  return <button type="button" onClick={() => navigate(-1)}>Back</button>;
+}
+
+function renderApplications(path = '/tutor-applications', conflict = false, setMenu = vi.fn(), back = false) {
   const fetchApi = stubBackend(conflict);
   render(
     <StudyMatchProvider>
       <TutorApplicationsPendingContext.Provider value={{ count: 0, set: setMenu }}>
         <MemoryRouter initialEntries={[path]}>
+          {back && <Back />}
           <TeacherTutorApplicationsPage />
         </MemoryRouter>
       </TutorApplicationsPendingContext.Provider>
@@ -217,6 +224,21 @@ describe('teacher tutor applications', () => {
     expect(fetchApi).toHaveBeenCalledWith('/api/tutor-applications/decided?page=0&subjectId=20', expect.anything());
     // one page only, so no page buttons
     expect(screen.queryByRole('button', { name: 'Page 2' })).toBeNull();
+  });
+
+  it('going Back to a subject opens its first page, not the page the other one was on (#666)', async () => {
+    const fetchApi = renderApplications(subjectLink, false, vi.fn(), true);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Decided' }));
+    await screen.findByText('Eva Lopes');
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Page 2' }));
+    await screen.findByText('Leo Dias');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(await screen.findByText('Eva Lopes')).toBeTruthy();
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+    expect(fetchApi).not.toHaveBeenCalledWith('/api/tutor-applications/decided?page=1&subjectId=20', expect.anything());
   });
 
   it('a decided applicant whose grade was corrected to a fail shows a dash for the grade and position (#659)', async () => {
