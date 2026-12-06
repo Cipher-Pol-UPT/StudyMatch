@@ -8,12 +8,20 @@ The Sprint 3 quality work in one page: the metrics from SonarQube Cloud, the met
 | --- | --- | --- |
 | Line coverage | 97.5% (backend 98.5%, frontend 96.0%) | Almost every line runs in a test. The backend's integration tests go through the real HTTP, security and database path, so this coverage means the code ran the way it runs in production, not only that a unit test touched it. |
 | Branch coverage | 91.0% (backend 94.1%, frontend 88.9%) | The frontend is lower because many branches are display cases (loading, empty, error states) that are cheap to miss. The rules that matter are higher, see [Weak spots](#weak-spots). |
-| Cyclomatic complexity | 12,671 over 6,499 functions, about 2 per function | Most functions have one or two paths, which is what keeping services one per entity and rules in the models gives. Cognitive complexity is 5,740, under one per function. |
+| Cyclomatic complexity | 12,671 over 6,499 functions, about 2 per function | Most functions have one or two paths. Cognitive complexity is 5,740, under one per function. The most complex backend class, `GroupService`, is discussed [below](#the-most-complex-class). |
 | Duplicated lines | 0.0% | Shared pieces live once: `studymatch-ui` on the frontend, `ModelTestData` and the helpers in the tests. Tests are left out of the analysis, see [testing.md](testing.md#sonarqube). |
 | Maintainability issues | Rating A, technical debt ratio 0.0%, 0 code smells | There were 7 before #721: 4 `parseFloat`/`parseInt`, 2 trailing-slash regexes and one `tabIndex`. #721 fixed six and dismissed the `tabIndex` with a reason, and SonarQube's scan of `main` after it shows none. |
 | Reliability | 0 bugs, rating A | It was C before #721 because of one bug: the username pattern could backtrack on a very long input. #721 made it possessive, and the scan of `main` after the merge shows reliability A and no open issue of any kind. |
 | Security | 0 vulnerabilities, rating A, 100% of hotspots reviewed | Every hotspot was looked at and marked by whoever's PR added it. CodeQL found one alert in the same period, a [false positive](https://github.com/Cipher-Pol-UPT/StudyMatch/security/code-scanning/1) dismissed in #720. |
 | Merged PRs with an approving review (team metric) | 329 of 330 (99.7%) | Nothing reaches `main` without a second person reading it, see below. |
+
+## The most complex class
+
+The most complex class in the backend is `GroupService`: cyclomatic complexity 199 (cognitive 124) over 703 lines. Only three frontend pages with a lot of screen states (the chat, StudyRooms, the chat layout) score higher.
+
+It's complex because it holds everything a teacher does with groups: generate a draft, plan the pools and estimate the time, publish, discard, edit by hand, import and export as CSV or PDF, list a student's groups, and the group summary and analytics. Each of those checks the role and the edition, the state of the drafts and the published groups, and the errors it can refuse with, and those checks are the branches SonarQube counts.
+
+We think it's acceptable as it is. The 199 is spread over 42 methods, under 5 each, and SonarQube has no open finding for a method that's too complex (its rule fires above 15 cognitive complexity in one method). The algorithm itself isn't in it: the search lives in `matching`, where the most complex class is `TrackedCost` at 70, the incremental cost, which is arithmetic over arrays and is checked against the full cost after every step in its tests. Splitting `GroupService` by use case would make each file smaller, but it would break our rule of one service per entity ([conventions.md](conventions.md)), so we keep it and watch it: if a method in it gets past SonarQube's threshold, that method gets split.
 
 ## The team-selected metric
 
