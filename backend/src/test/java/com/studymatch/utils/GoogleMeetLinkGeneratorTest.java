@@ -95,6 +95,17 @@ class GoogleMeetLinkGeneratorTest {
     google.verify();
   }
 
+  @Test
+  @DisplayName("It's only set up with all three Google values, a blank one counts as missing (#681)")
+  void setUpNeedsAllThree() {
+    // Act + Assert
+    assertTrue(new GoogleMeetLinkGenerator(builder, "id", "secret", "token").isSetUp());
+    assertFalse(new GoogleMeetLinkGenerator(builder, " ", "secret", "token").isSetUp());
+    assertFalse(new GoogleMeetLinkGenerator(builder, "id", "", "token").isSetUp());
+    assertFalse(new GoogleMeetLinkGenerator(builder, "id", "secret", "").isSetUp());
+    google.verify();
+  }
+
   private void tokenRefusedWith(String body) {
     google.expect(requestTo(GoogleMeetLinkGenerator.TOKEN_URL))
         .andRespond(withStatus(HttpStatus.BAD_REQUEST).body(body).contentType(MediaType.APPLICATION_JSON));

@@ -632,6 +632,7 @@
     "endedBody": "Geef aan wie er was. Alleen zij kunnen je beoordelen, en de StudyRoom sluit vanzelf 48 uur nadat hij is afgelopen.",
     "attendanceConfirmed": "Aanwezigheid bevestigd. De StudyRoom is afgerond.",
     "meetLinkEmpty": "Laat dit leeg, dan wordt er een nieuwe Meet-link voor je gemaakt.",
+    "meetOwnOnly": "Automatische Meet-links zijn nog niet ingesteld in StudyMatch, dus plak een Google Meet-link die je al hebt.",
     "nobodyJoined": "Niemand heeft zich voor deze StudyRoom aangemeld.",
     "confirmAttendees_zero": "Bevestigen dat niemand kwam",
     "leaveTitle": "Afmelden voor deze StudyRoom?",

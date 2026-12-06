@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.studymatch.dtos.CancelStudyRoomRequestDTO;
 import com.studymatch.dtos.ConfirmAttendanceRequestDTO;
 import com.studymatch.dtos.CreateStudyRoomRequestDTO;
+import com.studymatch.dtos.MeetLinksDTO;
 import com.studymatch.dtos.ParticipantDTO;
 import com.studymatch.dtos.RateTutorRequestDTO;
 import com.studymatch.dtos.RatingDTO;
@@ -93,6 +94,14 @@ public class StudyRoomController {
       @RequestParam(required = false) LocalDate date, Authentication authentication) {
     User viewer = userService.getByInstitutionalEmail(authentication.getName());
     return ResponseEntity.ok(studyRoomService.listRooms(viewer.getNumber(), subjectId, tutor, topic, date));
+  }
+
+  @GetMapping("meet-links")
+  @PreAuthorize("hasRole('STUDENT')")
+  @Operation(summary = "Whether the server can create the Google Meet link for a new StudyRoom. Without it, "
+      + "the tutor pastes their own link. Only checks the server is set up, never calls Google")
+  public ResponseEntity<MeetLinksDTO> meetLinks() {
+    return ResponseEntity.ok(studyRoomService.meetLinks());
   }
 
   @GetMapping("suggestions")
