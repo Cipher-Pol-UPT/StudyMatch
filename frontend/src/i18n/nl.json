@@ -1025,7 +1025,7 @@
       "more": "+{{count}} meer"
     },
     "layout": {
-      "open": "Startpagina aanpassen",
+      "open": "Startpagina bewerken",
       "title": "Pas je startpagina aan",
       "body": "Verberg de kaarten die je niet nodig hebt en zet de andere hoger of lager. De startpagina hieronder verandert meteen mee, en met Opslaan bewaar je hem in je account, zodat hij op elk apparaat hetzelfde is.",
       "moveUp": "{{card}} omhoog",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} staat nu op plaats {{position}} van {{total}}.",
       "reset": "Standaard herstellen",
       "saved": "Startpagina opgeslagen.",
-      "empty": "Alle kaarten zijn verborgen. Met Startpagina aanpassen toon je ze weer.",
+      "empty": "Alle kaarten zijn verborgen.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Studentenpas",

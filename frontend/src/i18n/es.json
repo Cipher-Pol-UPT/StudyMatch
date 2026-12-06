@@ -1025,7 +1025,7 @@
       "more": "+{{count}} más"
     },
     "layout": {
-      "open": "Personalizar inicio",
+      "open": "Editar inicio",
       "title": "Personaliza tu inicio",
       "body": "Oculta las tarjetas que no necesitas y mueve las demás arriba o abajo. El inicio cambia mientras lo editas, y Guardar lo deja en tu cuenta, igual en cualquier dispositivo.",
       "moveUp": "Subir {{card}}",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} está ahora en el puesto {{position}} de {{total}}.",
       "reset": "Volver al predeterminado",
       "saved": "Inicio guardado.",
-      "empty": "Todas las tarjetas están ocultas. Personalizar inicio las vuelve a mostrar.",
+      "empty": "Todas las tarjetas están ocultas.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Pase de estudiante",

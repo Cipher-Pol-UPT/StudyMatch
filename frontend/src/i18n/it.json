@@ -1025,7 +1025,7 @@
       "more": "+{{count}} altri"
     },
     "layout": {
-      "open": "Personalizza la home",
+      "open": "Modifica la home",
       "title": "Personalizza la tua home",
       "body": "Nascondi le schede che non ti servono e sposta le altre in su o in giù. La home qui sotto cambia man mano, e Salva la conserva nel tuo account, così è uguale su ogni dispositivo.",
       "moveUp": "Sposta {{card}} in su",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} è ora in posizione {{position}} su {{total}}.",
       "reset": "Ripristina predefinita",
       "saved": "Home salvata.",
-      "empty": "Tutte le schede sono nascoste. Personalizza la home le mostra di nuovo.",
+      "empty": "Tutte le schede sono nascoste.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Tessera dello studente",
