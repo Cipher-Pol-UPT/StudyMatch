@@ -19,7 +19,7 @@ After `./mvnw verify`, open `backend/target/site/jacoco/index.html` in a browser
 
 The tests run with the `test` profile, which doesn't load `data.sql`. Each integration test rolls back at the end, so nothing it creates stays in your database. Your demo data is still there while the tests run, though, so tests use values that can't clash with it: academic years like 2089 or 2099, and emails like `it.grade.teacher@studymatch.com`.
 
-When this was written (Sprint 3, PR for #155) there were 942 tests, with 98% instruction and 96% branch coverage. What's left uncovered is mostly getters and setters on the models and `main()`.
+On 6 December 2026 `main` had 3,571 backend tests, and SonarQube put the backend at 98.5% of lines and 94.1% of branches. What's left uncovered is mostly getters and setters on the models and `main()`.
 
 ### Frontend
 
@@ -29,7 +29,7 @@ npm test        # Vitest, once
 npx vitest      # Vitest in watch mode, reruns on save
 ```
 
-The tests are in `frontend/tests` and run in jsdom, a fake browser. They never call the real backend: each test replaces `fetch` with `vi.stubGlobal` and decides what the "backend" answers. `tests/contracts.test.ts` is the exception; it reads the backend's `ErrorCode.java` and enums from disk to check the frontend's copies match.
+The tests are in `frontend/tests` and run in jsdom, a fake browser. On 6 December 2026 there were 1,172 of them in 128 files. They never call the real backend: each test replaces `fetch` with `vi.stubGlobal` and decides what the "backend" answers. `tests/contracts.test.ts` is the exception; it reads the backend's `ErrorCode.java` and enums from disk to check the frontend's copies match.
 
 ### In CI
 
@@ -57,7 +57,7 @@ On a pull request, SonarQube only judges the code the PR changes, against the de
 
 On a push to `main`, it updates the full analysis of the project, which is where the numbers for the quality report come from.
 
-Coverage counts the backend and the frontend, except `frontend/src/studymatch-ui`. That's our component library: the pages that use it are what we test, and it's left out of the coverage numbers on purpose. It's still analysed for bugs, code smells, duplication and security. To see the frontend coverage locally, run `npm run test:coverage` and open `frontend/coverage/lcov-report/index.html`. When this was written it was 94% of lines and 90% of branches.
+Coverage counts the backend and the frontend, except `frontend/src/studymatch-ui`. That's our component library: the pages that use it are what we test, and it's left out of the coverage numbers on purpose. It's still analysed for bugs, code smells, duplication and security. To see the frontend coverage locally, run `npm run test:coverage` and open `frontend/coverage/lcov-report/index.html`. On 6 December 2026 it was 96.0% of lines and 88.9% of branches.
 
 The tests themselves (`backend/src/test` and `frontend/tests`) aren't analysed. The scanner ignores `sonar.tests`, so without excluding them it treated test code as production code: every new test counted as uncovered code, shared test setup counted as duplication, and the assertions were reported as bugs. Their coverage still shows up, because it comes from the JaCoCo and Vitest reports.
 
@@ -100,7 +100,9 @@ assertEquals(ErrorCode.STUDENT_NOT_ENROLLED, e.getCode());
 assertEquals(Map.of("number", 1001L), e.getParams());
 ```
 
-### Boundaries
+### Equivalence classes and boundaries
+
+We pick test values with equivalence partitioning and boundary value analysis. The input is split into classes that the code treats the same way (a valid grade, one below 0, one above 20, one with too many decimals), one test covers each class, and then the edges of every class get their own tests, because that's where an off-by-one hides.
 
 Every limit gets tested on both sides. A grade from 0 to 20 with two decimals is tested with -0.01, 0, 20, 20.01, and with 2 and 3 decimals. The final grade's rounding is tested at 9.49 and 9.5. Group sizes are tested at the minimum of 2 and one below it. If a rule says "at most", there's a test exactly at the limit and one just past it.
 
@@ -154,3 +156,15 @@ cd backend
 The tests render a page inside `StudyMatchProvider`, stub `fetch` with the backend answer the case needs, act like a user would (`fireEvent`, typing, clicking), and check what's on screen with Testing Library's `screen` queries. Look things up by role or visible text, not by CSS class, so restyling a page doesn't break its tests.
 
 The campus map's 3D scene can't be drawn in jsdom, which has no WebGL, so its tests use `@react-three/test-renderer` instead (`tests/campusScene.test.tsx`). It runs the scene's three.js objects and effects without drawing them: the test swaps the campus GLB for a few boxes and drei's `Html` labels for plain groups that keep their text, then checks the camera, the controls and what's picked. The model itself (`atlas/model.ts`) is only three.js core objects, so its tests build it directly (`tests/atlasModel.test.ts`).
+
+## Testing by hand
+
+Every pull request says how to try it: the template has a **How to try it** section with the steps to see the change in the running app, using the demo accounts from the README. Whoever reviews it follows those steps before approving, so a change is seen working in a browser at least once besides its tests.
+
+Near the end we also did a manual test of the whole app, using it the way a user would. What it found became issues and was fixed like any other bug, for example the breadcrumbs, labels and empty states in #672.
+
+## Load and security testing
+
+- [performance.md](performance.md): the JMeter load test of the student directory, with a baseline and a run with 50 users at once.
+- [security.md](security.md): the OWASP ZAP scans of the backend and the frontend for every role, what each alert turned out to be, and the security checks we did by hand (CSRF, the session id, someone else's data). The dependency scan is in [security/dependency-scan.md](security/dependency-scan.md).
+- CodeQL and SonarQube, above, are the static analysis that runs on every pull request.
