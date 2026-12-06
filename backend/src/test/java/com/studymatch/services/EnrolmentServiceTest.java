@@ -12,6 +12,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
@@ -19,6 +20,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,6 +36,7 @@ import com.studymatch.dtos.AttendanceSheetDTO;
 import com.studymatch.dtos.EnrolmentRecordDTO;
 import com.studymatch.dtos.EnrolmentResultDTO;
 import com.studymatch.dtos.EnrolmentResultDTO.Result;
+import com.studymatch.dtos.TutorRankingDTO;
 import com.studymatch.dtos.UnfinishedEnrolmentDTO;
 import com.studymatch.enums.EnrolmentStatus;
 import com.studymatch.enums.StatuteType;
@@ -704,6 +707,56 @@ class EnrolmentServiceTest {
     when(lessonService.countLessons(enrolment.getClassSection())).thenReturn(lessons);
     when(absenceService.countUnjustifiedAbsences(enrolment)).thenReturn(unjustifiedAbsences);
     return enrolment;
+  }
+
+  // see decided tutor applications (#659)
+
+  private static EnrolmentRepository.EditionGrade grade(long editionId, int grade) {
+    return new EnrolmentRepository.EditionGrade() {
+      public Long getEditionId() {
+        return editionId;
+      }
+
+      public Integer getGrade() {
+        return grade;
+      }
+    };
+  }
+
+  private static Enrolment rankedEnrolment(long id, long editionId, int finalGrade) {
+    Enrolment enrolment = enrolmentOf("Student " + id, 1000L + id);
+    ReflectionTestUtils.setField(enrolment, "id", id);
+    ReflectionTestUtils.setField(enrolment.getSubjectEdition(), "id", editionId);
+    enrolment.setFinalGrade(finalGrade);
+    return enrolment;
+  }
+
+  @Test
+  @DisplayName("Many enrolments are ranked from one select of their editions' grades, ties at the cut-off eligible (#659)")
+  void ranksManyEnrolmentsAtOnce() {
+    // Arrange: edition 1 has 19, 17 and 12, edition 2 has two 18s and a 10. With 3 students the top 5% is 1
+    Enrolment best = rankedEnrolment(1, 1, 19);
+    Enrolment second = rankedEnrolment(2, 1, 17);
+    Enrolment tied = rankedEnrolment(3, 2, 18);
+    when(enrolmentRepository.findFinishedGrades(Set.of(1L, 2L))).thenReturn(List.of(grade(1, 17), grade(1, 19),
+        grade(1, 12), grade(2, 18), grade(2, 10), grade(2, 18)));
+
+    // Act
+    Map<Long, TutorRankingDTO> rankings = enrolmentService.getTutorRankings(List.of(best, second, tied));
+
+    // Assert
+    assertEquals(Map.of(1L, new TutorRankingDTO(1, 3, true), 2L, new TutorRankingDTO(2, 3, false),
+        3L, new TutorRankingDTO(1, 3, true)), rankings);
+    verify(enrolmentRepository, never()).findBySubjectEditionId(any());
+  }
+
+  @Test
+  @DisplayName("No applicants means no query (#659)")
+  void noApplicantsNoQuery() {
+    // Act + Assert
+    assertTrue(enrolmentService.getTutorRankings(List.of()).isEmpty());
+    assertTrue(enrolmentService.findPassedEnrolments(List.of(), Set.of(5L)).isEmpty());
+    verifyNoInteractions(enrolmentRepository);
   }
 
 }

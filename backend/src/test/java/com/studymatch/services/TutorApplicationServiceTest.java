@@ -2,6 +2,7 @@ package com.studymatch.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -15,14 +16,20 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.studymatch.dtos.ApplyTutorRequestDTO;
-import com.studymatch.dtos.PendingTutorApplicationDTO;
+import com.studymatch.dtos.PageDTO;
+import com.studymatch.dtos.SubjectEditionResponseDTO;
+import com.studymatch.dtos.SubjectTutorApplicationDTO;
 import com.studymatch.dtos.TutorApplicationDTO;
 import com.studymatch.dtos.TutorEligibleSubjectDTO;
 import com.studymatch.dtos.TutorRankingDTO;
@@ -46,6 +53,8 @@ class TutorApplicationServiceTest {
 
   private static final Long STUDENT_NUMBER = 1L;
   private static final Long SUBJECT_ID = 5L;
+  private static final PageRequest FIRST_DECIDED_PAGE = PageRequest.of(0, 20,
+      Sort.by(Sort.Order.desc("decidedAt"), Sort.Order.desc("id")));
 
   private TutorApplicationRepository tutorApplicationRepository;
   private EnrolmentService enrolmentService;
@@ -315,33 +324,128 @@ class TutorApplicationServiceTest {
     return subject;
   }
 
+  // the applicant still passed, in or out of the top 5% when the teacher decides
+  private void rankedOnApproval(boolean eligible) {
+    Enrolment maths = passedEnrolment();
+    when(enrolmentService.getPassedEnrolment(student, SUBJECT_ID)).thenReturn(maths);
+    when(enrolmentService.getTutorRanking(maths)).thenReturn(new TutorRankingDTO(eligible ? 1 : 3, 40, eligible));
+  }
+
+  // a list's batch lookups: the applicant passed with 15, 2nd of 40, and tutors nothing yet
+  private void rankedInList() {
+    Enrolment maths = passedEnrolment();
+    ReflectionTestUtils.setField(maths, "id", 3L);
+    when(enrolmentService.findPassedEnrolments(Set.of(student), Set.of(SUBJECT_ID))).thenReturn(List.of(maths));
+    when(enrolmentService.getTutorRankings(any())).thenReturn(Map.of(3L, new TutorRankingDTO(2, 40, true)));
+    when(tutorRoleService.getTutorBadges(Set.of(student))).thenReturn(Map.of());
+  }
+
   @Test
   @DisplayName("The teacher lists the pending applications with grade, rank and previous ratings")
   void listsPendingApplications() {
     // Arrange
     Subject subject = taughtSubject();
     when(subjectService.getSubject(SUBJECT_ID)).thenReturn(subject);
-    Enrolment maths = passedEnrolment();
     TutorApplication application = new TutorApplication(student, subject, "test motivation");
     ReflectionTestUtils.setField(application, "id", 7L);
     when(tutorApplicationRepository.findBySubjectIdAndStatusOrderBySubmittedAtAsc(SUBJECT_ID,
         TutorApplicationStatus.PENDING)).thenReturn(List.of(application));
-    when(enrolmentService.getPassedEnrolment(student, SUBJECT_ID)).thenReturn(maths);
-    when(enrolmentService.getTutorRanking(maths)).thenReturn(new TutorRankingDTO(2, 40, true));
-    when(tutorRoleService.getTutorBadges(student)).thenReturn(List.of());
+    rankedInList();
 
     // Act
-    List<PendingTutorApplicationDTO> result = tutorApplicationService.listPendingApplications(99L, SUBJECT_ID);
+    List<SubjectTutorApplicationDTO> result = tutorApplicationService.listApplications(99L, SUBJECT_ID);
 
     // Assert
     assertEquals(1, result.size());
-    PendingTutorApplicationDTO item = result.getFirst();
+    SubjectTutorApplicationDTO item = result.getFirst();
     assertEquals(7L, item.applicationId());
     assertEquals(STUDENT_NUMBER, item.studentNumber());
     assertEquals(15, item.finalGrade());
     assertEquals(2, item.position());
     assertEquals("test motivation", item.motivation());
     assertTrue(item.previousRatings().isEmpty());
+    assertEquals(TutorApplicationStatus.PENDING, item.status());
+    assertNull(item.decidedAt());
+    assertNull(item.decidedBy());
+  }
+
+  @Test
+  @DisplayName("Without a subject, the decided ones of every subject taught this year come a page at a time (#659)")
+  void listsDecidedOfEverySubject() {
+    // Arrange
+    Subject subject = taughtSubject();
+    SubjectEdition edition = ModelTestData.subjectEdition();
+    ReflectionTestUtils.setField(edition.getSubject(), "id", SUBJECT_ID);
+    when(subjectEditionService.listCurrentTaughtBy(99L)).thenReturn(List.of(SubjectEditionResponseDTO.from(edition)));
+    TutorApplication application = new TutorApplication(student, subject, "test motivation");
+    ReflectionTestUtils.setField(application, "id", 7L);
+    application.reject(teacher(), "not this year");
+    when(tutorApplicationRepository.findBySubjectIdInAndStatusIn(List.of(SUBJECT_ID),
+        List.of(TutorApplicationStatus.APPROVED, TutorApplicationStatus.REJECTED), FIRST_DECIDED_PAGE))
+        .thenReturn(new PageImpl<>(List.of(application), FIRST_DECIDED_PAGE, 21));
+    rankedInList();
+
+    // Act
+    PageDTO<SubjectTutorApplicationDTO> result = tutorApplicationService.listDecided(99L, null, null, 0);
+
+    // Assert
+    assertEquals(21, result.totalElements());
+    assertEquals(2, result.totalPages());
+    SubjectTutorApplicationDTO item = result.content().getFirst();
+    assertEquals(TutorApplicationStatus.REJECTED, item.status());
+    assertEquals(2, item.position());
+    assertEquals("Test Teacher", item.decidedBy());
+    assertEquals("not this year", item.rejectionReason());
+    verify(subjectEditionService, never()).checkTaughtBy(any(), any());
+  }
+
+  @Test
+  @DisplayName("One subject and one status asks only for those, after checking the teacher teaches it (#659)")
+  void listsDecidedOfOneSubject() {
+    // Arrange
+    Subject subject = taughtSubject();
+    when(subjectService.getSubject(SUBJECT_ID)).thenReturn(subject);
+    when(tutorApplicationRepository.findBySubjectIdInAndStatusIn(List.of(SUBJECT_ID),
+        List.of(TutorApplicationStatus.APPROVED), FIRST_DECIDED_PAGE))
+        .thenReturn(new PageImpl<>(List.of(), FIRST_DECIDED_PAGE, 0));
+
+    // Act
+    PageDTO<SubjectTutorApplicationDTO> result = tutorApplicationService.listDecided(99L, SUBJECT_ID,
+        TutorApplicationStatus.APPROVED, 0);
+
+    // Assert
+    assertTrue(result.content().isEmpty());
+    verify(subjectEditionService).checkTaughtBy(77L, 99L);
+    verify(subjectEditionService, never()).listCurrentTaughtBy(any());
+  }
+
+  @Test
+  @DisplayName("A teacher with no subject this year gets an empty page without a query (#659)")
+  void noSubjectsNoDecided() {
+    // Arrange
+    when(subjectEditionService.listCurrentTaughtBy(99L)).thenReturn(List.of());
+
+    // Act
+    PageDTO<SubjectTutorApplicationDTO> result = tutorApplicationService.listDecided(99L, null, null, 0);
+
+    // Assert
+    assertTrue(result.content().isEmpty());
+    assertEquals(0, result.totalElements());
+    verify(tutorApplicationRepository, never()).findBySubjectIdInAndStatusIn(any(), any(), any());
+  }
+
+  @Test
+  @DisplayName("Pending and cancelled aren't decided, so asking for them is VALIDATION_FAILED (#659)")
+  void pendingIsNotDecided() {
+    for (TutorApplicationStatus status : List.of(TutorApplicationStatus.PENDING, TutorApplicationStatus.CANCELLED)) {
+      // Act
+      StudyMatchException e = assertThrows(StudyMatchException.class,
+          () -> tutorApplicationService.listDecided(99L, SUBJECT_ID, status, 0));
+
+      // Assert
+      assertEquals(ErrorCode.VALIDATION_FAILED, e.getCode());
+    }
+    verifyNoInteractions(tutorApplicationRepository);
   }
 
   @Test
@@ -354,6 +458,7 @@ class TutorApplicationServiceTest {
     when(tutorApplicationRepository.findLockedById(7L)).thenReturn(Optional.of(application));
     when(tutorApplicationRepository.save(application)).thenReturn(application);
     when(tutorRoleService.save(any(TutorRole.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    rankedOnApproval(true);
 
     // Act
     TutorApplicationDTO result = tutorApplicationService.approve(teacher(), 7L);
@@ -363,6 +468,26 @@ class TutorApplicationServiceTest {
     verify(tutorRoleService).save(any(TutorRole.class));
     verify(notificationService).notify(student, NotificationType.TUTOR_APPLICATION_APPROVED,
         NotificationTarget.TUTOR_APPLICATION, 7L, Map.of("subject", "Test Subject", "subjectId", SUBJECT_ID));
+  }
+
+  @Test
+  @DisplayName("An applicant who still passed but fell out of the top 5% can't be approved (#659)")
+  void outOfTopNotApproved() {
+    // Arrange
+    Subject subject = taughtSubject();
+    TutorApplication application = new TutorApplication(student, subject, "test motivation");
+    when(tutorApplicationRepository.findLockedById(7L)).thenReturn(Optional.of(application));
+    rankedOnApproval(false);
+
+    // Act
+    StudyMatchException e = assertThrows(StudyMatchException.class,
+        () -> tutorApplicationService.approve(teacher(), 7L));
+
+    // Assert
+    assertEquals(ErrorCode.NOT_ELIGIBLE_FOR_TUTORING, e.getCode());
+    assertEquals(TutorApplicationStatus.PENDING, application.getStatus());
+    verify(tutorRoleService, never()).save(any());
+    verifyNoInteractions(notificationService);
   }
 
   @Test
@@ -433,13 +558,14 @@ class TutorApplicationServiceTest {
   }
 
   @Test
-  @DisplayName("A decided application can't be decided again")
+  @DisplayName("A decided application can't be decided again, even once the applicant is out of the top 5% (#659)")
   void alreadyDecidedCannotBeDecidedAgain() {
     // Arrange
     Subject subject = taughtSubject();
     TutorApplication application = new TutorApplication(student, subject, "test motivation");
     application.approve(ModelTestData.teacher());
     when(tutorApplicationRepository.findLockedById(7L)).thenReturn(Optional.of(application));
+    rankedOnApproval(false);
 
     // Act
     StudyMatchException e = assertThrows(StudyMatchException.class,
@@ -447,6 +573,7 @@ class TutorApplicationServiceTest {
 
     // Assert
     assertEquals(ErrorCode.APPLICATION_ALREADY_DECIDED, e.getCode());
+    verify(enrolmentService, never()).getTutorRanking(any());
   }
 
 }

@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -161,6 +162,57 @@ class RatingServiceTest {
 
     // Assert
     assertEquals(7, ratings);
+  }
+
+  private static RatingRepository.RoleStars stars(long roleId, double stars) {
+    return new RatingRepository.RoleStars() {
+      public Long getRoleId() {
+        return roleId;
+      }
+
+      public Double getStars() {
+        return stars;
+      }
+    };
+  }
+
+  private static RatingRepository.RoleCount count(long roleId, long ratings) {
+    return new RatingRepository.RoleCount() {
+      public Long getRoleId() {
+        return roleId;
+      }
+
+      public long getRatings() {
+        return ratings;
+      }
+    };
+  }
+
+  @Test
+  @DisplayName("Many roles' averages and counts come back by role id, each student counting once (#659)")
+  void averagesAndCountsOfManyRoles() {
+    // Arrange: role 10 rated 4 by one student and 5 by another, role 11 rated 3 by one
+    List<TutorRole> roles = List.of(tutorRole);
+    when(ratingRepository.findAverageStarsPerStudentIn(roles))
+        .thenReturn(List.of(stars(10, 4.0), stars(10, 5.0), stars(11, 3.0)));
+    when(ratingRepository.countByTutorRoleIn(roles)).thenReturn(List.of(count(10, 6), count(11, 1)));
+
+    // Act
+    Map<Long, Double> averages = ratingService.getAverageStars(roles);
+    Map<Long, Long> counts = ratingService.countRatings(roles);
+
+    // Assert
+    assertEquals(Map.of(10L, 4.5, 11L, 3.0), averages);
+    assertEquals(Map.of(10L, 6L, 11L, 1L), counts);
+  }
+
+  @Test
+  @DisplayName("No roles means no query and nothing back (#659)")
+  void noRolesNoQuery() {
+    // Act + Assert
+    assertEquals(Map.of(), ratingService.getAverageStars(List.of()));
+    assertEquals(Map.of(), ratingService.countRatings(List.of()));
+    verifyNoInteractions(ratingRepository);
   }
 
   // rate tutor (#61)
