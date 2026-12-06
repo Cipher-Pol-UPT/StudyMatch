@@ -7,16 +7,13 @@ import { Banner } from '../../components/overlay/Banner';
 import type { IconComponent } from '../../utils/shared';
 import { useFormFeedback } from '../../utils/useFormFeedback';
 import './auth.css';
-const TONES = {
-  violet: ['var(--sm-tint-lavender)', 'var(--sm-violet-ink)'],
-  danger: ['var(--sm-danger-50)', 'var(--sm-danger)'],
-} as const;
-export interface AuthStatusProps { icon: IconComponent; title: ReactNode; children?: ReactNode; actions?: ReactNode; tone?: keyof typeof TONES }
+import { STATUS_TONES, type StatusTone } from './statusTones';
+export interface AuthStatusProps { icon: IconComponent; title: ReactNode; children?: ReactNode; actions?: ReactNode; tone?: StatusTone }
 // the icon in its box, the title, the text, then links and buttons in their own row with room above (#651)
 export function AuthStatus({ icon: Icon, title, children, actions, tone = 'violet' }: AuthStatusProps) {
-  const [background, color] = TONES[tone];
+  const [background, color] = STATUS_TONES[tone];
   return <div className="sm-auth__status" role="status">
-    <div className="sm-auth__status-art sm-auth__status-art--plain" style={{ background, color }}><Icon size={40} strokeWidth={1.75} aria-hidden /></div>
+    <div className="sm-auth__status-art sm-auth__status-art--plain" style={{ background: `var(${background})`, color: `var(${color})` }}><Icon size={40} strokeWidth={1.75} aria-hidden /></div>
     <h2 className="sm-auth__title">{title}</h2>
     {children && <div className="sm-auth__subtitle">{children}</div>}
     {actions && <div className="sm-auth__actions">{actions}</div>}
