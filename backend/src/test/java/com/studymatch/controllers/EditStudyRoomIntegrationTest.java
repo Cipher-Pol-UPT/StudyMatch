@@ -274,6 +274,23 @@ class EditStudyRoomIntegrationTest {
   }
 
   @Test
+  @DisplayName("A room can't be edited to before 8:00, past 23:00 or longer than 4 hours, and keeps its times (#658)")
+  void editIntoBadTimesRejected() throws Exception {
+    // Act + Assert
+    update(room.getId(), body(tomorrowAt(3), tomorrowAt(5), 5, LINK))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("STUDYROOM_OUTSIDE_HOURS"));
+    update(room.getId(), body(tomorrowAt(22), tomorrowAt(23).plusMinutes(30), 5, LINK))
+        .andExpect(jsonPath("$.code").value("STUDYROOM_OUTSIDE_HOURS"));
+    update(room.getId(), body(tomorrowAt(10), tomorrowAt(15), 5, LINK))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("STUDYROOM_TOO_LONG"));
+    StudyRoom saved = studyRoomRepository.findById(room.getId()).orElseThrow();
+    assertEquals(tomorrowAt(14), saved.getStartsAt());
+    assertEquals(tomorrowAt(16), saved.getEndsAt());
+  }
+
+  @Test
   @DisplayName("A room that already started can't be edited")
   void afterStartIsRejected() throws Exception {
     // Arrange - the room started a minute ago

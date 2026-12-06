@@ -4,7 +4,7 @@ import { DARK_PALETTE, LIGHT_PALETTE, type Palette } from './palette';
 // The theme is StudyMatch's palette turned by three sliders, like TweakCN's HSL adjustments (#557)
 export type ThemeMode = 'light' | 'dark';
 export interface ThemeSettings {
-  hue: number; // degrees every colour turns, -180 to 180
+  hue: number; // degrees the theme colours turn, -180 to 180
   saturation: number; // multiplier, 1 keeps it
   lightness: number; // multiplier, 1 keeps it
   mode: ThemeMode;
@@ -56,6 +56,9 @@ export function readThemeSettings(saved: string | null): ThemeSettings {
 }
 
 type Token = keyof Palette;
+
+const NOTE_PAPERS = ['yellow', 'pink', 'blue', 'green', 'orange', 'violet']
+  .flatMap((paper): Token[] => [`--sm-note-${paper}`, `--sm-note-${paper}-shade`]);
 
 // Colours the main text sits on
 const SURFACES: Token[] = [
@@ -128,7 +131,7 @@ export const READABILITY_RULES: Rule[] = [
   { text: '--sm-gold-ink', on: ['--sm-gold'], adjust: 'text' },
   { text: '--sm-black', on: ['--sm-paper'], adjust: 'background' },
   ...[1, 2, 3, 4, 5, 6, 7].map((n): Rule => ({ text: `--sm-on-avatar-${n}`, on: [`--sm-avatar-${n}`], adjust: 'flip' })),
-  { text: '--sm-note-ink', on: ['yellow', 'pink', 'blue', 'green', 'orange', 'violet'].flatMap((paper) => [`--sm-note-${paper}`, `--sm-note-${paper}-shade`] as Token[]), adjust: 'text' },
+  { text: '--sm-note-ink', on: NOTE_PAPERS, adjust: 'text' },
   // icons, which need 3:1
   { text: '--sm-sky-ink', on: ['--sm-tint-sky'], adjust: 'text', ratio: 3 },
   { text: '--sm-peach-ink', on: ['--sm-tint-peach'], adjust: 'text', ratio: 3 },
@@ -194,13 +197,22 @@ export function adjustColour(value: string, { hue, saturation, lightness }: Omit
   return mapColours(value, (colour) => shiftColour(colour, hue, saturation, lightness));
 }
 
+const STATUS_TOKEN = /^--sm-(?:toast-)?(?:danger|success|warning)(?:-|$)/;
+
 // the palette of the mode turned by the sliders the way TweakCN turns a theme, then the safety net:
 // a text colour (or what it sits on) only moves where it would fall under 4.5:1
 export function buildTheme(settings: ThemeSettings): Palette {
   const base = settings.mode === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;
   const unchanged = settings.hue === 0 && settings.saturation === 1 && settings.lightness === 1;
+  const paperSettings = { ...settings, lightness: 1 };
   const theme: Palette = {};
-  for (const [token, value] of Object.entries(base) as [Token, string][]) theme[token] = unchanged ? value : adjustColour(value, settings);
+  for (const [token, value] of Object.entries(base) as [Token, string][]) {
+    if (unchanged) theme[token] = value;
+    else if (STATUS_TOKEN.test(token)) {
+      // Status colours keep their hue and stay tinted even in grayscale or at maximum brightness.
+      theme[token] = mapColours(value, (colour) => shiftColour(colour, 0, Math.max(0.35, settings.saturation), settings.lightness, 0.97));
+    } else theme[token] = adjustColour(value, NOTE_PAPERS.includes(token) ? paperSettings : settings);
+  }
   READABILITY_RULES.forEach((rule) => applyRule(theme, rule));
   for (const [glass, solid, texts] of GLASS) theme[glass] = glassOf(theme, solid, texts, parseColour(base[glass])!.a);
   return theme;

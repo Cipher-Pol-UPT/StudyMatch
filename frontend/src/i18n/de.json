@@ -1025,7 +1025,7 @@
       "more": "+{{count}} mehr"
     },
     "layout": {
-      "open": "Startseite anpassen",
+      "open": "Startseite bearbeiten",
       "title": "Passen Sie Ihre Startseite an",
       "body": "Blenden Sie Karten aus, die Sie nicht brauchen, und verschieben Sie die anderen nach oben oder unten. Die Startseite ändert sich dabei sofort mit, und Speichern hält sie in Ihrem Konto fest, auf jedem Gerät gleich.",
       "moveUp": "{{card}} nach oben",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} ist jetzt an Position {{position}} von {{total}}.",
       "reset": "Standard wiederherstellen",
       "saved": "Startseite gespeichert.",
-      "empty": "Alle Karten sind ausgeblendet. Mit „Startseite anpassen“ zeigen Sie sie wieder an.",
+      "empty": "Alle Karten sind ausgeblendet.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Studierendenausweis",
@@ -1159,6 +1159,8 @@
     "STUDYROOM_ALREADY_STARTED": "Dieser StudyRoom hat bereits begonnen.",
     "STUDYROOM_IN_PAST": "Der StudyRoom kann in der Vergangenheit nicht starten.",
     "STUDYROOM_ENDS_BEFORE_START": "Der StudyRoom muss nach dem Start enden.",
+    "STUDYROOM_OUTSIDE_HOURS": "Ein StudyRoom beginnt und endet am selben Tag zwischen 8:00 und 23:00 Uhr.",
+    "STUDYROOM_TOO_LONG": "Ein StudyRoom dauert höchstens 4 Stunden.",
     "STUDYROOM_OVERLAP": "Dieser Termin überschneidet sich mit Ihrem StudyRoom für {{subject}} ({{startsAt}} – {{endsAt}}).",
     "STUDYROOM_NOT_ENDED": "Der StudyRoom ist noch nicht beendet.",
     "STUDYROOM_FULL": "Dieser StudyRoom ist voll.",
@@ -1240,6 +1242,8 @@
     "SESSION_IN_PAST": "Die Sitzung kann nicht in der Vergangenheit beginnen.",
     "SESSION_ALREADY_STARTED": "Diese Sitzung hat bereits begonnen und kann nicht geändert werden.",
     "SESSION_WITHOUT_STUDENTS": "Wählen Sie mindestens eine studierende Person für den Termin aus.",
+    "SESSION_OUTSIDE_HOURS": "Eine Sitzung findet montags bis freitags zwischen 8:00 und 20:00 Uhr statt und beginnt und endet zur vollen oder halben Stunde.",
+    "TEACHER_UNAVAILABLE": "Sie haben {{start}} an diesem Tag als Zeit markiert, in der Sie nicht unterrichten können. Wählen Sie eine andere Zeit oder ändern Sie Ihre Verfügbarkeit.",
     "ROOM_INACTIVE": "Raum {{room}} ist deaktiviert.",
     "ROOM_TAKEN": "Raum {{room}} ist zu diesem Zeitpunkt bereits für Unterricht oder einen anderen Termin belegt.",
     "ROOM_TOO_SMALL": "Die Räume bieten Platz für {{capacity}} Studierende. Für den Termin sind {{students}} vorgesehen.",
@@ -1258,6 +1262,7 @@
   "validation": {
     "NOT_BLANK": "Dieses Feld ist erforderlich.",
     "NOT_NULL": "Dieses Feld ist erforderlich.",
+    "WHOLE_NUMBER": "Geben Sie eine ganze Zahl ein.",
     "NOT_EMPTY": "Dieses Feld darf nicht leer sein.",
     "SIZE": "Verwenden Sie zwischen {{min}} und {{max}} Zeichen oder Elemente.",
     "SIZE_MAX": "Verwenden Sie höchstens {{max}} Zeichen oder Elemente.",
@@ -2444,6 +2449,10 @@
         "title": "Neue Errungenschaft: {{achievement}}",
         "body": "Es ist auf Ihrer Erfolgsseite, mit seinem Zertifikat."
       },
+      "MISSION_COMPLETED": {
+        "title": "Mission abgeschlossen: {{mission}}",
+        "body": "Sie haben {{coins}} Münzen verdient, die Sie im Shop ausgeben können."
+      },
       "GROUP_PUBLISHED": {
         "title": "Ihre Gruppe steht fest",
         "body": "Sie sind in der Gruppe {{number}} für {{assignment}} in {{subject}}."
@@ -2546,6 +2555,10 @@
         "ACHIEVEMENTS": {
           "title": "Erfolge",
           "description": "Ein neuer Erfolg."
+        },
+        "MISSIONS": {
+          "title": "Missionen",
+          "description": "Eine abgeschlossene Mission und die Münzen dafür."
         }
       }
     }
@@ -2810,17 +2823,22 @@
       "hours": "Stunden",
       "class": "Klasse",
       "room": "Raum",
-      "showOnMap": "Auf der Karte anzeigen"
+      "showOnMap": "Auf der Karte anzeigen",
+      "who": "Wer teilnehmen kann",
+      "openRule": "Studierende dieses Fachs und andere, die es in ihrem Studiengang oder ihrer Einschreibungshistorie haben",
+      "subjectOnly": "Studierende dieses Fachs",
+      "description": "Beschreibung"
     },
     "open": {
       "subject": "Fach öffnen",
-      "rooms": "StudyRooms öffnen",
+      "rooms": "In StudyRooms ansehen",
       "students": "Studierende anzeigen",
       "assignments": "Aufgaben öffnen",
       "sessions": "Prüfungstermine öffnen"
     },
     "classOf": "Klasse {{classSection}}",
-    "roomOf": "Raum {{room}}"
+    "roomOf": "Raum {{room}}",
+    "openRoom": "Offen"
   },
   "campusMap": {
     "spaceNames": {

@@ -1025,7 +1025,7 @@
       "more": "+{{count}} altri"
     },
     "layout": {
-      "open": "Personalizza la home",
+      "open": "Modifica la home",
       "title": "Personalizza la tua home",
       "body": "Nascondi le schede che non ti servono e sposta le altre in su o in giù. La home qui sotto cambia man mano, e Salva la conserva nel tuo account, così è uguale su ogni dispositivo.",
       "moveUp": "Sposta {{card}} in su",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} è ora in posizione {{position}} su {{total}}.",
       "reset": "Ripristina predefinita",
       "saved": "Home salvata.",
-      "empty": "Tutte le schede sono nascoste. Personalizza la home le mostra di nuovo.",
+      "empty": "Tutte le schede sono nascoste.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Tessera dello studente",
@@ -1159,6 +1159,8 @@
     "STUDYROOM_ALREADY_STARTED": "Questa StudyRoom è già iniziata.",
     "STUDYROOM_IN_PAST": "La StudyRoom non può iniziare nel passato.",
     "STUDYROOM_ENDS_BEFORE_START": "La StudyRoom deve finire dopo l'inizio.",
+    "STUDYROOM_OUTSIDE_HOURS": "Una StudyRoom inizia e finisce nello stesso giorno, tra le 8:00 e le 23:00.",
+    "STUDYROOM_TOO_LONG": "Una StudyRoom dura al massimo 4 ore.",
     "STUDYROOM_OVERLAP": "Si sovrappone alla tua StudyRoom di {{subject}} ({{startsAt}} – {{endsAt}}).",
     "STUDYROOM_NOT_ENDED": "La StudyRoom non è ancora terminata.",
     "STUDYROOM_FULL": "Questa StudyRoom è completa.",
@@ -1240,6 +1242,8 @@
     "SESSION_IN_PAST": "La sessione non può iniziare nel passato.",
     "SESSION_ALREADY_STARTED": "Questa sessione è già iniziata e non si può più modificare.",
     "SESSION_WITHOUT_STUDENTS": "Scegli almeno uno studente per la sessione.",
+    "SESSION_OUTSIDE_HOURS": "Una sessione va dal lunedì al venerdì, tra le 8:00 e le 20:00, e inizia e finisce all’ora esatta o alla mezza.",
+    "TEACHER_UNAVAILABLE": "Hai segnato le {{start}} di quel giorno come un orario in cui non puoi insegnare. Scegli un altro orario o modifica la tua disponibilità.",
     "ROOM_INACTIVE": "L'aula {{room}} non è attiva.",
     "ROOM_TAKEN": "L'aula {{room}} ha già una lezione o un'altra sessione a quell'ora.",
     "ROOM_TOO_SMALL": "Le aule contengono {{capacity}} studenti, ma la sessione ne ha {{students}}.",
@@ -1258,6 +1262,7 @@
   "validation": {
     "NOT_BLANK": "Questo campo è obbligatorio.",
     "NOT_NULL": "Questo campo è obbligatorio.",
+    "WHOLE_NUMBER": "Inserisci un numero intero.",
     "NOT_EMPTY": "Questo campo non può essere vuoto.",
     "SIZE": "Usa tra {{min}} e {{max}} caratteri o elementi.",
     "SIZE_MAX": "Usa al massimo {{max}} caratteri o elementi.",
@@ -2444,6 +2449,10 @@
         "title": "Nuovo traguardo: {{achievement}}",
         "body": "Lo trovi nella pagina dei traguardi, con il suo certificato."
       },
+      "MISSION_COMPLETED": {
+        "title": "Missione completata: {{mission}}",
+        "body": "Hai guadagnato {{coins}} monete da spendere nel Negozio."
+      },
       "GROUP_PUBLISHED": {
         "title": "Il tuo gruppo è pronto",
         "body": "Sei nel gruppo {{number}} per {{assignment}} in {{subject}}."
@@ -2546,6 +2555,10 @@
         "ACHIEVEMENTS": {
           "title": "Traguardi",
           "description": "Un nuovo traguardo."
+        },
+        "MISSIONS": {
+          "title": "Missioni",
+          "description": "Una missione completata e le monete che ti ha dato."
         }
       }
     }
@@ -2810,17 +2823,22 @@
       "hours": "Orario",
       "class": "Classe",
       "room": "Aula",
-      "showOnMap": "Mostra sulla mappa"
+      "showOnMap": "Mostra sulla mappa",
+      "who": "Chi può partecipare",
+      "openRule": "Studenti di questa materia e altri che la hanno nel loro corso o nello storico delle iscrizioni",
+      "subjectOnly": "Studenti di questa materia",
+      "description": "Descrizione"
     },
     "open": {
       "subject": "Apri la materia",
-      "rooms": "Apri le StudyRooms",
+      "rooms": "Vedi nelle StudyRooms",
       "students": "Apri gli studenti",
       "assignments": "Apri le prove",
       "sessions": "Apri le sessioni"
     },
     "classOf": "Classe {{classSection}}",
-    "roomOf": "Aula {{room}}"
+    "roomOf": "Aula {{room}}",
+    "openRoom": "Aperta"
   },
   "campusMap": {
     "spaceNames": {
