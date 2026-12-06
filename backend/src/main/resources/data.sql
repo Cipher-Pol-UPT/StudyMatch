@@ -1375,52 +1375,48 @@ CROSS JOIN LATERAL (
 ) AS w;
 
 -- the greedy room per session: for each room type and day, the sessions in time order each take the first room whose
--- last session already ended, so overlapping sessions never share one and each type only uses the rooms it needs
-CREATE OR REPLACE FUNCTION pg_temp.session_rooms()
-RETURNS TABLE (class_section_id bigint, session_index int, room_index int) AS $$
-DECLARE
-  current_key text := '';
-  room_ends int[];
-  r int;
-  rec record;
-BEGIN
-  FOR rec IN
-    SELECT s.class_section_id, s.position, s.room_type, s.day_index,
-      s.time_index * 30 AS start_min, s.time_index * 30 + s.minutes AS end_min
-    FROM seed_sessions s
-    ORDER BY s.room_type, s.day_index, s.time_index, s.time_index * 30 + s.minutes, s.class_section_id, s.position
-  LOOP
-    IF rec.room_type || ':' || rec.day_index <> current_key THEN
-      current_key := rec.room_type || ':' || rec.day_index;
-      room_ends := '{}';
-    END IF;
-    r := 1;
-    WHILE r <= coalesce(array_length(room_ends, 1), 0) AND room_ends[r] > rec.start_min LOOP
-      r := r + 1;
-    END LOOP;
-    IF r > coalesce(array_length(room_ends, 1), 0) THEN
-      room_ends := room_ends || rec.end_min;
-    ELSE
-      room_ends[r] := rec.end_min;
-    END IF;
-    class_section_id := rec.class_section_id;
-    session_index := rec.position;
-    room_index := r;
-    RETURN NEXT;
-  END LOOP;
-END;
-$$ LANGUAGE plpgsql;
-
-WITH lesson_rooms AS (
+-- last session already ended, so overlapping sessions never share one and each type only uses the rooms it needs.
+-- A recursive CTE carries the end time of each room; a function can't, Spring's script splitter cuts on every
+-- semicolon and doesn't know dollar-quoting
+WITH RECURSIVE ordered AS (
+  SELECT s.class_section_id, s.position, s.room_type, s.day_index, s.time_index, s.minutes,
+    s.time_index * 30 AS start_min, s.time_index * 30 + s.minutes AS end_min,
+    row_number() OVER (PARTITION BY s.room_type, s.day_index
+      ORDER BY s.time_index, s.time_index * 30 + s.minutes, s.class_section_id, s.position) AS rn
+  FROM seed_sessions s
+),
+colored AS (
+  SELECT o.class_section_id, o.position, o.room_type, o.day_index, o.time_index, o.minutes,
+    1 AS room_index, ARRAY[o.end_min]::int[] AS room_ends, o.rn
+  FROM ordered o
+  WHERE o.rn = 1
+  UNION ALL
+  SELECT o.class_section_id, o.position, o.room_type, o.day_index, o.time_index, o.minutes,
+    r.room AS room_index,
+    CASE WHEN r.room <= array_length(c.room_ends, 1)
+      THEN c.room_ends[1 : r.room - 1] || ARRAY[o.end_min] || c.room_ends[r.room + 1 :]
+      ELSE c.room_ends || ARRAY[o.end_min]
+    END AS room_ends,
+    o.rn
+  FROM ordered o
+  JOIN colored c ON c.room_type = o.room_type AND c.day_index = o.day_index AND c.rn + 1 = o.rn
+  CROSS JOIN LATERAL (
+    SELECT g.r AS room
+    FROM generate_series(1, array_length(c.room_ends, 1) + 1) AS g(r)
+    WHERE g.r > array_length(c.room_ends, 1) OR c.room_ends[g.r] <= o.start_min
+    ORDER BY g.r
+    LIMIT 1
+  ) r
+),
+lesson_rooms AS (
   SELECT type, coalesce(array_agg(id ORDER BY code) FILTER (WHERE space IS NOT NULL), array_agg(id ORDER BY code)) AS ids
   FROM room
   WHERE active
   GROUP BY type
 ),
 assigned AS (
-  SELECT sr.class_section_id, sr.room_index, s.room_type, s.day_index, s.time_index, s.minutes
-  FROM pg_temp.session_rooms() sr
-  JOIN seed_sessions s ON s.class_section_id = sr.class_section_id AND s.position = sr.session_index
+  SELECT c.class_section_id, c.room_index, c.room_type, c.day_index, c.time_index, c.minutes
+  FROM colored c
 ),
 weeks AS (
   SELECT a.*, week, CAST(DATE '2026-09-14' + week * 7 + a.day_index AS timestamp)
