@@ -1237,6 +1237,8 @@
     "SESSION_IN_PAST": "The session cannot start in the past.",
     "SESSION_ALREADY_STARTED": "This session has already started and can't be changed.",
     "SESSION_WITHOUT_STUDENTS": "Pick at least one student for the session.",
+    "SESSION_OUTSIDE_HOURS": "A session is Monday to Friday between 8:00 and 20:00, starting and ending on the hour or half hour.",
+    "TEACHER_UNAVAILABLE": "You marked {{start}} on that day as a time you can't teach. Pick another time or change your availability.",
     "ROOM_INACTIVE": "Room {{room}} is inactive.",
     "ROOM_TAKEN": "Room {{room}} already has a lesson or another session at that time.",
     "ROOM_TOO_SMALL": "The rooms hold {{capacity}} students, but the session has {{students}}.",

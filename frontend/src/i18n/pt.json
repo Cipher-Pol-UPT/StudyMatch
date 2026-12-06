@@ -1237,6 +1237,8 @@
     "SESSION_IN_PAST": "A sessão não pode começar no passado.",
     "SESSION_ALREADY_STARTED": "Esta sessão já começou e não pode ser alterada.",
     "SESSION_WITHOUT_STUDENTS": "Escolha pelo menos um estudante para a sessão.",
+    "SESSION_OUTSIDE_HOURS": "Uma sessão é de segunda a sexta, entre as 8:00 e as 20:00, a começar e acabar à hora certa ou à meia hora.",
+    "TEACHER_UNAVAILABLE": "Marcou as {{start}} desse dia como uma hora em que não pode dar aulas. Escolha outra hora ou altere a sua disponibilidade.",
     "ROOM_INACTIVE": "A sala {{room}} está desativada.",
     "ROOM_TAKEN": "A sala {{room}} já tem uma aula ou outra sessão a essa hora.",
     "ROOM_TOO_SMALL": "As salas levam {{capacity}} estudantes, mas a sessão tem {{students}}.",

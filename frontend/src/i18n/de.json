@@ -1237,6 +1237,8 @@
     "SESSION_IN_PAST": "Die Sitzung kann nicht in der Vergangenheit beginnen.",
     "SESSION_ALREADY_STARTED": "Diese Sitzung hat bereits begonnen und kann nicht geändert werden.",
     "SESSION_WITHOUT_STUDENTS": "Wählen Sie mindestens eine studierende Person für den Termin aus.",
+    "SESSION_OUTSIDE_HOURS": "Eine Sitzung findet montags bis freitags zwischen 8:00 und 20:00 Uhr statt und beginnt und endet zur vollen oder halben Stunde.",
+    "TEACHER_UNAVAILABLE": "Sie haben {{start}} an diesem Tag als Zeit markiert, in der Sie nicht unterrichten können. Wählen Sie eine andere Zeit oder ändern Sie Ihre Verfügbarkeit.",
     "ROOM_INACTIVE": "Raum {{room}} ist deaktiviert.",
     "ROOM_TAKEN": "Raum {{room}} ist zu diesem Zeitpunkt bereits für Unterricht oder einen anderen Termin belegt.",
     "ROOM_TOO_SMALL": "Die Räume bieten Platz für {{capacity}} Studierende. Für den Termin sind {{students}} vorgesehen.",
