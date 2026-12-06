@@ -14,17 +14,6 @@ export async function getPendingBySubject(): Promise<SubjectApplications[]> {
   return Promise.all(subjects.map(async subject => ({ subject, applications: await getTutorApplications(subject.id) })));
 }
 
-// those subjects' approved and rejected applications together, the newest decision first (#666)
-export async function getDecidedBySubject(subjects: SubjectData[]): Promise<SubjectApplications[]> {
-  return Promise.all(subjects.map(async subject => {
-    const [approved, rejected] = await Promise.all([
-      getTutorApplications(subject.id, 'APPROVED'), getTutorApplications(subject.id, 'REJECTED'),
-    ]);
-    const applications = [...approved, ...rejected].sort((a, b) => (b.decidedAt ?? '').localeCompare(a.decidedAt ?? ''));
-    return { subject, applications };
-  }));
-}
-
 export interface TutorApplicationsPending {
   count: number;
   // what the applications page already loaded, and what's left after each decision

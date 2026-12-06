@@ -3,12 +3,17 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { isBackendError } from '../../api/errors';
-import { approveTutorApplication, rejectTutorApplication, type SubjectTutorApplicationData } from '../../api/tutorApplications';
+import {
+  approveTutorApplication, getDecidedTutorApplications, rejectTutorApplication, type SubjectTutorApplicationData,
+} from '../../api/tutorApplications';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
-import { Avatar, Button, Card, ConfirmDialog, EmptyState, Rating, Select, StatusPill, Tabs, tabPanelProps, useToast } from '../../studymatch-ui';
+import {
+  Avatar, Button, Card, ConfirmDialog, EmptyState, Pagination, Rating, Select, StatusPill, Tabs, tabPanelProps, useToast,
+} from '../../studymatch-ui';
+import type { PageData } from '../../types/studentDirectory';
 import type { SubjectData } from '../../types/subjects';
-import { getDecidedBySubject, getPendingBySubject, useTutorApplicationsPending, type SubjectApplications } from './tutorApplicationsPending';
+import { getPendingBySubject, useTutorApplicationsPending, type SubjectApplications } from './tutorApplicationsPending';
 import './tutorApplications.css';
 
 type Application = SubjectTutorApplicationData & { subject: SubjectData };
@@ -24,6 +29,7 @@ export function TeacherTutorApplicationsPage() {
   const menu = useTutorApplicationsPending();
   const [view, setView] = useState<View>('pending');
   const [decided, setDecided] = useState<number[]>([]);
+  const [decidedPage, setDecidedPage] = useState(0);
   const [approving, setApproving] = useState<Application | null>(null);
   const [rejecting, setRejecting] = useState<Application | null>(null);
 
@@ -35,11 +41,14 @@ export function TeacherTutorApplicationsPage() {
   const setMenu = menu.set;
   useEffect(() => { if (total !== undefined) setMenu(total); }, [total, setMenu]);
 
-  // asked when Decided opens, and again after each decision (the key changes) so the new one is there
-  const taught = subjects.data;
-  const loadDecided = useCallback((): Promise<SubjectApplications[] | null> => (view === 'decided' && taught
-    ? getDecidedBySubject(taught.map(item => item.subject)) : Promise.resolve(null)), [view, taught]);
-  const decidedLists = useRemoteData(`decided:${view}:${decided.length}`, loadDecided);
+  // asked when Decided opens, a page at a time for the subject picked (or all of them, one list from the backend), and
+  // again after each decision (the key changes) so the new one is there
+  const selectedId = params.get('subjectId');
+  const picked = subjects.data?.find(item => String(item.subject.id) === selectedId)?.subject;
+  const ready = subjects.data !== undefined;
+  const loadDecided = useCallback((): Promise<PageData<SubjectTutorApplicationData> | null> => (view === 'decided' && ready
+    ? getDecidedTutorApplications(decidedPage, picked?.id) : Promise.resolve(null)), [view, ready, decidedPage, picked]);
+  const decidedLists = useRemoteData(`decided:${view}:${picked?.id ?? 'all'}:${decidedPage}:${decided.length}`, loadDecided);
 
   // both throw what the backend refused, so the dialog shows it and stays open; one already decided elsewhere just
   // leaves the list, with a warning
@@ -64,10 +73,14 @@ export function TeacherTutorApplicationsPage() {
     );
   }
 
-  const selectedId = params.get('subjectId');
   const selected = remaining.find(item => String(item.subject.id) === selectedId);
   const inView = (lists: SubjectApplications[]): Application[] => (selected ? lists.filter(item => item.subject.id === selected.subject.id) : lists)
     .flatMap(({ subject, applications }) => applications.map(application => ({ ...application, subject })));
+  // a decided row says its subject by id, the subjects you teach this year have the rest
+  const withSubject = (rows: SubjectTutorApplicationData[]): Application[] => rows.flatMap(row => {
+    const subject = remaining.find(item => item.subject.id === row.subjectId)?.subject;
+    return subject ? [{ ...row, subject }] : [];
+  });
   const label = (subject: SubjectData) => `${subject.name} (${subject.code})`;
   const shown = inView(remaining);
 
@@ -86,7 +99,10 @@ export function TeacherTutorApplicationsPage() {
                 label: t('tutorApplications.subjectPending', { subject: label(item.subject), count: item.applications.length }),
               })),
             ]}
-            onChange={event => setParams(event.target.value ? { subjectId: event.target.value } : {})} />
+            onChange={event => {
+              setParams(event.target.value ? { subjectId: event.target.value } : {});
+              setDecidedPage(0);
+            }} />
           <Tabs<View> idBase="tutor-applications" label={t('workspace.sections.tutorApplications')} value={view} onValueChange={setView}
             tabs={[
               { value: 'pending', label: t('tutorApplications.pending'), count: shown.length },
@@ -111,7 +127,11 @@ export function TeacherTutorApplicationsPage() {
             ) : decidedLists.loading || decidedLists.error !== undefined || !decidedLists.data ? (
               <DataLoadState error={decidedLists.error} retry={decidedLists.retry} />
             ) : (
-              <DecidedList applications={inView(decidedLists.data)} label={selected ? null : label} />
+              <>
+                <DecidedList applications={withSubject(decidedLists.data.content)} label={selected ? null : label} />
+                <Pagination page={decidedLists.data.page + 1} pageCount={decidedLists.data.totalPages}
+                  onPageChange={next => setDecidedPage(next - 1)} />
+              </>
             )}
           </div>
         </>
@@ -137,11 +157,10 @@ export function TeacherTutorApplicationsPage() {
 function DecidedList({ applications, label }: { applications: Application[]; label: ((subject: SubjectData) => string) | null }) {
   const { t, i18n } = useTranslation();
   if (applications.length === 0) return <EmptyState icon={ClipboardCheck} title={t('tutorApplications.noDecided')} />;
-  // every subject together, still the newest decision first
-  const newestFirst = [...applications].sort((a, b) => (b.decidedAt ?? '').localeCompare(a.decidedAt ?? ''));
+  // the backend already sends them newest decision first, every subject together
   return (
     <div className="tutor-applications__list">
-      {newestFirst.map(application => (
+      {applications.map(application => (
         <ApplicationCard key={application.applicationId} application={application} subject={label ? label(application.subject) : null}>
           <div className="tutor-applications__decision">
             <StatusPill tone={application.status === 'APPROVED' ? 'success' : 'danger'}>
