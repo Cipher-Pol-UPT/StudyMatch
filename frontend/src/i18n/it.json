@@ -2659,7 +2659,7 @@
     "movesList": "Lezioni che la segreteria dovrà spostare",
     "movesTime": "dalle {{start}} alle {{end}}",
     "movesConfirm": "Salva e chiedi lo spostamento",
-    "savedWithMoves": "Disponibilità salvata. La segreteria sposterà le lezioni negli orari che hai segnato.",
+    "savedWithMoves": "Disponibilità salvata. È stato chiesto alla segreteria di spostare le lezioni negli orari che hai segnato.",
     "hint": "Fai clic su una mezz'ora per segnarla, oppure usa i tasti freccia e la barra spaziatrice."
   },
   "myGroups": {

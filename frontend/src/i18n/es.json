@@ -2659,7 +2659,7 @@
     "movesList": "Clases que Secretaría tendrá que mover",
     "movesTime": "de {{start}} a {{end}}",
     "movesConfirm": "Guardar y pedir el cambio",
-    "savedWithMoves": "Disponibilidad guardada. Secretaría moverá las clases en las horas que marcaste.",
+    "savedWithMoves": "Disponibilidad guardada. Se ha pedido a Secretaría que mueva las clases de las horas que marcaste.",
     "hint": "Haz clic en una franja de media hora para marcarla o usa las flechas y la barra espaciadora."
   },
   "myGroups": {

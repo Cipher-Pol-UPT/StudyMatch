@@ -2659,7 +2659,7 @@
     "movesList": "Stunden, die das Sekretariat verschieben soll",
     "movesTime": "{{start}} bis {{end}}",
     "movesConfirm": "Speichern und Verschiebung anfragen",
-    "savedWithMoves": "Verfügbarkeit gespeichert. Das Sekretariat verschiebt die Stunden in den markierten Zeiten.",
+    "savedWithMoves": "Verfügbarkeit gespeichert. Das Sekretariat wurde gebeten, die Stunden in den markierten Zeiten zu verschieben.",
     "hint": "Klicken Sie eine halbe Stunde, um es zu markieren, oder verwenden Sie die Pfeiltasten und Leertaste."
   },
   "myGroups": {

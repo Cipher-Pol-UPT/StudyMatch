@@ -2659,7 +2659,7 @@
     "movesList": "Classes Staff will be asked to move",
     "movesTime": "{{start}} to {{end}}",
     "movesConfirm": "Save and ask to move",
-    "savedWithMoves": "Availability saved. Staff will move the classes in the times you marked.",
+    "savedWithMoves": "Availability saved. Staff were asked to move the classes in the times you marked.",
     "hint": "Click a half hour to mark it, or use the arrow keys and Space."
   },
   "myGroups": {

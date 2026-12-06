@@ -2659,7 +2659,7 @@
     "movesList": "Cours que le secrétariat devra déplacer",
     "movesTime": "de {{start}} à {{end}}",
     "movesConfirm": "Enregistrer et demander le déplacement",
-    "savedWithMoves": "Disponibilités enregistrées. Le secrétariat va déplacer les cours sur les heures que vous avez marquées.",
+    "savedWithMoves": "Disponibilités enregistrées. Le secrétariat a été prié de déplacer les cours des heures que vous avez marquées.",
     "hint": "Cliquez sur une demi-heure pour le marquer, ou utilisez les touches fléchées et Espace."
   },
   "myGroups": {
