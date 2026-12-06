@@ -646,7 +646,7 @@
     "ofRoom": "Emploi du temps de la salle {{code}}",
     "evaluationSession": "Séance d'évaluation",
     "nothing": "Rien prévu cette semaine",
-    "nothingBody": "Il n'y a pas de cours publiés cette semaine.",
+    "nothingBody": "Il n'y a pas de cours publiés cette semaine. Les cours n'existent qu'à partir de la publication de l'emploi du temps.",
     "nothingToPick": {
       "classSection": "Aucune édition de matière pour cette année pour le moment.",
       "teacher": "Il n'y a pas encore de professeurs.",
@@ -1585,7 +1585,7 @@
     "edition": "Édition de la matière",
     "how": "Comment choisir les étudiants",
     "choose": "Choisir des étudiants",
-    "select": "Sélectionner",
+    "selectPage": "Sélectionner tous les étudiants de cette page",
     "enrolSelected_one": "Inscrire {{count}} étudiant",
     "enrolSelected_other": "Inscrire {{count}} étudiants",
     "noStudentsBody": "Essayez un autre nom ou numéro.",

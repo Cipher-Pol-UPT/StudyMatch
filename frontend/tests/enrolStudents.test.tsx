@@ -68,6 +68,57 @@ describe('enrol students (staff)', () => {
     expect(screen.queryByRole('table', { name: i18n.t('enrolments.skipped') })).toBeNull();
   });
 
+  it('the header box ticks the whole page, and a second click unticks it (#650)', async () => {
+    backend([edition], () => undefined);
+    open();
+    const page = await screen.findByRole('checkbox', { name: i18n.t('enrolments.selectPage') }) as HTMLInputElement;
+    await screen.findByRole('checkbox', { name: 'Ana Silva' });
+
+    fireEvent.click(page);
+
+    expect((screen.getByRole('checkbox', { name: 'Ana Silva' }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole('checkbox', { name: 'Rui Costa' }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByRole('button', { name: i18n.t('enrolments.enrolSelected', { count: 2 }) })).toBeTruthy();
+
+    fireEvent.click(page);
+
+    expect((screen.getByRole('checkbox', { name: 'Ana Silva' }) as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByRole('button', { name: i18n.t('enrolments.enrolSelected', { count: 0 }) }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('the header box shows partly ticked when only some of the page is, and a click ticks the rest', async () => {
+    backend([edition], () => undefined);
+    open();
+    await tick('Ana Silva');
+    const page = screen.getByRole('checkbox', { name: i18n.t('enrolments.selectPage') }) as HTMLInputElement;
+
+    expect(page.indeterminate).toBe(true);
+    expect(page.checked).toBe(false);
+    fireEvent.click(page);
+
+    expect(page.indeterminate).toBe(false);
+    expect(page.checked).toBe(true);
+    expect((screen.getByRole('checkbox', { name: 'Rui Costa' }) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('ticking and unticking a page leaves the students ticked in another search', async () => {
+    const sent = backend([edition], path => path === '/api/subject-editions/7/enrolments'
+      ? reply([{ number: 50001, name: 'Ana Silva', result: 'ENROLLED' }]) : undefined);
+    open();
+    await tick('Ana Silva');
+    fireEvent.change(screen.getByLabelText(i18n.t('directory.search')), { target: { value: 'rui' } });
+    await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Ana Silva' })).toBeNull());
+    const page = screen.getByRole('checkbox', { name: i18n.t('enrolments.selectPage') });
+
+    fireEvent.click(page);
+    expect(screen.getByRole('button', { name: i18n.t('enrolments.enrolSelected', { count: 2 }) })).toBeTruthy();
+    fireEvent.click(page);
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('enrolments.enrolSelected', { count: 1 }) }));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0].body).toEqual({ classSection: 'T1', studentNumbers: [50001] });
+  });
+
   it('lists every skipped student with the reason', async () => {
     backend([edition], () => reply([
       { number: 50001, name: 'Ana Silva', result: 'ENROLLED' },

@@ -25,9 +25,19 @@ export function EnrolmentPicker({ onEnrol }: EnrolmentPickerProps) {
   const toggle = (number: number, checked: boolean) =>
     setSelected(numbers => checked ? [...numbers, number] : numbers.filter(value => value !== number));
 
+  // the header box ticks or unticks the page on screen (#650), ticks from other pages and searches stay as they are
+  const onPage = students.data?.content.map(student => student.number) ?? [];
+  const tickedOnPage = onPage.filter(number => selected.includes(number)).length;
+  const togglePage = (checked: boolean) => setSelected(numbers => checked
+    ? [...numbers, ...onPage.filter(number => !numbers.includes(number))]
+    : numbers.filter(number => !onPage.includes(number)));
+
   const columns: TableColumn<StudentSummaryData>[] = [
     {
-      key: 'select', header: <span className="sm-visually-hidden">{t('enrolments.select')}</span>, width: 48,
+      key: 'select', width: 48,
+      header: <Checkbox aria-label={t('enrolments.selectPage')} disabled={feedback.busy || onPage.length === 0}
+        checked={onPage.length > 0 && tickedOnPage === onPage.length}
+        indeterminate={tickedOnPage > 0 && tickedOnPage < onPage.length} onCheckedChange={togglePage} />,
       render: row => <Checkbox aria-label={row.name} checked={selected.includes(row.number)} disabled={feedback.busy}
         onCheckedChange={checked => toggle(row.number, checked)} />,
     },

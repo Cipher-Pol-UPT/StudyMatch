@@ -44,14 +44,14 @@ export function useChatDrop(drop: ChatDropProps | undefined) {
     },
   };
   const zone = over && (
-    <div className="sm-drop" aria-hidden>
-      <div className="sm-drop__papers">
+    <div className="sm-chat-drop" aria-hidden>
+      <div className="sm-chat-drop__papers">
         {(['image', 'pdf', 'doc'] as const).map((kind, index) => (
-          <span key={kind} className="sm-drop__paper" style={{ '--i': index } as CSSProperties}>
+          <span key={kind} className="sm-chat-drop__paper" style={{ '--i': index } as CSSProperties}>
             <ChatFilePaper kind={kind} tag={kind === 'image' ? 'PNG' : kind === 'pdf' ? 'PDF' : 'DOCX'} />
           </span>
         ))}
-        <span className="sm-drop__plus"><Plus size={18} strokeWidth={2.5} /></span>
+        <span className="sm-chat-drop__plus"><Plus size={18} strokeWidth={2.5} /></span>
       </div>
       <b>{drop.title}</b>
       <span>{drop.hint}</span>

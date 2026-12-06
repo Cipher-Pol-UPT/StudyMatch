@@ -646,7 +646,7 @@
     "ofRoom": "Timetable of room {{code}}",
     "evaluationSession": "Evaluation session",
     "nothing": "Nothing scheduled this week",
-    "nothingBody": "There are no published lessons in this week.",
+    "nothingBody": "There are no published lessons in this week. Lessons only exist from when the timetable was published.",
     "nothingToPick": {
       "classSection": "There are no subject editions this year yet.",
       "teacher": "There are no teachers yet.",
@@ -1585,7 +1585,7 @@
     "edition": "Subject edition",
     "how": "How to choose the students",
     "choose": "Choose students",
-    "select": "Select",
+    "selectPage": "Select every student on this page",
     "enrolSelected_one": "Enrol {{count}} student",
     "enrolSelected_other": "Enrol {{count}} students",
     "noStudentsBody": "Try another name or number.",
