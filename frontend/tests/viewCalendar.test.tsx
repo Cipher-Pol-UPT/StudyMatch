@@ -85,13 +85,13 @@ describe('view calendar', () => {
     const day = within(await screen.findByRole('region', { name: 'Friday, December 4, 2026' }));
     expect((await day.findAllByRole('button')).map(event => event.textContent)).toEqual([
       '18:00 – 19:00DatabasesStudyRoom',
-      '20:00 – 21:00DatabasesStudyRoom · Open to everyone',
+      '20:00 – 21:00DatabasesStudyRoom · Open',
     ]);
 
     fireEvent.click(day.getByRole('button', { name: /^20:00 – 21:00/ }));
     let card = within(screen.getByRole('dialog', { name: 'Databases' }));
-    expect(card.getByText('StudyRoom · Open to everyone')).toBeTruthy();
-    expect(card.getByText('Students from any subject')).toBeTruthy();
+    expect(card.getByText('StudyRoom · Open')).toBeTruthy();
+    expect(card.getByText('Students of this subject, and others with it in their degree or enrolment history')).toBeTruthy();
     expect(card.getByText('Normal forms for anyone')).toBeTruthy();
     expect(card.getByRole('link', { name: 'See in StudyRooms' }).getAttribute('href')).toBe('/study-rooms');
     fireEvent.click(card.getByRole('button', { name: 'Close' }));
@@ -100,7 +100,7 @@ describe('view calendar', () => {
     card = within(await screen.findByRole('dialog', { name: 'Databases' }));
     expect(card.getByText('Students of this subject')).toBeTruthy();
     expect(card.getByText('Joins and indexes')).toBeTruthy();
-    expect(card.queryByText(/Open to everyone/)).toBeNull();
+    expect(card.queryByText(/· Open/)).toBeNull();
   });
 
   it("a lesson's card has no who-can-join or description rows", async () => {
