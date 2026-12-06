@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -550,6 +551,33 @@ class PresentationSessionsIntegrationTest {
         .andExpect(jsonPath("$.code").value("SESSION_OUTSIDE_HOURS"));
     save(saveBody(hall, slot(first, "19:40", "20:00")))
         .andExpect(status().isCreated());
+  }
+
+  @Test
+  @DisplayName("a 9:20 presentation can change room and keep its time, a new time goes on the half hour (#657)")
+  void editKeepsSlotTime() throws Exception {
+    // Arrange
+    save(saveBody(hall, slot(first, "09:20", "09:40"))).andExpect(status().isCreated());
+    Long sessionId = evaluationSessionRepository.findByAssignmentOrderByStartsAtAscRoom_CodeAsc(project).getFirst()
+        .getId();
+    String url = "/subject-editions/" + edition.getId() + "/assignments/" + project.getId() + "/sessions/"
+        + sessionId;
+
+    // Act + Assert
+    mockMvc.perform(put(url).with(csrf()).session(teacher).contentType(MediaType.APPLICATION_JSON)
+            .content(editBody("09:20", "09:40")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.startsAt").value("2091-02-12T09:20:00"))
+        .andExpect(jsonPath("$.room").value("IT.PRS.E"));
+    mockMvc.perform(put(url).with(csrf()).session(teacher).contentType(MediaType.APPLICATION_JSON)
+            .content(editBody("10:20", "10:40")))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("SESSION_OUTSIDE_HOURS"));
+  }
+
+  private String editBody(String start, String end) {
+    return "{\"date\":\"" + DAY + "\",\"start\":\"" + start + "\",\"end\":\"" + end + "\",\"roomId\":"
+        + elsewhere.getId() + ",\"studentNumbers\":[" + ana.getNumber() + "," + rui.getNumber() + "]}";
   }
 
 }
