@@ -2659,6 +2659,14 @@
     "hours": "{{hours}} uur per week als niet beschikbaar aangegeven",
     "save": "Beschikbaarheid opslaan",
     "saved": "Beschikbaarheid opgeslagen.",
+    "movesTitle_one": "Deze les verplaatsen?",
+    "movesTitle_other": "Deze {{count}} lessen verplaatsen?",
+    "movesText_one": "Je hebt een tijd gemarkeerd waarop je deze les geeft. Bij opslaan krijgt het secretariaat een verzoek om hem te verplaatsen.",
+    "movesText_other": "Je hebt tijden gemarkeerd waarop je deze lessen geeft. Bij opslaan krijgt het secretariaat een verzoek om elke les te verplaatsen.",
+    "movesList": "Lessen die het secretariaat moet verplaatsen",
+    "movesTime": "{{start}} tot {{end}}",
+    "movesConfirm": "Opslaan en verplaatsing vragen",
+    "savedWithMoves": "Beschikbaarheid opgeslagen. Het secretariaat is gevraagd de lessen op de gemarkeerde tijden te verplaatsen.",
     "hint": "Klik op een half uur om het aan te geven, of gebruik de pijltjestoetsen en de spatiebalk."
   },
   "myGroups": {

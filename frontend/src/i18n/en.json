@@ -2659,6 +2659,14 @@
     "hours": "{{hours}} hours a week marked as unavailable",
     "save": "Save availability",
     "saved": "Availability saved.",
+    "movesTitle_one": "Move this class?",
+    "movesTitle_other": "Move these {{count}} classes?",
+    "movesText_one": "You marked time when you teach this class. Saving asks Staff to move it to another slot.",
+    "movesText_other": "You marked time when you teach these classes. Saving asks Staff to move each one to another slot.",
+    "movesList": "Classes Staff will be asked to move",
+    "movesTime": "{{start}} to {{end}}",
+    "movesConfirm": "Save and ask to move",
+    "savedWithMoves": "Availability saved. Staff were asked to move the classes in the times you marked.",
     "hint": "Click a half hour to mark it, or use the arrow keys and Space."
   },
   "myGroups": {

@@ -2659,6 +2659,14 @@
     "hours": "{{hours}} Stunden pro Woche, die als nicht verfügbar markiert sind",
     "save": "Verfügbarkeit speichern",
     "saved": "Verfügbarkeit gespeichert.",
+    "movesTitle_one": "Diese Stunde verschieben?",
+    "movesTitle_other": "Diese {{count}} Stunden verschieben?",
+    "movesText_one": "Sie haben eine Zeit markiert, in der Sie diese Stunde unterrichten. Beim Speichern wird das Sekretariat gebeten, sie zu verschieben.",
+    "movesText_other": "Sie haben Zeiten markiert, in denen Sie diese Stunden unterrichten. Beim Speichern wird das Sekretariat gebeten, jede zu verschieben.",
+    "movesList": "Stunden, die das Sekretariat verschieben soll",
+    "movesTime": "{{start}} bis {{end}}",
+    "movesConfirm": "Speichern und Verschiebung anfragen",
+    "savedWithMoves": "Verfügbarkeit gespeichert. Das Sekretariat wurde gebeten, die Stunden in den markierten Zeiten zu verschieben.",
     "hint": "Klicken Sie eine halbe Stunde, um es zu markieren, oder verwenden Sie die Pfeiltasten und Leertaste."
   },
   "myGroups": {

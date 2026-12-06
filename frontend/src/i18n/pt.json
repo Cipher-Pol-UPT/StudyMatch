@@ -2659,6 +2659,14 @@
     "hours": "{{hours}} horas por semana marcadas como indisponíveis",
     "save": "Guardar disponibilidade",
     "saved": "Disponibilidade guardada.",
+    "movesTitle_one": "Mudar esta aula?",
+    "movesTitle_other": "Mudar estas {{count}} aulas?",
+    "movesText_one": "Marcou um horário em que dá esta aula. Ao guardar, os Serviços recebem um pedido para a mudar de horário.",
+    "movesText_other": "Marcou um horário em que dá estas aulas. Ao guardar, os Serviços recebem um pedido para mudar cada uma de horário.",
+    "movesList": "Aulas que os Serviços vão ter de mudar",
+    "movesTime": "das {{start}} às {{end}}",
+    "movesConfirm": "Guardar e pedir a mudança",
+    "savedWithMoves": "Disponibilidade guardada. Foi pedido aos Serviços que mudem as aulas nas horas que marcou.",
     "hint": "Clique numa meia hora para a marcar, ou use as setas e a barra de espaços."
   },
   "myGroups": {
