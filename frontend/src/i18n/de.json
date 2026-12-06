@@ -2448,6 +2448,10 @@
         "title": "Neue Errungenschaft: {{achievement}}",
         "body": "Es ist auf Ihrer Erfolgsseite, mit seinem Zertifikat."
       },
+      "MISSION_COMPLETED": {
+        "title": "Mission abgeschlossen: {{mission}}",
+        "body": "Sie haben {{coins}} Münzen verdient, die Sie im Shop ausgeben können."
+      },
       "GROUP_PUBLISHED": {
         "title": "Ihre Gruppe steht fest",
         "body": "Sie sind in der Gruppe {{number}} für {{assignment}} in {{subject}}."
@@ -2550,6 +2554,10 @@
         "ACHIEVEMENTS": {
           "title": "Erfolge",
           "description": "Ein neuer Erfolg."
+        },
+        "MISSIONS": {
+          "title": "Missionen",
+          "description": "Eine abgeschlossene Mission und die Münzen dafür."
         }
       }
     }

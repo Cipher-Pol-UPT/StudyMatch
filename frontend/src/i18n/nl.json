@@ -2448,6 +2448,10 @@
         "title": "Nieuwe prestatie: {{achievement}}",
         "body": "Je vindt hem op je pagina met prestaties, samen met het certificaat."
       },
+      "MISSION_COMPLETED": {
+        "title": "Missie voltooid: {{mission}}",
+        "body": "Je hebt {{coins}} munten verdiend om in de Winkel uit te geven."
+      },
       "GROUP_PUBLISHED": {
         "title": "Je groep is klaar",
         "body": "Je zit in groep {{number}} voor {{assignment}} in {{subject}}."
@@ -2550,6 +2554,10 @@
         "ACHIEVEMENTS": {
           "title": "Prestaties",
           "description": "Een nieuwe prestatie."
+        },
+        "MISSIONS": {
+          "title": "Missies",
+          "description": "Een voltooide missie en de munten die ze opleverde."
         }
       }
     }

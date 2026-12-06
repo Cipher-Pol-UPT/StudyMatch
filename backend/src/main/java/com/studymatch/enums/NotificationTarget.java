@@ -7,6 +7,7 @@ public enum NotificationTarget {
   ASSIGNMENT,
   TUTOR_APPLICATION,
   ACHIEVEMENT,
+  MISSION,
   TICKET,
   CHAT,
   SUBJECT_EDITION

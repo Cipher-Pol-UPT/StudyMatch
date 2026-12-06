@@ -2448,6 +2448,10 @@
         "title": "Nouvelle réalisation : {{achievement}}",
         "body": "C'est sur votre page de réalisations, avec son certificat."
       },
+      "MISSION_COMPLETED": {
+        "title": "Mission terminée : {{mission}}",
+        "body": "Vous avez gagné {{coins}} pièces à dépenser dans la Boutique."
+      },
       "GROUP_PUBLISHED": {
         "title": "Votre groupe est prêt",
         "body": "Vous êtes dans le groupe {{number}} pour {{assignment}} dans {{subject}}."
@@ -2550,6 +2554,10 @@
         "ACHIEVEMENTS": {
           "title": "Réussites",
           "description": "Une nouvelle réussite."
+        },
+        "MISSIONS": {
+          "title": "Missions",
+          "description": "Une mission terminée et les pièces qu'elle vous a rapportées."
         }
       }
     }

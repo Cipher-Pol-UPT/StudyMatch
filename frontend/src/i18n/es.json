@@ -2448,6 +2448,10 @@
         "title": "Nuevo logro: {{achievement}}",
         "body": "Encontrarás el logro y su certificado en la página de logros."
       },
+      "MISSION_COMPLETED": {
+        "title": "Misión completada: {{mission}}",
+        "body": "Has ganado {{coins}} monedas para gastar en la Tienda."
+      },
       "GROUP_PUBLISHED": {
         "title": "Tu grupo está listo",
         "body": "Estás en el grupo {{number}} para {{assignment}} en {{subject}}."
@@ -2550,6 +2554,10 @@
         "ACHIEVEMENTS": {
           "title": "Logros",
           "description": "Un nuevo logro."
+        },
+        "MISSIONS": {
+          "title": "Misiones",
+          "description": "Una misión completada y las monedas que te dio."
         }
       }
     }
