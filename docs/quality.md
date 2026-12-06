@@ -1,0 +1,61 @@
+# Quality report
+
+The Sprint 3 quality work in one page: the metrics from SonarQube Cloud, the metric we picked ourselves, where coverage is weak, and two improvements written up from problem to verification. The numbers are from `main` on 6 December 2026. The details behind them are in [testing.md](testing.md), [performance.md](performance.md) and [security.md](security.md), and the live analysis is on [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Cipher-Pol-UPT_StudyMatch).
+
+## Summary
+
+| Metric | Result | Interpretation |
+| --- | --- | --- |
+| Line coverage | 97.5% (backend 98.5%, frontend 96.0%) | Almost every line runs in a test. The backend's integration tests go through the real HTTP, security and database path, so this coverage means the code ran the way it runs in production, not only that a unit test touched it. |
+| Branch coverage | 91.0% (backend 94.1%, frontend 88.9%) | The frontend is lower because many branches are display cases (loading, empty, error states) that are cheap to miss. The rules that matter are higher, see [Weak spots](#weak-spots). |
+| Cyclomatic complexity | 12,671 over 6,499 functions, about 2 per function | Most functions have one or two paths, which is what keeping services one per entity and rules in the models gives. Cognitive complexity is 5,740, under one per function. |
+| Duplicated lines | 0.0% | Shared pieces live once: `studymatch-ui` on the frontend, `ModelTestData` and the helpers in the tests. Tests are left out of the analysis, see [testing.md](testing.md#sonarqube). |
+| Maintainability issues | Rating A, technical debt ratio 0.0%, 7 code smells | The 7 were 4 `parseFloat`/`parseInt`, 2 trailing-slash regexes and one `tabIndex`. All are fixed or dismissed with a reason in #721, which leaves none. |
+| Reliability | 1 bug, rating C | The username pattern could backtrack on a very long input. #721 makes it possessive, which brings the rating to A with nothing left open. |
+| Security | 0 vulnerabilities, rating A, 100% of hotspots reviewed | Every hotspot was looked at and marked by whoever's PR added it. CodeQL found one alert in the same period, a false positive, see [security.md](security.md#codeql). |
+| Merged PRs with an approving review (team metric) | 329 of 330 (99.7%) | Nothing reaches `main` without a second person reading it, see below. |
+
+## The team-selected metric
+
+We picked **the share of merged pull requests that had an approving review**. Coverage says the code ran in a test; it doesn't say anyone checked the test asserts the right thing, or that the change does what the issue asked. A review does, and on this project a lot of what reviews caught never shows up in a metric: a rule checked in the frontend but not the backend, a missing role check, a query per row in a list, a translation missing in one language.
+
+It's also the metric our process is built around. `main` needs one approval and both Sonar checks before a merge ([contributing.md](contributing.md)), so the number shows whether that rule held in practice. It did for 329 of 330 merged PRs. The one without an approval is #84, merged on 10 October, in the project's first weeks.
+
+## Weak spots
+
+The code the brief names is well covered: the personality profile and `validation` at 100% of lines and branches, group matching (`matching`) at 98.5% and 95.9%, `GroupService` at 99.4% and 96.5%, `EnrolmentService` (attendance, averages, cold start) at 99.6% and 98.9%, and `StudentService` at 98.6% and 95.2%.
+
+The one file of real logic with no coverage is `MissionBookingJob`, which runs every 30 seconds to credit study-room bookings to the missions. Its work is done by the mission service, which has tests, but the job's own loop isn't. It's short, and a test that calls it once would close the gap. The other uncovered files have no logic: `main.tsx`, a placeholder page, and two files of types.
+
+## Improvement 1: design, polymorphism and encapsulation in the models
+
+**Problem.** Going through the models with the OOP and SOLID material (#193), two things stood out. `User.checkCanBeBlocked()` checked `getRole() == Role.ADMIN`, so the base class knew about one of its subclasses and every new kind of user would mean editing it. And `User.setAccountStatus()` was public, so any code could set an account to `BLOCKED` without the checks in `block()`, an Admin included.
+
+**Evidence.** The role check in the base class goes against the open/closed principle; `requiresPersonalityTest()` already did the same thing the right way, with an override. `setAccountStatus()` had 8 callers, all of them tests, so nothing in the app needed the back door.
+
+**Modification.** `User` has a `protected boolean canBeBlocked()` that returns `true`, `Admin` overrides it to return `false`, and `checkCanBeBlocked()` calls it. `setAccountStatus()` is gone, and the tests that used it call `block()` like the app does. Grades also refuse values outside 0 to 20 in the model now, not only in the DTO (commit 246ab278).
+
+**Verification.** The whole test suite ran again in CI and passed before the merge, and the SonarQube quality gate passed on the changed code, with the maintainability rating still A.
+
+## Improvement 2: reliability, the SonarQube findings
+
+**Problem.** SonarQube rated `main`'s reliability C because of one bug, with 7 code smells next to it (#721).
+
+**Evidence.** The bug (java:S5998) is the username pattern in `CreateAccountRequestDTO`, `[a-z0-9]+(\.[a-z0-9]+)*`: a repeated group that a long enough input can make the regex engine backtrack through, which can overflow the stack. The smells were two trailing-slash regexes with the same kind of backtracking (S8786), four global `parseFloat`/`parseInt` calls (S7773) and `tabIndex` on the image cropper's frame (S6845).
+
+**Modification.** The pattern's quantifiers are possessive, so the engine never backtracks into them. A dot is never part of `[a-z0-9]`, so the same usernames pass and fail as before. The trailing slashes are trimmed with a loop, and the parses use `Number.parseFloat` and `Number.parseInt`. The cropper's `tabIndex` stays: the frame is `role="application"` and moved with the arrow keys, so it has to take focus. It's dismissed on SonarQube as a false positive with that reason.
+
+**Verification.** `CreateAccountRequestDTOTest` (19 tests) and `CreateAccountIntegrationTest` (9) pass unchanged, and so do the 1,172 frontend tests. Once #721 is merged, SonarQube's analysis of `main` has reliability A and no open issues.
+
+## Performance, from the load test
+
+The JMeter load test of the student directory ran on 20 November and again on 6 December ([performance.md](performance.md)). With the demo data grown to a full year, one search went from 26 ms to 379 ms, and with 50 users from 275 to 15 requests a second, with no errors from the backend. That points at the next improvement: working out the attendance and average grade for a whole page of students in a few queries instead of per student. It's written up there and not done yet.
+
+## The ISO/IEC 25010 characteristics
+
+| Characteristic | Where we check it |
+| --- | --- |
+| Functional suitability | 3,571 backend tests, most of them one use case each through MockMvc, and 1,172 frontend tests ([testing.md](testing.md)) |
+| Performance efficiency | the JMeter load test ([performance.md](performance.md)) |
+| Security | OWASP ZAP for every role, manual tests, CodeQL, dependency and secret scans ([security.md](security.md)) |
+| Maintainability | SonarQube's maintainability, duplication and complexity on every PR, and the conventions in [conventions.md](conventions.md) |
