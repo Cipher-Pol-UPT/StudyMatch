@@ -466,14 +466,14 @@ class TutorApplicationServiceTest {
   }
 
   @Test
-  @DisplayName("A decided application can't be decided again")
+  @DisplayName("A decided application can't be decided again, even once the applicant is out of the top 5% (#659)")
   void alreadyDecidedCannotBeDecidedAgain() {
     // Arrange
     Subject subject = taughtSubject();
     TutorApplication application = new TutorApplication(student, subject, "test motivation");
     application.approve(ModelTestData.teacher());
     when(tutorApplicationRepository.findLockedById(7L)).thenReturn(Optional.of(application));
-    rankedOnApproval(true);
+    rankedOnApproval(false);
 
     // Act
     StudyMatchException e = assertThrows(StudyMatchException.class,
@@ -481,6 +481,7 @@ class TutorApplicationServiceTest {
 
     // Assert
     assertEquals(ErrorCode.APPLICATION_ALREADY_DECIDED, e.getCode());
+    verify(enrolmentService, never()).getTutorRanking(any());
   }
 
 }

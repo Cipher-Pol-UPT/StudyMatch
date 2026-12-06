@@ -201,6 +201,9 @@ class ApproveTutorApplicationIntegrationTest {
     list(teacherSession, "REJECTED")
         .andExpect(jsonPath("$", hasSize(1)))
         .andExpect(jsonPath("$[0].studentName").value("Second Student"))
+        .andExpect(jsonPath("$[0].status").value("REJECTED"))
+        .andExpect(jsonPath("$[0].decidedBy").value("Test Teacher"))
+        .andExpect(jsonPath("$[0].decidedAt").exists())
         .andExpect(jsonPath("$[0].rejectionReason").value("not this year"));
     // pending stays the default, and they're not pending any more
     mockMvc.perform(get("/tutor-applications/").session(teacherSession).param("subjectId", maths.getId().toString()))
@@ -220,6 +223,17 @@ class ApproveTutorApplicationIntegrationTest {
     // Act + Assert
     list(teacherSession, "REJECTED")
         .andExpect(jsonPath("$[*].studentName").value(contains("Second Student", "Applicant Student")));
+  }
+
+  @Test
+  @DisplayName("Nothing decided yet gives empty decided lists (#659)")
+  void noDecidedApplications() throws Exception {
+    list(teacherSession, "APPROVED")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$", hasSize(0)));
+    list(teacherSession, "REJECTED")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$", hasSize(0)));
   }
 
   @Test
@@ -345,6 +359,22 @@ class ApproveTutorApplicationIntegrationTest {
     mockMvc.perform(post("/tutor-applications/" + application.getId() + "/reject").with(csrf()).session(teacherSession)
         .contentType(MediaType.APPLICATION_JSON)
         .content("{}"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("APPLICATION_ALREADY_DECIDED"));
+  }
+
+  @Test
+  @DisplayName("Approving a decided application again is still a conflict once a correction puts them out of the top 5% (#659)")
+  void decidedThenOutOfTopIsConflict() throws Exception {
+    // Arrange: approved, then the classmate's 17 beats the corrected 11
+    secondApplication();
+    approve(application);
+    Enrolment corrected = enrolmentRepository.findByStudent(applicant).getFirst();
+    corrected.setFinalGrade(11);
+    enrolmentRepository.saveAndFlush(corrected);
+
+    // Act + Assert
+    mockMvc.perform(post("/tutor-applications/" + application.getId() + "/approve").with(csrf()).session(teacherSession))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("APPLICATION_ALREADY_DECIDED"));
   }
