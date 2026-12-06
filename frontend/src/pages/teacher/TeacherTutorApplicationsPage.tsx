@@ -29,7 +29,7 @@ export function TeacherTutorApplicationsPage() {
   const menu = useTutorApplicationsPending();
   const [view, setView] = useState<View>('pending');
   const [decided, setDecided] = useState<number[]>([]);
-  const [decidedPage, setDecidedPage] = useState(0);
+  const [decidedPage, setDecidedPage] = useState<{ subjectId: string | null; page: number }>({ subjectId: null, page: 0 });
   const [approving, setApproving] = useState<Application | null>(null);
   const [rejecting, setRejecting] = useState<Application | null>(null);
 
@@ -44,11 +44,13 @@ export function TeacherTutorApplicationsPage() {
   // asked when Decided opens, a page at a time for the subject picked (or all of them, one list from the backend), and
   // again after each decision (the key changes) so the new one is there
   const selectedId = params.get('subjectId');
+  // the page belongs to the subject it was picked in, so any other one (picked or reached with Back) starts at the first
+  const shownPage = decidedPage.subjectId === selectedId ? decidedPage.page : 0;
   const picked = subjects.data?.find(item => String(item.subject.id) === selectedId)?.subject;
   const ready = subjects.data !== undefined;
   const loadDecided = useCallback((): Promise<PageData<SubjectTutorApplicationData> | null> => (view === 'decided' && ready
-    ? getDecidedTutorApplications(decidedPage, picked?.id) : Promise.resolve(null)), [view, ready, decidedPage, picked]);
-  const decidedLists = useRemoteData(`decided:${view}:${picked?.id ?? 'all'}:${decidedPage}:${decided.length}`, loadDecided);
+    ? getDecidedTutorApplications(shownPage, picked?.id) : Promise.resolve(null)), [view, ready, shownPage, picked]);
+  const decidedLists = useRemoteData(`decided:${view}:${picked?.id ?? 'all'}:${shownPage}:${decided.length}`, loadDecided);
 
   // both throw what the backend refused, so the dialog shows it and stays open; one already decided elsewhere just
   // leaves the list, with a warning
@@ -99,10 +101,7 @@ export function TeacherTutorApplicationsPage() {
                 label: t('tutorApplications.subjectPending', { subject: label(item.subject), count: item.applications.length }),
               })),
             ]}
-            onChange={event => {
-              setParams(event.target.value ? { subjectId: event.target.value } : {});
-              setDecidedPage(0);
-            }} />
+            onChange={event => setParams(event.target.value ? { subjectId: event.target.value } : {})} />
           <Tabs<View> idBase="tutor-applications" label={t('workspace.sections.tutorApplications')} value={view} onValueChange={setView}
             tabs={[
               { value: 'pending', label: t('tutorApplications.pending'), count: shown.length },
@@ -130,7 +129,7 @@ export function TeacherTutorApplicationsPage() {
               <>
                 <DecidedList applications={withSubject(decidedLists.data.content)} label={selected ? null : label} />
                 <Pagination page={decidedLists.data.page + 1} pageCount={decidedLists.data.totalPages}
-                  onPageChange={next => setDecidedPage(next - 1)} />
+                  onPageChange={next => setDecidedPage({ subjectId: selectedId, page: next - 1 })} />
               </>
             )}
           </div>
