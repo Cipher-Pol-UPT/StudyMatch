@@ -331,7 +331,10 @@
     "noEnrolledBody": "Hier erscheinen die Studierenden, sobald sie in dieser Fachveranstaltung eingeschrieben sind.",
     "categoryLevel": "Kategorieniveau",
     "subjectAttendance": "Anwesenheit in diesem Fach",
-    "subjectEvidence": "Diese Fachveranstaltung"
+    "subjectEvidence": "Diese Fachveranstaltung",
+    "grades": "Noten",
+    "notGraded": "Noch nicht bewertet",
+    "noAssignments": "Noch keine Aufgaben."
   },
   "traits": {
     "openness": {

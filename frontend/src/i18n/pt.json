@@ -331,7 +331,10 @@
     "noEnrolledBody": "Os estudantes aparecerão aqui quando forem inscritos nesta edição da unidade curricular.",
     "categoryLevel": "Nível na categoria",
     "subjectAttendance": "Assiduidade nesta unidade curricular",
-    "subjectEvidence": "Esta edição da unidade curricular"
+    "subjectEvidence": "Esta edição da unidade curricular",
+    "grades": "Classificações",
+    "notGraded": "Ainda sem classificação",
+    "noAssignments": "Ainda não há trabalhos."
   },
   "traits": {
     "openness": {

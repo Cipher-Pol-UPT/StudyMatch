@@ -331,7 +331,10 @@
     "noEnrolledBody": "Students will appear here when they are enrolled in this subject edition.",
     "categoryLevel": "Category level",
     "subjectAttendance": "Attendance in this subject",
-    "subjectEvidence": "This subject edition"
+    "subjectEvidence": "This subject edition",
+    "grades": "Grades",
+    "notGraded": "Not graded yet",
+    "noAssignments": "No assignments yet."
   },
   "traits": {
     "openness": {
