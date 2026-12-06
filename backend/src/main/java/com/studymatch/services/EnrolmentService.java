@@ -430,10 +430,15 @@ public class EnrolmentService {
 
   // apply for tutoring (#41): the passed enrolment for a subject, NOT_ELIGIBLE if the student hasn't passed it
   public Enrolment getPassedEnrolment(Student student, Long subjectId) {
+    return findPassedEnrolment(student, subjectId)
+        .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_ELIGIBLE_FOR_TUTORING));
+  }
+
+  // see decided tutor applications (#659): empty when a grade correction took the pass away after applying
+  public Optional<Enrolment> findPassedEnrolment(Student student, Long subjectId) {
     return getPassedEnrolments(student).stream()
         .filter(enrolment -> enrolment.getSubjectEdition().getSubject().getId().equals(subjectId))
-        .findFirst()
-        .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_ELIGIBLE_FOR_TUTORING));
+        .findFirst();
   }
 
   // apply for tutoring (#41): the finished grades of an edition, best first
