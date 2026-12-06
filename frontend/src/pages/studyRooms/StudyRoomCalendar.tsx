@@ -1,9 +1,13 @@
 import { CalendarDays, ChevronLeft, ChevronRight, DoorOpen } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, EmptyState, IconButton } from '../../studymatch-ui';
 import type { StudyRoomData } from '../../types/studyRooms';
 import { dateKey, monthDays, shiftMonth } from './calendar';
 import { subjectColor } from './subjectColor';
+
+// as many rooms as a day's cell fits before it says how many more there are
+const MAX_PER_DAY = 2;
 
 interface MonthNavigationProps {
   month: Date;
@@ -37,6 +41,8 @@ export function StudyRoomCalendar({ month, onMonthChange, rooms, nextRooms, sele
   const monthLabel = new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric' }).format(month);
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const timeFormat = new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit', hour12: false });
+  // the day whose rooms are all showing after its "+N more"
+  const [expanded, setExpanded] = useState<string | null>(null);
   const byDay = new Map<string, StudyRoomData[]>();
   for (const room of rooms) {
     const key = dateKey(new Date(room.startsAt));
@@ -76,12 +82,18 @@ export function StudyRoomCalendar({ month, onMonthChange, rooms, nextRooms, sele
               <tr key={week}>
                 {days.slice(week * 7, week * 7 + 7).map((day) => {
                   const key = dateKey(day);
+                  const onDay = byDay.get(key) ?? [];
+                  // a day shows MAX_PER_DAY rooms and says how many more there are, unless it was opened or the
+                  // room picked is one of the rest (#672)
+                  const open = expanded === key || onDay.slice(MAX_PER_DAY).some(room => room.id === selectedRoomId);
+                  const shown = open ? onDay : onDay.slice(0, MAX_PER_DAY);
+                  const hidden = onDay.length - shown.length;
                   return (
                     <td key={key} data-outside={day.getMonth() !== month.getMonth()} data-today={key === dateKey(today)}>
                       <span className="study-rooms-calendar__day" aria-hidden>{day.getDate()}</span>
                       <span className="sm-visually-hidden">{dateFormat.format(day)}</span>
                       <div className="study-rooms-calendar__events">
-                        {(byDay.get(key) ?? []).map((room) => {
+                        {shown.map((room) => {
                           const start = new Date(room.startsAt);
                           const label = t('studyRooms.openRoom', { topic: topicOf(room), date: dateFormat.format(day) });
                           const access = room.open ? t('studyRooms.openAccess') : '';
@@ -107,6 +119,12 @@ export function StudyRoomCalendar({ month, onMonthChange, rooms, nextRooms, sele
                             </button>
                           );
                         })}
+                        {hidden > 0 && (
+                          <button type="button" className="study-rooms-calendar__more" onClick={() => setExpanded(key)}
+                            aria-label={t('studyRooms.moreRoomsLabel', { count: hidden, date: dateFormat.format(day) })}>
+                            {t('studyRooms.moreRooms', { count: hidden })}
+                          </button>
+                        )}
                       </div>
                     </td>
                   );

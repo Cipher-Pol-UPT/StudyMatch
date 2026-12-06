@@ -120,11 +120,41 @@ describe('create study room', () => {
     renderPage();
     const dialog = await openForm();
 
-    chooseOwnLink(dialog);
+    // a link the form takes, so it's the backend that refuses it
+    fillLink(dialog, 'https://meet.google.com/abc-defg-hij');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create StudyRoom' }));
 
     const link = within(dialog).getByLabelText('Google Meet link');
     await waitFor(() => expect(link.getAttribute('aria-invalid')).toBe('true'));
+    expect(createStudyRoom).toHaveBeenCalled();
+  });
+
+  it('the link field shows its example as a hint, so it never looks filled in (#672)', async () => {
+    renderPage();
+    const dialog = await openForm();
+    chooseOwnLink(dialog);
+
+    const link = within(dialog).getByLabelText('Google Meet link') as HTMLInputElement;
+    expect(link.placeholder).toBe('');
+    expect(within(dialog).getByText('For example, https://meet.google.com/abc-defg-hij')).toBeTruthy();
+    expect(within(dialog).getByText("Students see this as the StudyRoom's title.")).toBeTruthy();
+  });
+
+  it('an empty link says to add one, a link that is not Meet says to use one, and nothing is sent (#672)', async () => {
+    renderPage();
+    const dialog = await openForm();
+    const save = () => fireEvent.click(within(dialog).getByRole('button', { name: 'Create StudyRoom' }));
+
+    chooseOwnLink(dialog);
+    save();
+    expect(await within(dialog).findByText('Add a link, or pick Create a Meet link for me.')).toBeTruthy();
+    fillLink(dialog, 'https://zoom.us/j/123');
+    // typing clears it, saving says what's wrong with the new one
+    expect(within(dialog).queryByText('Add a link, or pick Create a Meet link for me.')).toBeNull();
+    save();
+
+    expect(await within(dialog).findByText('Use a Google Meet link, like https://meet.google.com/abc-defg-hij.')).toBeTruthy();
+    expect(createStudyRoom).not.toHaveBeenCalled();
   });
 
   // generate a Google Meet link (#269)

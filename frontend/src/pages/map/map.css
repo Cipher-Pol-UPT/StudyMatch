@@ -27,7 +27,8 @@
 }
 .campus-map__title h2 { margin: var(--sm-s1) 0; font-size: 26px; letter-spacing: -0.03em; color: var(--sm-text); }
 .campus-map__title span { font-size: 13px; color: var(--sm-text-2); }
-.campus-map__floors { position: absolute; top: var(--sm-s4); right: var(--sm-s4); z-index: 2; }
+/* above the labels over the model (their z-index goes up to 20), so the entrance never covers it (#672) */
+.campus-map__floors { position: absolute; top: var(--sm-s4); right: var(--sm-s4); z-index: 21; }
 .campus-map__controls {
   position: absolute; bottom: var(--sm-s10); left: 50%; transform: translateX(-50%); z-index: 2;
   display: flex; gap: var(--sm-s1); padding: var(--sm-s1); white-space: nowrap;
@@ -92,7 +93,9 @@
 @media (max-width: 720px) {
   .campus-map__view { height: 56vh; min-height: 340px; }
   .campus-map__title { top: var(--sm-s3); left: var(--sm-s3); max-width: 78%; }
-  .campus-map__floors { top: 112px; left: var(--sm-s3); }
+  /* the floors fit the phone's width, and scroll sideways if they still don't (#672) */
+  .campus-map__floors { top: 112px; left: var(--sm-s3); right: var(--sm-s3); max-width: max-content; overflow-x: auto; scrollbar-width: none; }
+  .campus-map__floors .sm-seg--sm button { padding: 0 9px; font-size: 13px; }
   .campus-map__title h2 { font-size: 20px; }
   .campus-map__controls { bottom: var(--sm-s8); }
 }

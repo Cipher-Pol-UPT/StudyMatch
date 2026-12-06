@@ -285,6 +285,8 @@
     "staffIntro": "Cerca gli studenti registrati e aprine uno per vedere tutti i suoi dati.",
     "noGrade": "Ancora nessun voto",
     "noAttendance": "Non applicabile / ancora nessuna lezione",
+    "attendanceNotApplicable": "Non applicabile",
+    "noLessonsYet": "Ancora nessuna lezione",
     "noPersonality": "Non ancora svolto",
     "noMatches": "Nessuno studente corrisponde a questi filtri",
     "noStudents": "Nessuno studente registrato",
@@ -629,6 +631,10 @@
     "endedBody": "Segna chi è venuto. Solo loro possono valutarti, e la StudyRoom si chiude da sola 48 ore dopo la fine.",
     "attendanceConfirmed": "Presenze confermate. La StudyRoom è completata.",
     "meetLinkEmpty": "Lascialo vuoto e verrà creato un nuovo link Meet per te.",
+    "meetLinkExample": "Per esempio, https://meet.google.com/abc-defg-hij",
+    "addLink": "Aggiungi un link o scegli Crea un link Meet per me.",
+    "useMeetLink": "Usa un link di Google Meet, come https://meet.google.com/abc-defg-hij.",
+    "descriptionHint": "Gli studenti lo vedono come il titolo della StudyRoom.",
     "nobodyJoined": "Nessuno si è iscritto a questa StudyRoom.",
     "confirmAttendees_zero": "Conferma che non è venuto nessuno",
     "leaveTitle": "Uscire da questa StudyRoom?",
@@ -760,6 +766,10 @@
     "openRoom": "Vedi {{topic}}, {{date}}",
     "roomCount_one": "{{count}} StudyRoom",
     "roomCount_other": "{{count}} StudyRooms",
+    "moreRooms_one": "+{{count}} altra",
+    "moreRooms_other": "+{{count}} altre",
+    "moreRoomsLabel_one": "Mostra {{count}} altra StudyRoom il {{date}}",
+    "moreRoomsLabel_other": "Mostra altre {{count}} StudyRoom il {{date}}",
     "places": "Posti",
     "placesLeft_one": "{{count}} libero",
     "placesLeft_other": "{{count}} liberi",
@@ -911,7 +921,7 @@
   "achievements": {
     "FIRST_STUDYROOM": {
       "name": "Prima StudyRoom",
-      "description": "Partecipazione a una prima StudyRoom.",
+      "description": "Riconoscimento per aver tenuto una prima StudyRoom come tutor.",
       "criteria": "Tieni la tua prima StudyRoom come tutor."
     },
     "DEDICATED_TUTOR": {
@@ -1325,7 +1335,7 @@
     "average": "Medio",
     "developing": "In sviluppo",
     "only_you_your_teachers_and_staff_see_this": "Lo vedono solo tu, i tuoi docenti e il personale",
-    "private": "Privato",
+    "only_the_student_their_teachers_and_staff_see_this": "Lo vedono solo lo studente, i suoi docenti e il personale",
     "nothing_added_yet": "Ancora niente di aggiunto.",
     "edit_profile": "Modifica profilo",
     "about": "Informazioni",

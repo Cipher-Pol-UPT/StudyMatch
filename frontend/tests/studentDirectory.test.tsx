@@ -14,8 +14,8 @@ const profile: StudentProfileData = { number: ana.number, name: ana.name, banner
 const record: StudentRecordData = { profile: { ...profile, privateProfile: { ...profile.privateProfile!, attendance: null } }, personalEmail: 'ana.personal@example.com', accountStatus: 'ACTIVE', statuteType: 'WORKING_STUDENT', statuteEndDate: '2030-09-01', averageGrade: 14, categoryLevels: [{ categoryId: 1, category: 'Programming', level: 14 }], enrolments: [{ subjectCode: 'CS101', subjectName: 'Programming', ects: 6, academicYear: 2026, classSection: 'T1', status: 'PASSED', finalGrade: 14 }] };
 const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'CS101', name: 'Programming', ects: 6, category: { id: 1, name: 'Software' }, degrees: [], weeklySessions: [] }, teachers: [{ number: 9, name: 'Teacher' }], classSections: ['T1', 'T2'] };
 const enrolled: EditionStudentData[] = [
-  { number: ana.number, name: ana.name, classSection: 'T1', personalityProfile: ana.personalityProfile, categoryLevel: 14, attendance: 50 },
-  { number: rui.number, name: rui.name, classSection: 'T2', personalityProfile: null, categoryLevel: null, attendance: null },
+  { number: ana.number, name: ana.name, classSection: 'T1', personalityProfile: ana.personalityProfile, categoryLevel: 14, attendance: 50, specialStatute: false },
+  { number: rui.number, name: rui.name, classSection: 'T2', personalityProfile: null, categoryLevel: null, attendance: null, specialStatute: false },
 ];
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 type Override = (url: URL) => Response | undefined | Promise<Response | undefined>;
@@ -173,6 +173,41 @@ describe('staff student directory', () => {
 });
 
 describe('teacher student directory', () => {
+  it("groups the teacher's subjects by academic year, the newest first (#672)", async () => {
+    const older = { ...edition, id: 5, academicYear: 2025 };
+    const other = { ...edition, id: 8, subject: { ...edition.subject, id: 4, code: 'CS102', name: 'Algorithms' } };
+    backend(url => url.pathname === '/api/subject-editions/' ? reply([older, edition, other]) : undefined);
+    open('/students', 'TEACHER');
+
+    const years = await screen.findAllByRole('region', { name: /^\d{4}\/\d{4}$/ });
+    expect(years.map(year => within(year).getByRole('heading', { level: 2 }).textContent)).toEqual(['2026/2027', '2025/2026']);
+    expect(within(years[0]).getAllByRole('heading', { level: 3 }).map(heading => heading.textContent)).toEqual(['Algorithms', 'Programming']);
+    expect(within(years[1]).getByRole('link', { name: /Programming/ }).getAttribute('href')).toBe('/subject-editions/5/students');
+  });
+
+  it("pages a subject's students 20 at a time, and a filter goes back to the first page (#672)", async () => {
+    const many: EditionStudentData[] = Array.from({ length: 25 }, (_, index) => ({
+      ...enrolled[0], number: 51000 + index, name: `Student ${String(index + 1).padStart(2, '0')}`, classSection: 'T1',
+    }));
+    backend(url => url.pathname === '/api/subject-editions/7/students'
+      ? reply(url.searchParams.get('classSection') === 'T2' ? many.slice(0, 3) : many) : undefined);
+    open('/subject-editions/7/students', 'TEACHER');
+
+    const names = () => screen.getAllByRole('link', { name: /^Student \d+$/ }).map(link => link.textContent);
+    await screen.findByRole('link', { name: 'Student 01' });
+    expect(names()).toHaveLength(20);
+    expect(screen.getByText('Students: 25')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
+
+    await waitFor(() => expect(names()).toEqual(['Student 21', 'Student 22', 'Student 23', 'Student 24', 'Student 25']));
+    // a student opened from here comes back to this page
+    expect(screen.getByRole('link', { name: 'Student 21' }).getAttribute('href')).toContain('page=1');
+    fireEvent.change(screen.getByLabelText('Class'), { target: { value: 'T2' } });
+
+    await waitFor(() => expect(names()).toEqual(['Student 01', 'Student 02', 'Student 03']));
+    expect(screen.queryByText('Students: 3')).toBeNull();
+  });
+
   it('opens students from a taught subject and filters by name and class', async () => {
     const fetchMock = backend();
     open('/students', 'TEACHER');
@@ -188,6 +223,17 @@ describe('teacher student directory', () => {
       return asked.pathname === '/api/subject-editions/7/students' && asked.searchParams.get('classSection') === 'T2' && asked.searchParams.get('search') === 'Rui';
     })).toBe(true));
     expect(fetchMock.mock.calls.some(([url]) => String(url).startsWith('/api/students/?'))).toBe(false);
+  });
+
+  it("a subject's list says Not applicable for a statute and No lessons yet otherwise, never both (#672)", async () => {
+    const eva: EditionStudentData = { ...enrolled[1], number: 50003, name: 'Eva Lopes', specialStatute: true };
+    backend(url => url.pathname === '/api/subject-editions/7/students' ? reply([...enrolled, eva]) : undefined);
+    open('/subject-editions/7/students', 'TEACHER');
+
+    const row = async (name: string) => (await screen.findByRole('link', { name })).closest('tr') as HTMLElement;
+    expect(within(await row('Rui Costa')).getByText('No lessons yet')).toBeTruthy();
+    expect(within(await row('Eva Lopes')).getByText('Not applicable')).toBeTruthy();
+    expect(screen.queryByText(i18n.t('directory.noAttendance'))).toBeNull();
   });
 
   it('shows a read-only profile with attendance from this subject and no staff-only request', async () => {
@@ -212,7 +258,9 @@ describe('teacher student directory', () => {
     expect(screen.queryByRole('navigation', { name: 'Workspace breadcrumb' })).toBeNull();
     const trails = screen.getAllByRole('navigation', { name: 'Breadcrumb' });
     expect(trails).toHaveLength(1);
-    expect(within(trails[0]).getByText('50001').getAttribute('aria-current')).toBe('page');
+    // it ends on the student's name, not the number in the address (#672)
+    expect((await within(trails[0]).findByText('Ana Silva')).getAttribute('aria-current')).toBe('page');
+    expect(within(trails[0]).queryByText('50001')).toBeNull();
     const subject = new URL(within(trails[0]).getByRole('link', { name: 'Programming' }).getAttribute('href')!, 'https://test.invalid');
     expect(subject.pathname).toBe('/subject-editions/7/students');
     expect(subject.searchParams.get('classSection')).toBe('T1');

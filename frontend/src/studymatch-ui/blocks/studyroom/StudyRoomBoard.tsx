@@ -29,6 +29,8 @@ export interface CreateStudyRoomFormProps extends FormFeedbackProps {
 }
 // the backend's codes about one field show under it, the rest (an overlap) in the banner at the top
 const CODE_FIELDS = { STUDYROOM_IN_PAST: 'startsAt', STUDYROOM_ENDS_BEFORE_START: 'endsAt', CAPACITY_BELOW_PARTICIPANTS: 'capacity' } as const;
+// the links the backend takes (CreateStudyRoomRequestDTO)
+const MEET_LINK = /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}(\?.*)?$/;
 const dateInput = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 export function CreateStudyRoomForm({ subjects, onSubmit, onCancel, now = new Date(), fieldErrors, room }: CreateStudyRoomFormProps) {
@@ -44,9 +46,17 @@ export function CreateStudyRoomForm({ subjects, onSubmit, onCancel, now = new Da
   const [linkMode, setLinkMode] = useState<'auto' | 'own'>('own');
   const [link, setLink] = useState(room?.link ?? '');
   const [description, setDescription] = useState(room?.description ?? '');
+  // what's wrong with the pasted link, said before sending and gone once it changes (#672). editing can leave it
+  // empty, which makes a new one
+  const [linkProblem, setLinkProblem] = useState<'empty' | 'notMeet' | null>(null);
   const at = (time: string) => date && time ? `${date}T${time}` : null;
   return <form className="sm-room-form" noValidate onSubmit={event => {
     event.preventDefault();
+    if (linkMode === 'own') {
+      const problem = link.trim() === '' ? (room ? null : 'empty') : MEET_LINK.test(link.trim()) ? null : 'notMeet';
+      setLinkProblem(problem);
+      if (problem) return;
+    }
     void feedback.submit(async () => {
       try {
         await onSubmit({ subjectId: subjectId ? Number(subjectId) : null, startsAt: at(from), endsAt: at(to),
@@ -80,10 +90,14 @@ export function CreateStudyRoomForm({ subjects, onSubmit, onCancel, now = new Da
       onValueChange={value => setLinkMode(value as 'auto' | 'own')} options={[
         { value: 'auto', label: t('rooms.meetAuto'), description: t('rooms.meetAutoHint') },
         { value: 'own', label: t('rooms.meetOwn'), description: t('rooms.meetOwnHint') }]} />}
-    {linkMode === 'own' && <TextField label={t('rooms.meetLink')} icon={Video} type="url" placeholder="https://meet.google.com/abc-defg-hij" value={link}
-      hint={room ? t('rooms.meetLinkEmpty') : undefined}
-      disabled={feedback.busy} error={feedback.fieldError('link')} onChange={event => setLink(event.target.value)} />}
+    {/* the example is a hint, so the empty field never looks filled in (#672) */}
+    {linkMode === 'own' && <TextField label={t('rooms.meetLink')} icon={Video} type="url" value={link}
+      hint={room ? t('rooms.meetLinkEmpty') : t('rooms.meetLinkExample')}
+      disabled={feedback.busy}
+      error={linkProblem ? t(linkProblem === 'empty' ? 'rooms.addLink' : 'rooms.useMeetLink') : feedback.fieldError('link')}
+      onChange={event => { setLink(event.target.value); setLinkProblem(null); }} />}
     <Textarea label={t('fields.description')} optional showCount maxLength={500} placeholder={t('rooms.descriptionPlaceholder')} value={description}
+      hint={t('rooms.descriptionHint')}
       disabled={feedback.busy} error={feedback.fieldError('description')} onChange={event => setDescription(event.target.value)} />
     <div className="sm-room-form__actions">
       {onCancel && <Button variant="secondary" onClick={onCancel} disabled={feedback.busy}>{t('common.cancel')}</Button>}

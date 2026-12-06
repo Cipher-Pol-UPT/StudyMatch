@@ -285,6 +285,8 @@
     "staffIntro": "Search registered students and open a student to see their full record.",
     "noGrade": "No grades yet",
     "noAttendance": "Not applicable / no lessons yet",
+    "attendanceNotApplicable": "Not applicable",
+    "noLessonsYet": "No lessons yet",
     "noPersonality": "Not taken yet",
     "noMatches": "No students match these filters",
     "noStudents": "No students registered",
@@ -629,6 +631,10 @@
     "endedBody": "Mark who came. Only they can rate you, and the StudyRoom closes on its own 48 hours after it ends.",
     "attendanceConfirmed": "Attendance confirmed. The StudyRoom is completed.",
     "meetLinkEmpty": "Leave it empty and a new Meet link is made for you.",
+    "meetLinkExample": "For example, https://meet.google.com/abc-defg-hij",
+    "addLink": "Add a link, or pick Create a Meet link for me.",
+    "useMeetLink": "Use a Google Meet link, like https://meet.google.com/abc-defg-hij.",
+    "descriptionHint": "Students see this as the StudyRoom's title.",
     "nobodyJoined": "Nobody joined this StudyRoom.",
     "confirmAttendees_zero": "Confirm nobody came",
     "leaveTitle": "Leave this StudyRoom?",
@@ -760,6 +766,10 @@
     "openRoom": "View {{topic}}, {{date}}",
     "roomCount_one": "{{count}} study room",
     "roomCount_other": "{{count}} study rooms",
+    "moreRooms_one": "+{{count}} more",
+    "moreRooms_other": "+{{count}} more",
+    "moreRoomsLabel_one": "Show {{count}} more study room on {{date}}",
+    "moreRoomsLabel_other": "Show {{count}} more study rooms on {{date}}",
     "places": "Places",
     "placesLeft_one": "{{count}} left",
     "placesLeft_other": "{{count}} left",
@@ -911,7 +921,7 @@
   "achievements": {
     "FIRST_STUDYROOM": {
       "name": "First StudyRoom",
-      "description": "Participation in a first StudyRoom.",
+      "description": "Recognition for tutoring a first StudyRoom.",
       "criteria": "Tutor your first StudyRoom."
     },
     "DEDICATED_TUTOR": {
@@ -1325,7 +1335,7 @@
     "average": "Average",
     "developing": "Developing",
     "only_you_your_teachers_and_staff_see_this": "Only you, your teachers and staff see this",
-    "private": "Private",
+    "only_the_student_their_teachers_and_staff_see_this": "Only the student, their teachers and staff see this",
     "nothing_added_yet": "Nothing added yet.",
     "edit_profile": "Edit profile",
     "about": "About",

@@ -21,28 +21,34 @@ export function NewTicketForm({ onSubmit, onCancel }: NewTicketFormProps) {
   const [category, setCategory] = useState<TicketCategory | ''>('');
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
-  const ready = category !== '' && subject.trim() !== '' && description.trim() !== '';
+  // Send stays on (#672): once tried, each field still empty says so under it, and the message goes once it's filled
+  const [tried, setTried] = useState(false);
+  const empty = { category: category === '', subject: subject.trim() === '', description: description.trim() === '' };
+  const missing = tried && Object.values(empty).some(Boolean);
+  const error = (field: keyof typeof empty) => (tried && empty[field] ? t('validation.NOT_BLANK') : feedback.fieldError(field));
 
   async function save() {
-    if (category === '') return;
+    setTried(true);
+    if (category === '' || empty.subject || empty.description) return;
     await onSubmit({ category, subject: subject.trim(), description: description.trim() });
   }
 
   return (
     <form className="help-form" noValidate onSubmit={event => { event.preventDefault(); void feedback.submit(save); }}>
-      {feedback.message && <Banner tone="danger">{feedback.message}</Banner>}
+      {missing ? <Banner tone="danger">{t('errors.VALIDATION_FAILED')}</Banner>
+        : feedback.message && <Banner tone="danger">{feedback.message}</Banner>}
       <Select label={t('help.category')} value={category} placeholder={t('help.pickCategory')} required disabled={feedback.busy}
-        hint={category === 'ACCOUNT' ? t('help.accountHint') : undefined} error={feedback.fieldError('category')}
+        hint={category === 'ACCOUNT' ? t('help.accountHint') : undefined} error={error('category')}
         options={TicketCategory.map(value => ({ value, label: t(`help.categories.${value}`) }))}
         onChange={event => setCategory(event.target.value as TicketCategory)} />
       <TextField label={t('help.subject')} value={subject} maxLength={SUBJECT_MAX} required disabled={feedback.busy}
-        placeholder={t('help.subjectPlaceholder')} error={feedback.fieldError('subject')} onChange={event => setSubject(event.target.value)} />
+        placeholder={t('help.subjectPlaceholder')} error={error('subject')} onChange={event => setSubject(event.target.value)} />
       <Textarea label={t('help.description')} value={description} maxLength={TEXT_MAX} showCount rows={6} required disabled={feedback.busy}
-        placeholder={t('help.descriptionPlaceholder')} error={feedback.fieldError('description')}
+        placeholder={t('help.descriptionPlaceholder')} error={error('description')}
         onChange={event => setDescription(event.target.value)} />
       <div className="help-form__actions">
         <Button variant="ghost" onClick={onCancel} disabled={feedback.busy}>{t('common.cancel')}</Button>
-        <Button type="submit" icon={Send} loading={feedback.busy} disabled={!ready}>{t('help.send')}</Button>
+        <Button type="submit" icon={Send} loading={feedback.busy}>{t('help.send')}</Button>
       </div>
     </form>
   );

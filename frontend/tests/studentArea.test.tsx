@@ -92,12 +92,21 @@ describe('StudentArea', () => {
     expect(trail.getByText('Achievements').getAttribute('aria-current')).toBe('page');
   });
 
+  it("lists the student's pages in the teacher's order, Help last (#672)", () => {
+    renderArea();
+
+    const side = within(screen.getByRole('complementary', { name: 'Main navigation' }));
+    const links = side.getAllByRole('link').map(link => link.textContent?.trim());
+    expect(links.slice(0, 11)).toEqual(['Home', 'Subjects', 'Calendar', 'Study groups', 'Grades', 'Map', 'Chats', 'StudyRooms', 'Missions', 'Store', 'Help']);
+  });
+
   it('opens the study rooms demo from the student navigation', async () => {
     renderArea();
     fireEvent.click(screen.getByRole('link', { name: 'StudyRooms' }));
     const heading = await screen.findByRole('heading', { name: 'StudyRooms' });
-    const topBar = within(screen.getByRole('navigation', { name: 'Workspace breadcrumb' }).closest('header')!);
-    expect(topBar.queryByText(heading.textContent!)).toBeNull();
+    // the breadcrumb ends on the page's name, not on Home (#672)
+    const trail = within(screen.getByRole('navigation', { name: 'Workspace breadcrumb' }));
+    expect(trail.getByText(heading.textContent!).getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('button', { name: /^Joined/ })).toBeTruthy();
     expect(screen.queryByText('This page is not available yet.')).toBeNull();
   });

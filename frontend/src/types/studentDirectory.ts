@@ -26,6 +26,8 @@ export interface EditStudentRequest { name: string; personalEmail: string; degre
 export interface EditionStudentData {
   number: number; name: string; classSection: string; personalityProfile: PersonalityProfileData | null;
   categoryLevel: number | null; attendance: number | null;
+  // why attendance is null: a special statute, or (false) no lessons yet (#672)
+  specialStatute: boolean;
 }
 export interface SubjectEditionData {
   id: number; academicYear: number;
