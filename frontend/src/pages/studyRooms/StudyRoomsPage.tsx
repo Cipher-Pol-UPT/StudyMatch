@@ -16,6 +16,7 @@ import { StudyRoomCalendar, StudyRoomMiniCalendar } from './StudyRoomCalendar';
 import { StudyRoomPreview } from './StudyRoomPreview';
 import { TutorRatings } from './TutorRatings';
 import { subjectColor } from './subjectColor';
+import { useMeetLinks } from './useMeetLinks';
 import { useTutorSubjects } from './useTutorSubjects';
 import './studyRoom.css';
 
@@ -57,6 +58,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
   const [creating, setCreating] = useState(false);
   // the hosted room being edited or waiting for Cancel to be confirmed (#50)
   const [editing, setEditing] = useState<StudyRoomData | null>(null);
+  const automaticLink = useMeetLinks(creating || editing !== null);
   // the edit form can't be closed while it saves, so its answer is never lost
   const [saving, setSaving] = useState(false);
   const [cancelling, setCancelling] = useState<StudyRoomData | null>(null);
@@ -376,6 +378,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
         <CreateStudyRoomForm
           subjects={tutorSubjects.map((subject) => ({ id: subject.subjectId, name: subject.subjectName }))}
           now={today}
+          automaticLink={automaticLink}
           onCancel={() => setCreating(false)}
           onSubmit={createRoom}
         />
@@ -387,6 +390,7 @@ export function StudyRoomsPage({ currentUser, initialDate, ratingRoom, onCloseRa
             subjects={[{ id: editing.subjectId, name: editing.subjectName }]}
             room={editing}
             now={today}
+            automaticLink={automaticLink}
             onCancel={() => setEditing(null)}
             onSubmit={saveRoom}
           />

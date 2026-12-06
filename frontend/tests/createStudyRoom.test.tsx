@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createStudyRoom, getMyTutorSubjects } from '../src/api/studyRooms';
+import { createStudyRoom, getMeetLinks, getMyTutorSubjects } from '../src/api/studyRooms';
 import i18n from '../src/i18n';
 import { StudyRoomsPage } from '../src/pages/studyRooms/StudyRoomsPage';
 import { StudyMatchProvider } from '../src/studymatch-ui';
@@ -8,6 +8,7 @@ import { StudyMatchProvider } from '../src/studymatch-ui';
 vi.mock('../src/api/studyRooms', () => ({
   getMyTutorSubjects: vi.fn(),
   createStudyRoom: vi.fn(),
+  getMeetLinks: vi.fn(),
   getStudyRooms: vi.fn(() => Promise.resolve([])),
   getStudyRoomSuggestions: vi.fn(() => Promise.resolve([])),
   getStudyRoom: vi.fn(() => Promise.resolve({})),
@@ -28,8 +29,10 @@ function renderPage() {
   render(<StudyMatchProvider><StudyRoomsPage currentUser={user} initialDate={initialDate} /></StudyMatchProvider>);
 }
 
-async function openForm() {
+// the Meet choice shows once the backend says Google is set up (#681)
+async function openForm(withChoice = true) {
   fireEvent.click(await screen.findByRole('button', { name: 'New StudyRoom' }));
+  if (withChoice) await within(form()).findByRole('radio', { name: /Create a Meet link for me/ });
   return form();
 }
 
@@ -49,6 +52,7 @@ afterEach(() => {
 beforeEach(async () => {
   await i18n.changeLanguage('en');
   vi.mocked(getMyTutorSubjects).mockResolvedValue(subjects);
+  vi.mocked(getMeetLinks).mockReset().mockResolvedValue({ automatic: true });
 });
 
 describe('create study room', () => {
@@ -189,5 +193,47 @@ describe('create study room', () => {
     expect(await within(dialog).findByText("The Google Meet link couldn't be created right now. Paste your own link to create the StudyRoom.")).toBeTruthy();
     expect(within(dialog).getByRole('radio', { name: /Use my own link/ })).toHaveProperty('checked', true);
     expect(within(dialog).getByLabelText('Google Meet link')).toBeTruthy();
+  });
+
+  // only offered when the server is set up for it (#681)
+
+  it('without Google set up only offers a pasted link and says why', async () => {
+    vi.mocked(getMeetLinks).mockResolvedValue({ automatic: false });
+    vi.mocked(createStudyRoom).mockResolvedValue({
+      id: 3, subjectId: 7, subjectName: 'Test Maths', tutorNumber: 45123, tutorName: 'Test Tutor',
+      startsAt: '2026-10-20T18:00:00', endsAt: '2026-10-20T19:00:00', description: null, capacity: 8,
+      link: 'https://meet.google.com/abc-defg-hij', status: 'SCHEDULED', participantCount: 0, availablePlaces: 8, open: false,
+    });
+    renderPage();
+    const dialog = await openForm(false);
+
+    expect(await within(dialog).findByText("Automatic Meet links aren't set up in StudyMatch yet, so paste a Google Meet link you already have.")).toBeTruthy();
+    expect(within(dialog).queryByRole('radio', { name: /Create a Meet link for me/ })).toBeNull();
+    fireEvent.change(within(dialog).getByLabelText('Google Meet link'), { target: { value: 'https://meet.google.com/abc-defg-hij' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create StudyRoom' }));
+
+    await waitFor(() => expect(createStudyRoom).toHaveBeenCalledWith(expect.objectContaining({ link: 'https://meet.google.com/abc-defg-hij' })));
+    expect(await screen.findByText('StudyRoom created.')).toBeTruthy();
+  });
+
+  it('only offers a pasted link when it can not ask, and asks once however often the form opens', async () => {
+    vi.mocked(getMeetLinks).mockRejectedValue({ code: 'NETWORK_ERROR' });
+    renderPage();
+    let dialog = await openForm(false);
+    expect(await within(dialog).findByText(/aren't set up in StudyMatch yet/)).toBeTruthy();
+    expect(within(dialog).queryByRole('radio', { name: /Create a Meet link for me/ })).toBeNull();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New StudyRoom' })).toBeNull());
+    dialog = await openForm(false);
+
+    expect(within(dialog).getByLabelText('Google Meet link')).toBeTruthy();
+    expect(getMeetLinks).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not ask before the form opens', async () => {
+    renderPage();
+    await screen.findByRole('button', { name: 'New StudyRoom' });
+    expect(getMeetLinks).not.toHaveBeenCalled();
   });
 });

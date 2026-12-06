@@ -69,6 +69,14 @@ public class UnavailableSlotController {
     return ResponseEntity.ok(moveRequestService.classesInSlots(teacherNumber, request.slots()));
   }
 
+  @GetMapping("classes")
+  @Operation(summary = "Your published classes this academic year, in both semesters, to see them on the grid while "
+      + "marking. Empty without a published timetable")
+  public ResponseEntity<List<ClassInSlotDTO>> getMyClasses(Authentication authentication) {
+    Long teacherNumber = userService.getByInstitutionalEmail(authentication.getName()).getNumber();
+    return ResponseEntity.ok(moveRequestService.publishedClasses(teacherNumber));
+  }
+
   private static List<UnavailableSlotDTO> toDTOs(List<UnavailableSlot> slots) {
     return slots.stream().map(UnavailableSlotDTO::from).toList();
   }

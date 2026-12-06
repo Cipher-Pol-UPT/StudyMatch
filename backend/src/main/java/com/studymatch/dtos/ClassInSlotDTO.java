@@ -8,7 +8,8 @@ import com.studymatch.models.ClassSection;
 import com.studymatch.models.ScheduleEntry;
 import com.studymatch.models.Subject;
 
-// a published class the teacher's new slots fall on (#349), so the page can ask them to confirm
+// a teacher's published class: one their new slots fall on, to confirm before saving (#349), or any of them for the
+// availability grid (#662)
 public record ClassInSlotDTO(Long subjectEditionId, String subjectCode, String subject, String classSection,
     int semester, DayOfWeek day, @JsonFormat(pattern = "HH:mm") LocalTime start,
     @JsonFormat(pattern = "HH:mm") LocalTime end) {

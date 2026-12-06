@@ -227,7 +227,7 @@ That's all, `./mvnw spring-boot:run` then sends through Gmail, from that same ad
 
 The app password is a full login to the account, so never commit it. The tests never send real email, so CI doesn't need it.
 
-Without the three Google variables everything works, but tutors have to paste their own Meet link. To set them up:
+Without the three Google variables everything works, but tutors have to paste their own Meet link: the form then doesn't offer to create one and says why. To set them up:
 
 1. In a Google Cloud project, enable the Google Meet REST API and create an OAuth client of type "Web application" with `https://developers.google.com/oauthplayground` as a redirect URI.
 2. On the OAuth consent screen, publish the app (Publishing status: In production). An app left in Testing gives refresh tokens that stop working after 7 days, and then every StudyRoom without a pasted link gets `MEET_LINK_UNAVAILABLE`. For the one StudyMatch account the app doesn't need Google's verification: that account just sees an "unverified app" screen once when authorising, and goes on with Advanced.

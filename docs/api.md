@@ -83,6 +83,7 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | GET | `/teachers/me/unavailability` | Teacher | the 30-minute slots you can't teach this academic year, each `{ day, start }` like `{ "day": "MONDAY", "start": "08:00" }`, by day and time. Empty means available all week |
 | PUT | `/teachers/me/unavailability` | Teacher | replace those slots with `{ slots }`, an empty list clears them. Monday to Friday, starting 8:00 to 19:30 on the hour or half hour (`INVALID_SLOT` otherwise), `NO_CURRENT_ACADEMIC_YEAR` with no year registered |
 | POST | `/teachers/me/unavailability/check` | Teacher | the published classes the slots in `{ slots }` you hadn't saved yet fall on, each `{ subjectEditionId, subjectCode, subject, classSection, semester, day, start, end }`, to confirm before saving. Nothing is saved. Saving opens a move request for each of them, and only new slots open one (#349) |
+| GET | `/teachers/me/unavailability/classes` | Teacher | your published classes this academic year, in both semesters, in the same shape as the check, so the availability grid shows them while marking (#662). Empty without a published timetable |
 
 ## Subject editions
 
@@ -140,6 +141,7 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | POST | `/study-rooms/` | Student who tutors the subject | create a StudyRoom with a supplied Meet link or a link the server creates. Optional `open` defaults to `false`. Set it to `true` to admit students who can see the room and have passed the subject or aren't currently enrolled. A room starts and ends on one day between 8:00 and 23:00 (`STUDYROOM_OUTSIDE_HOURS`) and lasts at most 4 hours (`STUDYROOM_TOO_LONG`) |
 | PUT | `/study-rooms/{id}` | the room's tutor | edit a StudyRoom before it starts, with the same time, overlap and capacity rules as creating. The subject is fixed. Omitting `open` keeps its saved value |
 | GET | `/study-rooms/` | Student | active rooms you host or joined, plus active rooms for subjects in your degree through `DegreeSubject` or in your enrolment history. Sorted by start and filtered by subject, tutor, topic or date. Each room includes `open` |
+| GET | `/study-rooms/meet-links` | Student | `{ "automatic": true }` when the server has the three Google variables and can try to create Meet links, `false` otherwise. Never calls Google, so `true` doesn't promise the next link works (#681) |
 | GET | `/study-rooms/suggestions` | Student | up to three available rooms of subjects you're taking this year, the soonest first, ending within the next 42 days and fitting around your lessons, evaluation sessions and other StudyRooms. Returns `[]` when nothing fits |
 | GET | `/study-rooms/{id}` | Student | one StudyRoom's description, tutor rating, `open` flag and `canJoin` under the same subject eligibility rule as Join |
 | GET | `/study-rooms/{id}/participants` | the room's tutor | who joined, and whether they attended |
