@@ -646,7 +646,7 @@
     "ofRoom": "Rooster van lokaal {{code}}",
     "evaluationSession": "Beoordelingssessie",
     "nothing": "Deze week staat er niets gepland",
-    "nothingBody": "Er zijn deze week geen gepubliceerde lessen.",
+    "nothingBody": "Er zijn deze week geen gepubliceerde lessen. Lessen bestaan pas vanaf het moment dat het rooster is gepubliceerd.",
     "nothingToPick": {
       "classSection": "Er zijn dit jaar nog geen vakedities.",
       "teacher": "Er zijn nog geen docenten.",
