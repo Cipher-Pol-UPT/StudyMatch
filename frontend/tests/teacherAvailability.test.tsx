@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { createMemoryRouter, Link, RouterProvider, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
+import { mayLeave } from '../src/components/feedback/leaveQuestion';
 import { AvailabilityPage } from '../src/pages/teacher/availability/AvailabilityPage';
 import { StudyMatchProvider } from '../src/studymatch-ui';
 import type { ClassInSlotData, UnavailableSlotData } from '../src/types/unavailability';
@@ -210,6 +211,25 @@ describe('teacher availability', () => {
     expect(router.state.location.pathname).toBe('/availability');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Leave' }));
     expect(await screen.findByText('Calendar page')).toBeTruthy();
+  });
+
+  it('Log out asks first too: Stay keeps the session and the marks, Leave lets it go', async () => {
+    backend([]);
+    open();
+    await slot('Monday, 08:00 to 08:30');
+    // nothing changed, nothing to ask
+    await expect(mayLeave()).resolves.toBe(true);
+
+    fireEvent.click(await slot('Monday, 08:00 to 08:30'));
+    let answer!: Promise<boolean>;
+    act(() => { answer = mayLeave(); });
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Stay' }));
+    await expect(answer).resolves.toBe(false);
+    expect(await pressed('Monday, 08:00 to 08:30')).toBe('true');
+
+    act(() => { answer = mayLeave(); });
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Leave' }));
+    await expect(answer).resolves.toBe(true);
   });
 
   it('leaves straight away with nothing changed', async () => {
