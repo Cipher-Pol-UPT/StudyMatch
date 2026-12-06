@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useLocation, useMatch, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getMySubjectEditions } from '../../api/studentDirectory';
@@ -6,6 +6,7 @@ import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { Breadcrumbs, Tabs } from '../../studymatch-ui';
 import { SUBJECT_TABS, type SubjectTab } from './subjectTabs';
+import { StudentNameContext } from './subjectTrail';
 import '../../styles/studentDirectory.css';
 
 export function TeacherSubjectLayout() {
@@ -25,6 +26,7 @@ export function TeacherSubjectLayout() {
   const student = useMatch('/subject-editions/:editionId/students/:number');
   const groups = useMatch('/subject-editions/:editionId/assignments/:assignmentId/groups');
   const [params] = useSearchParams();
+  const [studentName, setStudentName] = useState<string>();
   const tab = SUBJECT_TABS.find(item => pathname.startsWith(`/subject-editions/${editionId}/${item}`)) ?? 'students';
 
   return (
@@ -37,7 +39,8 @@ export function TeacherSubjectLayout() {
             label: edition.data?.subject.name ?? t('directory.subject'),
             href: student ? `/subject-editions/${editionId}/students?${params}` : groups ? `/subject-editions/${editionId}/assignments` : undefined,
           },
-          ...(student ? [{ label: student.params.number }] : []),
+          // the number until the page knows the name
+          ...(student ? [{ label: studentName ?? student.params.number }] : []),
           ...(groups ? [{ label: t('assignments.groups') }] : []),
         ]}
       />
@@ -56,7 +59,9 @@ export function TeacherSubjectLayout() {
           <Tabs<SubjectTab> label={t('subjectTabs.label')} value={tab}
             onValueChange={next => navigate(`/subject-editions/${editionId}/${next}`)}
             tabs={SUBJECT_TABS.map(value => ({ value, label: t(`workspace.sections.${value}`) }))} />
-          <Outlet context={edition.data} />
+          <StudentNameContext.Provider value={setStudentName}>
+            <Outlet context={edition.data} />
+          </StudentNameContext.Provider>
         </>
       )}
     </div>

@@ -212,7 +212,9 @@ describe('teacher student directory', () => {
     expect(screen.queryByRole('navigation', { name: 'Workspace breadcrumb' })).toBeNull();
     const trails = screen.getAllByRole('navigation', { name: 'Breadcrumb' });
     expect(trails).toHaveLength(1);
-    expect(within(trails[0]).getByText('50001').getAttribute('aria-current')).toBe('page');
+    // it ends on the student's name, not the number in the address (#672)
+    expect((await within(trails[0]).findByText('Ana Silva')).getAttribute('aria-current')).toBe('page');
+    expect(within(trails[0]).queryByText('50001')).toBeNull();
     const subject = new URL(within(trails[0]).getByRole('link', { name: 'Programming' }).getAttribute('href')!, 'https://test.invalid');
     expect(subject.pathname).toBe('/subject-editions/7/students');
     expect(subject.searchParams.get('classSection')).toBe('T1');

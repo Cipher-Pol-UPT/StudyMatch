@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOutletContext, useParams } from 'react-router-dom';
 import { getEditionStudents, getStudentProfile } from '../../api/studentDirectory';
@@ -8,6 +8,7 @@ import { useStudentFormatting } from '../../hooks/useStudentFormatting';
 import { Card, ProfileView } from '../../studymatch-ui';
 import type { SubjectEditionData } from '../../types/studentDirectory';
 import { toProfileView } from '../profile/toProfileView';
+import { useReportStudentName } from './subjectTrail';
 import '../../styles/studentDirectory.css';
 
 export function TeacherStudentProfilePage() {
@@ -26,6 +27,13 @@ export function TeacherStudentProfilePage() {
   }, [edition.id, id]);
   const detail = useRemoteData(`edition:${edition.id}:student:${number}`, load);
   const data = detail.data;
+  // the breadcrumb ends on the name once it's here, and goes back to nothing when the page closes (#672)
+  const reportName = useReportStudentName();
+  const name = data?.student.name;
+  useEffect(() => {
+    reportName(name);
+    return () => reportName(undefined);
+  }, [name, reportName]);
   const profile = data && toProfileView({
     ...data.profile,
     // Show attendance for this subject, rather than the profile's overall attendance.
