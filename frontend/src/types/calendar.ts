@@ -4,6 +4,8 @@ import type { CalendarEventType } from './enums';
 export interface CalendarEventData {
   type: CalendarEventType; id: number; title: string; subjectEditionId: number | null; subjectCode: string | null; subject: string | null;
   allDay: boolean; date: string; startsAt: string | null; endsAt: string | null; classSection: string | null; room: string | null;
+  // a StudyRoom's, null for the other events (#664)
+  open: boolean | null; description: string | null;
 }
 
 // subscribe to my calendar (#455). url only comes back right after a new link is made, the backend keeps only its hash

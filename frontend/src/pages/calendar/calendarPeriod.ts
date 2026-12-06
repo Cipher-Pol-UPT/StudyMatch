@@ -62,7 +62,7 @@ export function whenOf(event: CalendarEventData, allDay: string) {
 // the lines under the title: its type, the subject when the title isn't already it, the class and the room
 export function detailsOf(event: CalendarEventData, t: TFunction) {
   return [
-    t(`calendar.type.${event.type}`), event.subject !== event.title ? event.subject : null,
+    t(`calendar.type.${event.type}`), event.open ? t('calendar.openRoom') : null, event.subject !== event.title ? event.subject : null,
     event.classSection && t('calendar.classOf', { classSection: event.classSection }), event.room && t('calendar.roomOf', { room: event.room }),
   ].filter((detail): detail is string => !!detail);
 }
