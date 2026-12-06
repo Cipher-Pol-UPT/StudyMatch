@@ -1159,6 +1159,8 @@
     "STUDYROOM_ALREADY_STARTED": "Deze StudyRoom is al begonnen.",
     "STUDYROOM_IN_PAST": "De StudyRoom kan niet in het verleden beginnen.",
     "STUDYROOM_ENDS_BEFORE_START": "De StudyRoom moet eindigen nadat hij begint.",
+    "STUDYROOM_OUTSIDE_HOURS": "Een StudyRoom begint en eindigt op dezelfde dag tussen 8:00 en 23:00.",
+    "STUDYROOM_TOO_LONG": "Een StudyRoom duurt hoogstens 4 uur.",
     "STUDYROOM_OVERLAP": "Dit overlapt met je StudyRoom voor {{subject}} ({{startsAt}} – {{endsAt}}).",
     "STUDYROOM_NOT_ENDED": "De StudyRoom is nog niet afgelopen.",
     "STUDYROOM_FULL": "Deze StudyRoom is vol.",
