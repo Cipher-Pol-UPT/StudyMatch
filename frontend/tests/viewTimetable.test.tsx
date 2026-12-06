@@ -19,14 +19,13 @@ vi.mock('../src/api/timetables', () => ({
   getTeachers: vi.fn(),
 }));
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const today = new Date();
-const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
-const MONDAY = iso(monday);
-const NEXT_MONDAY = iso(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7));
-const WEDNESDAY = iso(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 2));
-const SATURDAY = iso(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 5));
+// a fixed Wednesday, so the page opens on the same week whatever day the tests run (it skips ahead on weekends)
+const MONDAY = '2026-11-30';
+const NEXT_MONDAY = '2026-12-07';
+const WEDNESDAY = '2026-12-02';
+const SATURDAY = '2026-12-05';
+const SUNDAY = '2026-12-06';
+const at = (date: string) => vi.setSystemTime(new Date(`${date}T12:00:00`));
 
 const subject = { id: 1, code: 'BD', name: 'Databases', ects: 6, category: { id: 1, name: 'Data' }, degrees: [], weeklySessions: [] };
 const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject, teachers: [{ number: 5, name: 'Ana Costa' }], classSections: ['T1', 'T2'] };
@@ -48,6 +47,8 @@ function renderPage() {
 }
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  at(WEDNESDAY);
   await i18n.changeLanguage('en');
   vi.mocked(getCurrentEditions).mockResolvedValue([edition]);
   vi.mocked(getTeachers).mockResolvedValue([{ number: 5, name: 'Ana Costa', institutionalEmail: 'ana@studymatch.com' }]);
@@ -56,6 +57,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.mocked(getClassSectionTimetable).mockReset();
   vi.mocked(getTeacherTimetable).mockReset();
   vi.mocked(getRoomTimetable).mockReset();
@@ -142,11 +144,27 @@ describe('view a timetable (staff)', () => {
     expect((screen.getByRole('button', { name: 'This week' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it('opens on next week on a Sunday, since the week that is ending has no lessons left to publish', async () => {
+    at(SUNDAY);
+    renderPage();
+
+    await waitFor(() => expect(getClassSectionTimetable).toHaveBeenCalledWith(7, 'T1', NEXT_MONDAY));
+    expect(getClassSectionTimetable).not.toHaveBeenCalledWith(7, 'T1', MONDAY);
+  });
+
+  it('opens on next week on a Saturday too', async () => {
+    at(SATURDAY);
+    renderPage();
+
+    await waitFor(() => expect(getClassSectionTimetable).toHaveBeenCalledWith(7, 'T1', NEXT_MONDAY));
+  });
+
   it('an empty week shows the grid with a message', async () => {
     vi.mocked(getClassSectionTimetable).mockResolvedValue(week([]));
     renderPage();
 
     expect(await screen.findByText('Nothing scheduled this week')).toBeTruthy();
+    expect(screen.getByText(/Lessons only exist from when the timetable was published/)).toBeTruthy();
     expect(wednesday()).toBeTruthy();
   });
 
