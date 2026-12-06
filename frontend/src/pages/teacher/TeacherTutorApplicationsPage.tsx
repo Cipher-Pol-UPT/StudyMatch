@@ -182,8 +182,8 @@ function ApplicationCard({ application, subject, children }: { application: Appl
         </div>
       </header>
       <dl className="tutor-applications__results">
-        <div><dt>{t('tutoring.grade')}</dt><dd>{application.finalGrade}/20</dd></div>
-        <div><dt>{t('tutoring.position')}</dt><dd>{application.position}</dd></div>
+        <div><dt>{t('tutoring.grade')}</dt><dd>{application.finalGrade === null ? '—' : `${application.finalGrade}/20`}</dd></div>
+        <div><dt>{t('tutoring.position')}</dt><dd>{application.position ?? '—'}</dd></div>
       </dl>
       <div>
         <h3>{t('tutorApplications.motivation')}</h3>
