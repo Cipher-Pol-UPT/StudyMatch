@@ -285,6 +285,8 @@
     "staffIntro": "Suchen Sie nach registrierten Studierenden und öffnen Sie einen Eintrag, um alle Daten zur Person zu sehen.",
     "noGrade": "Noch keine Noten",
     "noAttendance": "Noch nicht zutreffend / noch keine Lektionen",
+    "attendanceNotApplicable": "Nicht zutreffend",
+    "noLessonsYet": "Noch keine Lektionen",
     "noPersonality": "Test noch nicht abgelegt",
     "noMatches": "Keine Studierenden entsprechen den Filtern.",
     "noStudents": "Keine Studierenden registriert",

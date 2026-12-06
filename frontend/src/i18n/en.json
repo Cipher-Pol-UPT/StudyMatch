@@ -285,6 +285,8 @@
     "staffIntro": "Search registered students and open a student to see their full record.",
     "noGrade": "No grades yet",
     "noAttendance": "Not applicable / no lessons yet",
+    "attendanceNotApplicable": "Not applicable",
+    "noLessonsYet": "No lessons yet",
     "noPersonality": "Not taken yet",
     "noMatches": "No students match these filters",
     "noStudents": "No students registered",

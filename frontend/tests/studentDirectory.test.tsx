@@ -14,8 +14,8 @@ const profile: StudentProfileData = { number: ana.number, name: ana.name, banner
 const record: StudentRecordData = { profile: { ...profile, privateProfile: { ...profile.privateProfile!, attendance: null } }, personalEmail: 'ana.personal@example.com', accountStatus: 'ACTIVE', statuteType: 'WORKING_STUDENT', statuteEndDate: '2030-09-01', averageGrade: 14, categoryLevels: [{ categoryId: 1, category: 'Programming', level: 14 }], enrolments: [{ subjectCode: 'CS101', subjectName: 'Programming', ects: 6, academicYear: 2026, classSection: 'T1', status: 'PASSED', finalGrade: 14 }] };
 const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'CS101', name: 'Programming', ects: 6, category: { id: 1, name: 'Software' }, degrees: [], weeklySessions: [] }, teachers: [{ number: 9, name: 'Teacher' }], classSections: ['T1', 'T2'] };
 const enrolled: EditionStudentData[] = [
-  { number: ana.number, name: ana.name, classSection: 'T1', personalityProfile: ana.personalityProfile, categoryLevel: 14, attendance: 50 },
-  { number: rui.number, name: rui.name, classSection: 'T2', personalityProfile: null, categoryLevel: null, attendance: null },
+  { number: ana.number, name: ana.name, classSection: 'T1', personalityProfile: ana.personalityProfile, categoryLevel: 14, attendance: 50, specialStatute: false },
+  { number: rui.number, name: rui.name, classSection: 'T2', personalityProfile: null, categoryLevel: null, attendance: null, specialStatute: false },
 ];
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 type Override = (url: URL) => Response | undefined | Promise<Response | undefined>;
@@ -188,6 +188,17 @@ describe('teacher student directory', () => {
       return asked.pathname === '/api/subject-editions/7/students' && asked.searchParams.get('classSection') === 'T2' && asked.searchParams.get('search') === 'Rui';
     })).toBe(true));
     expect(fetchMock.mock.calls.some(([url]) => String(url).startsWith('/api/students/?'))).toBe(false);
+  });
+
+  it("a subject's list says Not applicable for a statute and No lessons yet otherwise, never both (#672)", async () => {
+    const eva: EditionStudentData = { ...enrolled[1], number: 50003, name: 'Eva Lopes', specialStatute: true };
+    backend(url => url.pathname === '/api/subject-editions/7/students' ? reply([...enrolled, eva]) : undefined);
+    open('/subject-editions/7/students', 'TEACHER');
+
+    const row = async (name: string) => (await screen.findByRole('link', { name })).closest('tr') as HTMLElement;
+    expect(within(await row('Rui Costa')).getByText('No lessons yet')).toBeTruthy();
+    expect(within(await row('Eva Lopes')).getByText('Not applicable')).toBeTruthy();
+    expect(screen.queryByText(i18n.t('directory.noAttendance'))).toBeNull();
   });
 
   it('shows a read-only profile with attendance from this subject and no staff-only request', async () => {

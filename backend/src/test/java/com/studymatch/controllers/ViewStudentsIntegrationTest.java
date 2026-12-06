@@ -288,6 +288,23 @@ class ViewStudentsIntegrationTest {
   }
 
   @Test
+  @DisplayName("A statute's missing attendance says so, so it isn't read as no lessons yet (#672)")
+  void teacherSeesWhoHasAStatute() throws Exception {
+    // Act + Assert: without a statute it's a percentage
+    teacherList("it.teacher@studymatch.com", "?search=Ana")
+        .andExpect(jsonPath("$[0].attendance").value(50.0))
+        .andExpect(jsonPath("$[0].specialStatute").value(false));
+
+    // Arrange
+    ana.assignStatute(StatuteType.WORKING_STUDENT, LocalDate.now().plusMonths(3));
+
+    // Act + Assert: with one there's no attendance, and the list says why
+    teacherList("it.teacher@studymatch.com", "?search=Ana")
+        .andExpect(jsonPath("$[0].attendance").doesNotExist())
+        .andExpect(jsonPath("$[0].specialStatute").value(true));
+  }
+
+  @Test
   @DisplayName("The teacher can filter by class")
   void teacherFiltersByClass() throws Exception {
     teacherList("it.teacher@studymatch.com", "?classSection=T2")

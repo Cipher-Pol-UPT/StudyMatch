@@ -53,7 +53,7 @@ export function TeacherStudentProfilePage() {
             <dl className="directory-details">
               <div><dt>{t('directory.class')}</dt><dd>{data.student.classSection}</dd></div>
               <div><dt>{t('directory.categoryLevel')}</dt><dd>{format.grade(data.student.categoryLevel)}</dd></div>
-              <div><dt>{t('directory.subjectAttendance')}</dt><dd>{format.attendance(data.student.attendance)}</dd></div>
+              <div><dt>{t('directory.subjectAttendance')}</dt><dd>{format.subjectAttendance(data.student.attendance, data.student.specialStatute)}</dd></div>
             </dl>
           </Card>
           <ProfileView profile={profile} viewer={{ showPrivate: data.profile.privateProfile !== null, canEdit: false }} />

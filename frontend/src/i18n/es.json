@@ -285,6 +285,8 @@
     "staffIntro": "Busca estudiantes registrados y abre un estudiante para ver su registro completo.",
     "noGrade": "Todavía no hay notas",
     "noAttendance": "No se aplica / no hay lecciones todavía",
+    "attendanceNotApplicable": "No aplicable",
+    "noLessonsYet": "Aún no hay clases",
     "noPersonality": "Test aún sin realizar",
     "noMatches": "Ningún estudiante coincide con los filtros.",
     "noStudents": "No hay estudiantes registrados",

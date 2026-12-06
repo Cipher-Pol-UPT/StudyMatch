@@ -285,6 +285,8 @@
     "staffIntro": "Zoek geregistreerde studenten en open een student om alle gegevens te zien.",
     "noGrade": "Nog geen cijfers",
     "noAttendance": "Niet van toepassing / nog geen lessen",
+    "attendanceNotApplicable": "Niet van toepassing",
+    "noLessonsYet": "Nog geen lessen",
     "noPersonality": "Nog niet gedaan",
     "noMatches": "Geen studenten die aan deze filters voldoen",
     "noStudents": "Geen studenten geregistreerd",

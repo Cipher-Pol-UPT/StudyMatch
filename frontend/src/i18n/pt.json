@@ -285,6 +285,8 @@
     "staffIntro": "Pesquise estudantes registados e selecione um estudante para consultar o registo completo.",
     "noGrade": "Ainda sem classificações",
     "noAttendance": "Não aplicável / ainda sem aulas",
+    "attendanceNotApplicable": "Não aplicável",
+    "noLessonsYet": "Ainda sem aulas",
     "noPersonality": "Ainda não realizado",
     "noMatches": "Nenhum estudante corresponde a estes filtros",
     "noStudents": "Nenhum estudante registado",

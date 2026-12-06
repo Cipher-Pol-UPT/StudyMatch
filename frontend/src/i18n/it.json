@@ -285,6 +285,8 @@
     "staffIntro": "Cerca gli studenti registrati e aprine uno per vedere tutti i suoi dati.",
     "noGrade": "Ancora nessun voto",
     "noAttendance": "Non applicabile / ancora nessuna lezione",
+    "attendanceNotApplicable": "Non applicabile",
+    "noLessonsYet": "Ancora nessuna lezione",
     "noPersonality": "Non ancora svolto",
     "noMatches": "Nessuno studente corrisponde a questi filtri",
     "noStudents": "Nessuno studente registrato",
