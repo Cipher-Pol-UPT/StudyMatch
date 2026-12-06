@@ -28,7 +28,7 @@ function ThemeSlider({ label, value, range, unit, onChange }: SliderProps) {
   }
   const type = (event: ChangeEvent<HTMLInputElement>) => {
     setTyped(event.target.value);
-    const number = parseFloat(event.target.value.replace(',', '.'));
+    const number = Number.parseFloat(event.target.value.replace(',', '.'));
     if (!Number.isNaN(number)) onChange(Math.max(range.min, Math.min(range.max, number)));
   };
   return (

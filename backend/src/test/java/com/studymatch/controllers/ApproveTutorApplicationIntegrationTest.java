@@ -151,6 +151,7 @@ class ApproveTutorApplicationIntegrationTest {
         .andExpect(jsonPath("$[0].studentName").value("Applicant Student"))
         .andExpect(jsonPath("$[0].finalGrade").value(18))
         .andExpect(jsonPath("$[0].position").value(1))
+        .andExpect(jsonPath("$[0].editionSize").value(1))
         .andExpect(jsonPath("$[0].motivation").value("test motivation"))
         .andExpect(jsonPath("$[0].status").value("PENDING"))
         .andExpect(jsonPath("$[0].decidedBy").doesNotExist());
@@ -260,6 +261,7 @@ class ApproveTutorApplicationIntegrationTest {
         .andExpect(jsonPath("$.content[0].finalGrade").value(17))
         .andExpect(jsonPath("$.content[1].finalGrade").doesNotExist())
         .andExpect(jsonPath("$.content[1].position").doesNotExist())
+        .andExpect(jsonPath("$.content[1].editionSize").doesNotExist())
         .andExpect(jsonPath("$.content[1].decidedBy").value("Test Teacher"));
   }
 

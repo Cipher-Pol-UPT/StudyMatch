@@ -15,7 +15,7 @@ public record CreateAccountRequestDTO(
     @NotNull Role type,
     @NotBlank @Size(max = 100) @PlainText String name,
     @NotBlank @Email @Size(max = 254) String personalEmail,
-    @NotBlank @Size(max = 64) @Pattern(regexp = "[a-z0-9]+(\\.[a-z0-9]+)*") String username) {
+    @NotBlank @Size(max = 64) @Pattern(regexp = "[a-z0-9]++(\\.[a-z0-9]++)*+") String username) {
 
   public CreateAccountRequestDTO {
     if (name != null) {

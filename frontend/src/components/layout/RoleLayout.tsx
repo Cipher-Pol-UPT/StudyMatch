@@ -76,7 +76,10 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
     <Route path="/notifications" element={<NotificationsPage />} />
     <Route path="*" element={<NotFoundPage />} />
   </>;
-  const path = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  // without the trailing slashes, a loop so a long run of them can't make a regex backtrack
+  let path = pathname.toLowerCase();
+  while (path.endsWith('/')) path = path.slice(0, -1);
+  path ||= '/';
   const parent = sections.find(section => path.startsWith(`${section.path}/`))
     ?? (activePath && activePath !== pathname ? current : undefined);
   const breadcrumbs = [{ label: t('nav.home'), href: path === '/' ? undefined : '/' }];

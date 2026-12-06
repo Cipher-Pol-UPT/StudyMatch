@@ -1,470 +1,1016 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="2263" height="1828" viewBox="0 0 2263 1828" font-family="Arial, Helvetica, sans-serif" font-size="12">
-<rect width="2263" height="1828" fill="#ffffff"/>
-<g transform="translate(0,150)">
-<line x1="1430.0" y1="486.0" x2="1430.0" y2="406.0" stroke="#000" stroke-width="1"/>
-<polygon points="1430.0,406.0 1437.0,418.0 1423.0,418.0" fill="#fff" stroke="#000"/>
-<line x1="799.9" y1="790.0" x2="1301.0" y2="405.1" stroke="#000" stroke-width="1"/>
-<polygon points="1301.0,405.1 1295.7,418.0 1287.2,406.9" fill="#fff" stroke="#000"/>
-<line x1="1430.0" y1="126.0" x2="1430.0" y2="206.0" stroke="#000" stroke-width="1"/>
-<polygon points="1430.0,206.0 1423.0,194.0 1437.0,194.0" fill="#fff" stroke="#000"/>
-<line x1="1729.0" y1="125.2" x2="1559.0" y2="228.0" stroke="#000" stroke-width="1"/>
-<polygon points="1559.0,228.0 1565.6,215.8 1572.9,227.8" fill="#fff" stroke="#000"/>
-<line x1="1531.5" y1="648.8" x2="1710.9" y2="774.0" stroke="#000" stroke-width="1"/>
-<text x="1543.8" y="673.6" text-anchor="middle" font-size="11">0..*</text>
-<text x="1698.6" y="757.2" text-anchor="middle" font-size="11">1</text>
-<line x1="1531.5" y1="578.0" x2="1683.0" y2="578.0" stroke="#000" stroke-width="1"/>
-<text x="1553.5" y="592.0" text-anchor="middle" font-size="11">1</text>
-<text x="1661.0" y="572.0" text-anchor="middle" font-size="11">0..1</text>
-<line x1="1708.8" y1="862.0" x2="1495.2" y2="1006.0" stroke="#000" stroke-width="1"/>
-<text x="1684.9" y="870.0" text-anchor="middle" font-size="11">1</text>
-<text x="1519.1" y="1006.0" text-anchor="middle" font-size="11">0..*</text>
-<line x1="1129.0" y1="1050.0" x2="1349.5" y2="1050.0" stroke="#000" stroke-width="1"/>
-<text x="1151.0" y="1064.0" text-anchor="middle" font-size="11">1</text>
-<text x="1327.5" y="1044.0" text-anchor="middle" font-size="11">0..*</text>
-<line x1="1072.5" y1="1102.0" x2="1072.5" y2="1214.0" stroke="#000" stroke-width="1"/>
-<text x="1062.5" y="1128.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="1082.5" y="1196.0" text-anchor="middle" font-size="11">1</text>
-<line x1="823.0" y1="1050.0" x2="1016.0" y2="1050.0" stroke="#000" stroke-width="1"/>
-<text x="845.0" y="1064.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="994.0" y="1044.0" text-anchor="middle" font-size="11">1</text>
-<line x1="763.5" y1="1078.0" x2="763.5" y2="1222.0" stroke="#000" stroke-width="1"/>
-<text x="753.5" y="1104.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="773.5" y="1204.0" text-anchor="middle" font-size="11">1</text>
-<line x1="763.5" y1="1022.0" x2="763.5" y2="846.0" stroke="#000" stroke-width="1"/>
-<text x="773.5" y="1004.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="753.5" y="872.0" text-anchor="middle" font-size="11">0..*</text>
-<line x1="704.0" y1="1050.0" x2="535.0" y2="1050.0" stroke="#000" stroke-width="1"/>
-<text x="682.0" y="1044.0" text-anchor="middle" font-size="11">1</text>
-<text x="557.0" y="1064.0" text-anchor="middle" font-size="11">0..*</text>
-<line x1="274.0" y1="1050.0" x2="422.0" y2="1050.0" stroke="#000" stroke-width="1"/>
-<text x="296.0" y="1064.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="400.0" y="1044.0" text-anchor="middle" font-size="11">1</text>
-<line x1="573.0" y1="794.2" x2="1328.5" y2="603.6" stroke="#000" stroke-width="1"/>
-<text x="596.8" y="802.5" text-anchor="middle" font-size="11">0..*</text>
-<text x="1304.7" y="603.3" text-anchor="middle" font-size="11">1</text>
-<line x1="532.6" y1="862.0" x2="729.1" y2="1022.0" stroke="#000" stroke-width="1"/>
-<text x="543.3" y="887.6" text-anchor="middle" font-size="11">0..*</text>
-<text x="718.4" y="1004.4" text-anchor="middle" font-size="11">1</text>
-<line x1="478.5" y1="862.0" x2="478.5" y2="1014.0" stroke="#000" stroke-width="1"/>
-<text x="468.5" y="888.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="488.5" y="996.0" text-anchor="middle" font-size="11">1</text>
-<line x1="256.5" y1="818.0" x2="384.0" y2="818.0" stroke="#000" stroke-width="1"/>
-<text x="278.5" y="832.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="362.0" y="812.0" text-anchor="middle" font-size="11">1</text>
-<line x1="179.5" y1="854.0" x2="179.5" y2="1014.0" stroke="#000" stroke-width="1"/>
-<text x="169.5" y="880.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="189.5" y="996.0" text-anchor="middle" font-size="11">1</text>
-<line x1="514.7" y1="638.0" x2="746.6" y2="1022.0" stroke="#000" stroke-width="1"/>
-<text x="517.5" y="666.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="743.8" y="1002.0" text-anchor="middle" font-size="11">1</text>
-<line x1="541.4" y1="518.0" x2="700.6" y2="366.0" stroke="#000" stroke-width="1"/>
-<text x="564.2" y="514.0" text-anchor="middle" font-size="11">1</text>
-<text x="677.8" y="378.0" text-anchor="middle" font-size="11">0..1</text>
-<line x1="840.5" y1="306.0" x2="1027.5" y2="306.0" stroke="#000" stroke-width="1"/>
-<text x="862.5" y="320.0" text-anchor="middle" font-size="11">1</text>
-<text x="1005.5" y="300.0" text-anchor="middle" font-size="11">0..*</text>
-<line x1="1109.3" y1="334.0" x2="1328.5" y2="500.8" stroke="#000" stroke-width="1"/>
-<text x="1120.8" y="359.3" text-anchor="middle" font-size="11">0..*</text>
-<text x="1317.0" y="483.5" text-anchor="middle" font-size="11">2</text>
-<line x1="224.3" y1="614.0" x2="423.7" y2="774.0" stroke="#000" stroke-width="1"/>
-<text x="235.2" y="639.6" text-anchor="middle" font-size="11">0..*</text>
-<text x="412.8" y="756.4" text-anchor="middle" font-size="11">1</text>
-<line x1="239.5" y1="578.0" x2="394.5" y2="578.0" stroke="#000" stroke-width="1"/>
-<text x="261.5" y="592.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="372.5" y="572.0" text-anchor="middle" font-size="11">1</text>
-<line x1="683.0" y1="578.0" x2="562.5" y2="578.0" stroke="#000" stroke-width="1"/>
-<text x="661.0" y="572.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="584.5" y="592.0" text-anchor="middle" font-size="11">1</text>
-<line x1="844.0" y1="578.0" x2="1328.5" y2="578.0" stroke="#000" stroke-width="1"/>
-<text x="866.0" y="592.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="1306.5" y="572.0" text-anchor="middle" font-size="11">0..*</text>
-<line x1="1173.8" y1="750.0" x2="1328.5" y2="646.1" stroke="#000" stroke-width="1"/>
-<text x="1197.6" y="750.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="1304.7" y="654.1" text-anchor="middle" font-size="11">1</text>
-<line x1="1072.5" y1="886.0" x2="1072.5" y2="998.0" stroke="#000" stroke-width="1"/>
-<text x="1062.5" y="912.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="1082.5" y="980.0" text-anchor="middle" font-size="11">1</text>
-<line x1="954.0" y1="818.0" x2="808.5" y2="818.0" stroke="#000" stroke-width="1"/>
-<text x="932.0" y="812.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="830.5" y="832.0" text-anchor="middle" font-size="11">0..1</text>
-<line x1="1385.0" y1="818.0" x2="1191.0" y2="818.0" stroke="#000" stroke-width="1"/>
-<text x="1363.0" y="812.0" text-anchor="middle" font-size="11">0..1</text>
-<text x="1213.0" y="832.0" text-anchor="middle" font-size="11">1</text>
-<line x1="1430.0" y1="790.0" x2="1430.0" y2="670.0" stroke="#000" stroke-width="1"/>
-<text x="1440.0" y="772.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="1420.0" y="696.0" text-anchor="middle" font-size="11">1</text>
-<line x1="1386.9" y1="846.0" x2="1129.0" y2="1013.3" stroke="#000" stroke-width="1"/>
-<text x="1363.0" y="853.6" text-anchor="middle" font-size="11">0..*</text>
-<text x="1152.9" y="1013.7" text-anchor="middle" font-size="11">1</text>
-<line x1="1669.0" y1="979.2" x2="1471.5" y2="846.0" stroke="#000" stroke-width="1"/>
-<text x="1656.4" y="962.6" text-anchor="middle" font-size="11">0..*</text>
-<text x="1484.2" y="870.6" text-anchor="middle" font-size="11">1</text>
-<line x1="1879.0" y1="971.3" x2="2024.8" y2="862.0" stroke="#000" stroke-width="1"/>
-<text x="1902.6" y="970.1" text-anchor="middle" font-size="11">1</text>
-<text x="2001.2" y="871.2" text-anchor="middle" font-size="11">0..*</text>
-<line x1="1989.0" y1="783.3" x2="1531.5" y2="615.3" stroke="#000" stroke-width="1"/>
-<text x="1971.8" y="770.3" text-anchor="middle" font-size="11">0..*</text>
-<text x="1548.7" y="636.2" text-anchor="middle" font-size="11">1</text>
-<line x1="2083.5" y1="630.0" x2="2083.5" y2="774.0" stroke="#000" stroke-width="1"/>
-<text x="2073.5" y="656.0" text-anchor="middle" font-size="11">0..1</text>
-<text x="2093.5" y="756.0" text-anchor="middle" font-size="11">1</text>
-<line x1="1708.2" y1="358.0" x2="1531.5" y2="497.7" stroke="#000" stroke-width="1"/>
-<text x="1684.8" y="367.8" text-anchor="middle" font-size="11">0..*</text>
-<text x="1555.0" y="495.9" text-anchor="middle" font-size="11">1</text>
-<rect x="1301" y="206" width="258" height="200" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1430" y="221" text-anchor="middle" font-weight="bold" font-style="italic">User</text>
-<line x1="1301" y1="228" x2="1559" y2="228" stroke="#1F4E79"/>
-<text x="1309" y="241">-number : Long</text>
-<text x="1309" y="257">-personalEmail : String</text>
-<text x="1309" y="273">-institutionalEmail : String</text>
-<text x="1309" y="289">-name : String</text>
-<text x="1309" y="305">-password : String</text>
-<text x="1309" y="321">-mustChangePassword : boolean</text>
-<text x="1309" y="337">-accountStatus : AccountStatus</text>
-<text x="1309" y="353">-resetCodeHash : String</text>
-<text x="1309" y="369">-resetCodeExpiresAt : LocalDateTime</text>
-<text x="1309" y="385">-resetCodeAttempts : int</text>
-<line x1="1301" y1="394" x2="1559" y2="394" stroke="#1F4E79"/>
-<rect x="1329" y="486" width="203" height="184" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1430.5" y="501" text-anchor="middle" font-weight="bold">Student</text>
-<line x1="1329" y1="508" x2="1532" y2="508" stroke="#1F4E79"/>
-<text x="1337" y="521">-curricularYear : int</text>
-<text x="1337" y="537">-banner : String</text>
-<text x="1337" y="553">-aboutMe : String</text>
-<text x="1337" y="569">-skills : Set&lt;String&gt;</text>
-<text x="1337" y="585">-interests : Set&lt;String&gt;</text>
-<text x="1337" y="601">-pfp : String</text>
-<text x="1337" y="617">-languages : Set&lt;Language&gt;</text>
-<text x="1337" y="633">-statuteType : StatuteType</text>
-<text x="1337" y="649">-statuteEndDate : LocalDate</text>
-<line x1="1329" y1="658" x2="1532" y2="658" stroke="#1F4E79"/>
-<rect x="719" y="790" width="90" height="56" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="764" y="805" text-anchor="middle" font-weight="bold">Teacher</text>
-<line x1="719" y1="812" x2="809" y2="812" stroke="#1F4E79"/>
-<line x1="719" y1="834" x2="809" y2="834" stroke="#1F4E79"/>
-<rect x="1385" y="70" width="90" height="56" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1430" y="85" text-anchor="middle" font-weight="bold">Staff</text>
-<line x1="1385" y1="92" x2="1475" y2="92" stroke="#1F4E79"/>
-<line x1="1385" y1="114" x2="1475" y2="114" stroke="#1F4E79"/>
-<rect x="1729" y="70" width="90" height="56" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1774" y="85" text-anchor="middle" font-weight="bold">Admin</text>
-<line x1="1729" y1="92" x2="1819" y2="92" stroke="#1F4E79"/>
-<line x1="1729" y1="114" x2="1819" y2="114" stroke="#1F4E79"/>
-<rect x="1683" y="518" width="182" height="136" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1774" y="533" text-anchor="middle" font-weight="bold">PersonalityProfile</text>
-<line x1="1683" y1="540" x2="1865" y2="540" stroke="#1F4E79"/>
-<text x="1691" y="553">-id : Long</text>
-<text x="1691" y="569">-openness : double</text>
-<text x="1691" y="585">-conscientiousness : double</text>
-<text x="1691" y="601">-extraversion : double</text>
-<text x="1691" y="617">-agreeableness : double</text>
-<text x="1691" y="633">-neuroticism : double</text>
-<line x1="1683" y1="642" x2="1865" y2="642" stroke="#1F4E79"/>
-<rect x="1690" y="774" width="168" height="88" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1774" y="789" text-anchor="middle" font-weight="bold">Degree</text>
-<line x1="1690" y1="796" x2="1858" y2="796" stroke="#1F4E79"/>
-<text x="1698" y="809">-id : Long</text>
-<text x="1698" y="825">-name : String</text>
-<text x="1698" y="841">-curricularYears : int</text>
-<line x1="1690" y1="850" x2="1858" y2="850" stroke="#1F4E79"/>
-<rect x="1350" y="1006" width="161" height="88" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1430.5" y="1021" text-anchor="middle" font-weight="bold">DegreeSubject</text>
-<line x1="1350" y1="1028" x2="1511" y2="1028" stroke="#1F4E79"/>
-<text x="1358" y="1041">-id : Long</text>
-<text x="1358" y="1057">-curricularYear : int</text>
-<text x="1358" y="1073">-semester : int</text>
-<line x1="1350" y1="1082" x2="1511" y2="1082" stroke="#1F4E79"/>
-<rect x="1016" y="1214" width="113" height="72" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1072.5" y="1229" text-anchor="middle" font-weight="bold">Category</text>
-<line x1="1016" y1="1236" x2="1129" y2="1236" stroke="#1F4E79"/>
-<text x="1024" y="1249">-id : Long</text>
-<text x="1024" y="1265">-name : String</text>
-<line x1="1016" y1="1274" x2="1129" y2="1274" stroke="#1F4E79"/>
-<rect x="1016" y="998" width="113" height="104" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1072.5" y="1013" text-anchor="middle" font-weight="bold">Subject</text>
-<line x1="1016" y1="1020" x2="1129" y2="1020" stroke="#1F4E79"/>
-<text x="1024" y="1033">-id : Long</text>
-<text x="1024" y="1049">-code : String</text>
-<text x="1024" y="1065">-name : String</text>
-<text x="1024" y="1081">-ects : int</text>
-<line x1="1016" y1="1090" x2="1129" y2="1090" stroke="#1F4E79"/>
-<rect x="700" y="1222" width="127" height="56" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="763.5" y="1237" text-anchor="middle" font-weight="bold">AcademicYear</text>
-<line x1="700" y1="1244" x2="827" y2="1244" stroke="#1F4E79"/>
-<text x="708" y="1257">-startYear : int</text>
-<line x1="700" y1="1266" x2="827" y2="1266" stroke="#1F4E79"/>
-<rect x="704" y="1022" width="119" height="56" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="763.5" y="1037" text-anchor="middle" font-weight="bold">SubjectEdition</text>
-<line x1="704" y1="1044" x2="823" y2="1044" stroke="#1F4E79"/>
-<text x="712" y="1057">-id : Long</text>
-<line x1="704" y1="1066" x2="823" y2="1066" stroke="#1F4E79"/>
-<rect x="422" y="1014" width="113" height="72" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="478.5" y="1029" text-anchor="middle" font-weight="bold">ClassSection</text>
-<line x1="422" y1="1036" x2="535" y2="1036" stroke="#1F4E79"/>
-<text x="430" y="1049">-id : Long</text>
-<text x="430" y="1065">-code : String</text>
-<line x1="422" y1="1074" x2="535" y2="1074" stroke="#1F4E79"/>
-<rect x="85" y="1014" width="189" height="72" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="179.5" y="1029" text-anchor="middle" font-weight="bold">Lesson</text>
-<line x1="85" y1="1036" x2="274" y2="1036" stroke="#1F4E79"/>
-<text x="93" y="1049">-id : Long</text>
-<text x="93" y="1065">-startsAt : LocalDateTime</text>
-<line x1="85" y1="1074" x2="274" y2="1074" stroke="#1F4E79"/>
-<rect x="384" y="774" width="189" height="88" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="478.5" y="789" text-anchor="middle" font-weight="bold">Enrolment</text>
-<line x1="384" y1="796" x2="573" y2="796" stroke="#1F4E79"/>
-<text x="392" y="809">-id : Long</text>
-<text x="392" y="825">-status : EnrolmentStatus</text>
-<text x="392" y="841">-finalGrade : Integer</text>
-<line x1="384" y1="850" x2="573" y2="850" stroke="#1F4E79"/>
-<rect x="103" y="782" width="154" height="72" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="180" y="797" text-anchor="middle" font-weight="bold">Absence</text>
-<line x1="103" y1="804" x2="257" y2="804" stroke="#1F4E79"/>
-<text x="111" y="817">-id : Long</text>
-<text x="111" y="833">-justified : boolean</text>
-<line x1="103" y1="842" x2="257" y2="842" stroke="#1F4E79"/>
-<rect x="395" y="518" width="168" height="120" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="479" y="533" text-anchor="middle" font-weight="bold">Assignment</text>
-<line x1="395" y1="540" x2="563" y2="540" stroke="#1F4E79"/>
-<text x="403" y="553">-id : Long</text>
-<text x="403" y="569">-name : String</text>
-<text x="403" y="585">-type : AssignmentType</text>
-<text x="403" y="601">-date : LocalDate</text>
-<text x="403" y="617">-weight : BigDecimal</text>
-<line x1="395" y1="626" x2="563" y2="626" stroke="#1F4E79"/>
-<rect x="120" y="542" width="120" height="72" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="180" y="557" text-anchor="middle" font-weight="bold">Grade</text>
-<line x1="120" y1="564" x2="240" y2="564" stroke="#1F4E79"/>
-<text x="128" y="577">-id : Long</text>
-<text x="128" y="593">-value : double</text>
-<line x1="120" y1="602" x2="240" y2="602" stroke="#1F4E79"/>
-<rect x="687" y="246" width="154" height="120" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="764" y="261" text-anchor="middle" font-weight="bold">GroupingRule</text>
-<line x1="687" y1="268" x2="841" y2="268" stroke="#1F4E79"/>
-<text x="695" y="281">-id : Long</text>
-<text x="695" y="297">-minSize : int</text>
-<text x="695" y="313">-optimalSize : int</text>
-<text x="695" y="329">-maxSize : int</text>
-<text x="695" y="345">-sameClass : boolean</text>
-<line x1="687" y1="354" x2="841" y2="354" stroke="#1F4E79"/>
-<rect x="1028" y="278" width="90" height="56" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1073" y="293" text-anchor="middle" font-weight="bold">Separation</text>
-<line x1="1028" y1="300" x2="1118" y2="300" stroke="#1F4E79"/>
-<text x="1036" y="313">-id : Long</text>
-<line x1="1028" y1="322" x2="1118" y2="322" stroke="#1F4E79"/>
-<rect x="683" y="534" width="161" height="88" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="763.5" y="549" text-anchor="middle" font-weight="bold">Group</text>
-<line x1="683" y1="556" x2="844" y2="556" stroke="#1F4E79"/>
-<text x="691" y="569">-id : Long</text>
-<text x="691" y="585">-number : int</text>
-<text x="691" y="601">-status : GroupStatus</text>
-<line x1="683" y1="610" x2="844" y2="610" stroke="#1F4E79"/>
-<rect x="954" y="750" width="237" height="136" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1072.5" y="765" text-anchor="middle" font-weight="bold">TutorApplication</text>
-<line x1="954" y1="772" x2="1191" y2="772" stroke="#1F4E79"/>
-<text x="962" y="785">-id : Long</text>
-<text x="962" y="801">-motivation : String</text>
-<text x="962" y="817">-status : TutorApplicationStatus</text>
-<text x="962" y="833">-submittedAt : LocalDateTime</text>
-<text x="962" y="849">-decidedAt : LocalDateTime</text>
-<text x="962" y="865">-rejectionReason : String</text>
-<line x1="954" y1="874" x2="1191" y2="874" stroke="#1F4E79"/>
-<rect x="1385" y="790" width="90" height="56" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1430" y="805" text-anchor="middle" font-weight="bold">TutorRole</text>
-<line x1="1385" y1="812" x2="1475" y2="812" stroke="#1F4E79"/>
-<text x="1393" y="825">-id : Long</text>
-<line x1="1385" y1="834" x2="1475" y2="834" stroke="#1F4E79"/>
-<rect x="1669" y="966" width="210" height="168" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1774" y="981" text-anchor="middle" font-weight="bold">StudyRoom</text>
-<line x1="1669" y1="988" x2="1879" y2="988" stroke="#1F4E79"/>
-<text x="1677" y="1001">-id : Long</text>
-<text x="1677" y="1017">-startsAt : LocalDateTime</text>
-<text x="1677" y="1033">-endsAt : LocalDateTime</text>
-<text x="1677" y="1049">-link : String</text>
-<text x="1677" y="1065">-description : String</text>
-<text x="1677" y="1081">-capacity : int</text>
-<text x="1677" y="1097">-status : StudyRoomStatus</text>
-<text x="1677" y="1113">-cancellationReason : String</text>
-<line x1="1669" y1="1122" x2="1879" y2="1122" stroke="#1F4E79"/>
-<rect x="1989" y="774" width="189" height="88" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="2083.5" y="789" text-anchor="middle" font-weight="bold">Participation</text>
-<line x1="1989" y1="796" x2="2178" y2="796" stroke="#1F4E79"/>
-<text x="1997" y="809">-id : Long</text>
-<text x="1997" y="825">-joinedAt : LocalDateTime</text>
-<text x="1997" y="841">-attended : boolean</text>
-<line x1="1989" y1="850" x2="2178" y2="850" stroke="#1F4E79"/>
-<rect x="1993" y="526" width="182" height="104" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="2084" y="541" text-anchor="middle" font-weight="bold">Rating</text>
-<line x1="1993" y1="548" x2="2175" y2="548" stroke="#1F4E79"/>
-<text x="2001" y="561">-id : Long</text>
-<text x="2001" y="577">-stars : int</text>
-<text x="2001" y="593">-comment : String</text>
-<text x="2001" y="609">-ratedAt : LocalDateTime</text>
-<line x1="1993" y1="618" x2="2175" y2="618" stroke="#1F4E79"/>
-<rect x="1676" y="254" width="196" height="104" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1774" y="269" text-anchor="middle" font-weight="bold">EarnedAchievement</text>
-<line x1="1676" y1="276" x2="1872" y2="276" stroke="#1F4E79"/>
-<text x="1684" y="289">-id : Long</text>
-<text x="1684" y="305">-achievement : Achievement</text>
-<text x="1684" y="321">-earnedAt : LocalDateTime</text>
-<text x="1684" y="337">-verificationCode : String</text>
-<line x1="1676" y1="346" x2="1872" y2="346" stroke="#1F4E79"/>
-<text x="30" y="1366" font-weight="bold" font-size="16">Enumerations</text>
-<rect x="30" y="1382" width="111" height="74" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="85.5" y="1395" text-anchor="middle" font-size="11">«enumeration»</text>
-<text x="85.5" y="1409" text-anchor="middle" font-weight="bold">AccountStatus</text>
-<line x1="30" y1="1416" x2="141" y2="1416" stroke="#1F4E79"/>
-<text x="38" y="1429">ACTIVE</text>
-<text x="38" y="1445">BLOCKED</text>
-<rect x="165" y="1382" width="110" height="266" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="220" y="1395" text-anchor="middle" font-size="11">«enumeration»</text>
-<text x="220" y="1409" text-anchor="middle" font-weight="bold">Language</text>
-<line x1="165" y1="1416" x2="275" y2="1416" stroke="#1F4E79"/>
-<text x="173" y="1429">PORTUGUESE</text>
-<text x="173" y="1445">ENGLISH</text>
-<text x="173" y="1461">SPANISH</text>
-<text x="173" y="1477">FRENCH</text>
-<text x="173" y="1493">GERMAN</text>
-<text x="173" y="1509">ITALIAN</text>
-<text x="173" y="1525">DUTCH</text>
-<text x="173" y="1541">RUSSIAN</text>
-<text x="173" y="1557">UKRAINIAN</text>
-<text x="173" y="1573">ARABIC</text>
-<text x="173" y="1589">HINDI</text>
-<text x="173" y="1605">MANDARIN</text>
-<text x="173" y="1621">JAPANESE</text>
-<text x="173" y="1637">KOREAN</text>
-<rect x="299" y="1382" width="230" height="122" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="414" y="1395" text-anchor="middle" font-size="11">«enumeration»</text>
-<text x="414" y="1409" text-anchor="middle" font-weight="bold">StatuteType</text>
-<line x1="299" y1="1416" x2="529" y2="1416" stroke="#1F4E79"/>
-<text x="307" y="1429">WORKING_STUDENT</text>
-<text x="307" y="1445">HIGH_PERFORMANCE_ATHLETE</text>
-<text x="307" y="1461">STUDENT_ASSOCIATION_LEADER</text>
-<text x="307" y="1477">STUDENT_PARENT</text>
-<text x="307" y="1493">SPECIAL_NEEDS</text>
-<rect x="553" y="1382" width="126" height="90" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="616" y="1395" text-anchor="middle" font-size="11">«enumeration»</text>
-<text x="616" y="1409" text-anchor="middle" font-weight="bold">EnrolmentStatus</text>
-<line x1="553" y1="1416" x2="679" y2="1416" stroke="#1F4E79"/>
-<text x="561" y="1429">IN_PROGRESS</text>
-<text x="561" y="1445">PASSED</text>
-<text x="561" y="1461">FAILED</text>
-<rect x="703" y="1382" width="131" height="90" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="768.5" y="1395" text-anchor="middle" font-size="11">«enumeration»</text>
-<text x="768.5" y="1409" text-anchor="middle" font-weight="bold">AssignmentType</text>
-<line x1="703" y1="1416" x2="834" y2="1416" stroke="#1F4E79"/>
-<text x="711" y="1429">PROJECT</text>
-<text x="711" y="1445">EXAM</text>
-<text x="711" y="1461">PRACTICAL_EXAM</text>
-<rect x="858" y="1382" width="110" height="74" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="913" y="1395" text-anchor="middle" font-size="11">«enumeration»</text>
-<text x="913" y="1409" text-anchor="middle" font-weight="bold">GroupStatus</text>
-<line x1="858" y1="1416" x2="968" y2="1416" stroke="#1F4E79"/>
-<text x="866" y="1429">DRAFT</text>
-<text x="866" y="1445">PUBLISHED</text>
-<rect x="992" y="1382" width="177" height="90" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1080.5" y="1395" text-anchor="middle" font-size="11">«enumeration»</text>
-<text x="1080.5" y="1409" text-anchor="middle" font-weight="bold">TutorApplicationStatus</text>
-<line x1="992" y1="1416" x2="1169" y2="1416" stroke="#1F4E79"/>
-<text x="1000" y="1429">PENDING</text>
-<text x="1000" y="1445">APPROVED</text>
-<text x="1000" y="1461">REJECTED</text>
-<rect x="1193" y="1382" width="126" height="106" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1256" y="1395" text-anchor="middle" font-size="11">«enumeration»</text>
-<text x="1256" y="1409" text-anchor="middle" font-weight="bold">StudyRoomStatus</text>
-<line x1="1193" y1="1416" x2="1319" y2="1416" stroke="#1F4E79"/>
-<text x="1201" y="1429">SCHEDULED</text>
-<text x="1201" y="1445">FULL</text>
-<text x="1201" y="1461">CANCELLED</text>
-<text x="1201" y="1477">COMPLETED</text>
-<rect x="1343" y="1382" width="139" height="106" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1412.5" y="1395" text-anchor="middle" font-size="11">«enumeration»</text>
-<text x="1412.5" y="1409" text-anchor="middle" font-weight="bold">Achievement</text>
-<line x1="1343" y1="1416" x2="1482" y2="1416" stroke="#1F4E79"/>
-<text x="1351" y="1429">FIRST_STUDYROOM</text>
-<text x="1351" y="1445">DEDICATED_TUTOR</text>
-<text x="1351" y="1461">TOP_RATED</text>
-<text x="1351" y="1477">MENTOR</text>
-<rect x="1506" y="1382" width="126" height="90" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1569" y="1395" text-anchor="middle" font-size="11">«enumeration»</text>
-<text x="1569" y="1409" text-anchor="middle" font-weight="bold">NotificationLevel</text>
-<line x1="1506" y1="1416" x2="1632" y2="1416" stroke="#1F4E79"/>
-<text x="1514" y="1429">ALL</text>
-<text x="1514" y="1445">MENTIONS</text>
-<text x="1514" y="1461">NONE</text>
-</g>
-<line x1="610.0" y1="300.0" x2="610.0" y2="252.0" stroke="#000" stroke-width="1"/>
-<polygon points="610.0,252.0 617.0,264.0 603.0,264.0" fill="#fff" stroke="#000"/>
-<line x1="700.0" y1="190.0" x2="880.0" y2="110.0" stroke="#000" stroke-width="1"/>
-<text x="714.0" y="174.0" text-anchor="middle" font-size="11">1</text>
-<text x="860.0" y="102.0" text-anchor="middle" font-size="11">0..*</text>
-<line x1="700.0" y1="226.0" x2="860.0" y2="226.0" stroke="#000" stroke-width="1"/>
-<text x="714.0" y="240.0" text-anchor="middle" font-size="11">1</text>
-<text x="838.0" y="220.0" text-anchor="middle" font-size="11">0..*</text>
-<line x1="1060.0" y1="110.0" x2="1301.0" y2="380.0" stroke="#000" stroke-width="1"/>
-<text x="1088.0" y="116.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="1288.0" y="352.0" text-anchor="middle" font-size="11">1</text>
-<line x1="1095.0" y1="240.0" x2="1301.0" y2="420.0" stroke="#000" stroke-width="1"/>
-<text x="1120.0" y="240.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="1290.0" y="402.0" text-anchor="middle" font-size="11">1</text>
-<line x1="665.0" y1="328.0" x2="1301.0" y2="450.0" stroke="#000" stroke-width="1"/>
-<text x="688.0" y="322.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="1290.0" y="440.0" text-anchor="middle" font-size="11">2</text>
-<rect x="520" y="180" width="180" height="72" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="610" y="195" text-anchor="middle" font-weight="bold" font-style="italic">Chat</text>
-<line x1="520" y1="202" x2="700" y2="202" stroke="#1F4E79"/>
-<text x="528" y="215">-id : Long</text>
-<text x="528" y="231">-createdAt : LocalDateTime</text>
-<line x1="520" y1="240" x2="700" y2="240" stroke="#1F4E79"/>
-<rect x="555" y="300" width="110" height="56" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="610" y="315" text-anchor="middle" font-weight="bold">DirectChat</text>
-<line x1="555" y1="322" x2="665" y2="322" stroke="#1F4E79"/>
-<line x1="555" y1="344" x2="665" y2="344" stroke="#1F4E79"/>
-<polyline points="940,30 940,2 1030,2 1030,30" fill="none" stroke="#000" stroke-width="1"/>
-<text x="935.0" y="24.0" text-anchor="end" font-size="11">0..*</text>
-<text x="1035.0" y="24.0" font-size="11">replyTo 0..1</text>
-<rect x="880" y="30" width="180" height="120" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="970" y="45" text-anchor="middle" font-weight="bold">Message</text>
-<line x1="880" y1="52" x2="1060" y2="52" stroke="#1F4E79"/>
-<text x="888" y="65">-id : Long</text>
-<text x="888" y="81">-text : String</text>
-<text x="888" y="97">-sentAt : LocalDateTime</text>
-<text x="888" y="113">-editedAt : LocalDateTime</text>
-<text x="888" y="129">-reply : boolean</text>
-<line x1="880" y1="138" x2="1060" y2="138" stroke="#1F4E79"/>
-<line x1="1060.0" y1="68.0" x2="1170.0" y2="68.0" stroke="#000" stroke-width="1"/>
-<text x="1074.0" y="62.0" text-anchor="middle" font-size="11">1</text>
-<text x="1150.0" y="62.0" text-anchor="middle" font-size="11">0..*</text>
-<line x1="1250.0" y1="108.0" x2="1325.0" y2="356.0" stroke="#000" stroke-width="1"/>
-<text x="1270.0" y="126.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="1330.0" y="344.0" text-anchor="middle" font-size="11">1</text>
-<rect x="1170" y="36" width="130" height="72" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="1235" y="51" text-anchor="middle" font-weight="bold">Reaction</text>
-<line x1="1170" y1="58" x2="1300" y2="58" stroke="#1F4E79"/>
-<text x="1178" y="71">-id : Long</text>
-<text x="1178" y="87">-emoji : String</text>
-<line x1="1170" y1="96" x2="1300" y2="96" stroke="#1F4E79"/>
-<rect x="860" y="180" width="235" height="88" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="977.5" y="195" text-anchor="middle" font-weight="bold">ChatSettings</text>
-<line x1="860" y1="202" x2="1095" y2="202" stroke="#1F4E79"/>
-<text x="868" y="215">-id : Long</text>
-<text x="868" y="231">-lastReadAt : LocalDateTime</text>
-<text x="868" y="247">-notificationLevel : NotificationLevel</text>
-<line x1="860" y1="256" x2="1095" y2="256" stroke="#1F4E79"/>
-<polyline points="425,300 425,280 610,280" fill="none" stroke="#000" stroke-width="1"/>
-<polyline points="520,370 1160,370 1160,470 1301,470" fill="none" stroke="#000" stroke-width="1"/>
-<text x="542.0" y="364.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="1295.0" y="465.0" text-anchor="end" font-size="11">owner 1</text>
-<polyline points="520,384 1145,384 1145,505 1301,505" fill="none" stroke="#000" stroke-width="1"/>
-<text x="542.0" y="398.0" text-anchor="middle" font-size="11">0..*</text>
-<text x="1295.0" y="500.0" text-anchor="end" font-size="11">members 1..20 {ordered}</text>
-<rect x="310" y="300" width="210" height="104" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
-<text x="415" y="315" text-anchor="middle" font-weight="bold">CustomChat</text>
-<line x1="310" y1="322" x2="520" y2="322" stroke="#1F4E79"/>
-<text x="318" y="335">-name : String</text>
-<text x="318" y="351">-picture : String</text>
-<text x="318" y="367">-pictureUpdatedAt : LocalDateTime</text>
-<line x1="310" y1="376" x2="520" y2="376" stroke="#1F4E79"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="2860" height="3054" viewBox="0 0 2860 3054" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<rect width="2860" height="3054" fill="#ffffff"/>
+<polyline points="472.0,576.0 432.7,458.0" fill="none" stroke="#000"/>
+<polygon points="432.7,458.0 429.5,473.8 444.7,468.8" fill="#fff" stroke="#000"/>
+<polyline points="711.8,544.0 509.4,458.0" fill="none" stroke="#000"/>
+<polygon points="509.4,458.0 519.2,470.8 525.4,456.1" fill="#fff" stroke="#000"/>
+<polyline points="316.0,576.0 394.7,458.0" fill="none" stroke="#000"/>
+<polygon points="394.7,458.0 380.2,465.2 393.6,474.1" fill="#fff" stroke="#000"/>
+<polyline points="661.5,228.2 467.9,382.0" fill="none" stroke="#000"/>
+<text x="643" y="234" text-anchor="middle" font-size="11">0..*</text>
+<text x="474" y="368" text-anchor="middle" font-size="11">1</text>
+<polyline points="858.5,189.7 1296.0,366.0" fill="none" stroke="#000"/>
+<text x="870" y="209" text-anchor="middle" font-size="11">0..*</text>
+<text x="1277" y="373" text-anchor="middle" font-size="11">1 author</text>
+<polyline points="828.5,56.0 828.5,34.0 880.5,34.0 880.5,86.0 858.5,86.0" fill="none" stroke="#000"/>
+<text x="814" y="50" font-size="11" text-anchor="middle">0..*</text>
+<text x="884" y="102" font-size="11">0..1 replyTo</text>
+<polyline points="504.5,119.9 661.5,138.4" fill="none" stroke="#000"/>
+<polygon points="661.5,138.4 652.3,131.3 641.6,136.1 650.9,143.2" fill="#000" stroke="#000"/>
+<text x="519" y="136" text-anchor="middle" font-size="11">0..5</text>
+<text x="631" y="149" text-anchor="middle" font-size="11">1</text>
+<polyline points="216.5,110.0 335.5,110.0" fill="none" stroke="#000"/>
+<polygon points="335.5,110.0 325.5,104.0 315.5,110.0 325.5,116.0" fill="#000" stroke="#000"/>
+<text x="232" y="124" text-anchor="middle" font-size="11">1</text>
+<text x="306" y="124" text-anchor="middle" font-size="11">1</text>
+<polyline points="1036.5,118.4 858.5,138.7" fill="none" stroke="#000"/>
+<polygon points="858.5,138.7 869.1,143.6 878.4,136.5 867.8,131.6" fill="#000" stroke="#000"/>
+<text x="1019" y="114" text-anchor="middle" font-size="11">0..*</text>
+<text x="887" y="129" text-anchor="middle" font-size="11">1</text>
+<polyline points="1157.5,156.0 1299.9,294.0" fill="none" stroke="#000"/>
+<text x="1162" y="178" text-anchor="middle" font-size="11">0..*</text>
+<text x="1281" y="294" text-anchor="middle" font-size="11">1</text>
+<polyline points="715.5,406.6 522.0,415.4" fill="none" stroke="#000"/>
+<text x="699" y="401" text-anchor="middle" font-size="11">0..*</text>
+<text x="538" y="409" text-anchor="middle" font-size="11">1</text>
+<polyline points="1004.5,405.1 1296.0,415.3" fill="none" stroke="#000"/>
+<text x="1020" y="420" text-anchor="middle" font-size="11">0..*</text>
+<text x="1280" y="429" text-anchor="middle" font-size="11">1</text>
+<polyline points="480.0,624.0 480.0,690.0 1290.0,690.0 1364.7,546.0" fill="none" stroke="#000"/>
+<text x="470" y="644" text-anchor="middle" font-size="11">0..*</text>
+<text x="1366" y="569" text-anchor="middle" font-size="11">2</text>
+<polyline points="872.6,544.0 900.0,520.0 1250.0,520.0 1296.0,494.4" fill="none" stroke="#000"/>
+<text x="891" y="545" text-anchor="middle" font-size="11">0..*</text>
+<text x="1287" y="515" text-anchor="middle" font-size="11">1 owner</text>
+<polyline points="881.3,636.0 900.0,650.0 1320.0,650.0 1369.7,546.0" fill="none" stroke="#000"/>
+<text x="888" y="658" text-anchor="middle" font-size="11">0..*</text>
+<text x="1314" y="560" text-anchor="middle" font-size="11">1..20 members {ordered}</text>
+<polyline points="300.0,624.0 300.0,720.0 890.0,720.0 813.4,984.0" fill="none" stroke="#000"/>
+<text x="290" y="644" text-anchor="middle" font-size="11">0..1</text>
+<text x="808" y="970" text-anchor="middle" font-size="11">1</text>
+<polyline points="1338.0,144.0 1388.0,294.0" fill="none" stroke="#000"/>
+<polygon points="1388.0,294.0 1391.2,278.2 1376.0,283.2" fill="#fff" stroke="#000"/>
+<polyline points="1522.0,144.0 1472.0,294.0" fill="none" stroke="#000"/>
+<polygon points="1472.0,294.0 1484.0,283.2 1468.8,278.2" fill="#fff" stroke="#000"/>
+<polyline points="1430.0,814.0 1430.0,546.0" fill="none" stroke="#000"/>
+<polygon points="1430.0,546.0 1422.0,560.0 1438.0,560.0" fill="#fff" stroke="#000"/>
+<polyline points="1200.0,1096.0 1200.0,620.0 1400.0,620.0 1411.1,546.0" fill="none" stroke="#000"/>
+<polygon points="1411.1,546.0 1401.1,558.7 1416.9,561.0" fill="#fff" stroke="#000"/>
+<polyline points="1778.0,188.0 1564.0,330.7" fill="none" stroke="#000"/>
+<text x="1759" y="193" text-anchor="middle" font-size="11">0..*</text>
+<text x="1572" y="317" text-anchor="middle" font-size="11">1 owner</text>
+<polyline points="2067.5,165.0 1564.0,366.4" fill="none" stroke="#000"/>
+<text x="2049" y="166" text-anchor="middle" font-size="11">0..*</text>
+<text x="1575" y="355" text-anchor="middle" font-size="11">1 recipient</text>
+<polyline points="1841.0,376.7 1564.0,405.9" fill="none" stroke="#000"/>
+<text x="1824" y="372" text-anchor="middle" font-size="11">0..1</text>
+<text x="1579" y="398" text-anchor="middle" font-size="11">1</text>
+<polyline points="2330.0,406.0 2330.0,440.0 1700.0,440.0 1564.0,429.9" fill="none" stroke="#000"/>
+<text x="2320" y="426" text-anchor="middle" font-size="11">0..1</text>
+<text x="1581" y="425" text-anchor="middle" font-size="11">1</text>
+<polyline points="1898.0,518.5 1564.0,448.2" fill="none" stroke="#000"/>
+<text x="1884" y="509" text-anchor="middle" font-size="11">0..*</text>
+<text x="1582" y="446" text-anchor="middle" font-size="11">1 blocker</text>
+<polyline points="2000.0,578.0 2000.0,600.0 1500.0,600.0 1479.0,546.0" fill="none" stroke="#000"/>
+<text x="1990" y="598" text-anchor="middle" font-size="11">0..*</text>
+<text x="1494" y="561" text-anchor="middle" font-size="11">1 blocked</text>
+<polyline points="2600.0,68.0 2600.0,30.0 1680.0,30.0 1680.0,300.0 1564.0,355.7" fill="none" stroke="#000"/>
+<text x="2610" y="56" text-anchor="middle" font-size="11">0..*</text>
+<text x="1574" y="344" text-anchor="middle" font-size="11">0..1 author</text>
+<polyline points="2600.0,424.0 2600.0,272.0" fill="none" stroke="#000"/>
+<polygon points="2600.0,272.0 2594.0,282.0 2600.0,292.0 2606.0,282.0" fill="#000" stroke="#000"/>
+<text x="2610" y="412" text-anchor="middle" font-size="11">0..*</text>
+<text x="2610" y="306" text-anchor="middle" font-size="11">1</text>
+<polyline points="2498.0,465.6 1564.0,425.7" fill="none" stroke="#000"/>
+<text x="2482" y="459" text-anchor="middle" font-size="11">0..*</text>
+<text x="1580" y="420" text-anchor="middle" font-size="11">0..1 author</text>
+<polyline points="1557.0,917.7 1860.0,960.0 1860.0,1800.0 1902.5,1834.0" fill="none" stroke="#000"/>
+<text x="1571" y="934" text-anchor="middle" font-size="11">0..*</text>
+<text x="1884" y="1836" text-anchor="middle" font-size="11">1</text>
+<polyline points="1794.5,791.4 1557.0,862.2" fill="none" stroke="#000"/>
+<polygon points="1557.0,862.2 1568.3,865.1 1576.2,856.5 1564.9,853.6" fill="#000" stroke="#000"/>
+<text x="1776" y="790" text-anchor="middle" font-size="11">0..1</text>
+<text x="1583" y="848" text-anchor="middle" font-size="11">1</text>
+<polyline points="1557.0,909.4 1700.0,920.0 2330.0,920.0 2330.0,970.0" fill="none" stroke="#000"/>
+<text x="1572" y="925" text-anchor="middle" font-size="11">0..*</text>
+<text x="2320" y="958" text-anchor="middle" font-size="11">0..* worn</text>
+<polyline points="1923.0,986.5 1557.0,922.3" fill="none" stroke="#000"/>
+<text x="1909" y="978" text-anchor="middle" font-size="11">0..*</text>
+<text x="1574" y="919" text-anchor="middle" font-size="11">1</text>
+<polyline points="2077.0,1009.3 2235.0,1028.5" fill="none" stroke="#000"/>
+<text x="2092" y="1025" text-anchor="middle" font-size="11">0..*</text>
+<text x="2218" y="1040" text-anchor="middle" font-size="11">1</text>
+<polyline points="2583.5,1040.0 2425.0,1040.0" fill="none" stroke="#000"/>
+<text x="2568" y="1034" text-anchor="middle" font-size="11">0..*</text>
+<text x="2441" y="1034" text-anchor="middle" font-size="11">1</text>
+<polyline points="1915.5,1121.5 1557.0,957.9" fill="none" stroke="#000"/>
+<text x="1905" y="1110" text-anchor="middle" font-size="11">0..*</text>
+<text x="1576" y="959" text-anchor="middle" font-size="11">1</text>
+<polyline points="2210.0,1240.0 2180.0,1240.0 2180.0,1090.0 1600.0,1090.0 1506.9,986.0" fill="none" stroke="#000"/>
+<text x="2194" y="1234" text-anchor="middle" font-size="11">0..*</text>
+<text x="1525" y="995" text-anchor="middle" font-size="11">1</text>
+<polyline points="2228.0,620.0 2120.0,620.0 2120.0,870.0 1557.0,894.5" fill="none" stroke="#000"/>
+<text x="2212" y="614" text-anchor="middle" font-size="11">0..*</text>
+<text x="1573" y="888" text-anchor="middle" font-size="11">1</text>
+<polyline points="2558.5,620.0 2432.0,620.0" fill="none" stroke="#000"/>
+<polygon points="2432.0,620.0 2442.0,626.0 2452.0,620.0 2442.0,614.0" fill="#000" stroke="#000"/>
+<text x="2542" y="614" text-anchor="middle" font-size="11">0..1</text>
+<text x="2462" y="614" text-anchor="middle" font-size="11">1</text>
+<polyline points="2228.0,829.1 1557.0,888.7" fill="none" stroke="#000"/>
+<text x="2211" y="825" text-anchor="middle" font-size="11">0..*</text>
+<text x="1572" y="881" text-anchor="middle" font-size="11">1</text>
+<polyline points="2330.0,774.0 2330.0,674.0" fill="none" stroke="#000"/>
+<text x="2340" y="762" text-anchor="middle" font-size="11">0..*</text>
+<text x="2340" y="694" text-anchor="middle" font-size="11">1..*</text>
+<polyline points="658.5,1254.7 1303.0,958.4" fill="none" stroke="#000"/>
+<text x="677" y="1261" text-anchor="middle" font-size="11">0..*</text>
+<text x="1293" y="978" text-anchor="middle" font-size="11">1</text>
+<polyline points="560.0,1346.0 560.0,1562.0" fill="none" stroke="#000"/>
+<text x="550" y="1366" text-anchor="middle" font-size="11">0..*</text>
+<text x="550" y="1550" text-anchor="middle" font-size="11">1</text>
+<polyline points="612.1,1346.0 866.0,1570.0" fill="none" stroke="#000"/>
+<text x="618" y="1368" text-anchor="middle" font-size="11">0..*</text>
+<text x="847" y="1571" text-anchor="middle" font-size="11">1</text>
+<polyline points="170.0,1338.0 170.0,1538.0" fill="none" stroke="#000"/>
+<text x="160" y="1358" text-anchor="middle" font-size="11">0..*</text>
+<text x="160" y="1526" text-anchor="middle" font-size="11">1</text>
+<polyline points="251.0,1300.0 461.5,1300.0" fill="none" stroke="#000"/>
+<text x="267" y="1314" text-anchor="middle" font-size="11">0..*</text>
+<text x="446" y="1314" text-anchor="middle" font-size="11">1</text>
+<polyline points="207.7,1068.0 490.1,1254.0" fill="none" stroke="#000"/>
+<text x="216" y="1089" text-anchor="middle" font-size="11">0..*</text>
+<text x="471" y="1258" text-anchor="middle" font-size="11">1</text>
+<polyline points="213.0,1030.0 392.0,1030.0" fill="none" stroke="#000"/>
+<text x="229" y="1044" text-anchor="middle" font-size="11">0..*</text>
+<text x="376" y="1044" text-anchor="middle" font-size="11">1</text>
+<polyline points="568.0,1046.8 690.0,1070.0 690.0,1560.0 833.5,1587.3" fill="none" stroke="#000"/>
+<text x="582" y="1064" text-anchor="middle" font-size="11">0..*</text>
+<text x="816" y="1598" text-anchor="middle" font-size="11">1</text>
+<polyline points="649.1,882.0 550.9,968.0" fill="none" stroke="#000"/>
+<polygon points="550.9,968.0 562.3,965.9 565.9,954.8 554.4,956.9" fill="#000" stroke="#000"/>
+<text x="631" y="889" text-anchor="middle" font-size="11">0..1</text>
+<text x="567" y="945" text-anchor="middle" font-size="11">1</text>
+<polyline points="947.5,820.0 801.0,820.0" fill="none" stroke="#000"/>
+<polygon points="801.0,820.0 811.0,826.0 821.0,820.0 811.0,814.0" fill="#000" stroke="#000"/>
+<text x="932" y="814" text-anchor="middle" font-size="11">0..*</text>
+<text x="831" y="814" text-anchor="middle" font-size="11">1</text>
+<polyline points="1052.5,829.8 1303.0,876.4" fill="none" stroke="#000"/>
+<text x="1066" y="847" text-anchor="middle" font-size="11">0..*</text>
+<text x="1285" y="887" text-anchor="middle" font-size="11">2</text>
+<polyline points="715.5,1030.0 568.0,1030.0" fill="none" stroke="#000"/>
+<text x="700" y="1024" text-anchor="middle" font-size="11">0..*</text>
+<text x="584" y="1024" text-anchor="middle" font-size="11">1</text>
+<polyline points="884.5,1012.6 1303.0,926.2" fill="none" stroke="#000"/>
+<text x="902" y="1023" text-anchor="middle" font-size="11">0..*</text>
+<text x="1289" y="943" text-anchor="middle" font-size="11">0..* members</text>
+<polyline points="341.4,876.0 424.2,968.0" fill="none" stroke="#000"/>
+<text x="345" y="899" text-anchor="middle" font-size="11">0..*</text>
+<text x="406" y="967" text-anchor="middle" font-size="11">1</text>
+<polyline points="201.5,830.0 40.0,830.0 40.0,1960.0 96.5,1960.0" fill="none" stroke="#000"/>
+<text x="186" y="824" text-anchor="middle" font-size="11">0..*</text>
+<text x="80" y="1974" text-anchor="middle" font-size="11">1</text>
+<polyline points="300.0,784.0 300.0,745.0 1340.0,745.0 1380.1,814.0" fill="none" stroke="#000"/>
+<text x="310" y="772" text-anchor="middle" font-size="11">0..*</text>
+<text x="1363" y="809" text-anchor="middle" font-size="11">0..*</text>
+<polyline points="619.5,1600.0 833.5,1600.0" fill="none" stroke="#000"/>
+<polygon points="833.5,1600.0 823.5,1594.0 813.5,1600.0 823.5,1606.0" fill="#000" stroke="#000"/>
+<text x="636" y="1614" text-anchor="middle" font-size="11">0..*</text>
+<text x="804" y="1614" text-anchor="middle" font-size="11">1</text>
+<polyline points="605.9,1562.0 1120.0,1136.6" fill="none" stroke="#000"/>
+<text x="625" y="1564" text-anchor="middle" font-size="11">0..*</text>
+<text x="1114" y="1158" text-anchor="middle" font-size="11">0..1</text>
+<polyline points="290.0,1600.0 500.5,1600.0" fill="none" stroke="#000"/>
+<text x="306" y="1614" text-anchor="middle" font-size="11">0..*</text>
+<text x="484" y="1614" text-anchor="middle" font-size="11">1</text>
+<polyline points="170.0,1662.0 170.0,1874.0" fill="none" stroke="#000"/>
+<text x="160" y="1682" text-anchor="middle" font-size="11">0..*</text>
+<text x="160" y="1862" text-anchor="middle" font-size="11">0..1</text>
+<polyline points="966.5,1600.0 1240.5,1600.0" fill="none" stroke="#000"/>
+<text x="982" y="1614" text-anchor="middle" font-size="11">0..*</text>
+<text x="1224" y="1614" text-anchor="middle" font-size="11">1</text>
+<polyline points="900.0,1630.0 900.0,1838.0" fill="none" stroke="#000"/>
+<text x="890" y="1650" text-anchor="middle" font-size="11">0..*</text>
+<text x="890" y="1826" text-anchor="middle" font-size="11">1</text>
+<polyline points="917.2,1570.0 1161.2,1144.0" fill="none" stroke="#000"/>
+<text x="934" y="1565" text-anchor="middle" font-size="11">0..*</text>
+<text x="1162" y="1167" text-anchor="middle" font-size="11">0..* teachers</text>
+<polyline points="1300.0,1654.0 1300.0,1822.0" fill="none" stroke="#000"/>
+<text x="1290" y="1674" text-anchor="middle" font-size="11">0..*</text>
+<text x="1290" y="1810" text-anchor="middle" font-size="11">1</text>
+<polyline points="1515.0,1815.0 1354.0,1654.0" fill="none" stroke="#000"/>
+<polygon points="1354.0,1654.0 1356.8,1665.3 1368.1,1668.1 1365.3,1656.8" fill="#000" stroke="#000"/>
+<text x="1511" y="1801" text-anchor="middle" font-size="11">0..* {ordered}</text>
+<text x="1382" y="1672" text-anchor="middle" font-size="11">1</text>
+<polyline points="1721.8,1746.0 1878.2,1834.0" fill="none" stroke="#000"/>
+<text x="1731" y="1767" text-anchor="middle" font-size="11">0..*</text>
+<text x="1859" y="1839" text-anchor="middle" font-size="11">1</text>
+<polyline points="1555.5,1675.1 1359.5,1617.5" fill="none" stroke="#000"/>
+<text x="1543" y="1665" text-anchor="middle" font-size="11">0..*</text>
+<text x="1378" y="1616" text-anchor="middle" font-size="11">1</text>
+<polyline points="1405.5,1210.0 1423.2,986.0" fill="none" stroke="#000"/>
+<text x="1417" y="1199" text-anchor="middle" font-size="11">0..*</text>
+<text x="1432" y="1007" text-anchor="middle" font-size="11">1</text>
+<polyline points="1378.1,1350.0 1316.9,1546.0" fill="none" stroke="#000"/>
+<text x="1364" y="1366" text-anchor="middle" font-size="11">0..*</text>
+<text x="1312" y="1532" text-anchor="middle" font-size="11">1</text>
+<polyline points="1338.8,1210.0 1280.0,1142.9" fill="none" stroke="#000"/>
+<text x="1336" y="1195" text-anchor="middle" font-size="11">0..*</text>
+<text x="1283" y="1165" text-anchor="middle" font-size="11">0..1 decidedBy</text>
+<polyline points="1671.0,1280.0 1523.5,1280.0" fill="none" stroke="#000"/>
+<text x="1655" y="1274" text-anchor="middle" font-size="11">0..1</text>
+<text x="1540" y="1274" text-anchor="middle" font-size="11">1</text>
+<polyline points="1697.1,1250.0 1495.6,986.0" fill="none" stroke="#000"/>
+<text x="1695" y="1235" text-anchor="middle" font-size="11">0..*</text>
+<text x="1513" y="997" text-anchor="middle" font-size="11">1</text>
+<polyline points="1680.6,1310.0 1359.5,1554.7" fill="none" stroke="#000"/>
+<text x="1662" y="1316" text-anchor="middle" font-size="11">0..*</text>
+<text x="1366" y="1541" text-anchor="middle" font-size="11">1</text>
+<polyline points="1720.0,1376.0 1720.0,1310.0" fill="none" stroke="#000"/>
+<text x="1730" y="1364" text-anchor="middle" font-size="11">0..*</text>
+<text x="1730" y="1330" text-anchor="middle" font-size="11">1</text>
+<polyline points="1996.5,1470.0 1829.0,1470.0" fill="none" stroke="#000"/>
+<polygon points="1829.0,1470.0 1839.0,1476.0 1849.0,1470.0 1839.0,1464.0" fill="#000" stroke="#000"/>
+<text x="1980" y="1464" text-anchor="middle" font-size="11">0..*</text>
+<text x="1859" y="1464" text-anchor="middle" font-size="11">1</text>
+<polyline points="2054.6,1416.0 1534.1,986.0" fill="none" stroke="#000"/>
+<text x="2049" y="1402" text-anchor="middle" font-size="11">0..*</text>
+<text x="1553" y="992" text-anchor="middle" font-size="11">1</text>
+<polyline points="2120.0,1626.0 2120.0,1524.0" fill="none" stroke="#000"/>
+<text x="2130" y="1614" text-anchor="middle" font-size="11">0..1</text>
+<text x="2130" y="1544" text-anchor="middle" font-size="11">1</text>
+<polyline points="648.4,2122.0 829.7,1962.0" fill="none" stroke="#000"/>
+<text x="667" y="2123" text-anchor="middle" font-size="11">0..*</text>
+<text x="824" y="1984" text-anchor="middle" font-size="11">1</text>
+<polyline points="560.0,2021.0 560.0,2122.0" fill="none" stroke="#000"/>
+<polygon points="560.0,2122.0 566.0,2112.0 560.0,2102.0 554.0,2112.0" fill="#000" stroke="#000"/>
+<text x="550" y="2041" text-anchor="middle" font-size="11">0..*</text>
+<text x="550" y="2096" text-anchor="middle" font-size="11">1</text>
+<polyline points="560.0,1899.0 560.0,1638.0" fill="none" stroke="#000"/>
+<text x="570" y="1887" text-anchor="middle" font-size="11">0..*</text>
+<text x="570" y="1658" text-anchor="middle" font-size="11">1</text>
+<polyline points="486.5,1960.0 243.5,1960.0" fill="none" stroke="#000"/>
+<text x="470" y="1954" text-anchor="middle" font-size="11">0..*</text>
+<text x="260" y="1954" text-anchor="middle" font-size="11">1</text>
+<polyline points="900.0,2114.0 900.0,1962.0" fill="none" stroke="#000"/>
+<text x="910" y="2102" text-anchor="middle" font-size="11">0..*</text>
+<text x="910" y="1982" text-anchor="middle" font-size="11">1</text>
+<polyline points="794.5,2200.0 760.0,2200.0 760.0,1700.0 600.0,1700.0 575.2,1638.0" fill="none" stroke="#000"/>
+<text x="778" y="2194" text-anchor="middle" font-size="11">0..*</text>
+<text x="590" y="1653" text-anchor="middle" font-size="11">1</text>
+<polyline points="1005.5,2200.0 1040.0,2200.0 1040.0,1200.0 1240.0,1200.0 1240.0,1144.0" fill="none" stroke="#000"/>
+<text x="1022" y="2214" text-anchor="middle" font-size="11">0..*</text>
+<text x="1250" y="1164" text-anchor="middle" font-size="11">1</text>
+<polyline points="1180.0,2074.0 1180.0,1440.0 1210.0,1440.0 1210.0,1144.0" fill="none" stroke="#000"/>
+<text x="1190" y="2062" text-anchor="middle" font-size="11">0..*</text>
+<text x="1220" y="1164" text-anchor="middle" font-size="11">1</text>
+<polyline points="1121.5,2074.0 978.9,1962.0" fill="none" stroke="#000"/>
+<text x="1115" y="2060" text-anchor="middle" font-size="11">0..*</text>
+<text x="998" y="1968" text-anchor="middle" font-size="11">1</text>
+<polyline points="1140.2,2226.0 945.7,1962.0" fill="none" stroke="#000"/>
+<text x="1139" y="2211" text-anchor="middle" font-size="11">0..*</text>
+<text x="963" y="1973" text-anchor="middle" font-size="11">1</text>
+<rect x="84" y="72" width="133" height="76" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="150" y="87" text-anchor="middle" font-weight="bold">AttachmentFile</text>
+<line x1="84" y1="94" x2="216" y2="94" stroke="#1F4E79"/>
+<text x="92" y="107" >-id : Long</text>
+<text x="92" y="123" >-bytes : byte[]</text>
+<line x1="84" y1="134" x2="216" y2="134" stroke="#1F4E79"/>
+<rect x="336" y="56" width="169" height="108" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="420" y="71" text-anchor="middle" font-weight="bold">Attachment</text>
+<line x1="336" y1="78" x2="504" y2="78" stroke="#1F4E79"/>
+<text x="344" y="91" >-id : Long</text>
+<text x="344" y="107" >-name : String</text>
+<text x="344" y="123" >-contentType : String</text>
+<text x="344" y="139" >-size : int</text>
+<line x1="336" y1="150" x2="504" y2="150" stroke="#1F4E79"/>
+<rect x="662" y="56" width="197" height="188" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="760" y="71" text-anchor="middle" font-weight="bold">Message</text>
+<line x1="662" y1="78" x2="858" y2="78" stroke="#1F4E79"/>
+<text x="670" y="91" >-id : Long</text>
+<text x="670" y="107" >-text : String</text>
+<text x="670" y="123" >-gifId : String</text>
+<text x="670" y="139" >-sticker : Sticker</text>
+<text x="670" y="155" >-sentAt : LocalDateTime</text>
+<text x="670" y="171" >-editedAt : LocalDateTime</text>
+<text x="670" y="187" >-hiddenFrom : User</text>
+<text x="670" y="203" >-reply : boolean</text>
+<text x="670" y="219" >-mentions : Set&lt;User&gt;</text>
+<line x1="662" y1="230" x2="858" y2="230" stroke="#1F4E79"/>
+<rect x="1036" y="64" width="147" height="92" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1110" y="79" text-anchor="middle" font-weight="bold">Reaction</text>
+<line x1="1036" y1="86" x2="1184" y2="86" stroke="#1F4E79"/>
+<text x="1044" y="99" >-id : Long</text>
+<text x="1044" y="115" >-emoji : String</text>
+<text x="1044" y="131" >-hiddenFrom : User</text>
+<line x1="1036" y1="142" x2="1184" y2="142" stroke="#1F4E79"/>
+<rect x="318" y="382" width="204" height="76" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="420" y="397" text-anchor="middle" font-weight="bold" font-style="italic">Chat</text>
+<line x1="318" y1="404" x2="522" y2="404" stroke="#1F4E79"/>
+<text x="326" y="417" >-id : Long</text>
+<text x="326" y="433" >-createdAt : LocalDateTime</text>
+<line x1="318" y1="444" x2="522" y2="444" stroke="#1F4E79"/>
+<rect x="716" y="354" width="289" height="92" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="860" y="369" text-anchor="middle" font-weight="bold">ChatSettings</text>
+<line x1="716" y1="376" x2="1004" y2="376" stroke="#1F4E79"/>
+<text x="724" y="389" >-id : Long</text>
+<text x="724" y="405" >-lastReadAt : LocalDateTime</text>
+<text x="724" y="421" >-notificationLevel : NotificationLevel</text>
+<line x1="716" y1="432" x2="1004" y2="432" stroke="#1F4E79"/>
+<rect x="251" y="576" width="98" height="48" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="300" y="591" text-anchor="middle" font-weight="bold">GroupChat</text>
+<line x1="251" y1="598" x2="349" y2="598" stroke="#1F4E79"/>
+<line x1="251" y1="610" x2="349" y2="610" stroke="#1F4E79"/>
+<rect x="428" y="576" width="105" height="48" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="480" y="591" text-anchor="middle" font-weight="bold">DirectChat</text>
+<line x1="428" y1="598" x2="532" y2="598" stroke="#1F4E79"/>
+<line x1="428" y1="610" x2="532" y2="610" stroke="#1F4E79"/>
+<rect x="693" y="544" width="254" height="92" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="820" y="559" text-anchor="middle" font-weight="bold">CustomChat</text>
+<line x1="693" y1="566" x2="947" y2="566" stroke="#1F4E79"/>
+<text x="701" y="579" >-name : String</text>
+<text x="701" y="595" >-picture : String</text>
+<text x="701" y="611" >-pictureUpdatedAt : LocalDateTime</text>
+<line x1="693" y1="622" x2="947" y2="622" stroke="#1F4E79"/>
+<rect x="1296" y="96" width="69" height="48" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1330" y="111" text-anchor="middle" font-weight="bold">Staff</text>
+<line x1="1296" y1="118" x2="1364" y2="118" stroke="#1F4E79"/>
+<line x1="1296" y1="130" x2="1364" y2="130" stroke="#1F4E79"/>
+<rect x="1496" y="96" width="69" height="48" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1530" y="111" text-anchor="middle" font-weight="bold">Admin</text>
+<line x1="1496" y1="118" x2="1564" y2="118" stroke="#1F4E79"/>
+<line x1="1496" y1="130" x2="1564" y2="130" stroke="#1F4E79"/>
+<rect x="1296" y="294" width="268" height="252" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1430" y="309" text-anchor="middle" font-weight="bold" font-style="italic">User</text>
+<line x1="1296" y1="316" x2="1564" y2="316" stroke="#1F4E79"/>
+<text x="1304" y="329" >-number : Long</text>
+<text x="1304" y="345" >-personalEmail : String</text>
+<text x="1304" y="361" >-institutionalEmail : String</text>
+<text x="1304" y="377" >-name : String</text>
+<text x="1304" y="393" >-password : String</text>
+<text x="1304" y="409" >-mustChangePassword : boolean</text>
+<text x="1304" y="425" >-accountStatus : AccountStatus</text>
+<text x="1304" y="441" >-blockReason : String</text>
+<text x="1304" y="457" >-resetCodeHash : String</text>
+<text x="1304" y="473" >-resetCodeExpiresAt : LocalDateTime</text>
+<text x="1304" y="489" >-resetCodeAttempts : int</text>
+<text x="1304" y="505" >-calendarTokenHash : String</text>
+<text x="1304" y="521" >-developer : boolean</text>
+<line x1="1296" y1="532" x2="1564" y2="532" stroke="#1F4E79"/>
+<rect x="1303" y="814" width="254" height="172" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1430" y="829" text-anchor="middle" font-weight="bold">Student</text>
+<line x1="1303" y1="836" x2="1557" y2="836" stroke="#1F4E79"/>
+<text x="1311" y="849" >-curricularYear : int</text>
+<text x="1311" y="865" >-banner : String</text>
+<text x="1311" y="881" >-aboutMe : String</text>
+<text x="1311" y="897" >-pfp : String</text>
+<text x="1311" y="913" >-languages : Set&lt;Language&gt;</text>
+<text x="1311" y="929" >-links : Map&lt;ProfileLink, String&gt;</text>
+<text x="1311" y="945" >-statuteType : StatuteType</text>
+<text x="1311" y="961" >-statuteEndDate : LocalDate</text>
+<line x1="1303" y1="972" x2="1557" y2="972" stroke="#1F4E79"/>
+<rect x="1120" y="1096" width="160" height="48" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1200" y="1111" text-anchor="middle" font-weight="bold">Teacher</text>
+<line x1="1120" y1="1118" x2="1280" y2="1118" stroke="#1F4E79"/>
+<line x1="1120" y1="1130" x2="1280" y2="1130" stroke="#1F4E79"/>
+<rect x="1778" y="42" width="204" height="156" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1880" y="57" text-anchor="middle" font-weight="bold">Note</text>
+<line x1="1778" y1="64" x2="1982" y2="64" stroke="#1F4E79"/>
+<text x="1786" y="77" >-id : Long</text>
+<text x="1786" y="93" >-text : String</text>
+<text x="1786" y="109" >-colour : NoteColour</text>
+<text x="1786" y="125" >-x : double</text>
+<text x="1786" y="141" >-y : double</text>
+<text x="1786" y="157" >-createdAt : LocalDateTime</text>
+<text x="1786" y="173" >-updatedAt : LocalDateTime</text>
+<line x1="1778" y1="184" x2="1982" y2="184" stroke="#1F4E79"/>
+<rect x="2068" y="42" width="225" height="156" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2180" y="57" text-anchor="middle" font-weight="bold">Notification</text>
+<line x1="2068" y1="64" x2="2292" y2="64" stroke="#1F4E79"/>
+<text x="2076" y="77" >-id : Long</text>
+<text x="2076" y="93" >-type : NotificationType</text>
+<text x="2076" y="109" >-params : Map&lt;String, Object&gt;</text>
+<text x="2076" y="125" >-target : NotificationTarget</text>
+<text x="2076" y="141" >-targetId : Long</text>
+<text x="2076" y="157" >-createdAt : LocalDateTime</text>
+<text x="2076" y="173" >-read : boolean</text>
+<line x1="2068" y1="184" x2="2292" y2="184" stroke="#1F4E79"/>
+<rect x="1841" y="306" width="318" height="108" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2000" y="321" text-anchor="middle" font-weight="bold">UserPreferences</text>
+<line x1="1841" y1="328" x2="2159" y2="328" stroke="#1F4E79"/>
+<text x="1849" y="341" >-id : Long</text>
+<text x="1849" y="357" >-offCategories : Set&lt;NotificationCategory&gt;</text>
+<text x="1849" y="373" >-chatLevel : NotificationLevel</text>
+<text x="1849" y="389" >-studyRoomSuggestions : boolean</text>
+<line x1="1841" y1="400" x2="2159" y2="400" stroke="#1F4E79"/>
+<rect x="2238" y="314" width="183" height="92" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2330" y="329" text-anchor="middle" font-weight="bold">HomeLayout</text>
+<line x1="2238" y1="336" x2="2422" y2="336" stroke="#1F4E79"/>
+<text x="2246" y="349" >-id : Long</text>
+<text x="2246" y="365" >-order : List&lt;HomeCard&gt;</text>
+<text x="2246" y="381" >-hidden : Set&lt;HomeCard&gt;</text>
+<line x1="2238" y1="392" x2="2422" y2="392" stroke="#1F4E79"/>
+<rect x="1898" y="502" width="204" height="76" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2000" y="517" text-anchor="middle" font-weight="bold">UserBlock</text>
+<line x1="1898" y1="524" x2="2102" y2="524" stroke="#1F4E79"/>
+<text x="1906" y="537" >-id : Long</text>
+<text x="1906" y="553" >-createdAt : LocalDateTime</text>
+<line x1="1898" y1="564" x2="2102" y2="564" stroke="#1F4E79"/>
+<rect x="2498" y="68" width="204" height="204" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2600" y="83" text-anchor="middle" font-weight="bold">Ticket</text>
+<line x1="2498" y1="90" x2="2702" y2="90" stroke="#1F4E79"/>
+<text x="2506" y="103" >-id : Long</text>
+<text x="2506" y="119" >-guestEmail : String</text>
+<text x="2506" y="135" >-guestTokenHash : String</text>
+<text x="2506" y="151" >-guestIp : String</text>
+<text x="2506" y="167" >-category : TicketCategory</text>
+<text x="2506" y="183" >-subject : String</text>
+<text x="2506" y="199" >-description : String</text>
+<text x="2506" y="215" >-status : TicketStatus</text>
+<text x="2506" y="231" >-createdAt : LocalDateTime</text>
+<text x="2506" y="247" >-updatedAt : LocalDateTime</text>
+<line x1="2498" y1="258" x2="2702" y2="258" stroke="#1F4E79"/>
+<rect x="2498" y="424" width="204" height="92" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2600" y="439" text-anchor="middle" font-weight="bold">TicketReply</text>
+<line x1="2498" y1="446" x2="2702" y2="446" stroke="#1F4E79"/>
+<text x="2506" y="459" >-id : Long</text>
+<text x="2506" y="475" >-text : String</text>
+<text x="2506" y="491" >-createdAt : LocalDateTime</text>
+<line x1="2498" y1="502" x2="2702" y2="502" stroke="#1F4E79"/>
+<rect x="1794" y="690" width="211" height="140" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1900" y="705" text-anchor="middle" font-weight="bold">PersonalityProfile</text>
+<line x1="1794" y1="712" x2="2006" y2="712" stroke="#1F4E79"/>
+<text x="1802" y="725" >-id : Long</text>
+<text x="1802" y="741" >-openness : double</text>
+<text x="1802" y="757" >-conscientiousness : double</text>
+<text x="1802" y="773" >-extraversion : double</text>
+<text x="1802" y="789" >-agreeableness : double</text>
+<text x="1802" y="805" >-neuroticism : double</text>
+<line x1="1794" y1="816" x2="2006" y2="816" stroke="#1F4E79"/>
+<rect x="2228" y="566" width="204" height="108" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2330" y="581" text-anchor="middle" font-weight="bold">EarnedAchievement</text>
+<line x1="2228" y1="588" x2="2432" y2="588" stroke="#1F4E79"/>
+<text x="2236" y="601" >-id : Long</text>
+<text x="2236" y="617" >-achievement : Achievement</text>
+<text x="2236" y="633" >-earnedAt : LocalDateTime</text>
+<text x="2236" y="649" >-verificationCode : String</text>
+<line x1="2228" y1="660" x2="2432" y2="660" stroke="#1F4E79"/>
+<rect x="2558" y="551" width="183" height="138" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2650" y="566" text-anchor="middle" font-size="11">«embeddable»</text>
+<text x="2650" y="580" text-anchor="middle" font-weight="bold">CertificateEvidence</text>
+<line x1="2558" y1="587" x2="2742" y2="587" stroke="#1F4E79"/>
+<text x="2566" y="600" >-roomsHeld : Long</text>
+<text x="2566" y="616" >-studentsTutored : Long</text>
+<text x="2566" y="632" >-averageRating : Double</text>
+<text x="2566" y="648" >-subject : String</text>
+<text x="2566" y="664" >-recordedAt : LocalDate</text>
+<line x1="2558" y1="675" x2="2742" y2="675" stroke="#1F4E79"/>
+<rect x="2228" y="774" width="204" height="92" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2330" y="789" text-anchor="middle" font-weight="bold">AchievementRecord</text>
+<line x1="2228" y1="796" x2="2432" y2="796" stroke="#1F4E79"/>
+<text x="2236" y="809" >-id : Long</text>
+<text x="2236" y="825" >-issuedAt : LocalDate</text>
+<text x="2236" y="841" >-verificationCode : String</text>
+<line x1="2228" y1="852" x2="2432" y2="852" stroke="#1F4E79"/>
+<rect x="1923" y="954" width="154" height="92" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2000" y="969" text-anchor="middle" font-weight="bold">Purchase</text>
+<line x1="1923" y1="976" x2="2077" y2="976" stroke="#1F4E79"/>
+<text x="1931" y="989" >-id : Long</text>
+<text x="1931" y="1005" >-price : int</text>
+<text x="1931" y="1021" >-boughtAt : Instant</text>
+<line x1="1923" y1="1032" x2="2077" y2="1032" stroke="#1F4E79"/>
+<rect x="2235" y="970" width="190" height="140" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2330" y="985" text-anchor="middle" font-weight="bold">StoreItem</text>
+<line x1="2235" y1="992" x2="2425" y2="992" stroke="#1F4E79"/>
+<text x="2243" y="1005" >-id : Long</text>
+<text x="2243" y="1021" >-code : String</text>
+<text x="2243" y="1037" >-kind : StoreItemKind</text>
+<text x="2243" y="1053" >-price : int</text>
+<text x="2243" y="1069" >-active : boolean</text>
+<text x="2243" y="1085" >-stickers : Set&lt;Sticker&gt;</text>
+<line x1="2235" y1="1096" x2="2425" y2="1096" stroke="#1F4E79"/>
+<rect x="2584" y="1002" width="133" height="76" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2650" y="1017" text-anchor="middle" font-weight="bold">StoreOffer</text>
+<line x1="2584" y1="1024" x2="2716" y2="1024" stroke="#1F4E79"/>
+<text x="2592" y="1037" >-id : Long</text>
+<text x="2592" y="1053" >-day : LocalDate</text>
+<line x1="2584" y1="1064" x2="2716" y2="1064" stroke="#1F4E79"/>
+<rect x="1916" y="1106" width="169" height="108" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2000" y="1121" text-anchor="middle" font-weight="bold">CoinTransaction</text>
+<line x1="1916" y1="1128" x2="2084" y2="1128" stroke="#1F4E79"/>
+<text x="1924" y="1141" >-id : Long</text>
+<text x="1924" y="1157" >-amount : int</text>
+<text x="1924" y="1173" >-reference : String</text>
+<text x="1924" y="1189" >-recordedAt : Instant</text>
+<line x1="1916" y1="1200" x2="2084" y2="1200" stroke="#1F4E79"/>
+<rect x="2210" y="1178" width="240" height="124" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2330" y="1193" text-anchor="middle" font-weight="bold">MissionProgress</text>
+<line x1="2210" y1="1200" x2="2450" y2="1200" stroke="#1F4E79"/>
+<text x="2218" y="1213" >-id : Long</text>
+<text x="2218" y="1229" >-mission : Mission</text>
+<text x="2218" y="1245" >-periodStart : LocalDate</text>
+<text x="2218" y="1261" >-days : Map&lt;LocalDate, Integer&gt;</text>
+<text x="2218" y="1277" >-completedAt : Instant</text>
+<line x1="2210" y1="1288" x2="2450" y2="1288" stroke="#1F4E79"/>
+<rect x="639" y="758" width="162" height="124" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="720" y="773" text-anchor="middle" font-weight="bold">GroupingRule</text>
+<line x1="639" y1="780" x2="801" y2="780" stroke="#1F4E79"/>
+<text x="647" y="793" >-id : Long</text>
+<text x="647" y="809" >-minSize : int</text>
+<text x="647" y="825" >-optimalSize : int</text>
+<text x="647" y="841" >-maxSize : int</text>
+<text x="647" y="857" >-sameClass : boolean</text>
+<line x1="639" y1="868" x2="801" y2="868" stroke="#1F4E79"/>
+<rect x="948" y="790" width="105" height="60" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1000" y="805" text-anchor="middle" font-weight="bold">Separation</text>
+<line x1="948" y1="812" x2="1052" y2="812" stroke="#1F4E79"/>
+<text x="956" y="825" >-id : Long</text>
+<line x1="948" y1="836" x2="1052" y2="836" stroke="#1F4E79"/>
+<rect x="716" y="984" width="169" height="92" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="800" y="999" text-anchor="middle" font-weight="bold">Group</text>
+<line x1="716" y1="1006" x2="884" y2="1006" stroke="#1F4E79"/>
+<text x="724" y="1019" >-id : Long</text>
+<text x="724" y="1035" >-number : int</text>
+<text x="724" y="1051" >-status : GroupStatus</text>
+<line x1="716" y1="1062" x2="884" y2="1062" stroke="#1F4E79"/>
+<rect x="392" y="968" width="176" height="124" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="480" y="983" text-anchor="middle" font-weight="bold">Assignment</text>
+<line x1="392" y1="990" x2="568" y2="990" stroke="#1F4E79"/>
+<text x="400" y="1003" >-id : Long</text>
+<text x="400" y="1019" >-name : String</text>
+<text x="400" y="1035" >-type : AssignmentType</text>
+<text x="400" y="1051" >-date : LocalDate</text>
+<text x="400" y="1067" >-weight : BigDecimal</text>
+<line x1="392" y1="1078" x2="568" y2="1078" stroke="#1F4E79"/>
+<rect x="87" y="992" width="126" height="76" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="150" y="1007" text-anchor="middle" font-weight="bold">Grade</text>
+<line x1="87" y1="1014" x2="213" y2="1014" stroke="#1F4E79"/>
+<text x="95" y="1027" >-id : Long</text>
+<text x="95" y="1043" >-value : double</text>
+<line x1="87" y1="1054" x2="213" y2="1054" stroke="#1F4E79"/>
+<rect x="202" y="784" width="197" height="92" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="300" y="799" text-anchor="middle" font-weight="bold">EvaluationSession</text>
+<line x1="202" y1="806" x2="398" y2="806" stroke="#1F4E79"/>
+<text x="210" y="819" >-id : Long</text>
+<text x="210" y="835" >-startsAt : LocalDateTime</text>
+<text x="210" y="851" >-endsAt : LocalDateTime</text>
+<line x1="202" y1="862" x2="398" y2="862" stroke="#1F4E79"/>
+<rect x="462" y="1254" width="197" height="92" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="560" y="1269" text-anchor="middle" font-weight="bold">Enrolment</text>
+<line x1="462" y1="1276" x2="658" y2="1276" stroke="#1F4E79"/>
+<text x="470" y="1289" >-id : Long</text>
+<text x="470" y="1305" >-status : EnrolmentStatus</text>
+<text x="470" y="1321" >-finalGrade : Integer</text>
+<line x1="462" y1="1332" x2="658" y2="1332" stroke="#1F4E79"/>
+<rect x="89" y="1262" width="162" height="76" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="170" y="1277" text-anchor="middle" font-weight="bold">Absence</text>
+<line x1="89" y1="1284" x2="251" y2="1284" stroke="#1F4E79"/>
+<text x="97" y="1297" >-id : Long</text>
+<text x="97" y="1313" >-justified : boolean</text>
+<line x1="89" y1="1324" x2="251" y2="1324" stroke="#1F4E79"/>
+<rect x="50" y="1538" width="240" height="124" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="170" y="1553" text-anchor="middle" font-weight="bold">Lesson</text>
+<line x1="50" y1="1560" x2="290" y2="1560" stroke="#1F4E79"/>
+<text x="58" y="1573" >-id : Long</text>
+<text x="58" y="1589" >-startsAt : LocalDateTime</text>
+<text x="58" y="1605" >-endsAt : LocalDateTime</text>
+<text x="58" y="1621" >-session : Integer</text>
+<text x="58" y="1637" >-attendanceRegistered : boolean</text>
+<line x1="50" y1="1648" x2="290" y2="1648" stroke="#1F4E79"/>
+<rect x="500" y="1562" width="119" height="76" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="560" y="1577" text-anchor="middle" font-weight="bold">ClassSection</text>
+<line x1="500" y1="1584" x2="620" y2="1584" stroke="#1F4E79"/>
+<text x="508" y="1597" >-id : Long</text>
+<text x="508" y="1613" >-code : String</text>
+<line x1="500" y1="1624" x2="620" y2="1624" stroke="#1F4E79"/>
+<rect x="834" y="1570" width="133" height="60" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="900" y="1585" text-anchor="middle" font-weight="bold">SubjectEdition</text>
+<line x1="834" y1="1592" x2="966" y2="1592" stroke="#1F4E79"/>
+<text x="842" y="1605" >-id : Long</text>
+<line x1="834" y1="1616" x2="966" y2="1616" stroke="#1F4E79"/>
+<rect x="794" y="1838" width="211" height="124" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="900" y="1853" text-anchor="middle" font-weight="bold">AcademicYear</text>
+<line x1="794" y1="1860" x2="1006" y2="1860" stroke="#1F4E79"/>
+<text x="802" y="1873" >-startYear : int</text>
+<text x="802" y="1889" >-semester1Start : LocalDate</text>
+<text x="802" y="1905" >-semester1End : LocalDate</text>
+<text x="802" y="1921" >-semester2Start : LocalDate</text>
+<text x="802" y="1937" >-semester2End : LocalDate</text>
+<line x1="794" y1="1948" x2="1006" y2="1948" stroke="#1F4E79"/>
+<rect x="1240" y="1546" width="119" height="108" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1300" y="1561" text-anchor="middle" font-weight="bold">Subject</text>
+<line x1="1240" y1="1568" x2="1360" y2="1568" stroke="#1F4E79"/>
+<text x="1248" y="1581" >-id : Long</text>
+<text x="1248" y="1597" >-code : String</text>
+<text x="1248" y="1613" >-name : String</text>
+<text x="1248" y="1629" >-ects : int</text>
+<line x1="1240" y1="1640" x2="1360" y2="1640" stroke="#1F4E79"/>
+<rect x="1240" y="1822" width="119" height="76" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1300" y="1837" text-anchor="middle" font-weight="bold">Category</text>
+<line x1="1240" y1="1844" x2="1360" y2="1844" stroke="#1F4E79"/>
+<text x="1248" y="1857" >-id : Long</text>
+<text x="1248" y="1873" >-name : String</text>
+<line x1="1240" y1="1884" x2="1360" y2="1884" stroke="#1F4E79"/>
+<rect x="1479" y="1815" width="162" height="90" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1560" y="1830" text-anchor="middle" font-size="11">«embeddable»</text>
+<text x="1560" y="1844" text-anchor="middle" font-weight="bold">WeeklySession</text>
+<line x1="1479" y1="1851" x2="1641" y2="1851" stroke="#1F4E79"/>
+<text x="1487" y="1864" >-minutes : int</text>
+<text x="1487" y="1880" >-roomType : RoomType</text>
+<line x1="1479" y1="1891" x2="1641" y2="1891" stroke="#1F4E79"/>
+<rect x="1872" y="1834" width="176" height="92" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1960" y="1849" text-anchor="middle" font-weight="bold">Degree</text>
+<line x1="1872" y1="1856" x2="2048" y2="1856" stroke="#1F4E79"/>
+<text x="1880" y="1869" >-id : Long</text>
+<text x="1880" y="1885" >-name : String</text>
+<text x="1880" y="1901" >-curricularYears : int</text>
+<line x1="1872" y1="1912" x2="2048" y2="1912" stroke="#1F4E79"/>
+<rect x="1556" y="1654" width="169" height="92" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1640" y="1669" text-anchor="middle" font-weight="bold">DegreeSubject</text>
+<line x1="1556" y1="1676" x2="1724" y2="1676" stroke="#1F4E79"/>
+<text x="1564" y="1689" >-id : Long</text>
+<text x="1564" y="1705" >-curricularYear : int</text>
+<text x="1564" y="1721" >-semester : int</text>
+<line x1="1556" y1="1732" x2="1724" y2="1732" stroke="#1F4E79"/>
+<rect x="1276" y="1210" width="247" height="140" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1400" y="1225" text-anchor="middle" font-weight="bold">TutorApplication</text>
+<line x1="1276" y1="1232" x2="1524" y2="1232" stroke="#1F4E79"/>
+<text x="1284" y="1245" >-id : Long</text>
+<text x="1284" y="1261" >-motivation : String</text>
+<text x="1284" y="1277" >-status : TutorApplicationStatus</text>
+<text x="1284" y="1293" >-submittedAt : LocalDateTime</text>
+<text x="1284" y="1309" >-decidedAt : LocalDateTime</text>
+<text x="1284" y="1325" >-rejectionReason : String</text>
+<line x1="1276" y1="1336" x2="1524" y2="1336" stroke="#1F4E79"/>
+<rect x="1671" y="1250" width="98" height="60" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1720" y="1265" text-anchor="middle" font-weight="bold">TutorRole</text>
+<line x1="1671" y1="1272" x2="1769" y2="1272" stroke="#1F4E79"/>
+<text x="1679" y="1285" >-id : Long</text>
+<line x1="1671" y1="1296" x2="1769" y2="1296" stroke="#1F4E79"/>
+<rect x="1611" y="1376" width="218" height="188" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1720" y="1391" text-anchor="middle" font-weight="bold">StudyRoom</text>
+<line x1="1611" y1="1398" x2="1829" y2="1398" stroke="#1F4E79"/>
+<text x="1619" y="1411" >-id : Long</text>
+<text x="1619" y="1427" >-startsAt : LocalDateTime</text>
+<text x="1619" y="1443" >-endsAt : LocalDateTime</text>
+<text x="1619" y="1459" >-link : String</text>
+<text x="1619" y="1475" >-description : String</text>
+<text x="1619" y="1491" >-capacity : int</text>
+<text x="1619" y="1507" >-open : boolean</text>
+<text x="1619" y="1523" >-status : StudyRoomStatus</text>
+<text x="1619" y="1539" >-cancellationReason : String</text>
+<line x1="1611" y1="1550" x2="1829" y2="1550" stroke="#1F4E79"/>
+<rect x="1996" y="1416" width="247" height="108" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2120" y="1431" text-anchor="middle" font-weight="bold">Participation</text>
+<line x1="1996" y1="1438" x2="2244" y2="1438" stroke="#1F4E79"/>
+<text x="2004" y="1451" >-id : Long</text>
+<text x="2004" y="1467" >-joinedAt : LocalDateTime</text>
+<text x="2004" y="1483" >-attended : boolean</text>
+<text x="2004" y="1499" >-missionBookingPending : boolean</text>
+<line x1="1996" y1="1510" x2="2244" y2="1510" stroke="#1F4E79"/>
+<rect x="2025" y="1626" width="190" height="108" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2120" y="1641" text-anchor="middle" font-weight="bold">Rating</text>
+<line x1="2025" y1="1648" x2="2215" y2="1648" stroke="#1F4E79"/>
+<text x="2033" y="1661" >-id : Long</text>
+<text x="2033" y="1677" >-stars : int</text>
+<text x="2033" y="1693" >-comment : String</text>
+<text x="2033" y="1709" >-ratedAt : LocalDateTime</text>
+<line x1="2025" y1="1720" x2="2215" y2="1720" stroke="#1F4E79"/>
+<rect x="96" y="1874" width="147" height="172" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="170" y="1889" text-anchor="middle" font-weight="bold">Room</text>
+<line x1="96" y1="1896" x2="244" y2="1896" stroke="#1F4E79"/>
+<text x="104" y="1909" >-id : Long</text>
+<text x="104" y="1925" >-code : String</text>
+<text x="104" y="1941" >-building : String</text>
+<text x="104" y="1957" >-floor : int</text>
+<text x="104" y="1973" >-type : RoomType</text>
+<text x="104" y="1989" >-capacity : int</text>
+<text x="104" y="2005" >-space : String</text>
+<text x="104" y="2021" >-active : boolean</text>
+<line x1="96" y1="2032" x2="244" y2="2032" stroke="#1F4E79"/>
+<rect x="486" y="1899" width="147" height="122" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="560" y="1914" text-anchor="middle" font-size="11">«embeddable»</text>
+<text x="560" y="1928" text-anchor="middle" font-weight="bold">ScheduleEntry</text>
+<line x1="486" y1="1935" x2="634" y2="1935" stroke="#1F4E79"/>
+<text x="494" y="1948" >-session : int</text>
+<text x="494" y="1964" >-day : DayOfWeek</text>
+<text x="494" y="1980" >-start : LocalTime</text>
+<text x="494" y="1996" >-end : LocalTime</text>
+<line x1="486" y1="2007" x2="634" y2="2007" stroke="#1F4E79"/>
+<rect x="451" y="2122" width="218" height="156" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="560" y="2137" text-anchor="middle" font-weight="bold">Schedule</text>
+<line x1="451" y1="2144" x2="669" y2="2144" stroke="#1F4E79"/>
+<text x="459" y="2157" >-id : Long</text>
+<text x="459" y="2173" >-semester : int</text>
+<text x="459" y="2189" >-status : ScheduleStatus</text>
+<text x="459" y="2205" >-days : int</text>
+<text x="459" y="2221" >-gaps : int</text>
+<text x="459" y="2237" >-seconds : int</text>
+<text x="459" y="2253" >-generatedAt : LocalDateTime</text>
+<line x1="451" y1="2264" x2="669" y2="2264" stroke="#1F4E79"/>
+<rect x="794" y="2114" width="211" height="172" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="900" y="2129" text-anchor="middle" font-weight="bold">MoveRequest</text>
+<line x1="794" y1="2136" x2="1006" y2="2136" stroke="#1F4E79"/>
+<text x="802" y="2149" >-id : Long</text>
+<text x="802" y="2165" >-semester : int</text>
+<text x="802" y="2181" >-session : int</text>
+<text x="802" y="2197" >-day : DayOfWeek</text>
+<text x="802" y="2213" >-start : LocalTime</text>
+<text x="802" y="2229" >-status : MoveRequestStatus</text>
+<text x="802" y="2245" >-createdAt : LocalDateTime</text>
+<text x="802" y="2261" >-resolvedAt : LocalDateTime</text>
+<line x1="794" y1="2272" x2="1006" y2="2272" stroke="#1F4E79"/>
+<rect x="1106" y="2074" width="147" height="92" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1180" y="2089" text-anchor="middle" font-weight="bold">UnavailableSlot</text>
+<line x1="1106" y1="2096" x2="1254" y2="2096" stroke="#1F4E79"/>
+<text x="1114" y="2109" >-id : Long</text>
+<text x="1114" y="2125" >-day : DayOfWeek</text>
+<text x="1114" y="2141" >-start : LocalTime</text>
+<line x1="1106" y1="2152" x2="1254" y2="2152" stroke="#1F4E79"/>
+<rect x="1096" y="2226" width="169" height="108" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1180" y="2241" text-anchor="middle" font-weight="bold">DayOff</text>
+<line x1="1096" y1="2248" x2="1264" y2="2248" stroke="#1F4E79"/>
+<text x="1104" y="2261" >-id : Long</text>
+<text x="1104" y="2277" >-firstDay : LocalDate</text>
+<text x="1104" y="2293" >-lastDay : LocalDate</text>
+<text x="1104" y="2309" >-reason : String</text>
+<line x1="1096" y1="2320" x2="1264" y2="2320" stroke="#1F4E79"/>
+<text x="30" y="2460" font-weight="bold" font-size="16">Enumerations</text>
+<rect x="30" y="2476" width="122" height="78" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="91" y="2489" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="91" y="2503" text-anchor="middle" font-weight="bold">AccountStatus</text>
+<line x1="30" y1="2510" x2="152" y2="2510" stroke="#1F4E79"/>
+<text x="38" y="2523" >ACTIVE</text>
+<text x="38" y="2539" >BLOCKED</text>
+<rect x="176" y="2476" width="110" height="270" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="231" y="2489" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="231" y="2503" text-anchor="middle" font-weight="bold">Language</text>
+<line x1="176" y1="2510" x2="286" y2="2510" stroke="#1F4E79"/>
+<text x="184" y="2523" >PORTUGUESE</text>
+<text x="184" y="2539" >ENGLISH</text>
+<text x="184" y="2555" >SPANISH</text>
+<text x="184" y="2571" >FRENCH</text>
+<text x="184" y="2587" >GERMAN</text>
+<text x="184" y="2603" >ITALIAN</text>
+<text x="184" y="2619" >DUTCH</text>
+<text x="184" y="2635" >RUSSIAN</text>
+<text x="184" y="2651" >UKRAINIAN</text>
+<text x="184" y="2667" >ARABIC</text>
+<text x="184" y="2683" >HINDI</text>
+<text x="184" y="2699" >MANDARIN</text>
+<text x="184" y="2715" >JAPANESE</text>
+<text x="184" y="2731" >KOREAN</text>
+<rect x="310" y="2476" width="200" height="126" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="410" y="2489" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="410" y="2503" text-anchor="middle" font-weight="bold">StatuteType</text>
+<line x1="310" y1="2510" x2="510" y2="2510" stroke="#1F4E79"/>
+<text x="318" y="2523" >WORKING_STUDENT</text>
+<text x="318" y="2539" >HIGH_PERFORMANCE_ATHLETE</text>
+<text x="318" y="2555" >STUDENT_ASSOCIATION_LEADER</text>
+<text x="318" y="2571" >STUDENT_PARENT</text>
+<text x="318" y="2587" >SPECIAL_NEEDS</text>
+<rect x="534" y="2476" width="188" height="174" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="628" y="2489" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="628" y="2503" text-anchor="middle" font-weight="bold">ProfileLink</text>
+<line x1="534" y1="2510" x2="722" y2="2510" stroke="#1F4E79"/>
+<text x="542" y="2523" >INSTAGRAM</text>
+<text x="542" y="2539" >X</text>
+<text x="542" y="2555" >LINKEDIN</text>
+<text x="542" y="2571" >GITHUB</text>
+<text x="542" y="2587" >DISCORD</text>
+<text x="542" y="2603" >TIKTOK</text>
+<text x="542" y="2619" >YOUTUBE</text>
+<text x="542" y="2635" >TWITCH</text>
+<text x="636" y="2523" >FACEBOOK</text>
+<text x="636" y="2539" >REDDIT</text>
+<text x="636" y="2555" >STEAM</text>
+<text x="636" y="2571" >XBOX</text>
+<text x="636" y="2587" >PLAYSTATION</text>
+<text x="636" y="2603" >WEBSITE</text>
+<text x="636" y="2619" >SPOTIFY</text>
+<rect x="746" y="2476" width="136" height="94" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="814" y="2489" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="814" y="2503" text-anchor="middle" font-weight="bold">EnrolmentStatus</text>
+<line x1="746" y1="2510" x2="882" y2="2510" stroke="#1F4E79"/>
+<text x="754" y="2523" >IN_PROGRESS</text>
+<text x="754" y="2539" >PASSED</text>
+<text x="754" y="2555" >FAILED</text>
+<rect x="906" y="2476" width="129" height="94" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="970" y="2489" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="970" y="2503" text-anchor="middle" font-weight="bold">AssignmentType</text>
+<line x1="906" y1="2510" x2="1035" y2="2510" stroke="#1F4E79"/>
+<text x="914" y="2523" >PROJECT</text>
+<text x="914" y="2539" >EXAM</text>
+<text x="914" y="2555" >PRACTICAL_EXAM</text>
+<rect x="1059" y="2476" width="110" height="78" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1114" y="2489" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="1114" y="2503" text-anchor="middle" font-weight="bold">GroupStatus</text>
+<line x1="1059" y1="2510" x2="1169" y2="2510" stroke="#1F4E79"/>
+<text x="1067" y="2523" >DRAFT</text>
+<text x="1067" y="2539" >PUBLISHED</text>
+<rect x="1193" y="2476" width="186" height="110" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1286" y="2489" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="1286" y="2503" text-anchor="middle" font-weight="bold">TutorApplicationStatus</text>
+<line x1="1193" y1="2510" x2="1379" y2="2510" stroke="#1F4E79"/>
+<text x="1201" y="2523" >PENDING</text>
+<text x="1201" y="2539" >APPROVED</text>
+<text x="1201" y="2555" >REJECTED</text>
+<text x="1201" y="2571" >CANCELLED</text>
+<rect x="1403" y="2476" width="136" height="110" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1471" y="2489" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="1471" y="2503" text-anchor="middle" font-weight="bold">StudyRoomStatus</text>
+<line x1="1403" y1="2510" x2="1539" y2="2510" stroke="#1F4E79"/>
+<text x="1411" y="2523" >SCHEDULED</text>
+<text x="1411" y="2539" >FULL</text>
+<text x="1411" y="2555" >CANCELLED</text>
+<text x="1411" y="2571" >COMPLETED</text>
+<rect x="1563" y="2476" width="122" height="110" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1624" y="2489" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="1624" y="2503" text-anchor="middle" font-weight="bold">Achievement</text>
+<line x1="1563" y1="2510" x2="1685" y2="2510" stroke="#1F4E79"/>
+<text x="1571" y="2523" >FIRST_STUDYROOM</text>
+<text x="1571" y="2539" >DEDICATED_TUTOR</text>
+<text x="1571" y="2555" >TOP_RATED</text>
+<text x="1571" y="2571" >MENTOR</text>
+<rect x="1709" y="2476" width="150" height="94" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1784" y="2489" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="1784" y="2503" text-anchor="middle" font-weight="bold">NotificationLevel</text>
+<line x1="1709" y1="2510" x2="1859" y2="2510" stroke="#1F4E79"/>
+<text x="1717" y="2523" >ALL</text>
+<text x="1717" y="2539" >MENTIONS</text>
+<text x="1717" y="2555" >NONE</text>
+<rect x="1883" y="2476" width="387" height="238" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2076" y="2489" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="2076" y="2503" text-anchor="middle" font-weight="bold">Sticker</text>
+<line x1="1883" y1="2510" x2="2270" y2="2510" stroke="#1F4E79"/>
+<text x="1891" y="2523" >HELLO</text>
+<text x="1891" y="2539" >THANK_YOU</text>
+<text x="1891" y="2555" >ON_IT</text>
+<text x="1891" y="2571" >COFFEE_BREAK</text>
+<text x="1891" y="2587" >EXAM_PANIC</text>
+<text x="1891" y="2603" >ALL_NIGHTER</text>
+<text x="1891" y="2619" >PASSED</text>
+<text x="1891" y="2635" >GRADUATED</text>
+<text x="1891" y="2651" >SANTA</text>
+<text x="1891" y="2667" >SNOWMAN</text>
+<text x="1891" y="2683" >GIFT</text>
+<text x="1891" y="2699" >REINDEER</text>
+<text x="2020" y="2523" >BUNNY</text>
+<text x="2020" y="2539" >HATCHING</text>
+<text x="2020" y="2555" >EGG_HUNT</text>
+<text x="2020" y="2571" >CHOCOLATE</text>
+<text x="2020" y="2587" >GHOST</text>
+<text x="2020" y="2603" >PUMPKIN</text>
+<text x="2020" y="2619" >WITCH</text>
+<text x="2020" y="2635" >VAMPIRE</text>
+<text x="2020" y="2651" >SUNGLASSES</text>
+<text x="2020" y="2667" >ICE_CREAM</text>
+<text x="2020" y="2683" >POOL_FLOAT</text>
+<text x="2020" y="2699" >SARDINE</text>
+<text x="2149" y="2523" >LAUGHING</text>
+<text x="2149" y="2539" >MIND_BLOWN</text>
+<text x="2149" y="2555" >PARTY</text>
+<text x="2149" y="2571" >LOVE</text>
+<text x="2149" y="2587" >STUDY_ROCKET</text>
+<text x="2149" y="2603" >STUDY_TROPHY</text>
+<text x="2149" y="2619" >STUDY_BOOKS</text>
+<text x="2149" y="2635" >STUDY_LIGHTBULB</text>
+<text x="2149" y="2651" >STUDY_TIMER</text>
+<text x="2149" y="2667" >STUDY_FLASHCARDS</text>
+<text x="2149" y="2683" >STUDY_SPROUT</text>
+<text x="2149" y="2699" >STUDY_PUZZLE</text>
+<rect x="2294" y="2476" width="110" height="110" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2349" y="2489" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="2349" y="2503" text-anchor="middle" font-weight="bold">NoteColour</text>
+<line x1="2294" y1="2510" x2="2404" y2="2510" stroke="#1F4E79"/>
+<text x="2302" y="2523" >YELLOW</text>
+<text x="2302" y="2539" >PINK</text>
+<text x="2302" y="2555" >BLUE</text>
+<text x="2302" y="2571" >GREEN</text>
+<rect x="30" y="2770" width="428" height="254" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="244" y="2783" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="244" y="2797" text-anchor="middle" font-weight="bold">NotificationType</text>
+<line x1="30" y1="2804" x2="458" y2="2804" stroke="#1F4E79"/>
+<text x="38" y="2817" >ACCOUNT_UNBLOCKED</text>
+<text x="38" y="2833" >TUTOR_APPLICATION_SUBMITTED</text>
+<text x="38" y="2849" >TUTOR_APPLICATION_APPROVED</text>
+<text x="38" y="2865" >TUTOR_APPLICATION_REJECTED</text>
+<text x="38" y="2881" >STUDYROOM_LEFT</text>
+<text x="38" y="2897" >STUDYROOM_UPDATED</text>
+<text x="38" y="2913" >STUDYROOM_CANCELLED</text>
+<text x="38" y="2929" >STUDYROOM_RATING_OPEN</text>
+<text x="38" y="2945" >ACHIEVEMENT_EARNED</text>
+<text x="38" y="2961" >MISSION_COMPLETED</text>
+<text x="38" y="2977" >GROUP_PUBLISHED</text>
+<text x="38" y="2993" >GROUP_UPDATED</text>
+<text x="38" y="3009" >TICKET_ANSWERED</text>
+<text x="252" y="2817" >TICKET_RESOLVED</text>
+<text x="252" y="2833" >CHAT_MESSAGES</text>
+<text x="252" y="2849" >GRADE_GIVEN</text>
+<text x="252" y="2865" >GRADE_CHANGED</text>
+<text x="252" y="2881" >FINAL_GRADE_SET</text>
+<text x="252" y="2897" >SCHEDULE_PUBLISHED</text>
+<text x="252" y="2913" >EVALUATION_SESSION_SCHEDULED</text>
+<text x="252" y="2929" >EVALUATION_SESSION_CHANGED</text>
+<text x="252" y="2945" >EVALUATION_SESSION_CANCELLED</text>
+<text x="252" y="2961" >CLASS_MOVED</text>
+<text x="252" y="2977" >CLASS_MOVE_REJECTED</text>
+<text x="252" y="2993" >ATTENDANCE_WARNING</text>
+<text x="252" y="3009" >ATTENDANCE_BELOW_MINIMUM</text>
+<rect x="482" y="2770" width="158" height="174" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="561" y="2783" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="561" y="2797" text-anchor="middle" font-weight="bold">NotificationTarget</text>
+<line x1="482" y1="2804" x2="640" y2="2804" stroke="#1F4E79"/>
+<text x="490" y="2817" >STUDYROOM</text>
+<text x="490" y="2833" >ASSIGNMENT</text>
+<text x="490" y="2849" >TUTOR_APPLICATION</text>
+<text x="490" y="2865" >ACHIEVEMENT</text>
+<text x="490" y="2881" >MISSION</text>
+<text x="490" y="2897" >TICKET</text>
+<text x="490" y="2913" >CHAT</text>
+<text x="490" y="2929" >SUBJECT_EDITION</text>
+<rect x="664" y="2770" width="172" height="158" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="750" y="2783" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="750" y="2797" text-anchor="middle" font-weight="bold">NotificationCategory</text>
+<line x1="664" y1="2804" x2="836" y2="2804" stroke="#1F4E79"/>
+<text x="672" y="2817" >GRADES</text>
+<text x="672" y="2833" >ATTENDANCE</text>
+<text x="672" y="2849" >SCHEDULE</text>
+<text x="672" y="2865" >STUDY_ROOMS</text>
+<text x="672" y="2881" >GROUPS</text>
+<text x="672" y="2897" >ACHIEVEMENTS</text>
+<text x="672" y="2913" >MISSIONS</text>
+<rect x="860" y="2770" width="129" height="158" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="924" y="2783" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="924" y="2797" text-anchor="middle" font-weight="bold">HomeCard</text>
+<line x1="860" y1="2804" x2="989" y2="2804" stroke="#1F4E79"/>
+<text x="868" y="2817" >STUDENT_PASS</text>
+<text x="868" y="2833" >GETTING_STARTED</text>
+<text x="868" y="2849" >NEXT_ACHIEVEMENT</text>
+<text x="868" y="2865" >TUTORING</text>
+<text x="868" y="2881" >QUICK_ACTIONS</text>
+<text x="868" y="2897" >WEEK</text>
+<text x="868" y="2913" >STICKY_NOTES</text>
+<rect x="1013" y="2770" width="172" height="222" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1099" y="2783" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="1099" y="2797" text-anchor="middle" font-weight="bold">Mission</text>
+<line x1="1013" y1="2804" x2="1185" y2="2804" stroke="#1F4E79"/>
+<text x="1021" y="2817" >SEND_MESSAGE</text>
+<text x="1021" y="2833" >MAKE_STUDY_NOTE</text>
+<text x="1021" y="2849" >CONTRIBUTE_TO_GROUP</text>
+<text x="1021" y="2865" >BOOK_A_SEAT</text>
+<text x="1021" y="2881" >STUDY_TOGETHER</text>
+<text x="1021" y="2897" >GIVE_TUTOR_FEEDBACK</text>
+<text x="1021" y="2913" >RUN_A_STUDYROOM</text>
+<text x="1021" y="2929" >KEEP_IN_TOUCH</text>
+<text x="1021" y="2945" >KEEP_YOUR_GROUP_MOVING</text>
+<text x="1021" y="2961" >BUILD_YOUR_NOTEBOOK</text>
+<text x="1021" y="2977" >BUILD_A_ROUTINE</text>
+<rect x="1209" y="2770" width="150" height="110" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1284" y="2783" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="1284" y="2797" text-anchor="middle" font-weight="bold">MoveRequestStatus</text>
+<line x1="1209" y1="2804" x2="1359" y2="2804" stroke="#1F4E79"/>
+<text x="1217" y="2817" >OPEN</text>
+<text x="1217" y="2833" >ACCEPTED</text>
+<text x="1217" y="2849" >REJECTED</text>
+<text x="1217" y="2865" >OUTDATED</text>
+<rect x="1383" y="2770" width="110" height="94" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1438" y="2783" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="1438" y="2797" text-anchor="middle" font-weight="bold">RoomType</text>
+<line x1="1383" y1="2804" x2="1493" y2="2804" stroke="#1F4E79"/>
+<text x="1391" y="2817" >CLASSROOM</text>
+<text x="1391" y="2833" >LAB</text>
+<text x="1391" y="2849" >AUDITORIUM</text>
+<rect x="1517" y="2770" width="129" height="78" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1582" y="2783" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="1582" y="2797" text-anchor="middle" font-weight="bold">ScheduleStatus</text>
+<line x1="1517" y1="2804" x2="1646" y2="2804" stroke="#1F4E79"/>
+<text x="1525" y="2817" >DRAFT</text>
+<text x="1525" y="2833" >PUBLISHED</text>
+<rect x="1670" y="2770" width="122" height="158" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1731" y="2783" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="1731" y="2797" text-anchor="middle" font-weight="bold">StoreItemKind</text>
+<line x1="1670" y1="2804" x2="1792" y2="2804" stroke="#1F4E79"/>
+<text x="1678" y="2817" >FRAME</text>
+<text x="1678" y="2833" >PICTURE_EFFECT</text>
+<text x="1678" y="2849" >NAME_GRADIENT</text>
+<text x="1678" y="2865" >STICKER</text>
+<text x="1678" y="2881" >PASS_SKIN</text>
+<text x="1678" y="2897" >TITLE</text>
+<text x="1678" y="2913" >OPENING_EFFECT</text>
+<rect x="1816" y="2770" width="158" height="110" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="1895" y="2783" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="1895" y="2797" text-anchor="middle" font-weight="bold">TicketCategory</text>
+<line x1="1816" y1="2804" x2="1974" y2="2804" stroke="#1F4E79"/>
+<text x="1824" y="2817" >ACCOUNT</text>
+<text x="1824" y="2833" >GRADES_AND_ENROLMENT</text>
+<text x="1824" y="2849" >TECHNICAL</text>
+<text x="1824" y="2865" >OTHER</text>
+<rect x="1998" y="2770" width="115" height="94" fill="#7ACFF5" stroke="#1F4E79" stroke-width="1"/>
+<text x="2056" y="2783" text-anchor="middle" font-size="11">«enumeration»</text>
+<text x="2056" y="2797" text-anchor="middle" font-weight="bold">TicketStatus</text>
+<line x1="1998" y1="2804" x2="2113" y2="2804" stroke="#1F4E79"/>
+<text x="2006" y="2817" >OPEN</text>
+<text x="2006" y="2833" >IN_PROGRESS</text>
+<text x="2006" y="2849" >RESOLVED</text>
 </svg>

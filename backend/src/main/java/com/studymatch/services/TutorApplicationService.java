@@ -250,11 +250,13 @@ public class TutorApplicationService {
       // a grade corrected after applying can take the pass away. that row has no grade or position, the rest still
       // lists
       Enrolment enrolment = passed.get(key(student.getNumber(), application.getSubject().getId()));
+      TutorRankingDTO ranking = enrolment == null ? null : rankings.get(enrolment.getId());
       Teacher decidedBy = application.getDecidedBy();
       return new SubjectTutorApplicationDTO(application.getId(), application.getSubject().getId(),
           student.getNumber(), student.getName(),
           enrolment == null ? null : enrolment.getFinalGrade(),
-          enrolment == null ? null : rankings.get(enrolment.getId()).position(), application.getMotivation(),
+          ranking == null ? null : ranking.position(), ranking == null ? null : ranking.editionSize(),
+          application.getMotivation(),
           badges.getOrDefault(student.getNumber(), List.of()), application.getSubmittedAt(), application.getStatus(),
           application.getDecidedAt(), decidedBy == null ? null : decidedBy.getName(), application.getRejectionReason());
     }).toList();

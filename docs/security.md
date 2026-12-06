@@ -224,6 +224,14 @@ ZAP doesn't speak STOMP, so we tested `/ws` with raw STOMP frames from a small N
 
 - **Conclusion:** works. `ChatSubscriptionInterceptor` only lets a member subscribe to an exact chat id, `WebSocketSecurityConfig` checks the CSRF token on `CONNECT` and denies sending to topics, and the handshake only takes the frontend's origin. Subscribing to `/user/queue/chats/8602` as João is accepted, but that queue is João's own: the backend only sends there with `convertAndSendToUser` to a chat's members, so it stays empty.
 
+## CodeQL
+
+CodeQL (#196, see [testing.md](testing.md#codeql)) has run since 28 November on every pull request into `main`, every push to `main` and every Monday at 06:00 UTC, for Java and TypeScript (`.github/workflows/codeql.yml`). Pull requests into other branches aren't scanned until they reach `main`. In that time it raised one alert, and nothing was left to fix.
+
+- **[Client-side cross-site scripting through the DOM](https://github.com/Cipher-Pol-UPT/StudyMatch/security/code-scanning/1) (High), `FileDrop.tsx`: false positive, dismissed with this reason on GitHub.** The drop area previews the image the user just picked: `URL.createObjectURL` turns the file into a `blob:` address and it goes into an `<img src>`. CodeQL follows text from the DOM into an attribute and flags it, but this address is made by the browser, points only at the user's own file on their own machine, and an `<img>` doesn't run script from it, whatever the file contains. Nothing from the server or another user reaches it.
+
+CodeQL raised no alerts for Java. That says its queries found no path from input to a dangerous place, not that there is none. Two of the usual ones we can point at in the code: queries go through Spring Data repositories with parameters, not SQL built from strings, and uploaded files are stored in the database, so no file path comes from a request.
+
 ## Dependencies
 
 The libraries we use can have known vulnerabilities even when our code is fine. We checked both sides on 2026-12-04, and the full lists are in [dependency-scan.md](security/dependency-scan.md):
