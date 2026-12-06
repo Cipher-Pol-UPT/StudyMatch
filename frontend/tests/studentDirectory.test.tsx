@@ -185,6 +185,29 @@ describe('teacher student directory', () => {
     expect(within(years[1]).getByRole('link', { name: /Programming/ }).getAttribute('href')).toBe('/subject-editions/5/students');
   });
 
+  it("pages a subject's students 20 at a time, and a filter goes back to the first page (#672)", async () => {
+    const many: EditionStudentData[] = Array.from({ length: 25 }, (_, index) => ({
+      ...enrolled[0], number: 51000 + index, name: `Student ${String(index + 1).padStart(2, '0')}`, classSection: 'T1',
+    }));
+    backend(url => url.pathname === '/api/subject-editions/7/students'
+      ? reply(url.searchParams.get('classSection') === 'T2' ? many.slice(0, 3) : many) : undefined);
+    open('/subject-editions/7/students', 'TEACHER');
+
+    const names = () => screen.getAllByRole('link', { name: /^Student \d+$/ }).map(link => link.textContent);
+    await screen.findByRole('link', { name: 'Student 01' });
+    expect(names()).toHaveLength(20);
+    expect(screen.getByText('Students: 25')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
+
+    await waitFor(() => expect(names()).toEqual(['Student 21', 'Student 22', 'Student 23', 'Student 24', 'Student 25']));
+    // a student opened from here comes back to this page
+    expect(screen.getByRole('link', { name: 'Student 21' }).getAttribute('href')).toContain('page=1');
+    fireEvent.change(screen.getByLabelText('Class'), { target: { value: 'T2' } });
+
+    await waitFor(() => expect(names()).toEqual(['Student 01', 'Student 02', 'Student 03']));
+    expect(screen.queryByText('Students: 3')).toBeNull();
+  });
+
   it('opens students from a taught subject and filters by name and class', async () => {
     const fetchMock = backend();
     open('/students', 'TEACHER');

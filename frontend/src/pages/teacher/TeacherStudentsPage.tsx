@@ -8,9 +8,11 @@ import { PersonalitySummary } from '../../components/students/PersonalitySummary
 import { useFilterParams } from '../../hooks/useFilterParams';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { useStudentFormatting } from '../../hooks/useStudentFormatting';
-import { Button, EmptyState, Select, Table, TextField, type TableColumn } from '../../studymatch-ui';
+import { Button, EmptyState, Pagination, Select, Table, TextField, type TableColumn } from '../../studymatch-ui';
 import type { EditionStudentData, SubjectEditionData } from '../../types/studentDirectory';
 import '../../styles/studentDirectory.css';
+
+const PAGE_SIZE = 20;
 
 export function TeacherStudentsPage() {
   const edition = useOutletContext<SubjectEditionData>();
@@ -25,12 +27,21 @@ export function TeacherStudentsPage() {
   const query = normalized.toString();
   const load = useCallback(() => getEditionStudents(edition.id, query), [edition.id, query]);
   const students = useRemoteData(`edition:${edition.id}:${query}`, load);
+  // PAGE_SIZE rows at a time instead of a class of 120 at once (#672). the page is in the address like the filters, and a
+  // new filter goes back to the first one
+  const pageValue = Number(params.get('page') ?? 0);
+  const pageCount = Math.max(1, Math.ceil((students.data?.length ?? 0) / PAGE_SIZE));
+  const page = Number.isSafeInteger(pageValue) && pageValue >= 0 ? Math.min(pageValue, pageCount - 1) : 0;
+  const rows = students.data?.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE) ?? [];
+  // a student's page links back to this same page of the list
+  const back = new URLSearchParams(normalized);
+  if (page > 0) back.set('page', String(page));
 
   const columns: TableColumn<EditionStudentData>[] = [
     { key: 'number', header: t('directory.number') },
     {
       key: 'name', header: t('directory.name'),
-      render: row => <Link to={`/subject-editions/${edition.id}/students/${row.number}?${query}`}>{row.name}</Link>,
+      render: row => <Link to={`/subject-editions/${edition.id}/students/${row.number}?${back}`}>{row.name}</Link>,
     },
     { key: 'classSection', header: t('directory.class') },
     { key: 'personalityProfile', header: t('directory.personality'), render: row => <PersonalitySummary profile={row.personalityProfile} /> },
@@ -70,7 +81,7 @@ export function TeacherStudentsPage() {
             className="directory-table directory-table--teacher"
             label={t('directory.viewStudents')}
             columns={columns}
-            rows={students.data}
+            rows={rows}
             rowKey={row => row.number}
             empty={
               <EmptyState
@@ -81,6 +92,10 @@ export function TeacherStudentsPage() {
               />
             }
           />
+          {students.data.length > PAGE_SIZE && (
+            <Pagination page={page + 1} pageCount={pageCount} info={t('directory.total', { count: students.data.length })}
+              onPageChange={next => setFilter('page', String(next - 1))} />
+          )}
           <p className="sm-caption">{t('directory.attendanceNote')}</p>
         </>
       )}
