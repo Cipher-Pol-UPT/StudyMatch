@@ -113,7 +113,7 @@ class TutorRoleServiceTest {
 
     // Assert
     assertEquals(Set.of(1L), badges.keySet());
-    assertEquals(List.of(new TutorBadgeDTO("Test Subject", 4.5, 2), new TutorBadgeDTO("Test Subject", null, 0)),
+    assertEquals(List.of(new TutorBadgeDTO("Test Subject", null, 4.5, 2), new TutorBadgeDTO("Test Subject", null, null, 0)),
         badges.get(1L));
   }
 
