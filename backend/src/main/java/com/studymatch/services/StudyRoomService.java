@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.studymatch.dtos.CalendarEventDTO;
 import com.studymatch.dtos.CalendarQueryDTO;
 import com.studymatch.dtos.CreateStudyRoomRequestDTO;
+import com.studymatch.dtos.MeetLinksDTO;
 import com.studymatch.dtos.ParticipantDTO;
 import com.studymatch.dtos.StudyRoomDTO;
 import com.studymatch.dtos.StudyRoomDetailDTO;
@@ -70,6 +71,11 @@ public class StudyRoomService {
     this.eventPublisher = eventPublisher;
     this.meetLinkGenerator = meetLinkGenerator;
     this.notificationService = notificationService;
+  }
+
+  // only whether it's set up, never a call to Google: the form asks once when it opens (#681)
+  public MeetLinksDTO meetLinks() {
+    return new MeetLinksDTO(meetLinkGenerator.isSetUp());
   }
 
   @Transactional

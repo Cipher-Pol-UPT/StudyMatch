@@ -1,9 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getCalendar } from '../src/api/calendar';
 import { getRooms } from '../src/api/rooms';
 import { getRoomTimetable } from '../src/api/timetables';
 import i18n from '../src/i18n';
+import { CalendarPage } from '../src/pages/calendar/CalendarPage';
 import { SPACES } from '../src/pages/map/atlas/spaces';
 import type { CampusSceneProps } from '../src/pages/map/CampusScene';
 import { MapPage } from '../src/pages/map/MapPage';
@@ -14,6 +16,7 @@ import type { RoomData } from '../src/types/rooms';
 vi.mock('../src/api/rooms', () => ({ getRooms: vi.fn() }));
 vi.mock('../src/api/timetables', () => ({ getRoomTimetable: vi.fn() }));
 vi.mock('../src/api/calendar', () => ({ getCalendar: vi.fn() }));
+vi.mock('../src/api/enrolments', () => ({ getMySubjects: async () => [] }));
 // the canvas can't draw here: the mock shows what it's given and picks like a click on the model would
 vi.mock('../src/pages/map/CampusScene', () => ({
   default: (props: CampusSceneProps) => (
@@ -37,8 +40,11 @@ const event = (extra: Partial<CalendarEventData>): CalendarEventData => ({
 
 const scene = () => screen.getByTestId('scene');
 const list = () => screen.getByRole('heading', { name: /Spaces on floor|spaces? found|On the campus/ }).parentElement as HTMLElement;
-function renderPage(nextClass = true) {
-  render(<StudyMatchProvider><MapPage nextClass={nextClass} /></StudyMatchProvider>);
+function renderPage(nextClass = true, path = '/map') {
+  render(<StudyMatchProvider><MemoryRouter initialEntries={[path]}>
+    <Link to="/map?room=B.001">Open B.001</Link>
+    <MapPage nextClass={nextClass} />
+  </MemoryRouter></StudyMatchProvider>);
 }
 
 beforeEach(async () => {
@@ -57,6 +63,57 @@ afterEach(() => {
 });
 
 describe('campus map', () => {
+  it('opens the selected room from a lesson card on the calendar', async () => {
+    vi.mocked(getCalendar).mockResolvedValue([event({})]);
+    render(<StudyMatchProvider><MemoryRouter initialEntries={['/calendar?view=day&date=2026-11-26']}>
+      <Routes>
+        <Route path="/calendar" element={<CalendarPage role="STUDENT" />} />
+        <Route path="/map" element={<MapPage nextClass />} />
+      </Routes>
+    </MemoryRouter></StudyMatchProvider>);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Databases.*Room 401/ }));
+    fireEvent.click(screen.getByRole('link', { name: 'Show on the map' }));
+
+    expect(await screen.findByRole('heading', { name: 'Room 401', level: 2 })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'F4', checked: true })).toBeTruthy();
+  });
+
+  it('opens the room from the URL on its floor, with its pin and details selected', async () => {
+    renderPage(true, '/map?room=401');
+
+    expect(await screen.findByRole('heading', { name: 'Room 401', level: 2 })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'F4', checked: true })).toBeTruthy();
+    await waitFor(() => expect(scene().dataset).toMatchObject({ floor: '4', selected: 's401', focus: '1', pin: 'Room 401' }));
+    expect(getRoomTimetable).toHaveBeenCalledWith(1, '2026-11-25');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(scene().dataset.selected).toBe('');
+    fireEvent.click(screen.getByRole('link', { name: 'Open B.001' }));
+    expect(await screen.findByText("Room B.001 isn't on the map yet.")).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'B.001', level: 2 })).toBeTruthy();
+    expect(screen.getByText('20 seats')).toBeTruthy();
+  });
+
+  it('says that an unknown room code is not on the map and keeps the campus view available', async () => {
+    renderPage(true, '/map?room=Missing%20%26%201');
+
+    expect(await screen.findByText("Room Missing & 1 isn't on the map yet.")).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Campus', checked: true })).toBeTruthy();
+    expect(getRoomTimetable).not.toHaveBeenCalled();
+  });
+
+  it("the not-on-the-map banner goes once the viewer moves to another floor", async () => {
+    renderPage(true, '/map?room=B.001');
+
+    expect(await screen.findByText("Room B.001 isn't on the map yet.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'F4' }));
+
+    expect(scene().dataset.floor).toBe('4');
+    expect(screen.queryByText("Room B.001 isn't on the map yet.")).toBeNull();
+  });
+
   it("lists a floor's spaces for the keyboard, and a search finds them on every floor", async () => {
     renderPage();
     fireEvent.click(await screen.findByRole('radio', { name: 'F4' }));

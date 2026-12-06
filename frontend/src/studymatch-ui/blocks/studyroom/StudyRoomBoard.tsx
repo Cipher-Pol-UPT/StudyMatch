@@ -1,7 +1,7 @@
 import { CalendarPlus,Video } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isBackendError } from '../../../api/errors';
+import { isBackendError, type BackendError } from '../../../api/errors';
 import type { FormFeedbackProps } from '../../../types/forms';
 import { Avatar } from '../../components/avatar/Avatar';
 import { Button } from '../../components/button/Button';
@@ -26,12 +26,15 @@ export interface CreateStudyRoomFormProps extends FormFeedbackProps {
   subjects: { id: number; name: string }[]; onSubmit: (draft: StudyRoomDraft) => Promise<void>; onCancel?: () => void; now?: Date;
   // editing a room (#50): its values filled in, the subject locked and its own Meet link, saved with Save changes
   room?: { subjectId: number; startsAt: string; endsAt: string; capacity: number; link: string | null; description: string | null; open: boolean };
+  // the server can make the Meet link (#681): only then is it offered. false tells the tutor to paste one,
+  // undefined (not known yet) says neither
+  automaticLink?: boolean;
 }
 // the backend's codes about one field show under it, the rest (an overlap) in the banner at the top
 const CODE_FIELDS = { STUDYROOM_IN_PAST: 'startsAt', STUDYROOM_ENDS_BEFORE_START: 'endsAt', CAPACITY_BELOW_PARTICIPANTS: 'capacity' } as const;
 const dateInput = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-export function CreateStudyRoomForm({ subjects, onSubmit, onCancel, now = new Date(), fieldErrors, room }: CreateStudyRoomFormProps) {
+export function CreateStudyRoomForm({ subjects, onSubmit, onCancel, now = new Date(), fieldErrors, room, automaticLink }: CreateStudyRoomFormProps) {
   const { t } = useTranslation();
   const feedback = useFormFeedback(fieldErrors, CODE_FIELDS);
   const [subjectId, setSubjectId] = useState(room ? String(room.subjectId) : subjects[0] ? String(subjects[0].id) : '');
@@ -48,6 +51,10 @@ export function CreateStudyRoomForm({ subjects, onSubmit, onCancel, now = new Da
   return <form className="sm-room-form" noValidate onSubmit={event => {
     event.preventDefault();
     void feedback.submit(async () => {
+      // without Google an empty link can't become a new one, on create or edit, so it never reaches the backend (#681)
+      if (automaticLink === false && !link.trim()) {
+        throw { code: 'VALIDATION_FAILED', fieldErrors: [{ field: 'link', code: 'NOT_BLANK' }] } satisfies BackendError;
+      }
       try {
         await onSubmit({ subjectId: subjectId ? Number(subjectId) : null, startsAt: at(from), endsAt: at(to),
           capacity, link: linkMode === 'auto' ? null : link.trim(), description: description.trim(), open });
@@ -76,12 +83,12 @@ export function CreateStudyRoomForm({ subjects, onSubmit, onCancel, now = new Da
     <Switch checked={open} onCheckedChange={setOpen} disabled={feedback.busy}>
       {t('rooms.openToOtherStudents')}
     </Switch>
-    {!room && <RadioGroup label={t('rooms.meetChoice')} variant="cards" orientation="horizontal" value={linkMode} disabled={feedback.busy}
+    {!room && automaticLink && <RadioGroup label={t('rooms.meetChoice')} variant="cards" orientation="horizontal" value={linkMode} disabled={feedback.busy}
       onValueChange={value => setLinkMode(value as 'auto' | 'own')} options={[
         { value: 'auto', label: t('rooms.meetAuto'), description: t('rooms.meetAutoHint') },
         { value: 'own', label: t('rooms.meetOwn'), description: t('rooms.meetOwnHint') }]} />}
     {linkMode === 'own' && <TextField label={t('rooms.meetLink')} icon={Video} type="url" placeholder="https://meet.google.com/abc-defg-hij" value={link}
-      hint={room ? t('rooms.meetLinkEmpty') : undefined}
+      hint={automaticLink === false ? t('rooms.meetOwnOnly') : room && automaticLink ? t('rooms.meetLinkEmpty') : undefined}
       disabled={feedback.busy} error={feedback.fieldError('link')} onChange={event => setLink(event.target.value)} />}
     <Textarea label={t('fields.description')} optional showCount maxLength={500} placeholder={t('rooms.descriptionPlaceholder')} value={description}
       disabled={feedback.busy} error={feedback.fieldError('description')} onChange={event => setDescription(event.target.value)} />

@@ -61,8 +61,13 @@ public class GoogleMeetLinkGenerator implements MeetLinkGenerator {
   }
 
   @Override
+  public boolean isSetUp() {
+    return !clientId.isBlank() && !clientSecret.isBlank() && !refreshToken.isBlank();
+  }
+
+  @Override
   public String createLink() {
-    if (clientId.isBlank() || clientSecret.isBlank() || refreshToken.isBlank()) {
+    if (!isSetUp()) {
       log.warn("Google isn't set up (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN), no Meet link");
       throw new StudyMatchException(ErrorCode.MEET_LINK_UNAVAILABLE);
     }

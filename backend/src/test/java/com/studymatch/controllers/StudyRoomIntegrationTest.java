@@ -2,9 +2,13 @@ package com.studymatch.controllers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -219,6 +223,39 @@ class StudyRoomIntegrationTest {
     create(body(maths.getId(), tomorrowAt(14), tomorrowAt(16), 5, null))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.link").value("https://meet.google.com/xyz-wxyz-xyz"));
+  }
+
+  @Test
+  @DisplayName("With Google set up the form can offer the automatic link, and asking doesn't call Google (#681)")
+  void meetLinksSetUp() throws Exception {
+    // Arrange
+    when(meetLinkGenerator.isSetUp()).thenReturn(true);
+
+    // Act + Assert
+    mockMvc.perform(get("/study-rooms/meet-links").session(session))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.automatic").value(true));
+    verify(meetLinkGenerator, never()).createLink();
+  }
+
+  @Test
+  @DisplayName("Without Google set up the form only offers a pasted link (#681)")
+  void meetLinksNotSetUp() throws Exception {
+    // Arrange
+    when(meetLinkGenerator.isSetUp()).thenReturn(false);
+
+    // Act + Assert
+    mockMvc.perform(get("/study-rooms/meet-links").session(session))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.automatic").value(false));
+  }
+
+  @Test
+  @DisplayName("Only students create StudyRooms, so a teacher can't ask about Meet links")
+  void meetLinksTeacher() throws Exception {
+    // Act + Assert
+    mockMvc.perform(get("/study-rooms/meet-links").with(user(teacher.getInstitutionalEmail()).roles("TEACHER")))
+        .andExpect(status().isForbidden());
   }
 
   @Test

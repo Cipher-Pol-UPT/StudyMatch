@@ -1,4 +1,4 @@
-import type { CreateStudyRoomRequest, ParticipantData, StudyRoomData, StudyRoomDetailData, TutorApplicationData, TutorEligibleSubjectData, TutorSubjectData, UpdateStudyRoomRequest } from '../types/studyRooms';
+import type { CreateStudyRoomRequest, MeetLinksData, ParticipantData, StudyRoomData, StudyRoomDetailData, TutorApplicationData, TutorEligibleSubjectData, TutorSubjectData, UpdateStudyRoomRequest } from '../types/studyRooms';
 import { request } from './client';
 
 export const getMyTutorSubjects = () => request<TutorSubjectData[]>('GET', '/tutors/me/subjects');
@@ -14,6 +14,9 @@ export const createStudyRoom = (room: CreateStudyRoomRequest) => request<StudyRo
 export const getStudyRooms = () => request<StudyRoomData[]>('GET', '/study-rooms/');
 
 export const getStudyRoom = (id: number) => request<StudyRoomDetailData>('GET', `/study-rooms/${id}`);
+
+// whether "Create a Meet link for me" works on this server (#681)
+export const getMeetLinks = () => request<MeetLinksData>('GET', '/study-rooms/meet-links');
 
 // up to three rooms that fit your week, the soonest first (#449), [] when nothing does
 export const getStudyRoomSuggestions = () => request<StudyRoomData[]>('GET', '/study-rooms/suggestions');
