@@ -16,7 +16,7 @@ The release. Everything in the README's feature list works, for all four roles.
 
 **Students.** Grades, attendance and academic history, missions with coins and a daily store, and a 3D map of the campus that shows where the next class is.
 
-**Quality.** 3,571 backend and 1,172 frontend tests, SonarQube and CodeQL on every pull request, OWASP ZAP scans as every role, a dependency and secret scan, and a JMeter load test. The load test found the student directory running 1,331 queries per search on a full year of data; it now runs 59, and a search went from 376 ms to 39 ms (#718). SonarQube's scan of `main` has reliability, security and maintainability A with no open issues ([docs/quality.md](docs/quality.md), [docs/security.md](docs/security.md), [docs/performance.md](docs/performance.md)).
+**Quality.** 3,571 backend and 1,172 frontend tests, SonarQube and CodeQL on every pull request into `main`, OWASP ZAP scans as every role, a dependency and secret scan, and a JMeter load test. The load test found the student directory running 1,331 SQL statements for one login and one search on a full year of data; it now runs 59, and a search went from 376 ms to 39 ms (#718). SonarQube's scan of `main` has reliability, security and maintainability A with no open issues ([docs/quality.md](docs/quality.md), [docs/security.md](docs/security.md), [docs/performance.md](docs/performance.md)).
 
 ## Sprint 2 (tag `sprint-2`, 20 October 2026)
 
