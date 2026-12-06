@@ -1272,6 +1272,7 @@
   "validation": {
     "NOT_BLANK": "Questo campo è obbligatorio.",
     "NOT_NULL": "Questo campo è obbligatorio.",
+    "WHOLE_NUMBER": "Inserisci un numero intero.",
     "NOT_EMPTY": "Questo campo non può essere vuoto.",
     "SIZE": "Usa tra {{min}} e {{max}} caratteri o elementi.",
     "SIZE_MAX": "Usa al massimo {{max}} caratteri o elementi.",
@@ -2458,6 +2459,10 @@
         "title": "Nuovo traguardo: {{achievement}}",
         "body": "Lo trovi nella pagina dei traguardi, con il suo certificato."
       },
+      "MISSION_COMPLETED": {
+        "title": "Missione completata: {{mission}}",
+        "body": "Hai guadagnato {{coins}} monete da spendere nel Negozio."
+      },
       "GROUP_PUBLISHED": {
         "title": "Il tuo gruppo è pronto",
         "body": "Sei nel gruppo {{number}} per {{assignment}} in {{subject}}."
@@ -2560,6 +2565,10 @@
         "ACHIEVEMENTS": {
           "title": "Traguardi",
           "description": "Un nuovo traguardo."
+        },
+        "MISSIONS": {
+          "title": "Missioni",
+          "description": "Una missione completata e le monete che ti ha dato."
         }
       }
     }
@@ -2823,17 +2832,22 @@
       "day": "Giorno",
       "hours": "Orario",
       "class": "Classe",
-      "room": "Aula"
+      "room": "Aula",
+      "who": "Chi può partecipare",
+      "openRule": "Studenti di questa materia e altri che la hanno nel loro corso o nello storico delle iscrizioni",
+      "subjectOnly": "Studenti di questa materia",
+      "description": "Descrizione"
     },
     "open": {
       "subject": "Apri la materia",
-      "rooms": "Apri le StudyRooms",
+      "rooms": "Vedi nelle StudyRooms",
       "students": "Apri gli studenti",
       "assignments": "Apri le prove",
       "sessions": "Apri le sessioni"
     },
     "classOf": "Classe {{classSection}}",
-    "roomOf": "Aula {{room}}"
+    "roomOf": "Aula {{room}}",
+    "openRoom": "Aperta"
   },
   "campusMap": {
     "spaceNames": {

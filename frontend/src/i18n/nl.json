@@ -1272,6 +1272,7 @@
   "validation": {
     "NOT_BLANK": "Dit veld is verplicht.",
     "NOT_NULL": "Dit veld is verplicht.",
+    "WHOLE_NUMBER": "Vul een heel getal in.",
     "NOT_EMPTY": "Dit veld mag niet leeg zijn.",
     "SIZE": "Gebruik tussen {{min}} en {{max}} tekens of items.",
     "SIZE_MAX": "Gebruik hoogstens {{max}} tekens of items.",
@@ -2458,6 +2459,10 @@
         "title": "Nieuwe prestatie: {{achievement}}",
         "body": "Je vindt hem op je pagina met prestaties, samen met het certificaat."
       },
+      "MISSION_COMPLETED": {
+        "title": "Missie voltooid: {{mission}}",
+        "body": "Je hebt {{coins}} munten verdiend om in de Winkel uit te geven."
+      },
       "GROUP_PUBLISHED": {
         "title": "Je groep is klaar",
         "body": "Je zit in groep {{number}} voor {{assignment}} in {{subject}}."
@@ -2560,6 +2565,10 @@
         "ACHIEVEMENTS": {
           "title": "Prestaties",
           "description": "Een nieuwe prestatie."
+        },
+        "MISSIONS": {
+          "title": "Missies",
+          "description": "Een voltooide missie en de munten die ze opleverde."
         }
       }
     }
@@ -2823,17 +2832,22 @@
       "day": "Dag",
       "hours": "Tijd",
       "class": "Klas",
-      "room": "Lokaal"
+      "room": "Lokaal",
+      "who": "Wie mag meedoen",
+      "openRule": "Studenten van dit vak en anderen die het in hun opleiding of inschrijvingsgeschiedenis hebben",
+      "subjectOnly": "Studenten van dit vak",
+      "description": "Beschrijving"
     },
     "open": {
       "subject": "Het vak openen",
-      "rooms": "StudyRooms openen",
+      "rooms": "Bekijk in StudyRooms",
       "students": "De studenten openen",
       "assignments": "De opdrachten openen",
       "sessions": "De sessies openen"
     },
     "classOf": "Klas {{classSection}}",
-    "roomOf": "Lokaal {{room}}"
+    "roomOf": "Lokaal {{room}}",
+    "openRoom": "Open"
   },
   "campusMap": {
     "spaceNames": {

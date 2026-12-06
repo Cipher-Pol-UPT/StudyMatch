@@ -1272,6 +1272,7 @@
   "validation": {
     "NOT_BLANK": "Dieses Feld ist erforderlich.",
     "NOT_NULL": "Dieses Feld ist erforderlich.",
+    "WHOLE_NUMBER": "Geben Sie eine ganze Zahl ein.",
     "NOT_EMPTY": "Dieses Feld darf nicht leer sein.",
     "SIZE": "Verwenden Sie zwischen {{min}} und {{max}} Zeichen oder Elemente.",
     "SIZE_MAX": "Verwenden Sie höchstens {{max}} Zeichen oder Elemente.",
@@ -2458,6 +2459,10 @@
         "title": "Neue Errungenschaft: {{achievement}}",
         "body": "Es ist auf Ihrer Erfolgsseite, mit seinem Zertifikat."
       },
+      "MISSION_COMPLETED": {
+        "title": "Mission abgeschlossen: {{mission}}",
+        "body": "Sie haben {{coins}} Münzen verdient, die Sie im Shop ausgeben können."
+      },
       "GROUP_PUBLISHED": {
         "title": "Ihre Gruppe steht fest",
         "body": "Sie sind in der Gruppe {{number}} für {{assignment}} in {{subject}}."
@@ -2560,6 +2565,10 @@
         "ACHIEVEMENTS": {
           "title": "Erfolge",
           "description": "Ein neuer Erfolg."
+        },
+        "MISSIONS": {
+          "title": "Missionen",
+          "description": "Eine abgeschlossene Mission und die Münzen dafür."
         }
       }
     }
@@ -2823,17 +2832,22 @@
       "day": "Tag",
       "hours": "Stunden",
       "class": "Klasse",
-      "room": "Raum"
+      "room": "Raum",
+      "who": "Wer teilnehmen kann",
+      "openRule": "Studierende dieses Fachs und andere, die es in ihrem Studiengang oder ihrer Einschreibungshistorie haben",
+      "subjectOnly": "Studierende dieses Fachs",
+      "description": "Beschreibung"
     },
     "open": {
       "subject": "Fach öffnen",
-      "rooms": "StudyRooms öffnen",
+      "rooms": "In StudyRooms ansehen",
       "students": "Studierende anzeigen",
       "assignments": "Aufgaben öffnen",
       "sessions": "Prüfungstermine öffnen"
     },
     "classOf": "Klasse {{classSection}}",
-    "roomOf": "Raum {{room}}"
+    "roomOf": "Raum {{room}}",
+    "openRoom": "Offen"
   },
   "campusMap": {
     "spaceNames": {

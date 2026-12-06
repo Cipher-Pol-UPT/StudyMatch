@@ -9,6 +9,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -16,6 +17,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -34,8 +37,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.studymatch.dtos.RateTutorRequestDTO;
 import com.studymatch.enums.Mission;
+import com.studymatch.enums.NotificationTarget;
+import com.studymatch.enums.NotificationType;
 import com.studymatch.models.Category;
 import com.studymatch.models.Degree;
+import com.studymatch.models.Notification;
 import com.studymatch.models.PersonalityProfile;
 import com.studymatch.models.Student;
 import com.studymatch.models.StudyRoom;
@@ -47,6 +53,7 @@ import com.studymatch.repositories.CategoryRepository;
 import com.studymatch.repositories.CoinTransactionRepository;
 import com.studymatch.repositories.DegreeRepository;
 import com.studymatch.repositories.NoteRepository;
+import com.studymatch.repositories.NotificationRepository;
 import com.studymatch.repositories.StudentRepository;
 import com.studymatch.repositories.StudyRoomRepository;
 import com.studymatch.repositories.SubjectRepository;
@@ -82,6 +89,7 @@ class MissionIntegrationTest {
   @Autowired private TutorApplicationRepository applications;
   @Autowired private TutorRoleRepository tutors;
   @Autowired private StudyRoomRepository rooms;
+  @Autowired private NotificationRepository notificationRepository;
   @MockitoBean private Clock missionClock;
 
   private Student ana;
@@ -106,6 +114,10 @@ class MissionIntegrationTest {
 
   private void on(LocalDate date) {
     when(missionClock.instant()).thenReturn(date.atTime(12, 0).atZone(LISBON).toInstant());
+  }
+
+  private List<Notification> notificationsOf(Student student) {
+    return notificationRepository.findByRecipientNumber(student.getNumber(), Pageable.unpaged()).getContent();
   }
 
   private int progress(Student student, Mission mission) {
@@ -174,6 +186,60 @@ class MissionIntegrationTest {
     on(MONDAY.plusWeeks(1));
     assertEquals(0, progress(ana, Mission.BUILD_YOUR_NOTEBOOK));
     assertEquals(200, coins.balance(ana.getNumber()));
+  }
+
+  @Test
+  @DisplayName("Completing a mission notifies the student once, with the mission and its coins")
+  void completingNotifiesOnce() throws Exception {
+    // Act
+    addNote("").andExpect(status().isCreated());
+    List<Notification> beforeCompleting = notificationsOf(ana);
+    addNote("Review arrays").andExpect(status().isCreated());
+    addNote("Review maps").andExpect(status().isCreated());
+
+    // Assert
+    assertTrue(beforeCompleting.isEmpty());
+    List<Notification> sent = notificationsOf(ana);
+    assertEquals(1, sent.size());
+    assertEquals(NotificationType.MISSION_COMPLETED, sent.getFirst().getType());
+    assertEquals(NotificationTarget.MISSION, sent.getFirst().getTarget());
+    assertEquals("MAKE_STUDY_NOTE", sent.getFirst().getParams().get("mission"));
+    assertEquals(50, sent.getFirst().getParams().get("coins"));
+    assertTrue(notificationsOf(rui).isEmpty());
+  }
+
+  @Test
+  @DisplayName("With Missions turned off the coins still come, but no notification")
+  void turnedOffStillPays() throws Exception {
+    // Arrange
+    mvc.perform(put("/users/me/preferences/notifications/MISSIONS")
+        .with(user(ana.getInstitutionalEmail()).roles("STUDENT")).with(csrf())
+        .contentType(MediaType.APPLICATION_JSON).content("{\"on\":false}"))
+        .andExpect(status().isNoContent());
+
+    // Act
+    addNote("Review arrays").andExpect(status().isCreated());
+
+    // Assert
+    assertEquals(50, coins.balance(ana.getNumber()));
+    assertTrue(notificationsOf(ana).isEmpty());
+  }
+
+  @Test
+  @DisplayName("One action that completes two missions sends a notification for each")
+  void twoMissionsAtOnce() throws Exception {
+    // Arrange
+    sendPeerMessage();
+    on(MONDAY.plusDays(1));
+
+    // Act
+    sendPeerMessage();
+
+    // Assert
+    List<String> completed = notificationsOf(ana).stream()
+        .filter(notification -> notification.getType() == NotificationType.MISSION_COMPLETED)
+        .map(notification -> (String) notification.getParams().get("mission")).sorted().toList();
+    assertEquals(List.of("KEEP_IN_TOUCH", "SEND_MESSAGE", "SEND_MESSAGE"), completed);
   }
 
   @Test

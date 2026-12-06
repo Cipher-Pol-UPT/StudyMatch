@@ -1272,6 +1272,7 @@
   "validation": {
     "NOT_BLANK": "Ce champ est obligatoire.",
     "NOT_NULL": "Ce champ est obligatoire.",
+    "WHOLE_NUMBER": "Saisissez un nombre entier.",
     "NOT_EMPTY": "Ce champ ne doit pas être vide.",
     "SIZE": "Utilisez entre {{min}} et {{max}} caractères ou éléments.",
     "SIZE_MAX": "Utilisez au maximum {{max}} caractères ou éléments.",
@@ -2458,6 +2459,10 @@
         "title": "Nouvelle réalisation : {{achievement}}",
         "body": "C'est sur votre page de réalisations, avec son certificat."
       },
+      "MISSION_COMPLETED": {
+        "title": "Mission terminée : {{mission}}",
+        "body": "Vous avez gagné {{coins}} pièces à dépenser dans la Boutique."
+      },
       "GROUP_PUBLISHED": {
         "title": "Votre groupe est prêt",
         "body": "Vous êtes dans le groupe {{number}} pour {{assignment}} dans {{subject}}."
@@ -2560,6 +2565,10 @@
         "ACHIEVEMENTS": {
           "title": "Réussites",
           "description": "Une nouvelle réussite."
+        },
+        "MISSIONS": {
+          "title": "Missions",
+          "description": "Une mission terminée et les pièces qu'elle vous a rapportées."
         }
       }
     }
@@ -2823,17 +2832,22 @@
       "day": "Jour",
       "hours": "Heures",
       "class": "Classe",
-      "room": "Salle"
+      "room": "Salle",
+      "who": "Qui peut rejoindre",
+      "openRule": "Étudiants de cette matière, et d’autres qui l’ont dans leur formation ou leur historique d’inscriptions",
+      "subjectOnly": "Étudiants de cette matière",
+      "description": "Description"
     },
     "open": {
       "subject": "Ouvrir la matière",
-      "rooms": "Ouvrir StudyRooms",
+      "rooms": "Voir dans StudyRooms",
       "students": "Voir les étudiants",
       "assignments": "Voir les évaluations",
       "sessions": "Voir les sessions"
     },
     "classOf": "Classe {{classSection}}",
-    "roomOf": "Salle {{room}}"
+    "roomOf": "Salle {{room}}",
+    "openRoom": "Ouverte"
   },
   "campusMap": {
     "spaceNames": {
