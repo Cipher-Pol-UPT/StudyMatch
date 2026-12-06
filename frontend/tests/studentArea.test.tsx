@@ -96,8 +96,9 @@ describe('StudentArea', () => {
     renderArea();
     fireEvent.click(screen.getByRole('link', { name: 'StudyRooms' }));
     const heading = await screen.findByRole('heading', { name: 'StudyRooms' });
-    const topBar = within(screen.getByRole('navigation', { name: 'Workspace breadcrumb' }).closest('header')!);
-    expect(topBar.queryByText(heading.textContent!)).toBeNull();
+    // the breadcrumb ends on the page's name, not on Home (#672)
+    const trail = within(screen.getByRole('navigation', { name: 'Workspace breadcrumb' }));
+    expect(trail.getByText(heading.textContent!).getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('button', { name: /^Joined/ })).toBeTruthy();
     expect(screen.queryByText('This page is not available yet.')).toBeNull();
   });

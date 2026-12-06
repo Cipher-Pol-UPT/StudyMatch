@@ -117,6 +117,20 @@ describe('role areas', () => {
     expect(topBar.getByText('Home')).toBeTruthy();
   });
 
+  it.each([
+    ['TEACHER', '/availability', 'Availability'],
+    ['TEACHER', '/tutor-applications', 'Tutor applications'],
+    ['STUDENT', '/help', 'Help'],
+  ] as const)("a %s section's own page ends the breadcrumb on its name, not on Home (#672)", async (role, pathname, name) => {
+    window.history.replaceState({}, '', pathname);
+    backend({ ...base, role });
+    start();
+
+    const trail = within(await screen.findByRole('navigation', { name: 'Workspace breadcrumb' }));
+    expect(trail.getAllByRole('link').map(link => link.textContent)).toEqual(['Home']);
+    expect(await trail.findByText(name)).toBeTruthy();
+  });
+
   it('does not send a teacher to the student personality gate', async () => {
     backend({ ...base, role: 'TEACHER', personalityTestRequired: true });
     start();

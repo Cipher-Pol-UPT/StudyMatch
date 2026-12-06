@@ -86,6 +86,11 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
   if (parent && !notFound && !hasPageBreadcrumbs) {
     breadcrumbs.push({ label: t(`workspace.sections.${parent.key}`), href: parent.path });
   }
+  // a section's own page ends on its name, not on Home (#672)
+  const page = sections.find(section => section.path.toLowerCase() === path);
+  if (page && page.path !== '/' && !notFound && !hasPageBreadcrumbs) {
+    breadcrumbs.push({ label: t(`workspace.sections.${page.key}`), href: undefined });
+  }
 
   return (
     <NotificationsProvider role={currentUser.role}>
