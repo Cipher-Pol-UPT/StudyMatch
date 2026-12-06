@@ -3,9 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
-import { DARK_PALETTE, LIGHT_PALETTE, Logo, StudyMatchProvider, ThemeEditor, ThemeSwitcher, THEME_STORAGE_KEY, buildTheme, readThemeSettings, type ThemeSettings } from '../src/studymatch-ui';
+import { DARK_PALETTE, LIGHT_PALETTE, Logo, NOTE_COLORS, StudyMatchProvider, ThemeEditor, ThemeSwitcher, THEME_STORAGE_KEY, buildTheme, readThemeSettings, type ThemeSettings } from '../src/studymatch-ui';
 import { contrast, parseColour, toHsl, type Rgba } from '../src/studymatch-ui/themes/colour';
-import { DEFAULT_THEME, GLASS, HUE_RANGE, LIGHTNESS_RANGE, READABILITY_RULES, SATURATION_RANGE, TEXT_RATIO, worstContrast } from '../src/studymatch-ui/themes/themes';
+import { DEFAULT_THEME, GLASS, HUE_RANGE, LIGHTNESS_RANGE, READABILITY_RULES, SATURATION_RANGE, TEXT_RATIO, THEME_PRESETS, worstContrast } from '../src/studymatch-ui/themes/themes';
 
 const root = document.documentElement;
 const token = (name: string) => root.style.getPropertyValue(name);
@@ -82,6 +82,21 @@ describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => 
     // Assert
     expect(theme['--sm-on-accent']).toBe('#000000');
     expect(worstContrast(parseColour('#000000')!, [theme['--sm-violet'], theme['--sm-violet-press']])).toBeGreaterThanOrEqual(TEXT_RATIO);
+  });
+
+  it.each(['light', 'dark'] as const)('keeps note papers and their shades when changing lightness in %s mode', (mode) => {
+    const settings = { ...DEFAULT_THEME, mode };
+    const standard = buildTheme(settings);
+    const papers = NOTE_COLORS.flatMap(colour => [`--sm-note-${colour}`, `--sm-note-${colour}-shade`] as const);
+    const lightnesses = [...THEME_PRESETS.filter(preset => ['dimmer', 'brighter'].includes(preset.id)).map(preset => preset.lightness),
+      0.53, LIGHTNESS_RANGE.min, LIGHTNESS_RANGE.max];
+
+    for (const lightness of lightnesses) {
+      const theme = buildTheme({ ...settings, lightness });
+      for (const paper of papers) expect(theme[paper], `${paper} at ${lightness}`).toBe(standard[paper]);
+      expect(worstContrast(parseColour(theme['--sm-note-ink'])!, papers.map(paper => theme[paper]))).toBeGreaterThanOrEqual(TEXT_RATIO);
+      expect(theme['--sm-violet']).not.toBe(standard['--sm-violet']);
+    }
   });
 
   it('keeps the check on a done step readable on its green, and turns it light when the green gets dark', () => {
