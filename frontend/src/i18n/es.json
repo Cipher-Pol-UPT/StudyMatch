@@ -2662,6 +2662,16 @@
     "hours": "{{hours}} horas a la semana marcadas como no disponibles",
     "save": "Guardar disponibilidad",
     "saved": "Disponibilidad guardada.",
+    "hint": "Haz clic en una media hora para marcarla, arrastra sobre varias, o haz clic en el nombre de un día para el día entero. Las flechas y la barra espaciadora también funcionan.",
+    "markDay": "Marcar todo el {{day}}",
+    "unmarkDay": "Desmarcar todo el {{day}}",
+    "yourClass": "Tu clase",
+    "slotWithClass": "{{slot}}, tu clase {{lesson}}",
+    "busy": "Has marcado {{hours}} de las 60 horas de la semana. Puede que el horario no encaje todas tus clases.",
+    "leaveTitle": "¿Salir sin guardar?",
+    "leaveText": "Las medias horas que cambiaste aún no están guardadas.",
+    "leave": "Salir",
+    "stay": "Quedarme",
     "movesTitle_one": "¿Mover esta clase?",
     "movesTitle_other": "¿Mover estas {{count}} clases?",
     "movesText_one": "Has marcado un horario en el que das esta clase. Al guardar, se pide a Secretaría que la mueva a otro horario.",
@@ -2669,8 +2679,7 @@
     "movesList": "Clases que Secretaría tendrá que mover",
     "movesTime": "de {{start}} a {{end}}",
     "movesConfirm": "Guardar y pedir el cambio",
-    "savedWithMoves": "Disponibilidad guardada. Se ha pedido a Secretaría que mueva las clases de las horas que marcaste.",
-    "hint": "Haz clic en una franja de media hora para marcarla o usa las flechas y la barra espaciadora."
+    "savedWithMoves": "Disponibilidad guardada. Se ha pedido a Secretaría que mueva las clases de las horas que marcaste."
   },
   "myGroups": {
     "title": "Mis grupos",

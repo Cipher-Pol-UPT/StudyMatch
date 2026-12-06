@@ -2662,6 +2662,16 @@
     "hours": "{{hours}} heures par semaine marquées comme non disponibles",
     "save": "Enregistrer la disponibilité",
     "saved": "Disponibilité sauvegardée.",
+    "hint": "Cliquez sur une demi-heure pour la marquer, glissez sur plusieurs, ou cliquez sur le nom d'un jour pour toute la journée. Les flèches et la barre d'espace marchent aussi.",
+    "markDay": "Marquer tout le {{day}}",
+    "unmarkDay": "Démarquer tout le {{day}}",
+    "yourClass": "Votre cours",
+    "slotWithClass": "{{slot}}, votre cours {{lesson}}",
+    "busy": "Vous avez marqué {{hours}} des 60 heures de la semaine. L'emploi du temps pourrait ne pas placer tous vos cours.",
+    "leaveTitle": "Quitter sans enregistrer ?",
+    "leaveText": "Les demi-heures modifiées ne sont pas encore enregistrées.",
+    "leave": "Quitter",
+    "stay": "Rester",
     "movesTitle_one": "Déplacer ce cours ?",
     "movesTitle_other": "Déplacer ces {{count}} cours ?",
     "movesText_one": "Vous avez marqué un créneau où vous donnez ce cours. En enregistrant, le secrétariat reçoit une demande pour le déplacer.",
@@ -2669,8 +2679,7 @@
     "movesList": "Cours que le secrétariat devra déplacer",
     "movesTime": "de {{start}} à {{end}}",
     "movesConfirm": "Enregistrer et demander le déplacement",
-    "savedWithMoves": "Disponibilités enregistrées. Le secrétariat a été prié de déplacer les cours des heures que vous avez marquées.",
-    "hint": "Cliquez sur une demi-heure pour le marquer, ou utilisez les touches fléchées et Espace."
+    "savedWithMoves": "Disponibilités enregistrées. Le secrétariat a été prié de déplacer les cours des heures que vous avez marquées."
   },
   "myGroups": {
     "title": "Mes groupes",
