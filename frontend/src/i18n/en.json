@@ -1025,7 +1025,7 @@
       "more": "+{{count}} more"
     },
     "layout": {
-      "open": "Customize home",
+      "open": "Edit home",
       "title": "Customize your home",
       "body": "Hide the cards you don't need and move the others up or down. The home below changes as you go, and Save keeps it on your account, so it's the same on every device.",
       "moveUp": "Move {{card}} up",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} is now {{position}} of {{total}}.",
       "reset": "Back to default",
       "saved": "Home saved.",
-      "empty": "Every card is hidden. Customize home shows them again.",
+      "empty": "All home cards are hidden.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Student pass",

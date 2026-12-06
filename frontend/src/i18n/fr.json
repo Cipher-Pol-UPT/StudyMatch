@@ -1025,7 +1025,7 @@
       "more": "+{{count}} plus"
     },
     "layout": {
-      "open": "Personnaliser l'accueil",
+      "open": "Modifier l’accueil",
       "title": "Personnalisez votre accueil",
       "body": "Masquez les cartes dont vous n'avez pas besoin et déplacez les autres vers le haut ou le bas. L'accueil change au fur et à mesure, et Enregistrer le garde sur votre compte, identique sur tous vos appareils.",
       "moveUp": "Monter {{card}}",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} est maintenant en position {{position}} sur {{total}}.",
       "reset": "Revenir à l'accueil par défaut",
       "saved": "Accueil enregistré.",
-      "empty": "Toutes les cartes sont masquées. Personnaliser l'accueil les affiche à nouveau.",
+      "empty": "Toutes les cartes sont masquées.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Carte d'étudiant",

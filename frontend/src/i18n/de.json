@@ -1025,7 +1025,7 @@
       "more": "+{{count}} mehr"
     },
     "layout": {
-      "open": "Startseite anpassen",
+      "open": "Startseite bearbeiten",
       "title": "Passen Sie Ihre Startseite an",
       "body": "Blenden Sie Karten aus, die Sie nicht brauchen, und verschieben Sie die anderen nach oben oder unten. Die Startseite ändert sich dabei sofort mit, und Speichern hält sie in Ihrem Konto fest, auf jedem Gerät gleich.",
       "moveUp": "{{card}} nach oben",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} ist jetzt an Position {{position}} von {{total}}.",
       "reset": "Standard wiederherstellen",
       "saved": "Startseite gespeichert.",
-      "empty": "Alle Karten sind ausgeblendet. Mit „Startseite anpassen“ zeigen Sie sie wieder an.",
+      "empty": "Alle Karten sind ausgeblendet.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Studierendenausweis",

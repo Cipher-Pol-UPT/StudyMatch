@@ -1025,7 +1025,7 @@
       "more": "+{{count}} mais"
     },
     "layout": {
-      "open": "Personalizar início",
+      "open": "Editar início",
       "title": "Personalize o seu início",
       "body": "Esconda os cartões de que não precisa e mova os outros para cima ou para baixo. O início muda à medida que altera, e Guardar mantém-no na sua conta, igual em qualquer dispositivo.",
       "moveUp": "Mover {{card}} para cima",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} está agora em {{position}} de {{total}}.",
       "reset": "Repor a predefinição",
       "saved": "Início guardado.",
-      "empty": "Todos os cartões estão escondidos. Personalizar início volta a mostrá-los.",
+      "empty": "Todos os cartões estão escondidos.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Cartão de estudante",
