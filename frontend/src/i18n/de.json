@@ -2010,6 +2010,8 @@
     "date": "Datum",
     "start": "Beginn",
     "end": "Ende",
+    "cantTeachAt": "{{time}} · nicht verfügbar",
+    "cantTeachThatDay": "Sie haben {{times}} an diesem Tag als Zeiten markiert, in denen Sie nicht unterrichten können.",
     "time": "Zeit",
     "roomColumn": "Raum",
     "students": "Studierende",

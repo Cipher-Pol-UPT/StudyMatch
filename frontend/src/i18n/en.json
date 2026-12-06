@@ -2010,6 +2010,8 @@
     "date": "Date",
     "start": "Start",
     "end": "End",
+    "cantTeachAt": "{{time}} · can't teach",
+    "cantTeachThatDay": "You marked {{times}} on this day as times you can't teach.",
     "time": "Time",
     "roomColumn": "Room",
     "students": "Students",
