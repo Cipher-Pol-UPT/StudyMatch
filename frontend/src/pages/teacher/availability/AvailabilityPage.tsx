@@ -17,6 +17,8 @@ const BUSY_SLOTS = SLOT_STARTS.length * WEEKDAYS.length / 2;
 export function AvailabilityPage() {
   const { t } = useTranslation();
   const loaded = useRemoteData('my-unavailability', getMyUnavailability);
+  // asked next to the slots, not after them, so the class edges come with the grid
+  const classes = useMyClasses();
   return (
     <div className="role-page availability">
       <header>
@@ -26,7 +28,7 @@ export function AvailabilityPage() {
       {loaded.loading || loaded.error !== undefined || !loaded.data ? (
         <DataLoadState error={loaded.error} retry={loaded.retry} />
       ) : (
-        <WeekEditor saved={keysOf(loaded.data)} />
+        <WeekEditor saved={keysOf(loaded.data)} classes={classes} />
       )}
     </div>
   );
@@ -41,18 +43,18 @@ function useMyClasses() {
     [loaded.data, t]);
 }
 
-function WeekEditor({ saved: initial }: { saved: Set<string> }) {
+function WeekEditor({ saved: initial, classes }: { saved: Set<string>; classes: Map<string, string> }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const feedback = useFormFeedback();
-  const classes = useMyClasses();
   const [saved, setSaved] = useState(initial);
   const [marked, setMarked] = useState(initial);
   // the one cell reached with Tab; the arrows move it
   const [focus, setFocus] = useState({ day: 0, slot: 0 });
   // dragging with the mouse marks or unmarks every slot it passes over, like the first one it pressed
   const drag = useRef<'mark' | 'unmark' | null>(null);
-  const pointer = useRef<string>('');
+  // the slot the mouse just pressed, whose click that press already handled
+  const pressed = useRef<string | null>(null);
   // the classes the new slots fall on, waiting for the teacher to confirm (#661)
   const [moves, setMoves] = useState<ClassInSlotData[] | null>(null);
   const grid = useRef<HTMLTableElement>(null);
@@ -78,7 +80,9 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
     };
   }, []);
 
+  // the same Set when nothing changes, so passing over slots already marked doesn't redraw the grid
   const set = (keys: string[], mark: boolean) => setMarked(current => {
+    if (keys.every(key => current.has(key) === mark)) return current;
     const next = new Set(current);
     keys.forEach(key => (mark ? next.add(key) : next.delete(key)));
     return next;
@@ -88,9 +92,12 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
   const dayKeys = (day: Weekday) => SLOT_STARTS.map(start => slotKey(day, start));
   const wholeDay = (day: Weekday) => dayKeys(day).every(key => marked.has(key));
 
-  function press(event: PointerEvent, day: Weekday, start: string) {
-    pointer.current = event.pointerType;
+  function press(event: PointerEvent, dayIndex: number, slot: number, day: Weekday, start: string) {
+    pressed.current = null;
     if (event.pointerType !== 'mouse' || event.button !== 0 || feedback.busy) return;
+    // the browser focuses the pressed slot, so Tab comes back to it even when the drag ends on another one
+    setFocus({ day: dayIndex, slot });
+    pressed.current = slotKey(day, start);
     drag.current = marked.has(slotKey(day, start)) ? 'unmark' : 'mark';
     set([slotKey(day, start)], drag.current === 'mark');
   }
@@ -99,10 +106,13 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
     if (drag.current && !(event.buttons & 1)) drag.current = null;
     if (drag.current) set([slotKey(day, start)], drag.current === 'mark');
   }
-  // the mouse already did it on press; keyboard (detail 0) and touch toggle here
+  // the mouse already did it on press. keyboard, touch, and a click with no press before it (some screen readers and
+  // switch devices send those) toggle here
   function click(event: MouseEvent, dayIndex: number, slot: number, day: Weekday, start: string) {
     setFocus({ day: dayIndex, slot });
-    if (pointer.current === 'mouse' && event.detail > 0) return;
+    const fromPress = pressed.current === slotKey(day, start);
+    pressed.current = null;
+    if (fromPress && event.detail > 0) return;
     toggle(day, start);
   }
 
@@ -179,7 +189,7 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
                         tabIndex={focus.day === dayIndex && focus.slot === slot ? 0 : -1}
                         aria-label={lesson ? t('availability.slotWithClass', { slot: label, lesson }) : label}
                         title={lesson}
-                        onPointerDown={event => press(event, day, start)}
+                        onPointerDown={event => press(event, dayIndex, slot, day, start)}
                         onPointerEnter={event => pass(event, day, start)}
                         onClick={event => click(event, dayIndex, slot, day, start)}
                         onKeyDown={event => move(event, dayIndex, slot)} />
@@ -217,7 +227,8 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
           ))}
         </ul>
       </ConfirmDialog>
-      <LeaveGuard when={changed} title={t('availability.leaveTitle')} text={t('availability.leaveText')}
+      {/* not while saving: leaving then would hide the save's result, an error included */}
+      <LeaveGuard when={changed && !feedback.busy} title={t('availability.leaveTitle')} text={t('availability.leaveText')}
         leave={t('availability.leave')} stay={t('availability.stay')} />
     </Card>
   );

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
 import { ConfirmDialog } from '../../studymatch-ui';
-import { setLeaveQuestion } from './leaveQuestion';
+import { addLeaveQuestion } from './leaveQuestion';
 
 interface LeaveGuardProps {
   // there are changes not saved
@@ -20,8 +20,9 @@ export function LeaveGuard({ when, title, text, leave, stay }: LeaveGuardProps) 
   const allowed = useRef(false);
   const blocker = useBlocker(({ currentLocation, nextLocation }) =>
     when && !allowed.current && currentLocation.pathname !== nextLocation.pathname);
-  // Log out waiting for the answer
-  const [answer, setAnswer] = useState<((leave: boolean) => void) | null>(null);
+  // Log out waiting for the answer. The ref is for the cleanup, the state opens the dialog
+  const answer = useRef<((leave: boolean) => void) | null>(null);
+  const [asking, setAsking] = useState(false);
 
   useEffect(() => {
     if (!when) return;
@@ -32,28 +33,38 @@ export function LeaveGuard({ when, title, text, leave, stay }: LeaveGuardProps) 
       event.returnValue = '';
     };
     window.addEventListener('beforeunload', onUnload);
-    setLeaveQuestion({
-      ask: () => new Promise<boolean>(resolve => setAnswer(() => resolve)),
+    const remove = addLeaveQuestion({
+      ask: () => new Promise<boolean>(resolve => {
+        answer.current = resolve;
+        setAsking(true);
+      }),
       // Log out failed after Leave: the marks are still here, so the next link or Back asks again
       stayed: () => { allowed.current = false; },
     });
     return () => {
       window.removeEventListener('beforeunload', onUnload);
-      setLeaveQuestion(null);
+      remove();
+      // saved or gone while Log out was waiting: nothing is left to lose, so it may go on
+      answer.current?.(true);
+      answer.current = null;
+      setAsking(false);
     };
   }, [when]);
 
+  // one answer for everything waiting on it, Log out and a blocked link or Back alike
   const decide = (leaving: boolean) => {
     if (leaving) allowed.current = true;
-    if (answer) {
-      answer(leaving);
-      setAnswer(null);
-    } else if (leaving) blocker.proceed?.();
-    else blocker.reset?.();
+    answer.current?.(leaving);
+    answer.current = null;
+    setAsking(false);
+    if (blocker.state === 'blocked') {
+      if (leaving) blocker.proceed();
+      else blocker.reset();
+    }
   };
 
   return (
-    <ConfirmDialog open={blocker.state === 'blocked' || answer !== null} tone="danger" title={title} description={text}
+    <ConfirmDialog open={blocker.state === 'blocked' || asking} tone="danger" title={title} description={text}
       confirmLabel={leave} cancelLabel={stay}
       onConfirm={() => decide(true)}
       // the dialog also closes itself after Leave, which mustn't undo it
