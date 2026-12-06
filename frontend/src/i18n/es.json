@@ -258,6 +258,17 @@
     "reason": "Motivo (opcional)",
     "approved": "Solicitud de tutoría aprobada.",
     "rejected": "Solicitud de tutoría rechazada.",
+    "pending": "Pendientes",
+    "decided": "Decididas",
+    "approveTitle": "¿Aprobar la solicitud de tutor?",
+    "approveDescription": "{{name}} pasa a ser tutor de {{subject}} y puede crear StudyRooms enseguida.",
+    "noDecided": "No hay solicitudes de tutor decididas",
+    "status": {
+      "APPROVED": "Aprobada",
+      "REJECTED": "Rechazada"
+    },
+    "decidedBy": "Decidida por {{name}} el {{date}}",
+    "reasonGiven": "Motivo:",
     "allSubjects_one": "Todas las asignaturas · {{count}} solicitud pendiente",
     "allSubjects_other": "Todas las asignaturas · {{count}} solicitudes pendientes",
     "subjectPending_one": "{{subject}} · {{count}} solicitud pendiente",

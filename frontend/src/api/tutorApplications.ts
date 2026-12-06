@@ -1,20 +1,37 @@
+import type { PageData } from '../types/studentDirectory';
 import type { TutorBadgeData } from '../types/studentProfile';
 import type { TutorApplicationData } from '../types/studyRooms';
 import { request } from './client';
 
-export interface PendingTutorApplicationData {
+export type DecidedStatus = 'APPROVED' | 'REJECTED';
+
+// an application for a subject as its teacher sees it. decidedAt, decidedBy (the teacher's name) and rejectionReason
+// are null while it's pending (#659). finalGrade and position are null when a grade correction took the pass away
+export interface SubjectTutorApplicationData {
   applicationId: number;
+  subjectId: number;
   studentNumber: number;
   studentName: string;
-  finalGrade: number;
-  position: number;
+  finalGrade: number | null;
+  position: number | null;
   motivation: string;
   previousRatings: TutorBadgeData[];
   submittedAt: string;
+  status: 'PENDING' | DecidedStatus;
+  decidedAt: string | null;
+  decidedBy: string | null;
+  rejectionReason: string | null;
 }
 
-export const getPendingTutorApplications = (subjectId: number) =>
-  request<PendingTutorApplicationData[]>('GET', `/tutor-applications/?subjectId=${subjectId}`);
+// a subject's pending ones, oldest first
+export const getTutorApplications = (subjectId: number) =>
+  request<SubjectTutorApplicationData[]>('GET', `/tutor-applications/?subjectId=${subjectId}`);
+
+// approved and rejected, 20 a page, the newest decision first: one subject, or without it every one you teach this
+// year (#666)
+export const getDecidedTutorApplications = (page: number, subjectId?: number) =>
+  request<PageData<SubjectTutorApplicationData>>('GET',
+    `/tutor-applications/decided?page=${page}${subjectId === undefined ? '' : `&subjectId=${subjectId}`}`);
 
 export const approveTutorApplication = (id: number) =>
   request<TutorApplicationData>('POST', `/tutor-applications/${id}/approve`);

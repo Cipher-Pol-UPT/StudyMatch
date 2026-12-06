@@ -49,3 +49,16 @@
 .tutor-applications__actions {
   justify-content: flex-end;
 }
+
+/* a decided application (#666): the pill, who decided and when, then the reason */
+.tutor-applications__decision {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sm-border);
+}
+
+.tutor-applications__reason {
+  white-space: pre-wrap;
+}

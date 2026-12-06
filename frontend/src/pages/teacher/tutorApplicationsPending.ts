@@ -1,17 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { getAcademicYears } from '../../api/academicYears';
 import { getMySubjectEditions } from '../../api/studentDirectory';
-import { getPendingTutorApplications, type PendingTutorApplicationData } from '../../api/tutorApplications';
+import { getTutorApplications, type SubjectTutorApplicationData } from '../../api/tutorApplications';
 import type { SubjectData } from '../../types/subjects';
 
-export interface SubjectApplications { subject: SubjectData; applications: PendingTutorApplicationData[] }
+export interface SubjectApplications { subject: SubjectData; applications: SubjectTutorApplicationData[] }
 
 // the subjects you teach this academic year, each with its Pending applications (#527). The backend only lists them per
 // subject, so it's one request each
 export async function getPendingBySubject(): Promise<SubjectApplications[]> {
   const [editions, years] = await Promise.all([getMySubjectEditions(), getAcademicYears()]);
   const subjects = editions.filter(edition => edition.academicYear === years[0]?.startYear).map(edition => edition.subject);
-  return Promise.all(subjects.map(async subject => ({ subject, applications: await getPendingTutorApplications(subject.id) })));
+  return Promise.all(subjects.map(async subject => ({ subject, applications: await getTutorApplications(subject.id) })));
 }
 
 export interface TutorApplicationsPending {

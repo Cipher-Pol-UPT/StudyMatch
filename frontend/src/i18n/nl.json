@@ -258,6 +258,17 @@
     "reason": "Reden (optioneel)",
     "approved": "Tutoraanvraag goedgekeurd.",
     "rejected": "Tutoraanvraag afgewezen.",
+    "pending": "Open",
+    "decided": "Beslist",
+    "approveTitle": "Tutoraanvraag goedkeuren?",
+    "approveDescription": "{{name}} wordt tutor van {{subject}} en kan meteen StudyRooms aanmaken.",
+    "noDecided": "Geen beslist tutoraanvragen",
+    "status": {
+      "APPROVED": "Goedgekeurd",
+      "REJECTED": "Afgewezen"
+    },
+    "decidedBy": "Beslist door {{name}} op {{date}}",
+    "reasonGiven": "Reden:",
     "allSubjects_one": "Alle vakken · {{count}} open",
     "allSubjects_other": "Alle vakken · {{count}} open",
     "subjectPending_one": "{{subject}} · {{count}} open",

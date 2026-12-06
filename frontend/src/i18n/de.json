@@ -258,6 +258,17 @@
     "reason": "Begründung (fakultativ)",
     "approved": "Die Bewerbung für das Tutorium wurde angenommen.",
     "rejected": "Die Bewerbung für das Tutorium wurde abgelehnt.",
+    "pending": "Offen",
+    "decided": "Entschieden",
+    "approveTitle": "Tutorbewerbung annehmen?",
+    "approveDescription": "{{name}} wird Tutor für {{subject}} und kann sofort StudyRooms erstellen.",
+    "noDecided": "Keine entschiedenen Tutorbewerbungen",
+    "status": {
+      "APPROVED": "Angenommen",
+      "REJECTED": "Abgelehnt"
+    },
+    "decidedBy": "Entschieden von {{name}} am {{date}}",
+    "reasonGiven": "Grund:",
     "allSubjects_one": "Alle Fächer · {{count}} offene Bewerbung",
     "allSubjects_other": "Alle Fächer · {{count}} offene Bewerbungen",
     "subjectPending_one": "{{subject}} · {{count}} offene Bewerbung",
