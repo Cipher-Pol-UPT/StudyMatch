@@ -69,7 +69,8 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
   });
   const comingSoon = SECTIONS.filter((s) => !s.ready);
   const nav: NavSection[] = [
-    { items: [{ label: t('nav.home'), icon: House, href: '/', active: pathname === '/' }, ...SECTIONS.filter((s) => s.ready).map(toItem)] },
+    // Home is the logo now (#667)
+    { items: SECTIONS.filter((s) => s.ready).map(toItem) },
     ...(comingSoon.length ? [{ title: t('nav.comingSoon'), items: comingSoon.map(toItem), muted: true }] : []),
   ];
 
@@ -120,9 +121,12 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
     <NotificationsProvider role={currentUser.role}>
     <AppShell
       brand={<Logo size={28} />}
+      brandHref="/"
+      brandLabel={t('nav.homeLink')}
       nav={nav}
       breadcrumbs={hasPageBreadcrumbs ? undefined : breadcrumbs}
-      actions={<><QuickNav role={currentUser.role} pages={quickPages} /><NotificationsBell /><ThemeSwitcher /><ProfileMenu user={currentUser} avatarUrl={profile?.avatarUrl ?? undefined} onLoggedOut={onLoggedOut} /></>}
+      search={<QuickNav role={currentUser.role} pages={quickPages} />}
+      actions={<><NotificationsBell /><ThemeSwitcher /><ProfileMenu user={currentUser} avatarUrl={profile?.avatarUrl ?? undefined} onLoggedOut={onLoggedOut} /></>}
       linkAs={Link}
       className="app-shell"
       routeKey={pathname}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { ThemeContext } from './ThemeContext';
-import { artFilter, buildTheme, DEFAULT_THEME, readThemeSettings, THEME_STORAGE_KEY, type ThemeSettings } from './themes';
+import { artFilter, buildTheme, DEFAULT_THEME, logoBox, readThemeSettings, THEME_STORAGE_KEY, type ThemeSettings } from './themes';
 
 export interface ThemeProviderProps {
   children: ReactNode;
@@ -47,6 +47,7 @@ export function ThemeProvider({ children, defaultTheme = DEFAULT_THEME, storageK
     const palette = buildTheme(theme);
     Object.entries(palette).forEach(([token, value]) => root.style.setProperty(token, value));
     root.style.setProperty('--sm-art-filter', artFilter(theme));
+    root.style.setProperty('--sm-logo-box', logoBox(theme.mode));
     root.style.setProperty('color-scheme', theme.mode);
     root.setAttribute('data-sm-mode', theme.mode);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette['--sm-canvas']);

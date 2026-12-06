@@ -288,6 +288,34 @@ class StudyRoomIntegrationTest {
   }
 
   @Test
+  @DisplayName("A StudyRoom starts and ends between 8:00 and 23:00, like the manual test's 03:00 to 23:30 (#658)")
+  void outsideHoursRejected() throws Exception {
+    // Act + Assert
+    create(body(maths.getId(), tomorrowAt(3), tomorrowAt(23).plusMinutes(30), 5, LINK))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("STUDYROOM_OUTSIDE_HOURS"));
+    create(body(maths.getId(), tomorrowAt(7), tomorrowAt(9), 5, LINK))
+        .andExpect(jsonPath("$.code").value("STUDYROOM_OUTSIDE_HOURS"));
+    create(body(maths.getId(), tomorrowAt(22), tomorrowAt(23).plusMinutes(30), 5, LINK))
+        .andExpect(jsonPath("$.code").value("STUDYROOM_OUTSIDE_HOURS"));
+    create(body(maths.getId(), tomorrowAt(22), tomorrowAt(22).plusDays(1), 5, LINK))
+        .andExpect(jsonPath("$.code").value("STUDYROOM_OUTSIDE_HOURS"));
+    assertTrue(studyRoomRepository.findOverlapping(tutor.getNumber(), tomorrowAt(0), tomorrowAt(23)).isEmpty());
+  }
+
+  @Test
+  @DisplayName("A StudyRoom lasts at most 4 hours, 18:00 to 19:00 and 8:00 or 23:00 at the edges still work (#658)")
+  void tooLongRejected() throws Exception {
+    // Act + Assert
+    create(body(maths.getId(), tomorrowAt(9), tomorrowAt(13).plusMinutes(30), 5, LINK))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("STUDYROOM_TOO_LONG"));
+    create(body(maths.getId(), tomorrowAt(8), tomorrowAt(12), 5, LINK)).andExpect(status().isCreated());
+    create(body(maths.getId(), tomorrowAt(18), tomorrowAt(19), 5, LINK)).andExpect(status().isCreated());
+    create(body(maths.getId(), tomorrowAt(21), tomorrowAt(23), 5, LINK)).andExpect(status().isCreated());
+  }
+
+  @Test
   @DisplayName("Overlapping another room of the tutor (even in another subject) names the conflicting room")
   void overlapsAnotherRoom() throws Exception {
     // Arrange
