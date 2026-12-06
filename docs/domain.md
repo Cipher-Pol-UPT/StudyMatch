@@ -379,6 +379,8 @@ In the app, the bell in the top bar shows the unread count and the newest few, a
 
 On a phone, the bell panel fits within the screen and its notification list scrolls when space is limited (#507).
 
+An unread `ACHIEVEMENT_EARNED` pops up its badge in a dialog and a toast. Closing the dialog marks that notification read, so the badge doesn't pop up again on another browser or device (#671). The browser also remembers it, so it doesn't show twice while the read is on its way.
+
 ### Preferences
 
 Students and Teachers choose what they're notified of (#458). The types are grouped into categories, each with a switch: Grades (`GRADE_GIVEN`, `GRADE_CHANGED`, `FINAL_GRADE_SET`), Attendance (the two attendance warnings), Schedule (`SCHEDULE_PUBLISHED`, `CLASS_MOVED` and the three evaluation session ones), StudyRooms (the four `STUDYROOM_*`), Groups and Achievements. A teacher only gets Schedule, so that's the only switch they see. Staff and Admin have none. The category is on the `NotificationType`, and `notify` and `notifyAll` leave out whoever turned it off, with one query for all the recipients. A notification left out isn't kept, so turning the category back on only brings the next ones.
