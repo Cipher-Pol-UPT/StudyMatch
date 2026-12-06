@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getCurrentUser, login } from '../src/api/auth';
 import i18n from '../src/i18n';
@@ -101,6 +101,11 @@ describe('login page', () => {
 
     await screen.findByText('Your account is blocked.');
     expect(onLoggedIn).not.toHaveBeenCalled();
+    // the link and Back sit together in the actions row, under the text (#651)
+    const actions = screen.getByRole('button', { name: 'Back' }).parentElement as HTMLElement;
+    expect(actions.classList.contains('sm-auth__actions')).toBe(true);
+    expect(within(actions).getByRole('link', { name: 'Contact support' }).classList.contains('sm-auth__link')).toBe(true);
+    expect(within(actions).queryByText('Your account is blocked.')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('button', { name: 'Log in' })).toBeTruthy();
