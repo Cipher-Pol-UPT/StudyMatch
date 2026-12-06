@@ -310,6 +310,7 @@ The rooms are the campus model's 60 teaching spaces (#478), not real bookings: t
 | [docs/conventions.md](docs/conventions.md) | packages and naming, error codes, DTOs vs models, how the frontend is organised |
 | [docs/contributing.md](docs/contributing.md) | issues, branches, commits, reviews and the Definition of Done |
 | [docs/testing.md](docs/testing.md) | running the tests, the coverage report, how we write tests, and where the brief's five API tests are |
+| [docs/quality.md](docs/quality.md) | the quality report: SonarQube's metrics with what they mean, reviewed PRs as our own metric, weak coverage and two improvements |
 | [docs/performance.md](docs/performance.md) | the JMeter load test of the student directory, its settings and results |
 | [docs/security.md](docs/security.md) | the security assessment: OWASP ZAP scans as each role, manual tests, dependencies, secrets and what we found |
 | [docs/group-matching.md](docs/group-matching.md) | how Generate Groups scores a grouping, the personality rules behind it, and how we picked the algorithm |

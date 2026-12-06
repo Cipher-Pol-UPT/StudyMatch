@@ -12,14 +12,14 @@ export function parseColour(text: string): Rgba | null {
   if (value.startsWith('#')) {
     const hex = value.length === 4 ? [...value.slice(1)].map((digit) => digit + digit).join('') : value.slice(1);
     if (!/^([0-9a-f]{6}|[0-9a-f]{8})$/.test(hex)) return null;
-    const channel = (index: number) => parseInt(hex.slice(index, index + 2), 16);
+    const channel = (index: number) => Number.parseInt(hex.slice(index, index + 2), 16);
     return { r: channel(0), g: channel(2), b: channel(4), a: hex.length === 8 ? channel(6) / 255 : 1 };
   }
   const match = /^rgba?\(([^)]*)\)$/.exec(value);
   if (!match) return null;
   const parts = match[1].split(/[\s,/]+/).filter(Boolean);
   if (parts.length < 3) return null;
-  const alpha = parts[3] === undefined ? 1 : parts[3].endsWith('%') ? parseFloat(parts[3]) / 100 : parseFloat(parts[3]);
+  const alpha = parts[3] === undefined ? 1 : parts[3].endsWith('%') ? Number.parseFloat(parts[3]) / 100 : Number.parseFloat(parts[3]);
   const [r, g, b] = parts.slice(0, 3).map(Number);
   return [r, g, b, alpha].some(Number.isNaN) ? null : { r, g, b, a: alpha };
 }
