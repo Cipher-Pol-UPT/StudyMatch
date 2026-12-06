@@ -69,7 +69,13 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
   useEffect(() => {
     const stop = () => { drag.current = null; };
     window.addEventListener('pointerup', stop);
-    return () => window.removeEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+    window.addEventListener('blur', stop);
+    return () => {
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+      window.removeEventListener('blur', stop);
+    };
   }, []);
 
   const set = (keys: string[], mark: boolean) => setMarked(current => {
@@ -88,7 +94,9 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
     drag.current = marked.has(slotKey(day, start)) ? 'unmark' : 'mark';
     set([slotKey(day, start)], drag.current === 'mark');
   }
-  function pass(day: Weekday, start: string) {
+  // a button released outside the window never sends pointerup here, so the drag also ends once it's up
+  function pass(event: PointerEvent, day: Weekday, start: string) {
+    if (drag.current && !(event.buttons & 1)) drag.current = null;
     if (drag.current) set([slotKey(day, start)], drag.current === 'mark');
   }
   // the mouse already did it on press; keyboard (detail 0) and touch toggle here
@@ -112,8 +120,8 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
 
   // saving over a published class opens a move request for Staff, so the teacher sees which ones first
   async function check() {
-    const classes = await checkMyUnavailability(slotsOf(marked));
-    if (classes.length) setMoves(classes);
+    const hit = await checkMyUnavailability(slotsOf(marked));
+    if (hit.length) setMoves(hit);
     else await save(0);
   }
 
@@ -172,7 +180,7 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
                         aria-label={lesson ? t('availability.slotWithClass', { slot: label, lesson }) : label}
                         title={lesson}
                         onPointerDown={event => press(event, day, start)}
-                        onPointerEnter={() => pass(day, start)}
+                        onPointerEnter={event => pass(event, day, start)}
                         onClick={event => click(event, dayIndex, slot, day, start)}
                         onKeyDown={event => move(event, dayIndex, slot)} />
                     </td>

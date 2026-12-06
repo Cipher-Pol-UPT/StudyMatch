@@ -26,9 +26,17 @@ export function LeaveGuard({ when, title, text, leave, stay }: LeaveGuardProps) 
   useEffect(() => {
     if (!when) return;
     allowed.current = false;
-    const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    const onUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      // older browsers only ask when it's set
+      event.returnValue = '';
+    };
     window.addEventListener('beforeunload', onUnload);
-    setLeaveQuestion(() => new Promise<boolean>(resolve => setAnswer(() => resolve)));
+    setLeaveQuestion({
+      ask: () => new Promise<boolean>(resolve => setAnswer(() => resolve)),
+      // Log out failed after Leave: the marks are still here, so the next link or Back asks again
+      stayed: () => { allowed.current = false; },
+    });
     return () => {
       window.removeEventListener('beforeunload', onUnload);
       setLeaveQuestion(null);
