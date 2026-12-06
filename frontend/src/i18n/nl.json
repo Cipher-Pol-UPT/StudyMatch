@@ -331,7 +331,10 @@
     "noEnrolledBody": "Studenten verschijnen hier zodra ze voor deze vakeditie zijn ingeschreven.",
     "categoryLevel": "Niveau in de categorie",
     "subjectAttendance": "Aanwezigheid in dit vak",
-    "subjectEvidence": "Deze vakeditie"
+    "subjectEvidence": "Deze vakeditie",
+    "grades": "Cijfers",
+    "notGraded": "Nog geen cijfer",
+    "noAssignments": "Nog geen opdrachten."
   },
   "traits": {
     "openness": {
@@ -1022,7 +1025,7 @@
       "more": "+{{count}} meer"
     },
     "layout": {
-      "open": "Startpagina aanpassen",
+      "open": "Startpagina bewerken",
       "title": "Pas je startpagina aan",
       "body": "Verberg de kaarten die je niet nodig hebt en zet de andere hoger of lager. De startpagina hieronder verandert meteen mee, en met Opslaan bewaar je hem in je account, zodat hij op elk apparaat hetzelfde is.",
       "moveUp": "{{card}} omhoog",
@@ -1031,7 +1034,7 @@
       "moved": "{{card}} staat nu op plaats {{position}} van {{total}}.",
       "reset": "Standaard herstellen",
       "saved": "Startpagina opgeslagen.",
-      "empty": "Alle kaarten zijn verborgen. Met Startpagina aanpassen toon je ze weer.",
+      "empty": "Alle kaarten zijn verborgen.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Studentenpas",
@@ -1156,6 +1159,8 @@
     "STUDYROOM_ALREADY_STARTED": "Deze StudyRoom is al begonnen.",
     "STUDYROOM_IN_PAST": "De StudyRoom kan niet in het verleden beginnen.",
     "STUDYROOM_ENDS_BEFORE_START": "De StudyRoom moet eindigen nadat hij begint.",
+    "STUDYROOM_OUTSIDE_HOURS": "Een StudyRoom begint en eindigt op dezelfde dag tussen 8:00 en 23:00.",
+    "STUDYROOM_TOO_LONG": "Een StudyRoom duurt hoogstens 4 uur.",
     "STUDYROOM_OVERLAP": "Dit overlapt met je StudyRoom voor {{subject}} ({{startsAt}} – {{endsAt}}).",
     "STUDYROOM_NOT_ENDED": "De StudyRoom is nog niet afgelopen.",
     "STUDYROOM_FULL": "Deze StudyRoom is vol.",
@@ -1237,6 +1242,8 @@
     "SESSION_IN_PAST": "De sessie kan niet in het verleden beginnen.",
     "SESSION_ALREADY_STARTED": "Deze sessie is al begonnen en kan niet meer worden gewijzigd.",
     "SESSION_WITHOUT_STUDENTS": "Kies minstens één student voor de sessie.",
+    "SESSION_OUTSIDE_HOURS": "Een sessie is van maandag tot vrijdag tussen 8:00 en 20:00 en begint en eindigt op het hele of halve uur.",
+    "TEACHER_UNAVAILABLE": "Je hebt {{start}} op die dag aangeduid als een tijd waarop je niet kunt lesgeven. Kies een andere tijd of pas je beschikbaarheid aan.",
     "ROOM_INACTIVE": "Lokaal {{room}} is niet actief.",
     "ROOM_TAKEN": "In lokaal {{room}} is op dat moment al een les of een andere sessie.",
     "ROOM_TOO_SMALL": "In de lokalen passen {{capacity}} studenten, maar de sessie heeft er {{students}}.",
@@ -1491,6 +1498,7 @@
     "store": "Winkel",
     "missions": "Missies",
     "home": "Start",
+    "homeLink": "StudyMatch, start",
     "rooms": "StudyRooms",
     "chats": "Chats",
     "subjects": "Vakken",

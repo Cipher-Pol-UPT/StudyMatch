@@ -3,9 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
-import { DARK_PALETTE, LIGHT_PALETTE, StudyMatchProvider, ThemeEditor, ThemeSwitcher, THEME_STORAGE_KEY, buildTheme, readThemeSettings, type ThemeSettings } from '../src/studymatch-ui';
+import { DARK_PALETTE, LIGHT_PALETTE, Logo, NOTE_COLORS, StudyMatchProvider, ThemeEditor, ThemeSwitcher, THEME_STORAGE_KEY, buildTheme, readThemeSettings, type ThemeSettings } from '../src/studymatch-ui';
 import { contrast, parseColour, toHsl, type Rgba } from '../src/studymatch-ui/themes/colour';
-import { DEFAULT_THEME, GLASS, HUE_RANGE, LIGHTNESS_RANGE, READABILITY_RULES, SATURATION_RANGE, TEXT_RATIO, worstContrast } from '../src/studymatch-ui/themes/themes';
+import { DEFAULT_THEME, GLASS, HUE_RANGE, LIGHTNESS_RANGE, READABILITY_RULES, SATURATION_RANGE, TEXT_RATIO, THEME_PRESETS, worstContrast } from '../src/studymatch-ui/themes/themes';
 
 const root = document.documentElement;
 const token = (name: string) => root.style.getPropertyValue(name);
@@ -84,6 +84,21 @@ describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => 
     expect(worstContrast(parseColour('#000000')!, [theme['--sm-violet'], theme['--sm-violet-press']])).toBeGreaterThanOrEqual(TEXT_RATIO);
   });
 
+  it.each(['light', 'dark'] as const)('keeps note papers and their shades when changing lightness in %s mode', (mode) => {
+    const settings = { ...DEFAULT_THEME, mode };
+    const standard = buildTheme(settings);
+    const papers = NOTE_COLORS.flatMap(colour => [`--sm-note-${colour}`, `--sm-note-${colour}-shade`] as const);
+    const lightnesses = [...THEME_PRESETS.filter(preset => ['dimmer', 'brighter'].includes(preset.id)).map(preset => preset.lightness),
+      0.53, LIGHTNESS_RANGE.min, LIGHTNESS_RANGE.max];
+
+    for (const lightness of lightnesses) {
+      const theme = buildTheme({ ...settings, lightness });
+      for (const paper of papers) expect(theme[paper], `${paper} at ${lightness}`).toBe(standard[paper]);
+      expect(worstContrast(parseColour(theme['--sm-note-ink'])!, papers.map(paper => theme[paper]))).toBeGreaterThanOrEqual(TEXT_RATIO);
+      expect(theme['--sm-violet']).not.toBe(standard['--sm-violet']);
+    }
+  });
+
   it('keeps the check on a done step readable on its green, and turns it light when the green gets dark', () => {
     // Act
     const light = buildTheme(DEFAULT_THEME);
@@ -159,7 +174,7 @@ describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => 
     expect(theme['--sm-gray-900']).toBe('#111111');
   });
 
-  it('turns every colour by the same angle', () => {
+  it('turns theme accent colours by the same angle', () => {
     // Act
     const theme = buildTheme({ ...DEFAULT_THEME, hue: 120 });
 
@@ -167,6 +182,30 @@ describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => 
     for (const name of ['--sm-violet', '--sm-mesh-2', '--sm-creative'] as const) {
       const turned = (hslOf(LIGHT_PALETTE[name]).h + 120) % 360;
       expect(Math.abs(hslOf(theme[name]).h - turned)).toBeLessThan(2);
+    }
+  });
+
+  it.each(['light', 'dark'] as const)('keeps status colours in their original hue across presets and custom settings in %s mode', (mode) => {
+    const palette = mode === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;
+    const statusTokens = [
+      '--sm-danger', '--sm-danger-press', '--sm-danger-text', '--sm-danger-ink', '--sm-danger-50', '--sm-danger-100', '--sm-toast-danger',
+      '--sm-success', '--sm-success-text', '--sm-success-ink', '--sm-success-50',
+      '--sm-warning', '--sm-warning-ink', '--sm-warning-50', '--sm-toast-warning',
+    ] as const;
+    const custom = { id: 'custom pink hue', hue: 90, saturation: 0.7, lightness: 1.15 };
+    for (const preset of [...THEME_PRESETS, custom]) {
+      const theme = buildTheme({ ...preset, mode });
+      for (const name of statusTokens) {
+        const colour = hslOf(theme[name]);
+        const hueDifference = Math.abs(colour.h - hslOf(palette[name]).h);
+        const label = `${preset.id} ${name}`;
+        expect(colour.s, label).toBeGreaterThan(0);
+        expect(Math.min(hueDifference, 360 - hueDifference), label).toBeLessThan(12);
+      }
+      for (const rule of READABILITY_RULES) {
+        expect(worstContrast(parseColour(theme[rule.text])!, rule.on.map((name) => theme[name])), `${preset.id} ${rule.text}`)
+          .toBeGreaterThanOrEqual(rule.ratio ?? TEXT_RATIO);
+      }
     }
   });
 
@@ -213,7 +252,8 @@ describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => 
 
     // Assert
     expect(token('--sm-violet')).toBe('#4a3df5');
-    expect(token('--sm-art-filter')).toBe('hue-rotate(0deg) saturate(1) brightness(1)');
+    expect(token('--sm-art-filter')).toBe('hue-rotate(0deg) saturate(1)');
+    expect(token('--sm-logo-box')).toBe('#000000');
     expect(root.getAttribute('data-sm-mode')).toBe('light');
     expect(themeColor.content).toBe('#f6f6fb');
   });
@@ -237,6 +277,26 @@ describe('theme from hue, saturation and lightness, like TweakCN (#557)', () => 
     expect(token('--sm-violet')).toBe(violet);
     expect(root.getAttribute('data-sm-mode')).toBe('dark');
     expect((screen.getByRole('spinbutton', { name: 'Hue' }) as HTMLInputElement).value).toBe('90');
+  });
+
+  it('the logo and the stickers stay as drawn, the achievements follow the hue but not the lightness (#668)', () => {
+    // Arrange
+    render(<StudyMatchProvider><ThemeEditor /><Logo /></StudyMatchProvider>);
+
+    // Act
+    fireEvent.change(screen.getByRole('slider', { name: 'Hue' }), { target: { value: '120' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Lightness' }), { target: { value: '1.2' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+
+    // Assert
+    expect(token('--sm-logo-box')).toBe(DARK_PALETTE['--sm-inverse']);
+    expect(token('--sm-art-filter')).toBe('hue-rotate(120deg) saturate(1)');
+    const dots = Array.from(screen.getByRole('img', { name: 'StudyMatch' }).querySelectorAll('i')).map(dot => dot.style.background);
+    expect(dots).toEqual(['rgb(122, 107, 255)', 'rgb(42, 159, 214)', 'rgb(235, 104, 52)', 'rgb(27, 175, 122)']);
+    const stickers = readFileSync(resolve(__dirname, '../src/studymatch-ui/stickers/stickers.css'), 'utf8');
+    const chat = readFileSync(resolve(__dirname, '../src/studymatch-ui/blocks/chat/chat.css'), 'utf8');
+    expect(stickers).not.toContain('--sm-art-filter');
+    expect(chat).not.toContain('--sm-art-filter');
   });
 
   it('takes a typed value, kept inside the slider\'s range', () => {

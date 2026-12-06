@@ -49,7 +49,7 @@
     radial-gradient(55% 45% at 50% 42%, rgba(255, 255, 255, 0.75), transparent 70%),
     radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1.2px) 0 0 / 14px 14px,
     radial-gradient(120% 95% at 28% 12%, var(--t1) 0%, var(--t2) 100%);
-  filter: var(--sm-art-filter); /* the tint is part of the art, the theme turns it like the drawing (#557) */
+  filter: var(--sm-art-filter); /* the tint is part of the art, it follows the theme's hue like the drawing, never its lightness (#557, #668) */
 }
 /* The object scales with its stage */
 .sm-ach-tile > .sm-ach-art { width: var(--sm-ach-art-scale, 72%); height: auto; }

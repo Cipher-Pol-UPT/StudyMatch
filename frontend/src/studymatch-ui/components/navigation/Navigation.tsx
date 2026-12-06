@@ -121,7 +121,12 @@ export interface NavSection {
 
 export interface AppShellProps {
   brand: ReactNode;
+  // the brand is the way home: a link with this name, current on that page (#667)
+  brandHref?: string;
+  brandLabel?: string;
   nav: NavSection[];
+  // in the middle of the top bar
+  search?: ReactNode;
   breadcrumbs?: BreadcrumbsProps['items'];
   actions?: ReactNode;
   sidebarFooter?: ReactNode;
@@ -131,7 +136,7 @@ export interface AppShellProps {
   className?: string;
 }
 
-export function AppShell({ brand, nav, breadcrumbs, actions, sidebarFooter, linkAs, routeKey, children, className }: AppShellProps) {
+export function AppShell({ brand, brandHref, brandLabel, nav, search, breadcrumbs, actions, sidebarFooter, linkAs, routeKey, children, className }: AppShellProps) {
   useTranslation();
   const [openRoute, setOpenRoute] = useState<string | null>(null);
   const open = openRoute === (routeKey ?? '');
@@ -148,7 +153,12 @@ export function AppShell({ brand, nav, breadcrumbs, actions, sidebarFooter, link
       <a className="sm-visually-hidden" href="#sm-main">
          {i18n.t('ui.skip_to_content')} </a>
       <aside className="sm-shell__side" aria-label={i18n.t('ui.main_navigation')}>
-        <div className="sm-shell__brand">{brand}</div>
+        {brandHref ? (
+          <NavLinkEl linkAs={linkAs} href={brandHref} className="sm-shell__brand sm-shell__brand--link" label={brandLabel}
+            current={routeKey === brandHref} onClick={() => setOpen(false)}>
+            {brand}
+          </NavLinkEl>
+        ) : <div className="sm-shell__brand">{brand}</div>}
         <nav>
           {nav.map((section, si) => (
             <Fragment key={si}>
@@ -187,6 +197,7 @@ export function AppShell({ brand, nav, breadcrumbs, actions, sidebarFooter, link
           <div className="sm-shell__path">
             {!!breadcrumbs?.length && <Breadcrumbs items={breadcrumbs} label={i18n.t('ui.workspace_breadcrumb')} linkAs={linkAs} />}
           </div>
+          {search && <div className="sm-shell__search">{search}</div>}
           {actions && <div className="sm-shell__actions">{actions}</div>}
         </header>
         <main id="sm-main" className="sm-shell__content" tabIndex={-1}>

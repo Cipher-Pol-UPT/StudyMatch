@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -29,9 +29,9 @@ export function HomePage({ currentUser, profile, failed }: HomePageProps) {
   const [saved, setSaved] = useState<HomeCardData[] | null>(null);
   // the layout being changed, shown on the home until it's saved or cancelled
   const [draft, setDraft] = useState<HomeCardData[] | null>(null);
-  // opening the editor moves the focus into it, and closing it back to Customize home
-  const focus = useRef<'editor' | 'customize' | null>(null);
-  const customize = useRef<HTMLButtonElement>(null);
+  // Opening the editor moves focus into it. Closing it returns focus to Edit home.
+  const focus = useRef<'editor' | 'editButton' | null>(null);
+  const editButton = useRef<HTMLButtonElement>(null);
   const editor = useRef<HTMLDivElement>(null);
 
   // without the saved layout the home is the default one, the same as before anyone changed it
@@ -48,7 +48,7 @@ export function HomePage({ currentUser, profile, failed }: HomePageProps) {
     const target = focus.current;
     focus.current = null;
     if (target) {
-      (target === 'editor' ? editor : customize).current?.focus();
+      (target === 'editor' ? editor : editButton).current?.focus();
     }
   });
 
@@ -58,7 +58,7 @@ export function HomePage({ currentUser, profile, failed }: HomePageProps) {
   }
 
   function stopEditing() {
-    focus.current = 'customize';
+    focus.current = 'editButton';
     setDraft(null);
   }
 
@@ -126,20 +126,19 @@ export function HomePage({ currentUser, profile, failed }: HomePageProps) {
             <p>{t('home.studentInfo', { programme: profile.programme, year: profile.curricularYear, number: profile.studentNumber })}</p>
           )}
           {failed && <p role="alert">{t('common.unexpectedError')}</p>}
-          {!draft && (
-            <Button ref={customize} variant="ghost" size="sm" icon={SlidersHorizontal} className="home__customize"
-              disabled={current === null} onClick={() => current && startEditing(current)}>
-              {t('home.layout.open')}
-            </Button>
-          )}
         </div>
         {passInHead && pass()}
       </header>
 
-      {draft && (
-        <div ref={editor} tabIndex={-1} className="home__editor" aria-label={t('home.layout.title')}>
+      {draft ? (
+        <div ref={editor} tabIndex={-1} className="home__editor" role="region" aria-label={t('home.layout.title')}>
           <HomeLayoutEditor cards={draft} onChange={setDraft} onSaved={showSaved} onCancel={stopEditing} />
         </div>
+      ) : (
+        <Button ref={editButton} icon={Pencil} className="home__edit"
+          disabled={current === null} onClick={() => current && startEditing(current)}>
+          {t('home.layout.open')}
+        </Button>
       )}
 
       {current !== null && shown.length === 0 && <p className="home__hint">{t('home.layout.empty')}</p>}
