@@ -362,6 +362,7 @@ class TutorApplicationServiceTest {
     assertEquals(STUDENT_NUMBER, item.studentNumber());
     assertEquals(15, item.finalGrade());
     assertEquals(2, item.position());
+    assertEquals(40, item.editionSize());
     assertEquals("test motivation", item.motivation());
     assertTrue(item.previousRatings().isEmpty());
     assertEquals(TutorApplicationStatus.PENDING, item.status());
@@ -394,6 +395,7 @@ class TutorApplicationServiceTest {
     SubjectTutorApplicationDTO item = result.content().getFirst();
     assertEquals(TutorApplicationStatus.REJECTED, item.status());
     assertEquals(2, item.position());
+    assertEquals(40, item.editionSize());
     assertEquals("Test Teacher", item.decidedBy());
     assertEquals("not this year", item.rejectionReason());
     verify(subjectEditionService, never()).checkTaughtBy(any(), any());

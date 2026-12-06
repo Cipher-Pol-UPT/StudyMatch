@@ -6,7 +6,8 @@ import { request } from './client';
 export type DecidedStatus = 'APPROVED' | 'REJECTED';
 
 // an application for a subject as its teacher sees it. decidedAt, decidedBy (the teacher's name) and rejectionReason
-// are null while it's pending (#659). finalGrade and position are null when a grade correction took the pass away
+// are null while it's pending (#659). finalGrade, position and editionSize (how many were ranked, #700) are null when a
+// grade correction took the pass away
 export interface SubjectTutorApplicationData {
   applicationId: number;
   subjectId: number;
@@ -14,6 +15,7 @@ export interface SubjectTutorApplicationData {
   studentName: string;
   finalGrade: number | null;
   position: number | null;
+  editionSize: number | null;
   motivation: string;
   previousRatings: TutorBadgeData[];
   submittedAt: string;
