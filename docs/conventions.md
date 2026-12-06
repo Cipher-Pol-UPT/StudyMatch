@@ -25,7 +25,7 @@ Everything is under `com.studymatch`:
 
 ### One repository, service and controller per entity
 
-Every entity has its own `XRepository`, `XService` and `XController`, even if some are still empty. A service only uses its own repository. When it needs another entity, it calls that entity's service: `GradeService` asks `EnrolmentService` for the enrolment, it doesn't query `EnrolmentRepository` itself. That way an entity's queries are all in one file, and a service test only mocks one repository.
+Every entity has its own `XRepository`, `XService` and `XController`. A service only uses its own repository. When it needs another entity, it calls that entity's service: `GradeService` asks `EnrolmentService` for the enrolment, it doesn't query `EnrolmentRepository` itself. That way an entity's queries are all in one file, and a service test only mocks one repository.
 
 Two services can't depend on each other. When that would happen, the controller fetches what's needed from one and passes it to the other. For example, `StudentService` already depends on `EnrolmentService`, so to enrol students the controller gets the students from `StudentService` and hands them to `EnrolmentService.enrolStudents`.
 
