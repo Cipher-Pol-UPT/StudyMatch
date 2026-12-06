@@ -316,6 +316,13 @@ class TutorApplicationServiceTest {
     return subject;
   }
 
+  // the applicant still passed, in or out of the top 5% when the teacher decides
+  private void rankedOnApproval(boolean eligible) {
+    Enrolment maths = passedEnrolment();
+    when(enrolmentService.getPassedEnrolment(student, SUBJECT_ID)).thenReturn(maths);
+    when(enrolmentService.getTutorRanking(maths)).thenReturn(new TutorRankingDTO(eligible ? 1 : 3, 40, eligible));
+  }
+
   @Test
   @DisplayName("The teacher lists the pending applications with grade, rank and previous ratings")
   void listsPendingApplications() {
@@ -359,6 +366,7 @@ class TutorApplicationServiceTest {
     when(tutorApplicationRepository.findLockedById(7L)).thenReturn(Optional.of(application));
     when(tutorApplicationRepository.save(application)).thenReturn(application);
     when(tutorRoleService.save(any(TutorRole.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    rankedOnApproval(true);
 
     // Act
     TutorApplicationDTO result = tutorApplicationService.approve(teacher(), 7L);
@@ -368,6 +376,26 @@ class TutorApplicationServiceTest {
     verify(tutorRoleService).save(any(TutorRole.class));
     verify(notificationService).notify(student, NotificationType.TUTOR_APPLICATION_APPROVED,
         NotificationTarget.TUTOR_APPLICATION, 7L, Map.of("subject", "Test Subject", "subjectId", SUBJECT_ID));
+  }
+
+  @Test
+  @DisplayName("An applicant who still passed but fell out of the top 5% can't be approved (#659)")
+  void outOfTopNotApproved() {
+    // Arrange
+    Subject subject = taughtSubject();
+    TutorApplication application = new TutorApplication(student, subject, "test motivation");
+    when(tutorApplicationRepository.findLockedById(7L)).thenReturn(Optional.of(application));
+    rankedOnApproval(false);
+
+    // Act
+    StudyMatchException e = assertThrows(StudyMatchException.class,
+        () -> tutorApplicationService.approve(teacher(), 7L));
+
+    // Assert
+    assertEquals(ErrorCode.NOT_ELIGIBLE_FOR_TUTORING, e.getCode());
+    assertEquals(TutorApplicationStatus.PENDING, application.getStatus());
+    verify(tutorRoleService, never()).save(any());
+    verifyNoInteractions(notificationService);
   }
 
   @Test
@@ -445,6 +473,7 @@ class TutorApplicationServiceTest {
     TutorApplication application = new TutorApplication(student, subject, "test motivation");
     application.approve(ModelTestData.teacher());
     when(tutorApplicationRepository.findLockedById(7L)).thenReturn(Optional.of(application));
+    rankedOnApproval(true);
 
     // Act
     StudyMatchException e = assertThrows(StudyMatchException.class,
