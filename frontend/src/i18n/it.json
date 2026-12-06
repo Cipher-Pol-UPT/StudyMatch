@@ -1071,7 +1071,14 @@
     "saved": "Profilo aggiornato.",
     "saveLinks": "Salva link",
     "linksSaved": "Link salvati.",
-    "tryAgain": "Riprova"
+    "tryAgain": "Riprova",
+    "ratings": {
+      "title": "Valutazioni",
+      "empty": "Ancora nessun commento.",
+      "noComment": "Nessun commento",
+      "stars_one": "{{count}} stella",
+      "stars_other": "{{count}} stelle"
+    }
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -2017,6 +2024,8 @@
     "date": "Data",
     "start": "Inizio",
     "end": "Fine",
+    "cantTeachAt": "{{time}} · non disponibile",
+    "cantTeachThatDay": "Hai segnato {{times}} di questo giorno come orari in cui non puoi insegnare.",
     "time": "Orario",
     "roomColumn": "Aula",
     "students": "Studenti",
@@ -2661,7 +2670,15 @@
     "leaveTitle": "Uscire senza salvare?",
     "leaveText": "Le mezz'ore cambiate non sono ancora salvate.",
     "leave": "Esci",
-    "stay": "Resta"
+    "stay": "Resta",
+    "movesTitle_one": "Spostare questa lezione?",
+    "movesTitle_other": "Spostare queste {{count}} lezioni?",
+    "movesText_one": "Hai segnato un orario in cui tieni questa lezione. Salvando, la segreteria riceve una richiesta per spostarla.",
+    "movesText_other": "Hai segnato orari in cui tieni queste lezioni. Salvando, la segreteria riceve una richiesta per spostare ciascuna.",
+    "movesList": "Lezioni che la segreteria dovrà spostare",
+    "movesTime": "dalle {{start}} alle {{end}}",
+    "movesConfirm": "Salva e chiedi lo spostamento",
+    "savedWithMoves": "Disponibilità salvata. È stato chiesto alla segreteria di spostare le lezioni negli orari che hai segnato."
   },
   "myGroups": {
     "title": "I miei gruppi",

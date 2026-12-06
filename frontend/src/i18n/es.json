@@ -1071,7 +1071,14 @@
     "saved": "Perfil actualizado.",
     "saveLinks": "Guardar enlaces",
     "linksSaved": "Enlaces guardados.",
-    "tryAgain": "Reintentar"
+    "tryAgain": "Reintentar",
+    "ratings": {
+      "title": "Valoraciones",
+      "empty": "Aún no hay comentarios.",
+      "noComment": "Sin comentario",
+      "stars_one": "{{count}} estrella",
+      "stars_other": "{{count}} estrellas"
+    }
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -2017,6 +2024,8 @@
     "date": "Fecha",
     "start": "Inicio",
     "end": "Fin",
+    "cantTeachAt": "{{time}} · no puedes dar clase",
+    "cantTeachThatDay": "Marcaste {{times}} en este día como horas en las que no puedes dar clase.",
     "time": "Hora",
     "roomColumn": "Aula",
     "students": "Estudiantes",
@@ -2661,7 +2670,15 @@
     "leaveTitle": "¿Salir sin guardar?",
     "leaveText": "Las medias horas que cambiaste aún no están guardadas.",
     "leave": "Salir",
-    "stay": "Quedarme"
+    "stay": "Quedarme",
+    "movesTitle_one": "¿Mover esta clase?",
+    "movesTitle_other": "¿Mover estas {{count}} clases?",
+    "movesText_one": "Has marcado un horario en el que das esta clase. Al guardar, se pide a Secretaría que la mueva a otro horario.",
+    "movesText_other": "Has marcado un horario en el que das estas clases. Al guardar, se pide a Secretaría que mueva cada una a otro horario.",
+    "movesList": "Clases que Secretaría tendrá que mover",
+    "movesTime": "de {{start}} a {{end}}",
+    "movesConfirm": "Guardar y pedir el cambio",
+    "savedWithMoves": "Disponibilidad guardada. Se ha pedido a Secretaría que mueva las clases de las horas que marcaste."
   },
   "myGroups": {
     "title": "Mis grupos",

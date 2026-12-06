@@ -13,6 +13,7 @@ export interface PrivateProfileData {
 
 export interface TutorBadgeData {
   subject: string;
+  subjectId: number;
   averageRating: number | null;
   ratingCount: number;
 }

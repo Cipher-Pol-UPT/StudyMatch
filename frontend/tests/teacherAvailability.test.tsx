@@ -7,19 +7,22 @@ import { AvailabilityPage } from '../src/pages/teacher/availability/Availability
 import { StudyMatchProvider } from '../src/studymatch-ui';
 import type { ClassInSlotData, UnavailableSlotData } from '../src/types/unavailability';
 
-interface Sent { method: string; body: unknown }
+interface Sent { method: string; url: string; body: unknown }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
-// answers the GET with what was saved, the classes with the teacher's published ones (none by default),
-// and the PUT with what the test says (by default, what was sent)
-function backend(saved: UnavailableSlotData[], onPut?: (slots: UnavailableSlotData[]) => Response, classes: ClassInSlotData[] = []) {
+// answers the GET with what was saved, the classes with the teacher's published ones (none by default), the check
+// with the classes the new slots fall on (none by default), and the PUT with what the test says (by default, what was sent)
+function backend(saved: UnavailableSlotData[], onPut?: (slots: UnavailableSlotData[]) => Response, classes: ClassInSlotData[] = [],
+  moves: ClassInSlotData[] = []) {
   const sent: Sent[] = [];
   vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (input, init) => {
     const method = init?.method ?? 'GET';
+    const url = String(input);
     const body = init?.body ? JSON.parse(String(init.body)) : null;
-    if (String(input).endsWith('/unavailability/classes')) return json(classes);
-    sent.push({ method, body });
+    if (url.endsWith('/unavailability/classes')) return json(classes);
+    sent.push({ method, url, body });
     if (method === 'GET') return json(saved);
+    if (url.endsWith('/check')) return onPut && !moves.length ? onPut(body.slots) : json(moves);
     return onPut ? onPut(body.slots) : json(body.slots);
   }));
   return sent;
@@ -47,6 +50,11 @@ const lesson: ClassInSlotData = {
 };
 const pressed = async (name: string) => (await slot(name)).getAttribute('aria-pressed');
 const slot = (name: string) => screen.findByRole('button', { name });
+// a class the new slots fall on (#661)
+const moveOf = (classSection: string, start: string, end: string): ClassInSlotData => ({
+  subjectEditionId: 10, subjectCode: 'SQ', subject: 'Software Quality', classSection, semester: 1, day: 'TUESDAY', start, end,
+});
+const puts = (sent: Sent[]) => sent.filter(call => call.method === 'PUT');
 
 beforeEach(async () => { await i18n.changeLanguage('en'); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -239,6 +247,60 @@ describe('teacher availability', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Go to the calendar' }));
     expect(await screen.findByText('Calendar page')).toBeTruthy();
+  });
+
+  it('saves straight away when the new slots fall on no class, after checking them', async () => {
+    const sent = backend([]);
+    open();
+    fireEvent.click(await slot('Monday, 08:00 to 08:30'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save availability' }));
+
+    expect(await screen.findByText('Availability saved.')).toBeTruthy();
+    expect(sent.find(call => call.url.endsWith('/check'))?.body).toEqual({ slots: [{ day: 'MONDAY', start: '08:00' }] });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('lists the classes the new slots fall on and saves only after the teacher confirms', async () => {
+    const sent = backend([], undefined, [], [moveOf('T1', '10:00', '11:00'), moveOf('P2', '10:30', '12:00')]);
+    open();
+    fireEvent.click(await slot('Tuesday, 10:30 to 11:00'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save availability' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Move these 2 classes?' });
+    const classes = within(within(dialog).getByRole('list', { name: 'Classes Staff will be asked to move' })).getAllByRole('listitem');
+    expect(classes.map(item => item.textContent)).toEqual([
+      'Software Quality · T1Tuesday, 10:00 to 11:00', 'Software Quality · P2Tuesday, 10:30 to 12:00',
+    ]);
+    expect(puts(sent)).toHaveLength(0);
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save and ask to move' }));
+    expect(await screen.findByText('Availability saved. Staff were asked to move the classes in the times you marked.')).toBeTruthy();
+    expect(puts(sent)[0].body).toEqual({ slots: [{ day: 'TUESDAY', start: '10:30' }] });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('asks about one class in the singular, and the toast gives no count', async () => {
+    backend([], undefined, [], [moveOf('T1', '10:00', '11:00')]);
+    open();
+    fireEvent.click(await slot('Tuesday, 10:00 to 10:30'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save availability' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Move this class?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save and ask to move' }));
+    expect(await screen.findByText('Availability saved. Staff were asked to move the classes in the times you marked.')).toBeTruthy();
+  });
+
+  it('cancelling the confirmation saves nothing and keeps the marks to change', async () => {
+    const sent = backend([], undefined, [], [moveOf('T1', '10:00', '11:00')]);
+    open();
+    fireEvent.click(await slot('Tuesday, 10:00 to 10:30'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save availability' }));
+
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(puts(sent)).toHaveLength(0);
+    expect((await slot('Tuesday, 10:00 to 10:30')).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Save availability' })).toBeTruthy();
   });
 
   it('says the hours in pt with a comma, and only 1 is singular', async () => {

@@ -1071,7 +1071,14 @@
     "saved": "Profil mis à jour.",
     "saveLinks": "Enregistrer les liens",
     "linksSaved": "Liens enregistrés.",
-    "tryAgain": "Réessayer"
+    "tryAgain": "Réessayer",
+    "ratings": {
+      "title": "Évaluations",
+      "empty": "Pas encore de commentaires.",
+      "noComment": "Sans commentaire",
+      "stars_one": "{{count}} étoile",
+      "stars_other": "{{count}} étoiles"
+    }
   },
   "notFound": {
     "title": "Page introuvable",
@@ -2017,6 +2024,8 @@
     "date": "Date",
     "start": "Début",
     "end": "Fin",
+    "cantTeachAt": "{{time}} · indisponible",
+    "cantTeachThatDay": "Vous avez indiqué {{times}} ce jour-là comme des horaires où vous ne pouvez pas enseigner.",
     "time": "Heure",
     "roomColumn": "Salle",
     "students": "Étudiants",
@@ -2661,7 +2670,15 @@
     "leaveTitle": "Quitter sans enregistrer ?",
     "leaveText": "Les demi-heures modifiées ne sont pas encore enregistrées.",
     "leave": "Quitter",
-    "stay": "Rester"
+    "stay": "Rester",
+    "movesTitle_one": "Déplacer ce cours ?",
+    "movesTitle_other": "Déplacer ces {{count}} cours ?",
+    "movesText_one": "Vous avez marqué un créneau où vous donnez ce cours. En enregistrant, le secrétariat reçoit une demande pour le déplacer.",
+    "movesText_other": "Vous avez marqué des créneaux où vous donnez ces cours. En enregistrant, le secrétariat reçoit une demande pour déplacer chacun.",
+    "movesList": "Cours que le secrétariat devra déplacer",
+    "movesTime": "de {{start}} à {{end}}",
+    "movesConfirm": "Enregistrer et demander le déplacement",
+    "savedWithMoves": "Disponibilités enregistrées. Le secrétariat a été prié de déplacer les cours des heures que vous avez marquées."
   },
   "myGroups": {
     "title": "Mes groupes",

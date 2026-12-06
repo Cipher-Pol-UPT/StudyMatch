@@ -45,3 +45,8 @@
   .availability__grid { border-spacing: 3px 2px; }
   .availability__grid tbody th { width: 38px; padding-right: 4px; font-size: 11px; }
 }
+
+/* the classes a save would ask Staff to move (#661) */
+.availability__moves { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.availability__moves li { display: grid; gap: 2px; padding: 8px 12px; border-radius: var(--sm-r-md); background: var(--sm-fill); color: var(--sm-text); }
+.availability__moves span { font-size: 13px; color: var(--sm-text-2); }

@@ -9,6 +9,7 @@ import { ExportCertificateDialog } from '../achievements/ExportCertificateDialog
 import { EditProfile } from './EditProfile';
 import { toProfileView } from './toProfileView';
 import './ProfilePage.css';
+import { TutorRatingList } from './TutorRatingList';
 
 export interface ProfilePageProps {
   onSaved?: (saved: StudentProfileData) => void;
@@ -94,6 +95,7 @@ export function ProfilePage({ onSaved }: ProfilePageProps) {
           profile={toProfileView(profile, attendance)}
           onExportCertificate={setExporting}
           viewer={{ showPrivate: true, canEdit: true }}
+          renderTutorRatings={subjectId => <TutorRatingList number={String(profile.number)} subjectId={subjectId} />}
           onEdit={() => setIsEditing(true)}
           actions={
             <Link className={buttonClass({ variant: 'ghost' })} to="/change-password">

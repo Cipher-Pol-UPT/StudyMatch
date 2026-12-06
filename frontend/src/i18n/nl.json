@@ -1071,7 +1071,14 @@
     "saved": "Profiel bijgewerkt.",
     "saveLinks": "Links opslaan",
     "linksSaved": "Links opgeslagen.",
-    "tryAgain": "Opnieuw proberen"
+    "tryAgain": "Opnieuw proberen",
+    "ratings": {
+      "title": "Beoordelingen",
+      "empty": "Nog geen opmerkingen.",
+      "noComment": "Geen opmerking",
+      "stars_one": "{{count}} ster",
+      "stars_other": "{{count}} sterren"
+    }
   },
   "notFound": {
     "title": "Pagina niet gevonden",
@@ -2017,6 +2024,8 @@
     "date": "Datum",
     "start": "Begin",
     "end": "Einde",
+    "cantTeachAt": "{{time}} · niet beschikbaar",
+    "cantTeachThatDay": "Je hebt {{times}} op deze dag aangeduid als tijden waarop je niet kunt lesgeven.",
     "time": "Tijd",
     "roomColumn": "Lokaal",
     "students": "Studenten",
@@ -2661,7 +2670,15 @@
     "leaveTitle": "Weggaan zonder opslaan?",
     "leaveText": "De halve uren die je wijzigde zijn nog niet opgeslagen.",
     "leave": "Weggaan",
-    "stay": "Blijven"
+    "stay": "Blijven",
+    "movesTitle_one": "Deze les verplaatsen?",
+    "movesTitle_other": "Deze {{count}} lessen verplaatsen?",
+    "movesText_one": "Je hebt een tijd gemarkeerd waarop je deze les geeft. Bij opslaan krijgt het secretariaat een verzoek om hem te verplaatsen.",
+    "movesText_other": "Je hebt tijden gemarkeerd waarop je deze lessen geeft. Bij opslaan krijgt het secretariaat een verzoek om elke les te verplaatsen.",
+    "movesList": "Lessen die het secretariaat moet verplaatsen",
+    "movesTime": "{{start}} tot {{end}}",
+    "movesConfirm": "Opslaan en verplaatsing vragen",
+    "savedWithMoves": "Beschikbaarheid opgeslagen. Het secretariaat is gevraagd de lessen op de gemarkeerde tijden te verplaatsen."
   },
   "myGroups": {
     "title": "Mijn groepen",
