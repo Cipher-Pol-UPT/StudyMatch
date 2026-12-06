@@ -44,7 +44,7 @@ Only against our own machine: the backend on `127.0.0.1:8080` (`./mvnw spring-bo
 - Docker Desktop's VM, where PostgreSQL runs, has 2 CPUs and 2 GB
 - Java 21.0.11, JMeter 5.6.3, Spring Boot defaults (200 Tomcat threads, 10 database connections)
 
-On 6 December every run used a database of its own, `studymatch_load_demo`, with only `data.sql` in it, so the dev database wasn't touched and every run started from the same data. `performance/load-db.sh` creates it and starts the backend on it; `data.sql` is already a full year, so there's nothing else to load. Before each set of runs we did a warm-up of 50 requests that isn't counted, because the first requests after starting the backend are slower while Java compiles the code.
+On 6 December every run used a database of its own, `studymatch_load_demo`, with only `data.sql` in it, so the dev database wasn't touched and every run started from the same data. `performance/load-db.sh` creates it if it isn't there and starts the backend on it, and `--reset` drops it first to start from `data.sql` again. The name is fixed in the script, so it can't drop any other database. `data.sql` is already a full year, so there's nothing else to load. Before each set of runs we did a warm-up of 50 requests that isn't counted, because the first requests after starting the backend are slower while Java compiles the code.
 
 ## 20 November
 
