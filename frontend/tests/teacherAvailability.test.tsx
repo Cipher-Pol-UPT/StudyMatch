@@ -126,12 +126,12 @@ describe('teacher availability', () => {
     expect(puts(sent)).toHaveLength(0);
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save and ask to move' }));
-    expect(await screen.findByText('Availability saved. Staff were asked to move 2 classes.')).toBeTruthy();
+    expect(await screen.findByText('Availability saved. Staff will move the classes in the times you marked.')).toBeTruthy();
     expect(puts(sent)[0].body).toEqual({ slots: [{ day: 'TUESDAY', start: '10:30' }] });
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('says it in the singular for one class', async () => {
+  it('asks about one class in the singular, and the toast gives no count', async () => {
     backend([], undefined, [lesson('T1', '10:00', '11:00')]);
     open();
     fireEvent.click(await slot('Tuesday, 10:00 to 10:30'));
@@ -139,7 +139,7 @@ describe('teacher availability', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Move this class?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save and ask to move' }));
-    expect(await screen.findByText('Availability saved. Staff were asked to move 1 class.')).toBeTruthy();
+    expect(await screen.findByText('Availability saved. Staff will move the classes in the times you marked.')).toBeTruthy();
   });
 
   it('cancelling the confirmation saves nothing and keeps the marks to change', async () => {
