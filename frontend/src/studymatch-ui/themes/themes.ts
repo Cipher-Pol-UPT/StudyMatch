@@ -4,7 +4,7 @@ import { DARK_PALETTE, LIGHT_PALETTE, type Palette } from './palette';
 // The theme is StudyMatch's palette turned by three sliders, like TweakCN's HSL adjustments (#557)
 export type ThemeMode = 'light' | 'dark';
 export interface ThemeSettings {
-  hue: number; // degrees every colour turns, -180 to 180
+  hue: number; // degrees the theme colours turn, -180 to 180
   saturation: number; // multiplier, 1 keeps it
   lightness: number; // multiplier, 1 keeps it
   mode: ThemeMode;
@@ -194,13 +194,21 @@ export function adjustColour(value: string, { hue, saturation, lightness }: Omit
   return mapColours(value, (colour) => shiftColour(colour, hue, saturation, lightness));
 }
 
+const STATUS_TOKEN = /^--sm-(?:toast-)?(?:danger|success|warning)(?:-|$)/;
+
 // the palette of the mode turned by the sliders the way TweakCN turns a theme, then the safety net:
 // a text colour (or what it sits on) only moves where it would fall under 4.5:1
 export function buildTheme(settings: ThemeSettings): Palette {
   const base = settings.mode === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;
   const unchanged = settings.hue === 0 && settings.saturation === 1 && settings.lightness === 1;
   const theme: Palette = {};
-  for (const [token, value] of Object.entries(base) as [Token, string][]) theme[token] = unchanged ? value : adjustColour(value, settings);
+  for (const [token, value] of Object.entries(base) as [Token, string][]) {
+    if (unchanged) theme[token] = value;
+    else if (STATUS_TOKEN.test(token)) {
+      // Status colours keep their hue and stay tinted even in grayscale or at maximum brightness.
+      theme[token] = mapColours(value, (colour) => shiftColour(colour, 0, Math.max(0.35, settings.saturation), settings.lightness, 0.97));
+    } else theme[token] = adjustColour(value, settings);
+  }
   READABILITY_RULES.forEach((rule) => applyRule(theme, rule));
   for (const [glass, solid, texts] of GLASS) theme[glass] = glassOf(theme, solid, texts, parseColour(base[glass])!.a);
   return theme;

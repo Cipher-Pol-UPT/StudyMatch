@@ -62,11 +62,11 @@ const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 // TweakCN's adjustColorByHsl: the hue turns by the same angle, saturation and lightness are multiplied,
 // and lightness never goes under 10%. A colour without a hue (white, black, a pure grey) is left as it is,
 // like culori does when it has no hue to turn
-export function shiftColour(colour: Rgba, hue: number, saturation: number, lightness: number): Rgba {
+export function shiftColour(colour: Rgba, hue: number, saturation: number, lightness: number, maxLightness = 1): Rgba {
   const { r, g, b } = colour;
   if (r === g && g === b) return colour;
   const hsl = toHsl(colour);
-  return fromHsl({ h: hsl.h + hue, s: clamp01(hsl.s * saturation), l: Math.min(1, Math.max(0.1, hsl.l * lightness)) }, colour.a);
+  return fromHsl({ h: hsl.h + hue, s: clamp01(hsl.s * saturation), l: Math.min(maxLightness, Math.max(0.1, hsl.l * lightness)) }, colour.a);
 }
 
 // WCAG 2 relative luminance and contrast ratio, for the safety net that keeps text readable
