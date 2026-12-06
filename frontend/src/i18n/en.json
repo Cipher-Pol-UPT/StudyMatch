@@ -816,7 +816,7 @@
       "16": "I keep in the background.",
       "17": "I am not really interested in others.",
       "18": "I make a mess of things.",
-      "19": "I seldom feel blue.",
+      "19": "I seldom feel sad.",
       "20": "I do not have a good imagination."
     }
   },
@@ -1025,7 +1025,7 @@
       "more": "+{{count}} more"
     },
     "layout": {
-      "open": "Customize home",
+      "open": "Edit home",
       "title": "Customize your home",
       "body": "Hide the cards you don't need and move the others up or down. The home below changes as you go, and Save keeps it on your account, so it's the same on every device.",
       "moveUp": "Move {{card}} up",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} is now {{position}} of {{total}}.",
       "reset": "Back to default",
       "saved": "Home saved.",
-      "empty": "Every card is hidden. Customize home shows them again.",
+      "empty": "All home cards are hidden.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Student pass",
@@ -1071,7 +1071,14 @@
     "saved": "Profile updated.",
     "saveLinks": "Save links",
     "linksSaved": "Links saved.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "ratings": {
+      "title": "Ratings",
+      "empty": "No comments yet.",
+      "noComment": "No comment",
+      "stars_one": "{{count}} star",
+      "stars_other": "{{count}} stars"
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -1262,6 +1269,7 @@
   "validation": {
     "NOT_BLANK": "This field is required.",
     "NOT_NULL": "This field is required.",
+    "WHOLE_NUMBER": "Enter a whole number.",
     "NOT_EMPTY": "This field must not be empty.",
     "SIZE": "Use between {{min}} and {{max}} characters or items.",
     "SIZE_MAX": "Use at most {{max}} characters or items.",
@@ -2016,6 +2024,8 @@
     "date": "Date",
     "start": "Start",
     "end": "End",
+    "cantTeachAt": "{{time}} · can't teach",
+    "cantTeachThatDay": "You marked {{times}} on this day as times you can't teach.",
     "time": "Time",
     "roomColumn": "Room",
     "students": "Students",
@@ -2448,6 +2458,10 @@
         "title": "New achievement: {{achievement}}",
         "body": "It's on your achievements page, with its certificate."
       },
+      "MISSION_COMPLETED": {
+        "title": "Mission completed: {{mission}}",
+        "body": "You earned {{coins}} coins to spend in the Store."
+      },
       "GROUP_PUBLISHED": {
         "title": "Your group is ready",
         "body": "You're in group {{number}} for {{assignment}} in {{subject}}."
@@ -2550,6 +2564,10 @@
         "ACHIEVEMENTS": {
           "title": "Achievements",
           "description": "A new achievement."
+        },
+        "MISSIONS": {
+          "title": "Missions",
+          "description": "A mission completed and the coins it gave."
         }
       }
     }
@@ -2643,6 +2661,14 @@
     "hours": "{{hours}} hours a week marked as unavailable",
     "save": "Save availability",
     "saved": "Availability saved.",
+    "movesTitle_one": "Move this class?",
+    "movesTitle_other": "Move these {{count}} classes?",
+    "movesText_one": "You marked time when you teach this class. Saving asks Staff to move it to another slot.",
+    "movesText_other": "You marked time when you teach these classes. Saving asks Staff to move each one to another slot.",
+    "movesList": "Classes Staff will be asked to move",
+    "movesTime": "{{start}} to {{end}}",
+    "movesConfirm": "Save and ask to move",
+    "savedWithMoves": "Availability saved. Staff were asked to move the classes in the times you marked.",
     "hint": "Click a half hour to mark it, or use the arrow keys and Space."
   },
   "myGroups": {
@@ -2813,17 +2839,22 @@
       "day": "Day",
       "hours": "Hours",
       "class": "Class",
-      "room": "Room"
+      "room": "Room",
+      "who": "Who can join",
+      "openRule": "Students of this subject, and others with it in their degree or enrolment history",
+      "subjectOnly": "Students of this subject",
+      "description": "Description"
     },
     "open": {
       "subject": "Open the subject",
-      "rooms": "Open StudyRooms",
+      "rooms": "See in StudyRooms",
       "students": "Open the students",
       "assignments": "Open the assignments",
       "sessions": "Open the sessions"
     },
     "classOf": "Class {{classSection}}",
-    "roomOf": "Room {{room}}"
+    "roomOf": "Room {{room}}",
+    "openRoom": "Open"
   },
   "campusMap": {
     "spaceNames": {

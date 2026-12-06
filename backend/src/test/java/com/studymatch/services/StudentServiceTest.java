@@ -220,7 +220,7 @@ class StudentServiceTest {
   @DisplayName("The public part shows the tutor badges and the achievements")
   void publicPartShowsBadges() {
     // Arrange
-    List<TutorBadgeDTO> tutorBadges = List.of(new TutorBadgeDTO("Test Subject", 4.0, 3));
+    List<TutorBadgeDTO> tutorBadges = List.of(new TutorBadgeDTO("Test Subject", 7L, 4.0, 3));
     List<AchievementBadgeDTO> achievements = List.of(
         new AchievementBadgeDTO(Achievement.FIRST_STUDYROOM, LocalDateTime.of(2026, 10, 1, 12, 0)));
     when(tutorRoleService.getTutorBadges(student)).thenReturn(tutorBadges);

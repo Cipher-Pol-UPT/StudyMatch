@@ -142,7 +142,8 @@ export function CalendarPage({ role }: CalendarPageProps) {
         <div className="calendar-month">
           <Calendar month={firstOfMonth(day)} value={day}
             onMonthChange={(month) => goTo(month)} onValueChange={(date) => goTo(date)}
-            events={events.map(event => ({ date: event.date, color: TYPE_COLOR[event.type], label: event.title }))} />
+            events={events.map(event => ({ date: event.date, color: TYPE_COLOR[event.type],
+              label: event.open ? `${event.title} · ${t('calendar.openRoom')}` : event.title }))} />
           <section className="calendar-month__day" aria-labelledby="calendar-day-title">
             <h2 id="calendar-day-title" className="calendar-page__day">{longDay.format(day)}</h2>
             {!empty && <EventList events={onDay} onOpen={setOpened} />}

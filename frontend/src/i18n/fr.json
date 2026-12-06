@@ -1025,7 +1025,7 @@
       "more": "+{{count}} plus"
     },
     "layout": {
-      "open": "Personnaliser l'accueil",
+      "open": "Modifier l’accueil",
       "title": "Personnalisez votre accueil",
       "body": "Masquez les cartes dont vous n'avez pas besoin et déplacez les autres vers le haut ou le bas. L'accueil change au fur et à mesure, et Enregistrer le garde sur votre compte, identique sur tous vos appareils.",
       "moveUp": "Monter {{card}}",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} est maintenant en position {{position}} sur {{total}}.",
       "reset": "Revenir à l'accueil par défaut",
       "saved": "Accueil enregistré.",
-      "empty": "Toutes les cartes sont masquées. Personnaliser l'accueil les affiche à nouveau.",
+      "empty": "Toutes les cartes sont masquées.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Carte d'étudiant",
@@ -1071,7 +1071,14 @@
     "saved": "Profil mis à jour.",
     "saveLinks": "Enregistrer les liens",
     "linksSaved": "Liens enregistrés.",
-    "tryAgain": "Réessayer"
+    "tryAgain": "Réessayer",
+    "ratings": {
+      "title": "Évaluations",
+      "empty": "Pas encore de commentaires.",
+      "noComment": "Sans commentaire",
+      "stars_one": "{{count}} étoile",
+      "stars_other": "{{count}} étoiles"
+    }
   },
   "notFound": {
     "title": "Page introuvable",
@@ -1262,6 +1269,7 @@
   "validation": {
     "NOT_BLANK": "Ce champ est obligatoire.",
     "NOT_NULL": "Ce champ est obligatoire.",
+    "WHOLE_NUMBER": "Saisissez un nombre entier.",
     "NOT_EMPTY": "Ce champ ne doit pas être vide.",
     "SIZE": "Utilisez entre {{min}} et {{max}} caractères ou éléments.",
     "SIZE_MAX": "Utilisez au maximum {{max}} caractères ou éléments.",
@@ -2016,6 +2024,8 @@
     "date": "Date",
     "start": "Début",
     "end": "Fin",
+    "cantTeachAt": "{{time}} · indisponible",
+    "cantTeachThatDay": "Vous avez indiqué {{times}} ce jour-là comme des horaires où vous ne pouvez pas enseigner.",
     "time": "Heure",
     "roomColumn": "Salle",
     "students": "Étudiants",
@@ -2448,6 +2458,10 @@
         "title": "Nouvelle réalisation : {{achievement}}",
         "body": "C'est sur votre page de réalisations, avec son certificat."
       },
+      "MISSION_COMPLETED": {
+        "title": "Mission terminée : {{mission}}",
+        "body": "Vous avez gagné {{coins}} pièces à dépenser dans la Boutique."
+      },
       "GROUP_PUBLISHED": {
         "title": "Votre groupe est prêt",
         "body": "Vous êtes dans le groupe {{number}} pour {{assignment}} dans {{subject}}."
@@ -2550,6 +2564,10 @@
         "ACHIEVEMENTS": {
           "title": "Réussites",
           "description": "Une nouvelle réussite."
+        },
+        "MISSIONS": {
+          "title": "Missions",
+          "description": "Une mission terminée et les pièces qu'elle vous a rapportées."
         }
       }
     }
@@ -2643,6 +2661,14 @@
     "hours": "{{hours}} heures par semaine marquées comme non disponibles",
     "save": "Enregistrer la disponibilité",
     "saved": "Disponibilité sauvegardée.",
+    "movesTitle_one": "Déplacer ce cours ?",
+    "movesTitle_other": "Déplacer ces {{count}} cours ?",
+    "movesText_one": "Vous avez marqué un créneau où vous donnez ce cours. En enregistrant, le secrétariat reçoit une demande pour le déplacer.",
+    "movesText_other": "Vous avez marqué des créneaux où vous donnez ces cours. En enregistrant, le secrétariat reçoit une demande pour déplacer chacun.",
+    "movesList": "Cours que le secrétariat devra déplacer",
+    "movesTime": "de {{start}} à {{end}}",
+    "movesConfirm": "Enregistrer et demander le déplacement",
+    "savedWithMoves": "Disponibilités enregistrées. Le secrétariat a été prié de déplacer les cours des heures que vous avez marquées.",
     "hint": "Cliquez sur une demi-heure pour le marquer, ou utilisez les touches fléchées et Espace."
   },
   "myGroups": {
@@ -2813,17 +2839,22 @@
       "day": "Jour",
       "hours": "Heures",
       "class": "Classe",
-      "room": "Salle"
+      "room": "Salle",
+      "who": "Qui peut rejoindre",
+      "openRule": "Étudiants de cette matière, et d’autres qui l’ont dans leur formation ou leur historique d’inscriptions",
+      "subjectOnly": "Étudiants de cette matière",
+      "description": "Description"
     },
     "open": {
       "subject": "Ouvrir la matière",
-      "rooms": "Ouvrir StudyRooms",
+      "rooms": "Voir dans StudyRooms",
       "students": "Voir les étudiants",
       "assignments": "Voir les évaluations",
       "sessions": "Voir les sessions"
     },
     "classOf": "Classe {{classSection}}",
-    "roomOf": "Salle {{room}}"
+    "roomOf": "Salle {{room}}",
+    "openRoom": "Ouverte"
   },
   "campusMap": {
     "spaceNames": {

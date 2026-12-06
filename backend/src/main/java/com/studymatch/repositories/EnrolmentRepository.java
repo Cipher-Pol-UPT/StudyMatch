@@ -90,4 +90,20 @@ public interface EnrolmentRepository extends JpaRepository<Enrolment, Long> {
       + "where e.subjectEdition.academicYear = :academicYear group by e.classSection.id")
   List<SectionCount> countByClassSection(AcademicYear academicYear);
 
+  // see decided tutor applications (#659): every applicant's passed enrolment in one select, with its edition
+  @EntityGraph(attributePaths = { "student", "subjectEdition", "subjectEdition.subject" })
+  List<Enrolment> findByStudentInAndSubjectEdition_Subject_IdInAndStatus(Collection<Student> students,
+      Collection<Long> subjectIds, EnrolmentStatus status);
+
+  interface EditionGrade {
+    Long getEditionId();
+
+    Integer getGrade();
+  }
+
+  // see decided tutor applications (#659): the finished grades of many editions at once, to rank each applicant
+  @Query("select e.subjectEdition.id as editionId, e.finalGrade as grade from Enrolment e "
+      + "where e.subjectEdition.id in :editionIds and e.finalGrade is not null")
+  List<EditionGrade> findFinishedGrades(Collection<Long> editionIds);
+
 }

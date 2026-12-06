@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { ArrowRightLeft, Award, CalendarClock, CalendarPlus, CalendarX, CalendarX2, CircleAlert, CircleCheck, ClipboardCheck, ClipboardList, GraduationCap, LogOut, MessageCircle, MessageSquareReply, PencilLine, Star, TriangleAlert, UserCheck, UserRoundCheck, UserRoundX, Users, UsersRound } from 'lucide-react';
+import { ArrowRightLeft, Award, CalendarClock, CalendarPlus, CalendarX, CalendarX2, CircleAlert, CircleCheck, ClipboardCheck, ClipboardList, GraduationCap, LogOut, MessageCircle, MessageSquareReply, PencilLine, Star, Target, TriangleAlert, UserCheck, UserRoundCheck, UserRoundX, Users, UsersRound } from 'lucide-react';
 import type { IconComponent, NotificationItem } from '../../studymatch-ui';
 import type { NotificationType, Role } from '../../types/enums';
 import type { NotificationData } from '../../types/notifications';
@@ -14,6 +14,7 @@ const LOOK: Record<NotificationType, { icon: IconComponent; tone: NonNullable<No
   STUDYROOM_CANCELLED: { icon: CalendarX, tone: 'danger' },
   STUDYROOM_RATING_OPEN: { icon: Star, tone: 'warning' },
   ACHIEVEMENT_EARNED: { icon: Award, tone: 'violet' },
+  MISSION_COMPLETED: { icon: Target, tone: 'success' },
   GROUP_PUBLISHED: { icon: Users, tone: 'success' },
   GROUP_UPDATED: { icon: UsersRound, tone: 'info' },
   TICKET_ANSWERED: { icon: MessageSquareReply, tone: 'info' },
@@ -53,6 +54,7 @@ export function messageOf(notification: NotificationData, t: TFunction, language
     params.day = new Intl.DateTimeFormat(language, { weekday: 'long' }).format(new Date(2024, 0, 1 + WEEKDAYS.indexOf(params.day)));
   }
   if (typeof params.achievement === 'string') params.achievement = t(`achievements.${params.achievement}.name`);
+  if (typeof params.mission === 'string') params.mission = t(`missions.catalogue.${params.mission}.title`);
   // an academic year as the rest of the app writes it, 2026/2027
   if (typeof params.startYear === 'number') params.year = t('daysOff.year', { from: params.startYear, to: params.startYear + 1 });
   const key = `notifications.types.${notification.type}`;
@@ -95,6 +97,7 @@ export function pathOf(notification: NotificationData, role: Role): string | nul
       return typeof subjectId === 'number' ? `/tutor-applications?subjectId=${subjectId}` : '/tutor-applications';
     }
     case 'ACHIEVEMENT': return '/achievements';
+    case 'MISSION': return '/missions';
     case 'TICKET': return notification.targetId === null ? '/help' : `/help/${notification.targetId}`;
     case 'CHAT': return notification.targetId === null ? '/chats' : `/chats/open/${notification.targetId}`;
     // grades, evaluation sessions and class moves point at the subject edition; the attendance warnings open the

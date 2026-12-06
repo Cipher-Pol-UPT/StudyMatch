@@ -41,9 +41,11 @@ ALTER TABLE IF EXISTS ticket ALTER COLUMN author_number DROP NOT NULL;
 ALTER TABLE IF EXISTS ticket_reply ALTER COLUMN author_number DROP NOT NULL;
 
 -- Hibernate's enum checks only list the values from when the table was made. Drop them on upgrade so new
--- notification types (#364), home cards (#543) and stickers (#553) can be saved. Java validates the enum values.
+-- notification types (#364), home cards (#543), stickers (#553) and preference categories (#680) can be saved.
+-- Java validates the enum values.
 ALTER TABLE IF EXISTS notification DROP CONSTRAINT IF EXISTS notification_type_check;
 ALTER TABLE IF EXISTS notification DROP CONSTRAINT IF EXISTS notification_target_check;
+ALTER TABLE IF EXISTS user_preferences_off DROP CONSTRAINT IF EXISTS user_preferences_off_off_categories_check;
 ALTER TABLE IF EXISTS home_layout_order DROP CONSTRAINT IF EXISTS home_layout_order_card_check;
 ALTER TABLE IF EXISTS home_layout_hidden DROP CONSTRAINT IF EXISTS home_layout_hidden_card_check;
 ALTER TABLE IF EXISTS message DROP CONSTRAINT IF EXISTS message_sticker_check;

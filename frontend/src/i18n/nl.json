@@ -1025,7 +1025,7 @@
       "more": "+{{count}} meer"
     },
     "layout": {
-      "open": "Startpagina aanpassen",
+      "open": "Startpagina bewerken",
       "title": "Pas je startpagina aan",
       "body": "Verberg de kaarten die je niet nodig hebt en zet de andere hoger of lager. De startpagina hieronder verandert meteen mee, en met Opslaan bewaar je hem in je account, zodat hij op elk apparaat hetzelfde is.",
       "moveUp": "{{card}} omhoog",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} staat nu op plaats {{position}} van {{total}}.",
       "reset": "Standaard herstellen",
       "saved": "Startpagina opgeslagen.",
-      "empty": "Alle kaarten zijn verborgen. Met Startpagina aanpassen toon je ze weer.",
+      "empty": "Alle kaarten zijn verborgen.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Studentenpas",
@@ -1071,7 +1071,14 @@
     "saved": "Profiel bijgewerkt.",
     "saveLinks": "Links opslaan",
     "linksSaved": "Links opgeslagen.",
-    "tryAgain": "Opnieuw proberen"
+    "tryAgain": "Opnieuw proberen",
+    "ratings": {
+      "title": "Beoordelingen",
+      "empty": "Nog geen opmerkingen.",
+      "noComment": "Geen opmerking",
+      "stars_one": "{{count}} ster",
+      "stars_other": "{{count}} sterren"
+    }
   },
   "notFound": {
     "title": "Pagina niet gevonden",
@@ -1262,6 +1269,7 @@
   "validation": {
     "NOT_BLANK": "Dit veld is verplicht.",
     "NOT_NULL": "Dit veld is verplicht.",
+    "WHOLE_NUMBER": "Vul een heel getal in.",
     "NOT_EMPTY": "Dit veld mag niet leeg zijn.",
     "SIZE": "Gebruik tussen {{min}} en {{max}} tekens of items.",
     "SIZE_MAX": "Gebruik hoogstens {{max}} tekens of items.",
@@ -2016,6 +2024,8 @@
     "date": "Datum",
     "start": "Begin",
     "end": "Einde",
+    "cantTeachAt": "{{time}} · niet beschikbaar",
+    "cantTeachThatDay": "Je hebt {{times}} op deze dag aangeduid als tijden waarop je niet kunt lesgeven.",
     "time": "Tijd",
     "roomColumn": "Lokaal",
     "students": "Studenten",
@@ -2448,6 +2458,10 @@
         "title": "Nieuwe prestatie: {{achievement}}",
         "body": "Je vindt hem op je pagina met prestaties, samen met het certificaat."
       },
+      "MISSION_COMPLETED": {
+        "title": "Missie voltooid: {{mission}}",
+        "body": "Je hebt {{coins}} munten verdiend om in de Winkel uit te geven."
+      },
       "GROUP_PUBLISHED": {
         "title": "Je groep is klaar",
         "body": "Je zit in groep {{number}} voor {{assignment}} in {{subject}}."
@@ -2550,6 +2564,10 @@
         "ACHIEVEMENTS": {
           "title": "Prestaties",
           "description": "Een nieuwe prestatie."
+        },
+        "MISSIONS": {
+          "title": "Missies",
+          "description": "Een voltooide missie en de munten die ze opleverde."
         }
       }
     }
@@ -2643,6 +2661,14 @@
     "hours": "{{hours}} uur per week als niet beschikbaar aangegeven",
     "save": "Beschikbaarheid opslaan",
     "saved": "Beschikbaarheid opgeslagen.",
+    "movesTitle_one": "Deze les verplaatsen?",
+    "movesTitle_other": "Deze {{count}} lessen verplaatsen?",
+    "movesText_one": "Je hebt een tijd gemarkeerd waarop je deze les geeft. Bij opslaan krijgt het secretariaat een verzoek om hem te verplaatsen.",
+    "movesText_other": "Je hebt tijden gemarkeerd waarop je deze lessen geeft. Bij opslaan krijgt het secretariaat een verzoek om elke les te verplaatsen.",
+    "movesList": "Lessen die het secretariaat moet verplaatsen",
+    "movesTime": "{{start}} tot {{end}}",
+    "movesConfirm": "Opslaan en verplaatsing vragen",
+    "savedWithMoves": "Beschikbaarheid opgeslagen. Het secretariaat is gevraagd de lessen op de gemarkeerde tijden te verplaatsen.",
     "hint": "Klik op een half uur om het aan te geven, of gebruik de pijltjestoetsen en de spatiebalk."
   },
   "myGroups": {
@@ -2813,17 +2839,22 @@
       "day": "Dag",
       "hours": "Tijd",
       "class": "Klas",
-      "room": "Lokaal"
+      "room": "Lokaal",
+      "who": "Wie mag meedoen",
+      "openRule": "Studenten van dit vak en anderen die het in hun opleiding of inschrijvingsgeschiedenis hebben",
+      "subjectOnly": "Studenten van dit vak",
+      "description": "Beschrijving"
     },
     "open": {
       "subject": "Het vak openen",
-      "rooms": "StudyRooms openen",
+      "rooms": "Bekijk in StudyRooms",
       "students": "De studenten openen",
       "assignments": "De opdrachten openen",
       "sessions": "De sessies openen"
     },
     "classOf": "Klas {{classSection}}",
-    "roomOf": "Lokaal {{room}}"
+    "roomOf": "Lokaal {{room}}",
+    "openRoom": "Open"
   },
   "campusMap": {
     "spaceNames": {

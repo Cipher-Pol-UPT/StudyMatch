@@ -15,6 +15,7 @@ import { ChangeClassForm } from './ChangeClassForm';
 import { EditStudent } from './EditStudent';
 import { StatuteForm } from './StatuteForm';
 import '../../styles/studentDirectory.css';
+import { TutorRatingList } from '../profile/TutorRatingList';
 
 export function StaffStudentDetailsPage() {
   const { t } = useTranslation();
@@ -101,7 +102,8 @@ export function StaffStudentDetailsPage() {
         <DataLoadState error={record.error} retry={record.retry} />
       ) : data && (
         <>
-          <ProfileView profile={toProfileView(data.profile)} viewer={{ showPrivate: data.profile.privateProfile !== null, canEdit: false }} />
+          <ProfileView profile={toProfileView(data.profile)} viewer={{ showPrivate: data.profile.privateProfile !== null, canEdit: false }}
+            renderTutorRatings={subjectId => <TutorRatingList number={String(data.profile.number)} subjectId={subjectId} />} />
           <div className="role-grid directory-record-grid">
             <Card
               title={t('directory.staffRecord')}

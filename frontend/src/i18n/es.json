@@ -1025,7 +1025,7 @@
       "more": "+{{count}} más"
     },
     "layout": {
-      "open": "Personalizar inicio",
+      "open": "Editar inicio",
       "title": "Personaliza tu inicio",
       "body": "Oculta las tarjetas que no necesitas y mueve las demás arriba o abajo. El inicio cambia mientras lo editas, y Guardar lo deja en tu cuenta, igual en cualquier dispositivo.",
       "moveUp": "Subir {{card}}",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} está ahora en el puesto {{position}} de {{total}}.",
       "reset": "Volver al predeterminado",
       "saved": "Inicio guardado.",
-      "empty": "Todas las tarjetas están ocultas. Personalizar inicio las vuelve a mostrar.",
+      "empty": "Todas las tarjetas están ocultas.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Pase de estudiante",
@@ -1071,7 +1071,14 @@
     "saved": "Perfil actualizado.",
     "saveLinks": "Guardar enlaces",
     "linksSaved": "Enlaces guardados.",
-    "tryAgain": "Reintentar"
+    "tryAgain": "Reintentar",
+    "ratings": {
+      "title": "Valoraciones",
+      "empty": "Aún no hay comentarios.",
+      "noComment": "Sin comentario",
+      "stars_one": "{{count}} estrella",
+      "stars_other": "{{count}} estrellas"
+    }
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -1262,6 +1269,7 @@
   "validation": {
     "NOT_BLANK": "Este campo es obligatorio.",
     "NOT_NULL": "Este campo es obligatorio.",
+    "WHOLE_NUMBER": "Introduce un número entero.",
     "NOT_EMPTY": "Este campo no debe estar vacío.",
     "SIZE": "Usa entre {{min}} y {{max}} caracteres o elementos.",
     "SIZE_MAX": "Usa un máximo de {{max}} caracteres o elementos.",
@@ -2016,6 +2024,8 @@
     "date": "Fecha",
     "start": "Inicio",
     "end": "Fin",
+    "cantTeachAt": "{{time}} · no puedes dar clase",
+    "cantTeachThatDay": "Marcaste {{times}} en este día como horas en las que no puedes dar clase.",
     "time": "Hora",
     "roomColumn": "Aula",
     "students": "Estudiantes",
@@ -2448,6 +2458,10 @@
         "title": "Nuevo logro: {{achievement}}",
         "body": "Encontrarás el logro y su certificado en la página de logros."
       },
+      "MISSION_COMPLETED": {
+        "title": "Misión completada: {{mission}}",
+        "body": "Has ganado {{coins}} monedas para gastar en la Tienda."
+      },
       "GROUP_PUBLISHED": {
         "title": "Tu grupo está listo",
         "body": "Estás en el grupo {{number}} para {{assignment}} en {{subject}}."
@@ -2550,6 +2564,10 @@
         "ACHIEVEMENTS": {
           "title": "Logros",
           "description": "Un nuevo logro."
+        },
+        "MISSIONS": {
+          "title": "Misiones",
+          "description": "Una misión completada y las monedas que te dio."
         }
       }
     }
@@ -2643,6 +2661,14 @@
     "hours": "{{hours}} horas a la semana marcadas como no disponibles",
     "save": "Guardar disponibilidad",
     "saved": "Disponibilidad guardada.",
+    "movesTitle_one": "¿Mover esta clase?",
+    "movesTitle_other": "¿Mover estas {{count}} clases?",
+    "movesText_one": "Has marcado un horario en el que das esta clase. Al guardar, se pide a Secretaría que la mueva a otro horario.",
+    "movesText_other": "Has marcado un horario en el que das estas clases. Al guardar, se pide a Secretaría que mueva cada una a otro horario.",
+    "movesList": "Clases que Secretaría tendrá que mover",
+    "movesTime": "de {{start}} a {{end}}",
+    "movesConfirm": "Guardar y pedir el cambio",
+    "savedWithMoves": "Disponibilidad guardada. Se ha pedido a Secretaría que mueva las clases de las horas que marcaste.",
     "hint": "Haz clic en una franja de media hora para marcarla o usa las flechas y la barra espaciadora."
   },
   "myGroups": {
@@ -2813,17 +2839,22 @@
       "day": "Día",
       "hours": "Horas",
       "class": "Clase",
-      "room": "Aula"
+      "room": "Aula",
+      "who": "Quién puede entrar",
+      "openRule": "Estudiantes de esta asignatura y otros que la tienen en su titulación o historial de matrícula",
+      "subjectOnly": "Estudiantes de esta asignatura",
+      "description": "Descripción"
     },
     "open": {
       "subject": "Abrir la asignatura",
-      "rooms": "Abrir StudyRooms",
+      "rooms": "Ver en StudyRooms",
       "students": "Ver estudiantes",
       "assignments": "Ver actividades",
       "sessions": "Ver sesiones"
     },
     "classOf": "Clase {{classSection}}",
-    "roomOf": "Sala {{room}}"
+    "roomOf": "Sala {{room}}",
+    "openRoom": "Abierta"
   },
   "campusMap": {
     "spaceNames": {

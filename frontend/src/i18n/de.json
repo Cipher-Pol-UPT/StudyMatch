@@ -1025,7 +1025,7 @@
       "more": "+{{count}} mehr"
     },
     "layout": {
-      "open": "Startseite anpassen",
+      "open": "Startseite bearbeiten",
       "title": "Passen Sie Ihre Startseite an",
       "body": "Blenden Sie Karten aus, die Sie nicht brauchen, und verschieben Sie die anderen nach oben oder unten. Die Startseite ändert sich dabei sofort mit, und Speichern hält sie in Ihrem Konto fest, auf jedem Gerät gleich.",
       "moveUp": "{{card}} nach oben",
@@ -1034,7 +1034,7 @@
       "moved": "{{card}} ist jetzt an Position {{position}} von {{total}}.",
       "reset": "Standard wiederherstellen",
       "saved": "Startseite gespeichert.",
-      "empty": "Alle Karten sind ausgeblendet. Mit „Startseite anpassen“ zeigen Sie sie wieder an.",
+      "empty": "Alle Karten sind ausgeblendet.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Studierendenausweis",
@@ -1071,7 +1071,14 @@
     "saved": "Profil aktualisiert.",
     "saveLinks": "Links speichern",
     "linksSaved": "Links gespeichert.",
-    "tryAgain": "Erneut versuchen"
+    "tryAgain": "Erneut versuchen",
+    "ratings": {
+      "title": "Bewertungen",
+      "empty": "Noch keine Kommentare.",
+      "noComment": "Kein Kommentar",
+      "stars_one": "{{count}} Stern",
+      "stars_other": "{{count}} Sterne"
+    }
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -1262,6 +1269,7 @@
   "validation": {
     "NOT_BLANK": "Dieses Feld ist erforderlich.",
     "NOT_NULL": "Dieses Feld ist erforderlich.",
+    "WHOLE_NUMBER": "Geben Sie eine ganze Zahl ein.",
     "NOT_EMPTY": "Dieses Feld darf nicht leer sein.",
     "SIZE": "Verwenden Sie zwischen {{min}} und {{max}} Zeichen oder Elemente.",
     "SIZE_MAX": "Verwenden Sie höchstens {{max}} Zeichen oder Elemente.",
@@ -2016,6 +2024,8 @@
     "date": "Datum",
     "start": "Beginn",
     "end": "Ende",
+    "cantTeachAt": "{{time}} · nicht verfügbar",
+    "cantTeachThatDay": "Sie haben {{times}} an diesem Tag als Zeiten markiert, in denen Sie nicht unterrichten können.",
     "time": "Zeit",
     "roomColumn": "Raum",
     "students": "Studierende",
@@ -2448,6 +2458,10 @@
         "title": "Neue Errungenschaft: {{achievement}}",
         "body": "Es ist auf Ihrer Erfolgsseite, mit seinem Zertifikat."
       },
+      "MISSION_COMPLETED": {
+        "title": "Mission abgeschlossen: {{mission}}",
+        "body": "Sie haben {{coins}} Münzen verdient, die Sie im Shop ausgeben können."
+      },
       "GROUP_PUBLISHED": {
         "title": "Ihre Gruppe steht fest",
         "body": "Sie sind in der Gruppe {{number}} für {{assignment}} in {{subject}}."
@@ -2550,6 +2564,10 @@
         "ACHIEVEMENTS": {
           "title": "Erfolge",
           "description": "Ein neuer Erfolg."
+        },
+        "MISSIONS": {
+          "title": "Missionen",
+          "description": "Eine abgeschlossene Mission und die Münzen dafür."
         }
       }
     }
@@ -2643,6 +2661,14 @@
     "hours": "{{hours}} Stunden pro Woche, die als nicht verfügbar markiert sind",
     "save": "Verfügbarkeit speichern",
     "saved": "Verfügbarkeit gespeichert.",
+    "movesTitle_one": "Diese Stunde verschieben?",
+    "movesTitle_other": "Diese {{count}} Stunden verschieben?",
+    "movesText_one": "Sie haben eine Zeit markiert, in der Sie diese Stunde unterrichten. Beim Speichern wird das Sekretariat gebeten, sie zu verschieben.",
+    "movesText_other": "Sie haben Zeiten markiert, in denen Sie diese Stunden unterrichten. Beim Speichern wird das Sekretariat gebeten, jede zu verschieben.",
+    "movesList": "Stunden, die das Sekretariat verschieben soll",
+    "movesTime": "{{start}} bis {{end}}",
+    "movesConfirm": "Speichern und Verschiebung anfragen",
+    "savedWithMoves": "Verfügbarkeit gespeichert. Das Sekretariat wurde gebeten, die Stunden in den markierten Zeiten zu verschieben.",
     "hint": "Klicken Sie eine halbe Stunde, um es zu markieren, oder verwenden Sie die Pfeiltasten und Leertaste."
   },
   "myGroups": {
@@ -2813,17 +2839,22 @@
       "day": "Tag",
       "hours": "Stunden",
       "class": "Klasse",
-      "room": "Raum"
+      "room": "Raum",
+      "who": "Wer teilnehmen kann",
+      "openRule": "Studierende dieses Fachs und andere, die es in ihrem Studiengang oder ihrer Einschreibungshistorie haben",
+      "subjectOnly": "Studierende dieses Fachs",
+      "description": "Beschreibung"
     },
     "open": {
       "subject": "Fach öffnen",
-      "rooms": "StudyRooms öffnen",
+      "rooms": "In StudyRooms ansehen",
       "students": "Studierende anzeigen",
       "assignments": "Aufgaben öffnen",
       "sessions": "Prüfungstermine öffnen"
     },
     "classOf": "Klasse {{classSection}}",
-    "roomOf": "Raum {{room}}"
+    "roomOf": "Raum {{room}}",
+    "openRoom": "Offen"
   },
   "campusMap": {
     "spaceNames": {
