@@ -258,6 +258,17 @@
     "reason": "Reason (optional)",
     "approved": "Tutor application approved.",
     "rejected": "Tutor application rejected.",
+    "pending": "Pending",
+    "decided": "Decided",
+    "approveTitle": "Approve tutor application?",
+    "approveDescription": "{{name}} becomes a tutor of {{subject}} and can create StudyRooms for it straight away.",
+    "noDecided": "No decided tutor applications",
+    "status": {
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "decidedBy": "Decided by {{name}} on {{date}}",
+    "reasonGiven": "Reason:",
     "allSubjects_one": "All subjects · {{count}} pending",
     "allSubjects_other": "All subjects · {{count}} pending",
     "subjectPending_one": "{{subject}} · {{count}} pending",
