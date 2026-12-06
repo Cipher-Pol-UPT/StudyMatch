@@ -1,14 +1,13 @@
 import { CalendarX2, RotateCcw, Save } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
-import { getCalendar } from '../../../api/calendar';
-import { getMyUnavailability, saveMyUnavailability } from '../../../api/unavailability';
+import { getMyClasses, getMyUnavailability, saveMyUnavailability } from '../../../api/unavailability';
 import { DataLoadState } from '../../../components/feedback/DataLoadState';
+import { LeaveGuard } from '../../../components/feedback/LeaveGuard';
 import { useRemoteData } from '../../../hooks/useRemoteData';
-import { Banner, Button, Card, ConfirmDialog, useFormFeedback, useToast } from '../../../studymatch-ui';
+import { Banner, Button, Card, useFormFeedback, useToast } from '../../../studymatch-ui';
 import { WEEKDAYS, type Weekday } from '../../../types/unavailability';
-import { classesOf, dayName, endOf, keysOf, lessonWeek, SLOT_STARTS, slotKey, slotsOf } from './weekGrid';
+import { classesOf, dayName, endOf, keysOf, SLOT_STARTS, slotKey, slotsOf } from './weekGrid';
 import './availability.css';
 
 // more than half of the week's 60 hours marked and the timetable may not fit (#662)
@@ -33,28 +32,24 @@ export function AvailabilityPage() {
   );
 }
 
-// the teacher's lessons this week (next week on a weekend), so the grid shows where their classes are (#662)
+// the teacher's published classes in both semesters, since the slots count for the whole year (#662)
 function useMyClasses() {
-  const load = useCallback(() => {
-    const { from, to } = lessonWeek(new Date());
-    return getCalendar(from, to, ['LESSON']).then(classesOf);
-  }, []);
+  const { t } = useTranslation();
+  const loaded = useRemoteData('my-published-classes', getMyClasses);
   // only a hint: if it doesn't load, the grid works without it
-  return useRemoteData('my-week-classes', load).data ?? new Map<string, string>();
+  return useMemo(() => classesOf(loaded.data ?? [], item => `${item.subject} · ${item.classSection} · ${t('semesters.semester', { number: item.semester })}`),
+    [loaded.data, t]);
 }
 
 function WeekEditor({ saved: initial }: { saved: Set<string> }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
-  const navigate = useNavigate();
   const feedback = useFormFeedback();
   const classes = useMyClasses();
   const [saved, setSaved] = useState(initial);
   const [marked, setMarked] = useState(initial);
   // the one cell reached with Tab; the arrows move it
   const [focus, setFocus] = useState({ day: 0, slot: 0 });
-  // the link clicked with changes not saved, waiting for the teacher to leave or stay
-  const [leaving, setLeaving] = useState<string | null>(null);
   // dragging with the mouse marks or unmarks every slot it passes over, like the first one it pressed
   const drag = useRef<'mark' | 'unmark' | null>(null);
   const pointer = useRef<string>('');
@@ -68,26 +63,6 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
     if (hours === 1) return t('availability.hour');
     return t('availability.hours', { hours: number.format(hours) });
   };
-
-  // changes not saved: ask before following a link in the app, and let the browser ask before closing the tab
-  useEffect(() => {
-    if (!changed) return;
-    const onLink = (event: globalThis.MouseEvent) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = (event.target as Element | null)?.closest?.('a[href]');
-      if (!(link instanceof HTMLAnchorElement) || link.target === '_blank' || link.origin !== window.location.origin) return;
-      event.preventDefault();
-      event.stopPropagation();
-      setLeaving(link.pathname + link.search + link.hash);
-    };
-    const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
-    document.addEventListener('click', onLink, true);
-    window.addEventListener('beforeunload', onUnload);
-    return () => {
-      document.removeEventListener('click', onLink, true);
-      window.removeEventListener('beforeunload', onUnload);
-    };
-  }, [changed]);
 
   useEffect(() => {
     const stop = () => { drag.current = null; };
@@ -210,16 +185,8 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
         </div>
       )}
       {!changed && marked.size === 0 && <p className="availability__empty"><CalendarX2 size={16} aria-hidden /> {t('availability.hint')}</p>}
-      <ConfirmDialog open={leaving !== null} onClose={() => setLeaving(null)} tone="danger"
-        title={t('availability.leaveTitle')} description={t('availability.leaveText')}
-        confirmLabel={t('availability.leave')} cancelLabel={t('availability.stay')}
-        onConfirm={() => {
-          const to = leaving;
-          // forget the changes first, so the guard is off before moving
-          setMarked(saved);
-          setLeaving(null);
-          if (to) setTimeout(() => navigate(to));
-        }} />
+      <LeaveGuard when={changed} title={t('availability.leaveTitle')} text={t('availability.leaveText')}
+        leave={t('availability.leave')} stay={t('availability.stay')} />
     </Card>
   );
 }

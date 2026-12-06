@@ -1,4 +1,4 @@
-import type { UnavailableSlotData } from '../types/unavailability';
+import type { ClassInSlotData, UnavailableSlotData } from '../types/unavailability';
 import { request } from './client';
 
 // your slots this academic year; empty means available all week (#342)
@@ -6,3 +6,5 @@ export const getMyUnavailability = () => request<UnavailableSlotData[]>('GET', '
 // replaces them all, an empty list clears them
 export const saveMyUnavailability = (slots: UnavailableSlotData[]) =>
   request<UnavailableSlotData[]>('PUT', '/teachers/me/unavailability', { slots });
+// your published classes this year in both semesters, to show on the grid (#662)
+export const getMyClasses = () => request<ClassInSlotData[]>('GET', '/teachers/me/unavailability/classes');
