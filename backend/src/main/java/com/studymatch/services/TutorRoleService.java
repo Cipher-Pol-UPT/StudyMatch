@@ -1,8 +1,11 @@
 package com.studymatch.services;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -30,6 +33,20 @@ public class TutorRoleService {
     return tutorRoleRepository.findByStudent(student).stream()
         .map(this::toTutorBadge)
         .toList();
+  }
+
+  // see decided tutor applications (#659): every applicant's badges by student number, in three selects however
+  // many there are. A student who tutors nothing has no entry
+  public Map<Long, List<TutorBadgeDTO>> getTutorBadges(Collection<Student> students) {
+    if (students.isEmpty()) {
+      return Map.of();
+    }
+    List<TutorRole> roles = tutorRoleRepository.findWithSubjectByStudentIn(students);
+    Map<Long, Double> stars = ratingService.getAverageStars(roles);
+    Map<Long, Long> counts = ratingService.countRatings(roles);
+    return roles.stream().collect(Collectors.groupingBy(role -> role.getStudent().getNumber(),
+        Collectors.mapping(role -> new TutorBadgeDTO(role.getSubject().getName(), stars.get(role.getId()),
+            counts.getOrDefault(role.getId(), 0L)), Collectors.toList())));
   }
 
   // certificates: the subject with the best rating, empty if nobody rated them yet

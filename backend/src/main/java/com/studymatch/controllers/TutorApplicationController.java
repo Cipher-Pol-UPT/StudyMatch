@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.studymatch.dtos.ApplyTutorRequestDTO;
+import com.studymatch.dtos.PageDTO;
 import com.studymatch.dtos.RejectTutorRequestDTO;
 import com.studymatch.dtos.SubjectTutorApplicationDTO;
 import com.studymatch.dtos.TutorApplicationDTO;
@@ -58,14 +59,26 @@ public class TutorApplicationController {
 
   @GetMapping
   @PreAuthorize("hasRole('TEACHER')")
-  @Operation(summary = "The applications for a subject you teach, with the applicant's grade, rank and ratings. "
-      + "PENDING (the default) oldest first, or APPROVED or REJECTED with who decided, when and the reason, the newest "
-      + "decision first")
-  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACCESS_DENIED, ErrorCode.VALIDATION_FAILED })
+  @Operation(summary = "The pending applications for a subject you teach, oldest first, with the applicant's grade, "
+      + "rank and ratings")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACCESS_DENIED })
   public ResponseEntity<List<SubjectTutorApplicationDTO>> listApplications(@RequestParam Long subjectId,
-      @RequestParam(defaultValue = "PENDING") TutorApplicationStatus status, Authentication authentication) {
+      Authentication authentication) {
     User teacher = userService.getByInstitutionalEmail(authentication.getName());
-    return ResponseEntity.ok(tutorApplicationService.listApplications(teacher.getNumber(), subjectId, status));
+    return ResponseEntity.ok(tutorApplicationService.listApplications(teacher.getNumber(), subjectId));
+  }
+
+  @GetMapping("decided")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "Approved and rejected applications, 20 per page, the newest decision first, with who decided, "
+      + "when and the reason. For one subject you teach, or every subject you teach this year without subjectId. "
+      + "status=APPROVED or REJECTED keeps only those")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACCESS_DENIED, ErrorCode.VALIDATION_FAILED })
+  public ResponseEntity<PageDTO<SubjectTutorApplicationDTO>> listDecided(
+      @RequestParam(required = false) Long subjectId, @RequestParam(required = false) TutorApplicationStatus status,
+      @RequestParam(defaultValue = "0") int page, Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    return ResponseEntity.ok(tutorApplicationService.listDecided(teacher.getNumber(), subjectId, status, page));
   }
 
   @PostMapping("{id}/approve")
