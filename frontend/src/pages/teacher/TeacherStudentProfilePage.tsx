@@ -9,6 +9,7 @@ import { Card, ProfileView } from '../../studymatch-ui';
 import type { SubjectEditionData } from '../../types/studentDirectory';
 import { toProfileView } from '../profile/toProfileView';
 import '../../styles/studentDirectory.css';
+import { TutorRatingList } from '../profile/TutorRatingList';
 
 export function TeacherStudentProfilePage() {
   const edition = useOutletContext<SubjectEditionData>();
@@ -48,7 +49,8 @@ export function TeacherStudentProfilePage() {
               <div><dt>{t('directory.subjectAttendance')}</dt><dd>{format.attendance(data.student.attendance)}</dd></div>
             </dl>
           </Card>
-          <ProfileView profile={profile} viewer={{ showPrivate: data.profile.privateProfile !== null, canEdit: false }} />
+          <ProfileView profile={profile} viewer={{ showPrivate: data.profile.privateProfile !== null, canEdit: false }}
+            renderTutorRatings={subject => <TutorRatingList number={String(data.profile.number)} subject={subject} />} />
         </>
       )}
     </>

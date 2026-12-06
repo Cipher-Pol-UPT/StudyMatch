@@ -1068,7 +1068,14 @@
     "saved": "Profiel bijgewerkt.",
     "saveLinks": "Links opslaan",
     "linksSaved": "Links opgeslagen.",
-    "tryAgain": "Opnieuw proberen"
+    "tryAgain": "Opnieuw proberen",
+    "ratings": {
+      "title": "Beoordelingen",
+      "empty": "Nog geen opmerkingen.",
+      "noComment": "Geen opmerking",
+      "stars_one": "{{count}} ster",
+      "stars_other": "{{count}} sterren"
+    }
   },
   "notFound": {
     "title": "Pagina niet gevonden",

@@ -1068,7 +1068,14 @@
     "saved": "Perfil atualizado.",
     "saveLinks": "Guardar links",
     "linksSaved": "Links guardados.",
-    "tryAgain": "Tentar novamente"
+    "tryAgain": "Tentar novamente",
+    "ratings": {
+      "title": "Avaliações",
+      "empty": "Ainda sem comentários.",
+      "noComment": "Sem comentário",
+      "stars_one": "{{count}} estrela",
+      "stars_other": "{{count}} estrelas"
+    }
   },
   "notFound": {
     "title": "Página não encontrada",
