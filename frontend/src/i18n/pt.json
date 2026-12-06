@@ -2650,8 +2650,7 @@
     "movesList": "Aulas que os Serviços vão ter de mudar",
     "movesTime": "das {{start}} às {{end}}",
     "movesConfirm": "Guardar e pedir a mudança",
-    "savedWithMoves_one": "Disponibilidade guardada. Foi pedido aos Serviços que mudem 1 aula.",
-    "savedWithMoves_other": "Disponibilidade guardada. Foi pedido aos Serviços que mudem {{count}} aulas.",
+    "savedWithMoves": "Disponibilidade guardada. Os Serviços vão mudar as aulas nas horas que marcou.",
     "hint": "Clique numa meia hora para a marcar, ou use as setas e a barra de espaços."
   },
   "myGroups": {

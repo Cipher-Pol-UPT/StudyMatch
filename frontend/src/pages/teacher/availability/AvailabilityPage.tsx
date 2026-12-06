@@ -79,7 +79,8 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
     const keys = keysOf(answer);
     setSaved(keys);
     setMarked(keys);
-    toast.success(moved ? t('availability.savedWithMoves', { count: moved }) : t('availability.saved'));
+    // not a count: the backend skips a class that already has an open request, and the check can't tell which
+    toast.success(t(moved ? 'availability.savedWithMoves' : 'availability.saved'));
   }
 
   return (

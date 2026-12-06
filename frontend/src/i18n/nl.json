@@ -2650,8 +2650,7 @@
     "movesList": "Lessen die het secretariaat moet verplaatsen",
     "movesTime": "{{start}} tot {{end}}",
     "movesConfirm": "Opslaan en verplaatsing vragen",
-    "savedWithMoves_one": "Beschikbaarheid opgeslagen. Het secretariaat is gevraagd 1 les te verplaatsen.",
-    "savedWithMoves_other": "Beschikbaarheid opgeslagen. Het secretariaat is gevraagd {{count}} lessen te verplaatsen.",
+    "savedWithMoves": "Beschikbaarheid opgeslagen. Het secretariaat verplaatst de lessen op de tijden die je hebt gemarkeerd.",
     "hint": "Klik op een half uur om het aan te geven, of gebruik de pijltjestoetsen en de spatiebalk."
   },
   "myGroups": {
