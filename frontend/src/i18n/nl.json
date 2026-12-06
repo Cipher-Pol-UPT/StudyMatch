@@ -331,7 +331,10 @@
     "noEnrolledBody": "Studenten verschijnen hier zodra ze voor deze vakeditie zijn ingeschreven.",
     "categoryLevel": "Niveau in de categorie",
     "subjectAttendance": "Aanwezigheid in dit vak",
-    "subjectEvidence": "Deze vakeditie"
+    "subjectEvidence": "Deze vakeditie",
+    "grades": "Cijfers",
+    "notGraded": "Nog geen cijfer",
+    "noAssignments": "Nog geen opdrachten."
   },
   "traits": {
     "openness": {

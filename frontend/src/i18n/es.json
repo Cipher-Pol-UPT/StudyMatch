@@ -331,7 +331,10 @@
     "noEnrolledBody": "Los estudiantes aparecerán aquí cuando estén matriculados en esta edición de asignaturas.",
     "categoryLevel": "Nivel de la categoría",
     "subjectAttendance": "Asistencia en esta asignatura",
-    "subjectEvidence": "Esta edición de la asignatura"
+    "subjectEvidence": "Esta edición de la asignatura",
+    "grades": "Notas",
+    "notGraded": "Aún sin nota",
+    "noAssignments": "Aún no hay trabajos."
   },
   "traits": {
     "openness": {

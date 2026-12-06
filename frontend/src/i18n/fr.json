@@ -331,7 +331,10 @@
     "noEnrolledBody": "Les étudiants apparaîtront ici lorsqu'ils seront inscrits à cette édition thématique.",
     "categoryLevel": "Niveau de la catégorie",
     "subjectAttendance": "Présence dans cette matière",
-    "subjectEvidence": "Cette édition de la matière"
+    "subjectEvidence": "Cette édition de la matière",
+    "grades": "Notes",
+    "notGraded": "Pas encore noté",
+    "noAssignments": "Pas encore de travaux."
   },
   "traits": {
     "openness": {

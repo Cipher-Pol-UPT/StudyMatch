@@ -331,7 +331,10 @@
     "noEnrolledBody": "Gli studenti compariranno qui quando saranno iscritti a questa edizione della materia.",
     "categoryLevel": "Livello nella categoria",
     "subjectAttendance": "Presenze in questa materia",
-    "subjectEvidence": "Questa edizione della materia"
+    "subjectEvidence": "Questa edizione della materia",
+    "grades": "Voti",
+    "notGraded": "Non ancora valutato",
+    "noAssignments": "Ancora nessun compito."
   },
   "traits": {
     "openness": {
