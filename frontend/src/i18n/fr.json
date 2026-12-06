@@ -2635,6 +2635,15 @@
     "hours": "{{hours}} heures par semaine marquées comme non disponibles",
     "save": "Enregistrer la disponibilité",
     "saved": "Disponibilité sauvegardée.",
+    "movesTitle_one": "Déplacer ce cours ?",
+    "movesTitle_other": "Déplacer ces {{count}} cours ?",
+    "movesText_one": "Vous avez marqué un créneau où vous donnez ce cours. En enregistrant, le secrétariat reçoit une demande pour le déplacer.",
+    "movesText_other": "Vous avez marqué des créneaux où vous donnez ces cours. En enregistrant, le secrétariat reçoit une demande pour déplacer chacun.",
+    "movesList": "Cours que le secrétariat devra déplacer",
+    "movesTime": "de {{start}} à {{end}}",
+    "movesConfirm": "Enregistrer et demander le déplacement",
+    "savedWithMoves_one": "Disponibilités enregistrées. Le secrétariat doit déplacer 1 cours.",
+    "savedWithMoves_other": "Disponibilités enregistrées. Le secrétariat doit déplacer {{count}} cours.",
     "hint": "Cliquez sur une demi-heure pour le marquer, ou utilisez les touches fléchées et Espace."
   },
   "myGroups": {

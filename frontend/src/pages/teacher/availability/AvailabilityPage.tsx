@@ -1,11 +1,11 @@
-import { CalendarX2, RotateCcw, Save } from 'lucide-react';
+import { CalendarClock, CalendarX2, RotateCcw, Save } from 'lucide-react';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getMyUnavailability, saveMyUnavailability } from '../../../api/unavailability';
+import { checkMyUnavailability, getMyUnavailability, saveMyUnavailability } from '../../../api/unavailability';
 import { DataLoadState } from '../../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../../hooks/useRemoteData';
-import { Banner, Button, Card, useFormFeedback, useToast } from '../../../studymatch-ui';
-import { WEEKDAYS, type Weekday } from '../../../types/unavailability';
+import { Banner, Button, Card, ConfirmDialog, useFormFeedback, useToast } from '../../../studymatch-ui';
+import { WEEKDAYS, type ClassInSlotData, type Weekday } from '../../../types/unavailability';
 import { dayName, endOf, keysOf, SLOT_STARTS, slotKey, slotsOf } from './weekGrid';
 import './availability.css';
 
@@ -36,6 +36,8 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
   const [marked, setMarked] = useState(initial);
   // the one cell reached with Tab; the arrows move it
   const [focus, setFocus] = useState({ day: 0, slot: 0 });
+  // the classes the new slots fall on, waiting for the teacher to confirm (#661)
+  const [moves, setMoves] = useState<ClassInSlotData[] | null>(null);
   const grid = useRef<HTMLTableElement>(null);
   const changed = marked.size !== saved.size || [...marked].some(key => !saved.has(key));
   const hours = marked.size / 2;
@@ -65,12 +67,19 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
     grid.current?.querySelector<HTMLButtonElement>(`[data-cell="${next.day}-${next.slot}"]`)?.focus();
   }
 
-  async function save() {
+  // saving over a published class opens a move request for Staff, so the teacher sees which ones first
+  async function check() {
+    const classes = await checkMyUnavailability(slotsOf(marked));
+    if (classes.length) setMoves(classes);
+    else await save(0);
+  }
+
+  async function save(moved: number) {
     const answer = await saveMyUnavailability(slotsOf(marked));
     const keys = keysOf(answer);
     setSaved(keys);
     setMarked(keys);
-    toast.success(t('availability.saved'));
+    toast.success(moved ? t('availability.savedWithMoves', { count: moved }) : t('availability.saved'));
   }
 
   return (
@@ -121,10 +130,24 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
       {changed && (
         <div className="availability__actions">
           <Button variant="secondary" icon={RotateCcw} disabled={feedback.busy} onClick={() => setMarked(saved)}>{t('common.cancel')}</Button>
-          <Button icon={Save} loading={feedback.busy} onClick={() => void feedback.submit(save)}>{t('availability.save')}</Button>
+          <Button icon={Save} loading={feedback.busy} onClick={() => void feedback.submit(check)}>{t('availability.save')}</Button>
         </div>
       )}
       {!changed && marked.size === 0 && <p className="availability__empty"><CalendarX2 size={16} aria-hidden /> {t('availability.hint')}</p>}
+      <ConfirmDialog open={moves !== null} onClose={() => setMoves(null)} icon={CalendarClock}
+        title={t('availability.movesTitle', { count: moves?.length ?? 0 })}
+        confirmLabel={t('availability.movesConfirm')}
+        onConfirm={() => save(moves?.length ?? 0)}
+        description={t('availability.movesText', { count: moves?.length ?? 0 })}>
+        <ul className="availability__moves" aria-label={t('availability.movesList')}>
+          {moves?.map(move => (
+            <li key={`${move.subjectEditionId}-${move.classSection}-${move.day}-${move.start}`}>
+              <b>{move.subject} · {move.classSection}</b>
+              <span>{dayName(move.day, i18n.language)}, {t('availability.movesTime', { start: move.start, end: move.end })}</span>
+            </li>
+          ))}
+        </ul>
+      </ConfirmDialog>
     </Card>
   );
 }
