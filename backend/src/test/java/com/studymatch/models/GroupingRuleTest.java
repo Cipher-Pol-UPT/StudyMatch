@@ -102,29 +102,40 @@ class GroupingRuleTest {
   @Test
   @DisplayName("Separations match reloaded students by number in either order")
   void separationInvolvesReloadedStudents() {
+    // Arrange
     ReflectionTestUtils.setField(ana, "number", 50001L);
     ReflectionTestUtils.setField(bruno, "number", 50002L);
     Student reloadedAna = studentWithNumber("Ana Reloaded", 50001L);
     Student reloadedBruno = studentWithNumber("Bruno Reloaded", 50002L);
+    Student other = studentWithNumber("Another Student", 50003L);
     rule.addSeparation(ana, bruno);
     Separation separation = rule.getSeparations().iterator().next();
 
-    assertTrue(separation.involves(reloadedAna, reloadedBruno));
-    assertTrue(separation.involves(reloadedBruno, reloadedAna));
-    assertFalse(separation.involves(reloadedAna, studentWithNumber("Another Student", 50003L)));
+    // Act
+    boolean matches = separation.involves(reloadedAna, reloadedBruno);
+    boolean matchesInReverse = separation.involves(reloadedBruno, reloadedAna);
+    boolean matchesOther = separation.involves(reloadedAna, other);
     StudyMatchException duplicate = assertThrows(StudyMatchException.class,
         () -> rule.addSeparation(reloadedBruno, reloadedAna));
+
+    // Assert
+    assertTrue(matches);
+    assertTrue(matchesInReverse);
+    assertFalse(matchesOther);
     assertEquals(ErrorCode.SEPARATION_ALREADY_EXISTS, duplicate.getCode());
   }
 
   @Test
   @DisplayName("A student can't be separated from a reloaded instance of themselves")
   void separationWithReloadedSameStudentIsRejected() {
+    // Arrange
     ReflectionTestUtils.setField(ana, "number", 50001L);
     Student reloadedAna = studentWithNumber("Ana Reloaded", 50001L);
 
+    // Act
     StudyMatchException e = assertThrows(StudyMatchException.class, () -> rule.addSeparation(ana, reloadedAna));
 
+    // Assert
     assertEquals(ErrorCode.SEPARATION_SAME_STUDENT, e.getCode());
     assertTrue(rule.getSeparations().isEmpty());
   }
