@@ -333,7 +333,10 @@
     "noEnrolledBody": "Les étudiants apparaîtront ici lorsqu'ils seront inscrits à cette édition thématique.",
     "categoryLevel": "Niveau de la catégorie",
     "subjectAttendance": "Présence dans cette matière",
-    "subjectEvidence": "Cette édition de la matière"
+    "subjectEvidence": "Cette édition de la matière",
+    "grades": "Notes",
+    "notGraded": "Pas encore noté",
+    "noAssignments": "Pas encore de travaux."
   },
   "traits": {
     "openness": {
@@ -1032,7 +1035,7 @@
       "more": "+{{count}} plus"
     },
     "layout": {
-      "open": "Personnaliser l'accueil",
+      "open": "Modifier l’accueil",
       "title": "Personnalisez votre accueil",
       "body": "Masquez les cartes dont vous n'avez pas besoin et déplacez les autres vers le haut ou le bas. L'accueil change au fur et à mesure, et Enregistrer le garde sur votre compte, identique sur tous vos appareils.",
       "moveUp": "Monter {{card}}",
@@ -1041,7 +1044,7 @@
       "moved": "{{card}} est maintenant en position {{position}} sur {{total}}.",
       "reset": "Revenir à l'accueil par défaut",
       "saved": "Accueil enregistré.",
-      "empty": "Toutes les cartes sont masquées. Personnaliser l'accueil les affiche à nouveau.",
+      "empty": "Toutes les cartes sont masquées.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Carte d'étudiant",
@@ -1166,6 +1169,8 @@
     "STUDYROOM_ALREADY_STARTED": "Ce StudyRoom a déjà commencé.",
     "STUDYROOM_IN_PAST": "Le StudyRoom ne peut pas démarrer dans le passé.",
     "STUDYROOM_ENDS_BEFORE_START": "Le StudyRoom doit se terminer après le démarrage.",
+    "STUDYROOM_OUTSIDE_HOURS": "Un StudyRoom commence et se termine le même jour, entre 8 h 00 et 23 h 00.",
+    "STUDYROOM_TOO_LONG": "Un StudyRoom dure au maximum 4 heures.",
     "STUDYROOM_OVERLAP": "Cela chevauche votre {{subject}} StudyRoom ({{startsAt}} – {{endsAt}}).",
     "STUDYROOM_NOT_ENDED": "Le StudyRoom n'a pas encore pris fin.",
     "STUDYROOM_FULL": "Ce StudyRoom est plein.",
@@ -1247,6 +1252,8 @@
     "SESSION_IN_PAST": "L’heure de début de la session ne peut pas être antérieure à l’heure actuelle.",
     "SESSION_ALREADY_STARTED": "Cette session a déjà commencé et ne peut pas être modifiée.",
     "SESSION_WITHOUT_STUDENTS": "Choisissez au moins un étudiant pour la session.",
+    "SESSION_OUTSIDE_HOURS": "Une session a lieu du lundi au vendredi, entre 8 h 00 et 20 h 00, et commence et finit à l’heure pile ou à la demie.",
+    "TEACHER_UNAVAILABLE": "Vous avez indiqué {{start}} ce jour-là comme un horaire où vous ne pouvez pas enseigner. Choisissez un autre horaire ou modifiez vos disponibilités.",
     "ROOM_INACTIVE": "La salle {{room}} est désactivée.",
     "ROOM_TAKEN": "La salle {{room}} a déjà une leçon ou une autre session à ce moment-là.",
     "ROOM_TOO_SMALL": "Les salles peuvent accueillir {{capacity}} étudiants, mais la session en compte {{students}}.",
@@ -1501,6 +1508,7 @@
     "store": "Boutique",
     "missions": "Missions",
     "home": "Accueil",
+    "homeLink": "StudyMatch, accueil",
     "rooms": "StudyRooms",
     "chats": "Discussions",
     "subjects": "Matières",

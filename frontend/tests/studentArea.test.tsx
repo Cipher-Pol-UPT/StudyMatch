@@ -38,10 +38,35 @@ beforeEach(async () => {
 });
 
 describe('StudentArea', () => {
-  it('lists the sections in the side menu as real links and marks Home as current', () => {
+  it('lists the sections in the side menu as real links, and the logo is Home, current on it', () => {
     renderArea();
-    expect(screen.getByRole('link', { name: 'StudyRooms' }).getAttribute('href')).toBe('/study-rooms');
-    expect(screen.getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBe('page');
+    const menu = within(screen.getByRole('complementary', { name: 'Main navigation' }));
+    expect(menu.getByRole('link', { name: 'StudyRooms' }).getAttribute('href')).toBe('/study-rooms');
+    const logo = menu.getByRole('link', { name: 'StudyMatch, home' });
+    expect(logo.getAttribute('href')).toBe('/');
+    expect(logo.getAttribute('aria-current')).toBe('page');
+    // Home is only the logo now (#667)
+    expect(menu.queryByRole('link', { name: 'Home' })).toBeNull();
+  });
+
+  it('lists Help after Store at the end of the student sidebar and phone drawer', () => {
+    renderArea();
+    const sidebar = screen.getByRole('complementary', { name: 'Main navigation' });
+    const menu = within(within(sidebar).getByRole('navigation'));
+    const lastLinks = () => menu.getAllByRole('link').slice(-2).map(link => link.getAttribute('href'));
+    expect(lastLinks()).toEqual(['/store', '/help']);
+
+    const trigger = screen.getByRole('button', { name: 'Open navigation' });
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(lastLinks()).toEqual(['/store', '/help']);
+  });
+
+  it('puts the search in the middle of the top bar, apart from the account actions', () => {
+    renderArea();
+    const search = screen.getByRole('button', { name: 'Search' });
+    expect(search.closest('.sm-shell__search')).toBeTruthy();
+    expect(search.closest('.sm-shell__actions')).toBeNull();
   });
 
   it('shows the big five traits on the back of the student pass while there is no group', async () => {

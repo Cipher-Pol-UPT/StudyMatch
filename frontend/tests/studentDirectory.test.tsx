@@ -35,6 +35,12 @@ function backend(override?: Override) {
     }
     if (url.pathname === '/api/students/50001') return reply(record);
     if (url.pathname === '/api/students/50001/profile') return reply(profile);
+    // the grade sheet the teacher's view of a student shows their grades from (#670)
+    if (url.pathname === '/api/subject-editions/7/grades') return reply({
+      weightsComplete: false,
+      assignments: [{ id: 21, name: 'Test exam', type: 'EXAM', weight: 60, groupWork: false, inUse: true }],
+      students: [{ number: ana.number, name: ana.name, classSection: 'T1', grades: { 21: 13 }, finalGrade: null, status: 'IN_PROGRESS' }],
+    });
     if (url.pathname === '/api/subject-editions/7/students') {
       const search = (url.searchParams.get('search') ?? '').toLowerCase();
       return reply(enrolled.filter(row => (!search || row.name.toLowerCase().includes(search) || String(row.number) === search)
@@ -242,6 +248,7 @@ describe('teacher student directory', () => {
     fireEvent.click(await screen.findByRole('link', { name: 'Ana Silva' }));
     expect(await screen.findByRole('heading', { name: 'Ana Silva' })).toBeTruthy();
     expect(screen.getAllByText('50%')).toHaveLength(2);
+    expect(screen.getByText('13')).toBeTruthy();
     expect(screen.queryByText('99%')).toBeNull();
     expect(screen.queryByText('ana.personal@example.com')).toBeNull();
     expect(screen.queryByText(i18n.t('statutes.WORKING_STUDENT'))).toBeNull();

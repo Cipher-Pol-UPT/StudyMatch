@@ -131,6 +131,22 @@ describe('role areas', () => {
     expect(await trail.findByText(name)).toBeTruthy();
   });
 
+  it.each(['TEACHER', 'STAFF'] as const)('a %s goes home from the logo, and Home is not in the side menu', async (role) => {
+    window.history.replaceState({}, '', '/unknown-page');
+    backend({ ...base, role });
+    start();
+
+    await screen.findByRole('heading', { name: '404 · Page not found' });
+    const menu = within(screen.getByRole('complementary', { name: 'Main navigation' }));
+    expect(menu.queryByRole('link', { name: 'Home' })).toBeNull();
+    const logo = menu.getByRole('link', { name: 'StudyMatch, home' });
+    expect(logo.getAttribute('aria-current')).toBeNull();
+    fireEvent.click(logo);
+    expect(window.location.pathname).toBe('/');
+    expect(await screen.findByRole('heading', { name: 'Hello, Alex Silva.' })).toBeTruthy();
+    expect(menu.getByRole('link', { name: 'StudyMatch, home' }).getAttribute('aria-current')).toBe('page');
+  });
+
   it('does not send a teacher to the student personality gate', async () => {
     backend({ ...base, role: 'TEACHER', personalityTestRequired: true });
     start();

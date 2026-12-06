@@ -43,6 +43,7 @@ import com.studymatch.models.Group;
 import com.studymatch.models.Room;
 import com.studymatch.models.Student;
 import com.studymatch.models.SubjectEdition;
+import com.studymatch.models.UnavailableSlot;
 import com.studymatch.repositories.EvaluationSessionRepository;
 
 // schedule evaluation sessions (#353), GR14. the controller checks the teacher teaches the edition
@@ -59,10 +60,12 @@ public class EvaluationSessionService {
   private final RoomService roomService;
   private final LessonService lessonService;
   private final NotificationService notificationService;
+  private final UnavailableSlotService unavailableSlotService;
 
   public EvaluationSessionService(EvaluationSessionRepository evaluationSessionRepository,
       AssignmentService assignmentService, EnrolmentService enrolmentService, GroupService groupService,
-      RoomService roomService, LessonService lessonService, NotificationService notificationService) {
+      RoomService roomService, LessonService lessonService, NotificationService notificationService,
+      UnavailableSlotService unavailableSlotService) {
     this.evaluationSessionRepository = evaluationSessionRepository;
     this.assignmentService = assignmentService;
     this.enrolmentService = enrolmentService;
@@ -70,6 +73,7 @@ public class EvaluationSessionService {
     this.roomService = roomService;
     this.lessonService = lessonService;
     this.notificationService = notificationService;
+    this.unavailableSlotService = unavailableSlotService;
   }
 
   // the calendar: a student's own sessions in the period
@@ -100,11 +104,12 @@ public class EvaluationSessionService {
 
   // the warning before saving: whose lessons the session would overlap. nothing is saved or locked
   @Transactional(readOnly = true)
-  public List<LessonOverlapDTO> checkSessions(Long subjectEditionId, Long assignmentId, SessionRequestDTO request) {
+  public List<LessonOverlapDTO> checkSessions(Long subjectEditionId, Long assignmentId, SessionRequestDTO request,
+      Long teacherNumber) {
     Assignment assignment = assignmentService.getAssignment(subjectEditionId, assignmentId);
     LocalDateTime startsAt = request.date().atTime(request.start());
     LocalDateTime endsAt = request.date().atTime(request.end());
-    EvaluationSession.checkTimes(startsAt, endsAt);
+    checkWhen(startsAt, endsAt, teacherNumber);
     List<Student> students = pickStudents(assignment, enrolmentsOf(subjectEditionId), request);
     return lessonService.findOverlaps(numbersOf(students), startsAt, endsAt);
   }
@@ -113,11 +118,11 @@ public class EvaluationSessionService {
   // nobody is left for gets no session
   @Transactional
   public List<EvaluationSessionDTO> createSessions(Long subjectEditionId, Long assignmentId,
-      SessionRequestDTO request) {
+      SessionRequestDTO request, Long teacherNumber) {
     Assignment assignment = assignmentService.getLockedAssignment(subjectEditionId, assignmentId);
     LocalDateTime startsAt = request.date().atTime(request.start());
     LocalDateTime endsAt = request.date().atTime(request.end());
-    EvaluationSession.checkTimes(startsAt, endsAt);
+    checkWhen(startsAt, endsAt, teacherNumber);
     Map<Long, Enrolment> enrolments = enrolmentsOf(subjectEditionId);
     List<Student> students = pickStudents(assignment, enrolments, request);
     List<Room> rooms = roomService.bookRooms(request.roomIds());
@@ -141,15 +146,20 @@ public class EvaluationSessionService {
   // isn't. groups with a session already are left out. nothing is saved
   @Transactional(readOnly = true)
   public PresentationPlanDTO planPresentations(Long subjectEditionId, Long assignmentId,
-      PresentationPlanRequestDTO request) {
+      PresentationPlanRequestDTO request, Long teacherNumber) {
     Assignment assignment = assignmentService.getAssignment(subjectEditionId, assignmentId);
     List<Group> groups = groupService.publishedGroupsOf(assignment);
     Room room = roomService.getRoom(request.roomId());
     if (!room.isActive()) {
       throw new StudyMatchException(ErrorCode.ROOM_INACTIVE, Map.of("room", room.getCode()));
     }
-    request.periods().forEach(period -> EvaluationSession.checkTimes(period.date().atTime(period.start()),
-        period.date().atTime(period.end())));
+    request.periods().forEach(period -> {
+      LocalDateTime start = period.date().atTime(period.start());
+      LocalDateTime end = period.date().atTime(period.end());
+      EvaluationSession.checkTimes(start, end);
+      // a period is cut into slots of any length, so only the day and the hours count
+      EvaluationSession.checkHours(start, end, false);
+    });
     Set<Long> scheduled = sessionsOf(assignment).stream()
         .flatMap(session -> session.getStudents().stream())
         .map(Student::getNumber)
@@ -174,6 +184,13 @@ public class EvaluationSessionService {
         .forEach(session -> busy.add(new Slot(session.getStartsAt(), session.getEndsAt())));
     lessonService.listRoomLessons(room, from, to)
         .forEach(lesson -> busy.add(new Slot(lesson.getStartsAt(), lesson.getEndsAt())));
+    // the teacher's "Can't teach" slots on the periods' days are skipped like a busy room (#657)
+    List<UnavailableSlot> unavailable = unavailableSlotService.listCurrent(teacherNumber);
+    request.periods().stream().map(PresentationPlanRequestDTO.Period::date).distinct()
+        .forEach(date -> unavailable.stream()
+            .filter(slot -> slot.getDay() == date.getDayOfWeek())
+            .forEach(slot -> busy.add(new Slot(date.atTime(slot.getStart()),
+                date.atTime(slot.getStart()).plusMinutes(UnavailableSlot.SLOT_MINUTES)))));
 
     Map<Long, String> classOf = classesOf(enrolmentsOf(subjectEditionId));
     List<PresentationSlotDTO> planned = new ArrayList<>();
@@ -203,7 +220,7 @@ public class EvaluationSessionService {
   // one that fails saves none
   @Transactional
   public List<EvaluationSessionDTO> createPresentations(Long subjectEditionId, Long assignmentId,
-      PresentationsRequestDTO request) {
+      PresentationsRequestDTO request, Long teacherNumber) {
     Assignment assignment = assignmentService.getLockedAssignment(subjectEditionId, assignmentId);
     Map<Long, Group> groups = groupService.publishedGroupsOf(assignment).stream()
         .collect(Collectors.toMap(Group::getId, group -> group));
@@ -224,6 +241,9 @@ public class EvaluationSessionService {
       LocalDateTime startsAt = slot.date().atTime(slot.start());
       LocalDateTime endsAt = slot.date().atTime(slot.end());
       EvaluationSession.checkTimes(startsAt, endsAt);
+      // a slot cut from a period can end at any minute, but stays inside the teaching day
+      EvaluationSession.checkHours(startsAt, endsAt, false);
+      checkTeacherFree(teacherNumber, startsAt, endsAt);
       List<Student> students = groups.get(slot.groupId()).getMembers().stream()
           .sorted(Comparator.comparing(Student::getNumber))
           .toList();
@@ -275,13 +295,19 @@ public class EvaluationSessionService {
   // only hears about it when the time or the room changed
   @Transactional
   public EvaluationSessionDTO editSession(Long subjectEditionId, Long assignmentId, Long sessionId,
-      EditSessionRequestDTO request) {
+      EditSessionRequestDTO request, Long teacherNumber) {
     Assignment assignment = assignmentService.getLockedAssignment(subjectEditionId, assignmentId);
     EvaluationSession session = getSession(assignment, sessionId);
     checkNotStarted(session);
     LocalDateTime startsAt = request.date().atTime(request.start());
     LocalDateTime endsAt = request.date().atTime(request.end());
-    EvaluationSession.checkTimes(startsAt, endsAt);
+    // only a new time goes through the hours and availability again, so a 9:20 presentation slot can still change
+    // room or students
+    if (startsAt.equals(session.getStartsAt()) && endsAt.equals(session.getEndsAt())) {
+      EvaluationSession.checkTimes(startsAt, endsAt);
+    } else {
+      checkWhen(startsAt, endsAt, teacherNumber);
+    }
     Map<Long, Enrolment> enrolments = enrolmentsOf(subjectEditionId);
     List<Student> students = enrolled(enrolments, request.studentNumbers());
     if (students.isEmpty()) {
@@ -418,6 +444,26 @@ public class EvaluationSessionService {
           return enrolment.getStudent();
         })
         .toList();
+  }
+
+  // a session made by hand: a real time ahead, on the teaching week's grid, and not when the teacher can't teach
+  private void checkWhen(LocalDateTime startsAt, LocalDateTime endsAt, Long teacherNumber) {
+    EvaluationSession.checkTimes(startsAt, endsAt);
+    EvaluationSession.checkHours(startsAt, endsAt, true);
+    checkTeacherFree(teacherNumber, startsAt, endsAt);
+  }
+
+  // none of the teacher's "Can't teach" slots of this year falls inside the session (#657)
+  private void checkTeacherFree(Long teacherNumber, LocalDateTime startsAt, LocalDateTime endsAt) {
+    unavailableSlotService.listCurrent(teacherNumber).stream()
+        .filter(slot -> slot.getDay() == startsAt.getDayOfWeek()
+            && slot.getStart().isBefore(endsAt.toLocalTime())
+            && slot.getStart().plusMinutes(UnavailableSlot.SLOT_MINUTES).isAfter(startsAt.toLocalTime()))
+        .findFirst()
+        .ifPresent(slot -> {
+          throw new StudyMatchException(ErrorCode.TEACHER_UNAVAILABLE,
+              Map.of("day", slot.getDay().name(), "start", slot.getStart().toString()));
+        });
   }
 
   private static void checkNotStarted(EvaluationSession session) {

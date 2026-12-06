@@ -333,7 +333,10 @@
     "noEnrolledBody": "Students will appear here when they are enrolled in this subject edition.",
     "categoryLevel": "Category level",
     "subjectAttendance": "Attendance in this subject",
-    "subjectEvidence": "This subject edition"
+    "subjectEvidence": "This subject edition",
+    "grades": "Grades",
+    "notGraded": "Not graded yet",
+    "noAssignments": "No assignments yet."
   },
   "traits": {
     "openness": {
@@ -823,7 +826,7 @@
       "16": "I keep in the background.",
       "17": "I am not really interested in others.",
       "18": "I make a mess of things.",
-      "19": "I seldom feel blue.",
+      "19": "I seldom feel sad.",
       "20": "I do not have a good imagination."
     }
   },
@@ -1032,7 +1035,7 @@
       "more": "+{{count}} more"
     },
     "layout": {
-      "open": "Customize home",
+      "open": "Edit home",
       "title": "Customize your home",
       "body": "Hide the cards you don't need and move the others up or down. The home below changes as you go, and Save keeps it on your account, so it's the same on every device.",
       "moveUp": "Move {{card}} up",
@@ -1041,7 +1044,7 @@
       "moved": "{{card}} is now {{position}} of {{total}}.",
       "reset": "Back to default",
       "saved": "Home saved.",
-      "empty": "Every card is hidden. Customize home shows them again.",
+      "empty": "All home cards are hidden.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Student pass",
@@ -1166,6 +1169,8 @@
     "STUDYROOM_ALREADY_STARTED": "This StudyRoom has already started.",
     "STUDYROOM_IN_PAST": "The StudyRoom cannot start in the past.",
     "STUDYROOM_ENDS_BEFORE_START": "The StudyRoom must end after it starts.",
+    "STUDYROOM_OUTSIDE_HOURS": "A StudyRoom starts and ends on the same day between 8:00 and 23:00.",
+    "STUDYROOM_TOO_LONG": "A StudyRoom lasts at most 4 hours.",
     "STUDYROOM_OVERLAP": "This overlaps your {{subject}} StudyRoom ({{startsAt}} – {{endsAt}}).",
     "STUDYROOM_NOT_ENDED": "The StudyRoom has not ended yet.",
     "STUDYROOM_FULL": "This StudyRoom is full.",
@@ -1247,6 +1252,8 @@
     "SESSION_IN_PAST": "The session cannot start in the past.",
     "SESSION_ALREADY_STARTED": "This session has already started and can't be changed.",
     "SESSION_WITHOUT_STUDENTS": "Pick at least one student for the session.",
+    "SESSION_OUTSIDE_HOURS": "A session is Monday to Friday between 8:00 and 20:00, starting and ending on the hour or half hour.",
+    "TEACHER_UNAVAILABLE": "You marked {{start}} on that day as a time you can't teach. Pick another time or change your availability.",
     "ROOM_INACTIVE": "Room {{room}} is inactive.",
     "ROOM_TAKEN": "Room {{room}} already has a lesson or another session at that time.",
     "ROOM_TOO_SMALL": "The rooms hold {{capacity}} students, but the session has {{students}}.",
@@ -1501,6 +1508,7 @@
     "store": "Store",
     "missions": "Missions",
     "home": "Home",
+    "homeLink": "StudyMatch, home",
     "rooms": "StudyRooms",
     "chats": "Chats",
     "subjects": "Subjects",
