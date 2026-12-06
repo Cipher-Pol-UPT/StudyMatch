@@ -301,7 +301,13 @@ public class EvaluationSessionService {
     checkNotStarted(session);
     LocalDateTime startsAt = request.date().atTime(request.start());
     LocalDateTime endsAt = request.date().atTime(request.end());
-    checkWhen(startsAt, endsAt, teacherNumber);
+    // only a new time goes through the hours and availability again, so a 9:20 presentation slot can still change
+    // room or students
+    if (startsAt.equals(session.getStartsAt()) && endsAt.equals(session.getEndsAt())) {
+      EvaluationSession.checkTimes(startsAt, endsAt);
+    } else {
+      checkWhen(startsAt, endsAt, teacherNumber);
+    }
     Map<Long, Enrolment> enrolments = enrolmentsOf(subjectEditionId);
     List<Student> students = enrolled(enrolments, request.studentNumbers());
     if (students.isEmpty()) {
