@@ -46,10 +46,11 @@ class TutorRoleServiceTest {
   }
 
   @Test
-  @DisplayName("A tutor badge shows the subject, the average rating and the number of ratings")
+  @DisplayName("A tutor badge shows the subject and its id, the average rating and the number of ratings")
   void tutorBadgeShowsSubjectAndRating() {
     // Arrange
     TutorRole tutorRole = ModelTestData.tutorRole(tutor);
+    ReflectionTestUtils.setField(tutorRole.getSubject(), "id", 7L);
     when(tutorRoleRepository.findByStudent(tutor)).thenReturn(List.of(tutorRole));
     when(ratingService.getAverageStars(tutorRole)).thenReturn(4.0);
     when(ratingService.countRatings(tutorRole)).thenReturn(3L);
@@ -60,6 +61,7 @@ class TutorRoleServiceTest {
     // Assert
     assertEquals(1, badges.size());
     assertEquals("Test Subject", badges.get(0).subject());
+    assertEquals(7L, badges.get(0).subjectId());
     assertEquals(4.0, badges.get(0).averageRating());
     assertEquals(3, badges.get(0).ratingCount());
   }

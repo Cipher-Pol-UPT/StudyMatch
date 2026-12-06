@@ -149,7 +149,7 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | POST | `/study-rooms/{id}/join` | Student | join an available StudyRoom if you're enrolled in the current edition and haven't passed the subject, or if `open` is true and the subject is in your degree or enrolment history. Returns `NOT_ELIGIBLE_FOR_STUDYROOM` as HTTP 403 when that subject rule is not met |
 | POST | `/study-rooms/{id}/leave` | Student who joined | leave a StudyRoom before it starts, freeing the place |
 | POST | `/study-rooms/{id}/cancel` | the room's tutor | cancel a StudyRoom before it starts, with an optional reason |
-| GET | `/students/{number}/ratings` | Anyone logged in | a tutor's ratings and comments, newest first, without who wrote them |
+| GET | `/students/{number}/ratings` | Anyone logged in | a tutor's ratings and comments, newest first, without who wrote them. Each has the subject's name and `subjectId`, like the profile's tutor badges, so subjects with the same name stay apart |
 
 ## Achievements
 

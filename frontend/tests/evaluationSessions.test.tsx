@@ -8,6 +8,7 @@ import type { GradeColumn } from '../src/types/grades';
 import type { RoomData } from '../src/types/rooms';
 import type { AssignmentSessionsData, EvaluationSessionData, SessionStudentData } from '../src/types/sessions';
 import type { SubjectEditionData } from '../src/types/studentDirectory';
+import type { UnavailableSlotData } from '../src/types/unavailability';
 
 const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [], weeklySessions: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1', 'T2'] };
 const exam: GradeColumn = { id: 2, name: 'Test Exam', type: 'EXAM', weight: 40, groupWork: false, inUse: false };
@@ -25,14 +26,19 @@ const session = (id: number, roomId: number, students: SessionStudentData[], cha
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const SESSIONS = '/api/subject-editions/7/assignments/2/sessions';
 
-interface Answers { list?: () => AssignmentSessionsData; check?: () => Response; create?: () => Response; move?: () => Response }
+interface Answers {
+  list?: () => AssignmentSessionsData; check?: () => Response; create?: () => Response; move?: () => Response;
+  unavailable?: UnavailableSlotData[];
+}
 
-// the assignment from the grade sheet, the active rooms and the sessions; each call the test cares about is recorded
-function backend({ list = () => ({ sessions: [], withoutSession: [ana, rui, eva] }), check = () => reply([]), create = () => reply([], 201), move }: Answers = {}) {
+// the assignment from the grade sheet, the active rooms, the teacher's Can't teach slots and the sessions; each call
+// the test cares about is recorded
+function backend({ list = () => ({ sessions: [], withoutSession: [ana, rui, eva] }), check = () => reply([]), create = () => reply([], 201), move, unavailable = [] }: Answers = {}) {
   const calls: { call: string; body?: unknown }[] = [];
   vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (input, init) => {
     const path = new URL(String(input), 'https://test.invalid').pathname;
     const method = init?.method ?? 'GET';
+    if (path === '/api/teachers/me/unavailability') return reply(unavailable);
     if (path === '/api/subject-editions/') return reply([edition]);
     if (path === '/api/subject-editions/7/grades') return reply({ assignments: [exam], students: [], weightsComplete: true });
     if (path === '/api/chats/unread-count') return reply(0);
@@ -161,6 +167,48 @@ describe('schedule evaluation sessions (teacher)', () => {
     await form.findByText('1 student has a lesson at that time:');
 
     expect(form.getByRole('button', { name: 'Save anyway' }).closest('.sm-dialog__actions')).toBeTruthy();
+  });
+
+  it('the times are only the hours and half hours from 8:00 to 20:00 (#663)', async () => {
+    backend();
+    open();
+    const form = await fillForm(['B101'], ['Class T1']);
+
+    const starts = Array.from((form.getByLabelText('Start') as HTMLSelectElement).options).map(option => option.value).filter(Boolean);
+    const ends = Array.from((form.getByLabelText('End') as HTMLSelectElement).options).map(option => option.value).filter(Boolean);
+    expect(starts[0]).toBe('08:00');
+    expect(starts.at(-1)).toBe('19:30');
+    expect(ends[0]).toBe('08:30');
+    expect(ends.at(-1)).toBe('20:00');
+    expect(starts.every(time => time.endsWith(':00') || time.endsWith(':30'))).toBe(true);
+  });
+
+  it('a weekend is refused before anything is sent, with the backend message (#663)', async () => {
+    const calls = backend();
+    open();
+    const form = await fillForm(['B101'], ['Class T1']);
+    fireEvent.change(form.getByLabelText('Date'), { target: { value: '2027-01-16' } });
+
+    fireEvent.click(form.getByRole('button', { name: 'Save session' }));
+
+    expect(await form.findByText(i18n.t('errors.SESSION_OUTSIDE_HOURS'))).toBeTruthy();
+    expect(posted(calls, `POST ${SESSIONS}/check`)).toEqual([]);
+    expect(posted(calls, `POST ${SESSIONS}`)).toEqual([]);
+  });
+
+  it("marks the teacher's Can't teach slots on that day and refuses a session over one before sending (#663)", async () => {
+    // 2027-01-15 is a Friday
+    const calls = backend({ unavailable: [{ day: 'FRIDAY', start: '10:00' }, { day: 'MONDAY', start: '09:00' }] });
+    open();
+    const form = await fillForm(['B101'], ['Class T1']);
+
+    expect(await form.findByText("You marked 10:00 on this day as times you can't teach.")).toBeTruthy();
+    expect(within(form.getByLabelText('Start')).getByRole('option', { name: "10:00 · can't teach" })).toBeTruthy();
+    expect(within(form.getByLabelText('Start')).getByRole('option', { name: '09:00' })).toBeTruthy();
+    fireEvent.click(form.getByRole('button', { name: 'Save session' }));
+
+    expect(await form.findByText(i18n.t('errors.TEACHER_UNAVAILABLE', { start: '10:00' }))).toBeTruthy();
+    expect(posted(calls, `POST ${SESSIONS}`)).toEqual([]);
   });
 
   it('changing the form after the warning checks again', async () => {

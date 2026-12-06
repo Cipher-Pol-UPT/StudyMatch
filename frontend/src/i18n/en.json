@@ -1081,7 +1081,14 @@
     "saved": "Profile updated.",
     "saveLinks": "Save links",
     "linksSaved": "Links saved.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "ratings": {
+      "title": "Ratings",
+      "empty": "No comments yet.",
+      "noComment": "No comment",
+      "stars_one": "{{count}} star",
+      "stars_other": "{{count}} stars"
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -2027,6 +2034,8 @@
     "date": "Date",
     "start": "Start",
     "end": "End",
+    "cantTeachAt": "{{time}} · can't teach",
+    "cantTeachThatDay": "You marked {{times}} on this day as times you can't teach.",
     "time": "Time",
     "roomColumn": "Room",
     "students": "Students",
@@ -2662,6 +2671,14 @@
     "hours": "{{hours}} hours a week marked as unavailable",
     "save": "Save availability",
     "saved": "Availability saved.",
+    "movesTitle_one": "Move this class?",
+    "movesTitle_other": "Move these {{count}} classes?",
+    "movesText_one": "You marked time when you teach this class. Saving asks Staff to move it to another slot.",
+    "movesText_other": "You marked time when you teach these classes. Saving asks Staff to move each one to another slot.",
+    "movesList": "Classes Staff will be asked to move",
+    "movesTime": "{{start}} to {{end}}",
+    "movesConfirm": "Save and ask to move",
+    "savedWithMoves": "Availability saved. Staff were asked to move the classes in the times you marked.",
     "hint": "Click a half hour to mark it, or use the arrow keys and Space."
   },
   "myGroups": {

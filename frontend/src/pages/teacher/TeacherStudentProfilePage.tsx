@@ -11,6 +11,7 @@ import type { SubjectEditionData } from '../../types/studentDirectory';
 import { toProfileView } from '../profile/toProfileView';
 import { useReportStudentName } from './subjectTrail';
 import '../../styles/studentDirectory.css';
+import { TutorRatingList } from '../profile/TutorRatingList';
 
 export function TeacherStudentProfilePage() {
   const edition = useOutletContext<SubjectEditionData>();
@@ -77,7 +78,8 @@ export function TeacherStudentProfilePage() {
               </dl>
             )}
           </Card>
-          <ProfileView profile={profile} viewer={{ showPrivate: data.profile.privateProfile !== null, canEdit: false }} />
+          <ProfileView profile={profile} viewer={{ showPrivate: data.profile.privateProfile !== null, canEdit: false }}
+            renderTutorRatings={subjectId => <TutorRatingList number={String(data.profile.number)} subjectId={subjectId} />} />
         </>
       )}
     </>
