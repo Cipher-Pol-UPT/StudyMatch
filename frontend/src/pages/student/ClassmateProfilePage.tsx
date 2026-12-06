@@ -46,7 +46,7 @@ function ClassmateProfile({ id }: { id: number }) {
         <DataLoadState error={profile.error} retry={profile.retry} />
       ) : (
         <ProfileView profile={toProfileView(profile.data)} viewer={{ showPrivate: false, canEdit: false }}
-          renderTutorRatings={subject => <TutorRatingList number={String(id)} subject={subject} />}
+          renderTutorRatings={subjectId => <TutorRatingList number={String(id)} subjectId={subjectId} />}
           actions={(
             <Link to={`/chats/direct/${id}`} className={buttonClass({ variant: 'primary' })}>
               <MessageCircle size={18} aria-hidden />{t('classmate.message')}

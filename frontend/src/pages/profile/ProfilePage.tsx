@@ -95,7 +95,7 @@ export function ProfilePage({ onSaved }: ProfilePageProps) {
           profile={toProfileView(profile, attendance)}
           onExportCertificate={setExporting}
           viewer={{ showPrivate: true, canEdit: true }}
-          renderTutorRatings={subject => <TutorRatingList number={String(profile.number)} subject={subject} />}
+          renderTutorRatings={subjectId => <TutorRatingList number={String(profile.number)} subjectId={subjectId} />}
           onEdit={() => setIsEditing(true)}
           actions={
             <Link className={buttonClass({ variant: 'ghost' })} to="/change-password">

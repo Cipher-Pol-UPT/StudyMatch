@@ -103,7 +103,7 @@ export function StaffStudentDetailsPage() {
       ) : data && (
         <>
           <ProfileView profile={toProfileView(data.profile)} viewer={{ showPrivate: data.profile.privateProfile !== null, canEdit: false }}
-            renderTutorRatings={subject => <TutorRatingList number={String(data.profile.number)} subject={subject} />} />
+            renderTutorRatings={subjectId => <TutorRatingList number={String(data.profile.number)} subjectId={subjectId} />} />
           <div className="role-grid directory-record-grid">
             <Card
               title={t('directory.staffRecord')}

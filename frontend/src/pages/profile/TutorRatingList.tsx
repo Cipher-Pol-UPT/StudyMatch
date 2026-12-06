@@ -7,13 +7,14 @@ import { useRemoteData } from '../../hooks/useRemoteData';
 import { EmptyState, Rating } from '../../studymatch-ui';
 import './TutorRatingList.css';
 
-// what students said about a tutor in one subject, newest first and without who wrote it (#665)
-export function TutorRatingList({ number, subject }: { number: string; subject: string }) {
+// what students said about a tutor in one subject, newest first and without who wrote it (#665). by the subject's id,
+// since two subjects can share a name
+export function TutorRatingList({ number, subjectId }: { number: string; subjectId: number }) {
   const { t, i18n } = useTranslation();
   const load = useCallback(() => getTutorRatings(number), [number]);
   const loaded = useRemoteData(`tutor-ratings-${number}`, load);
   if (loaded.loading || loaded.error !== undefined || !loaded.data) return <DataLoadState error={loaded.error} retry={loaded.retry} />;
-  const ratings = loaded.data.filter(rating => rating.subject === subject);
+  const ratings = loaded.data.filter(rating => rating.subjectId === subjectId);
   if (ratings.length === 0) return <EmptyState compact icon={MessageSquareText} title={t('profile.ratings.empty')} />;
   const date = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' });
   return (

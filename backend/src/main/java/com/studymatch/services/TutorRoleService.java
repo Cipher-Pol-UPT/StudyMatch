@@ -70,7 +70,8 @@ public class TutorRoleService {
   }
 
   private TutorBadgeDTO toTutorBadge(TutorRole tutorRole) {
-    return new TutorBadgeDTO(tutorRole.getSubject().getName(), ratingService.getAverageStars(tutorRole),
+    return new TutorBadgeDTO(tutorRole.getSubject().getName(), tutorRole.getSubject().getId(),
+        ratingService.getAverageStars(tutorRole),
         ratingService.countRatings(tutorRole));
   }
 

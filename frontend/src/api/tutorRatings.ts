@@ -16,6 +16,8 @@ export const rateTutor = (roomId: number, stars: number, comment: string | null)
 // a rating a tutor got, never with who wrote it (#665)
 export interface TutorRating {
   subject: string;
+  // tells apart two subjects with the same name
+  subjectId: number;
   stars: number;
   comment: string | null;
   ratedAt: string;

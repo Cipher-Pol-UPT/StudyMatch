@@ -71,7 +71,7 @@ export function TeacherStudentProfilePage() {
             )}
           </Card>
           <ProfileView profile={profile} viewer={{ showPrivate: data.profile.privateProfile !== null, canEdit: false }}
-            renderTutorRatings={subject => <TutorRatingList number={String(data.profile.number)} subject={subject} />} />
+            renderTutorRatings={subjectId => <TutorRatingList number={String(data.profile.number)} subjectId={subjectId} />} />
         </>
       )}
     </>

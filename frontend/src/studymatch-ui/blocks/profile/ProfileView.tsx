@@ -51,7 +51,7 @@ export interface StudentProfile {
   // this year's subjects, a tone at the warning level or below the minimum (#453). Left out with a statute
   subjectAttendance?: { id: string; subject: string; attendance: number | null; tone?: 'warning' | 'danger' }[];
   attendanceMinimum?: number;
-  tutorBadges?: { subject: string; rating?: number; ratings?: number }[];
+  tutorBadges?: { subject: string; subjectId?: number; rating?: number; ratings?: number }[];
   achievements?: AchievementState[];
 }
 
@@ -109,7 +109,7 @@ export function ProfileHeader({ profile: p, viewer = { showPrivate: false, canEd
           {(p.tutorBadges?.length ?? 0) > 0 && (
             <div className="sm-profile-head__tags">
               {p.tutorBadges?.map((t) => (
-                <StatusPill key={t.subject} tone="warning" size="sm">
+                <StatusPill key={t.subjectId ?? t.subject} tone="warning" size="sm">
                   {i18n.t('ui.tutor_subject', {subject:t.subject})}
                 </StatusPill>
               ))}
@@ -164,7 +164,7 @@ export interface ProfileViewProps {
   onBannerPresetChange?: (preset: BannerPreset) => void;
   onExportCertificate?: (id: AchievementId) => void;
   // what students said in a subject, shown in that tutor badge's dialog (#665)
-  renderTutorRatings?: (subject: string) => ReactNode;
+  renderTutorRatings?: (subjectId: number) => ReactNode;
   locale?: string;
   className?: string;
 }
@@ -224,7 +224,7 @@ export function ProfileView({ profile: p, viewer = { showPrivate: false, canEdit
             {p.tutorBadges && p.tutorBadges.length > 0 && (
               <div className="sm-profile-tutor">
                 {p.tutorBadges.map((t) => (
-                  <button key={t.subject} type="button" className="sm-profile-tutor__item" onClick={() => setTutor(t)}>
+                  <button key={t.subjectId ?? t.subject} type="button" className="sm-profile-tutor__item" onClick={() => setTutor(t)}>
                     <span className="sm-profile-tutor__icon" aria-hidden>
                       <Star size={18} strokeWidth={2.25} />
                     </span>
@@ -316,7 +316,7 @@ export function ProfileView({ profile: p, viewer = { showPrivate: false, canEdit
             <p className="sm-caption" style={{ margin: 0 }}>
               {p.name.split(' ')[0]}  {i18n.t('ui.is_an_approved_tutor_in')} {tutor.subject}  {i18n.t('ui.and_hosts_studyrooms_for_other_students')} </p>
             {tutor.rating !== undefined ? <Rating value={tutor.rating} readOnly size={22} showValue count={tutor.ratings} label={i18n.t('ui.tutor_rating')} /> : <span className="sm-caption"> {i18n.t('ui.no_ratings_yet')} </span>}
-            {tutor.rating !== undefined && renderTutorRatings?.(tutor.subject)}
+            {tutor.rating !== undefined && tutor.subjectId !== undefined && renderTutorRatings?.(tutor.subjectId)}
           </div>
         )}
       </Dialog>
