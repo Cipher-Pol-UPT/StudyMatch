@@ -174,6 +174,47 @@ describe('teacher availability', () => {
       .toEqual(['true', 'false', 'false']);
   });
 
+  it('a click with no press before it still toggles, after a mouse press somewhere else', async () => {
+    backend([]);
+    open();
+
+    fireEvent.pointerDown(await slot('Monday, 08:00 to 08:30'), { pointerType: 'mouse', button: 0 });
+    fireEvent.pointerUp(window);
+    fireEvent.click(await slot('Monday, 08:00 to 08:30'), { detail: 1 });
+    // a screen reader or a switch device clicks with no pointerdown first
+    fireEvent.click(await slot('Tuesday, 08:00 to 08:30'), { detail: 1 });
+
+    expect([await pressed('Monday, 08:00 to 08:30'), await pressed('Tuesday, 08:00 to 08:30')]).toEqual(['true', 'true']);
+  });
+
+  it('the Tab stop follows the slot the mouse pressed, even when the drag ends on another one', async () => {
+    backend([]);
+    open();
+
+    fireEvent.pointerDown(await slot('Wednesday, 10:00 to 10:30'), { pointerType: 'mouse', button: 0 });
+    fireEvent.pointerEnter(await slot('Wednesday, 10:30 to 11:00'), { buttons: 1 });
+    fireEvent.pointerUp(window);
+
+    expect((await slot('Wednesday, 10:00 to 10:30')).tabIndex).toBe(0);
+    expect((await slot('Monday, 08:00 to 08:30')).tabIndex).toBe(-1);
+  });
+
+  it('asks for the classes at the same time as the slots, not after', async () => {
+    let answerSlots!: (response: Response) => void;
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async input => {
+      const url = String(input);
+      asked.push(url);
+      if (url.endsWith('/unavailability/classes')) return json([lesson]);
+      return new Promise<Response>(resolve => { answerSlots = resolve; });
+    }));
+    open();
+
+    await waitFor(() => expect(asked.some(url => url.endsWith('/unavailability/classes'))).toBe(true));
+    answerSlots(json([]));
+    expect(await screen.findByRole('button', { name: /Tuesday, 10:00 to 10:30.*Test Quality/ })).toBeTruthy();
+  });
+
   it("a day's name marks the whole day, and again unmarks it", async () => {
     backend([{ day: 'FRIDAY', start: '12:00' }]);
     open();
@@ -268,6 +309,57 @@ describe('teacher availability', () => {
 
     expect(await screen.findByRole('dialog', { name: 'Leave without saving?' })).toBeTruthy();
     expect(screen.queryByText('Calendar page')).toBeNull();
+  });
+
+  it('one answer settles Log out and Back together when both are waiting on it', async () => {
+    backend([]);
+    const router = open();
+    fireEvent.click(await slot('Monday, 08:00 to 08:30'));
+
+    let answer!: Promise<boolean>;
+    act(() => { answer = mayLeave(); });
+    await screen.findByRole('dialog', { name: 'Leave without saving?' });
+    await act(() => router.navigate(-1));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Leave' }));
+
+    await expect(answer).resolves.toBe(true);
+    expect(await screen.findByText('Calendar page')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it("Log out doesn't wait forever when the page goes away while it asks", async () => {
+    backend([]);
+    open();
+    fireEvent.click(await slot('Monday, 08:00 to 08:30'));
+
+    let answer!: Promise<boolean>;
+    act(() => { answer = mayLeave(); });
+    await screen.findByRole('dialog', { name: 'Leave without saving?' });
+    cleanup();
+
+    // nothing is left to lose, so Log out goes on, and the next one doesn't ask
+    await expect(answer).resolves.toBe(true);
+    await expect(mayLeave()).resolves.toBe(true);
+  });
+
+  it("doesn't ask while saving, so leaving then doesn't hide the save", async () => {
+    let answerPut: ((response: Response) => void) | undefined;
+    // the check finds no class, and the PUT waits until the test answers it
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (input, init) => {
+      const url = String(input);
+      if (init?.method === 'PUT') return new Promise<Response>(resolve => { answerPut = resolve; });
+      if (url.endsWith('/check') || url.endsWith('/unavailability/classes')) return json([]);
+      return json([]);
+    }));
+    open();
+    fireEvent.click(await slot('Monday, 08:00 to 08:30'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save availability' }));
+    await waitFor(() => expect(answerPut).toBeDefined());
+
+    fireEvent.click(screen.getByRole('link', { name: 'Go to the calendar' }));
+    expect(await screen.findByText('Calendar page')).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    answerPut?.(json([{ day: 'MONDAY', start: '08:00' }]));
   });
 
   it('leaves straight away with nothing changed', async () => {
