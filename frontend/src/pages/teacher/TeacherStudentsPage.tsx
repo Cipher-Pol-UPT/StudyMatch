@@ -34,7 +34,7 @@ export function TeacherStudentsPage() {
   const page = Number.isSafeInteger(pageValue) && pageValue >= 0 ? Math.min(pageValue, pageCount - 1) : 0;
   const rows = students.data?.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE) ?? [];
   // a student's page links back to this same page of the list
-  const back = new URLSearchParams(normalized);
+  const back = new URLSearchParams(query);
   if (page > 0) back.set('page', String(page));
 
   const columns: TableColumn<EditionStudentData>[] = [
