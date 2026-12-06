@@ -1358,19 +1358,27 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM day_off d WHERE d.academic_year = 2026);
 
 -- lessons: every class of this semester has its weekly sessions every week so far, each on a day and time the class
--- keeps. There's no published timetable yet, so they're the lessons made for attendance, without an end or a room
--- (a subject without a plan gets one two-hour lesson a week). Days without classes are skipped, and each start adds
--- the weeks that went by since the last one, already registered
-INSERT INTO lesson (class_section_id, starts_at, attendance_registered)
-SELECT cs.id, l.starts_at, true
+-- keeps. Each session gets its planned duration and a stable choice of active room of its type. A subject without
+-- a plan gets one two-hour classroom lesson a week. Days without classes are skipped, and each start adds only
+-- the past lessons that are still missing, with attendance already registered.
+WITH lesson_rooms AS (
+  SELECT type, coalesce(array_agg(id ORDER BY code) FILTER (WHERE space IS NOT NULL), array_agg(id ORDER BY code)) AS ids
+  FROM room
+  WHERE active
+  GROUP BY type
+)
+INSERT INTO lesson (class_section_id, starts_at, ends_at, room_id, attendance_registered)
+SELECT cs.id, l.starts_at, l.starts_at + w.minutes * INTERVAL '1 minute',
+  r.ids[1 + pg_temp.pick(cs.id || ':' || w.position || 'room', cardinality(r.ids))::int], true
 FROM class_section cs
 JOIN subject_edition e ON e.id = cs.subject_edition_id AND e.academic_year = 2026
 JOIN gen_home h ON h.subject_id = e.subject_id AND h.semester = 1
 CROSS JOIN LATERAL (
-  SELECT w.position, w.minutes FROM weekly_session w WHERE w.subject_id = e.subject_id
+  SELECT w.position, w.minutes, w.room_type FROM weekly_session w WHERE w.subject_id = e.subject_id
   UNION ALL
-  SELECT 0, 120 WHERE NOT EXISTS (SELECT 1 FROM weekly_session w WHERE w.subject_id = e.subject_id)
+  SELECT 0, 120, 'CLASSROOM' WHERE NOT EXISTS (SELECT 1 FROM weekly_session w WHERE w.subject_id = e.subject_id)
 ) AS w
+JOIN lesson_rooms r ON r.type = w.room_type
 CROSS JOIN generate_series(0, 19) AS week
 CROSS JOIN LATERAL (
   SELECT CAST(DATE '2026-09-14' + week * 7 + pg_temp.pick(cs.id || ':' || w.position || 'day', 5)::int AS timestamp)
