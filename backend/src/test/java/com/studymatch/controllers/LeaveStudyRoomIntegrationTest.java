@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -23,6 +24,7 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -94,7 +96,7 @@ class LeaveStudyRoomIntegrationTest {
   private StudyRoom room;
   private MockHttpSession session;
 
-  // a tutor, a participant who joined a future room, and another student (everything is rolled back after each test)
+  // A tutor, a participant who joined a future room, and another student.
   @BeforeEach
   void setUp() throws Exception {
     teacher = teacherRepository.save(new Teacher("it.leave.teacher@example.com", "it.leave.teacher@studymatch.com",
@@ -149,16 +151,69 @@ class LeaveStudyRoomIntegrationTest {
   }
 
   @Test
-  @DisplayName("A participant leaves and their place is freed")
+  @DisplayName("A participant leaves across request transactions and their place is freed")
   void participantLeaves() throws Exception {
-    // Act + Assert
-    leave(room.getId(), session)
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.participantCount").value(0))
-        .andExpect(jsonPath("$.status").value("SCHEDULED"))
-        .andExpect(jsonPath("$.link").value(nullValue()));
+    commitFixture();
+    try {
+      mockMvc.perform(get("/study-rooms/{id}", room.getId()).session(session))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.joined").value(true));
 
-    assertEquals(0, studyRoomRepository.findById(room.getId()).orElseThrow().getParticipations().size());
+      leave(room.getId(), session)
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.participantCount").value(0))
+          .andExpect(jsonPath("$.availablePlaces").value(5))
+          .andExpect(jsonPath("$.status").value("SCHEDULED"))
+          .andExpect(jsonPath("$.link").value(nullValue()));
+
+      mockMvc.perform(get("/study-rooms/{id}", room.getId()).session(session))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.joined").value(false))
+          .andExpect(jsonPath("$.participantCount").value(0));
+    } finally {
+      removeCommittedFixture();
+    }
+  }
+
+  @Test
+  @DisplayName("Duplicate and host joins are rejected across request transactions")
+  void rejectsExistingParticipantAndHost() throws Exception {
+    commitFixture();
+    try {
+      mockMvc.perform(post("/study-rooms/{id}/join", room.getId()).with(csrf()).session(session))
+          .andExpect(status().isConflict())
+          .andExpect(jsonPath("$.code").value("ALREADY_JOINED_STUDYROOM"));
+
+      mockMvc.perform(post("/study-rooms/{id}/join", room.getId()).with(csrf())
+          .session(loginAndGetSession(tutor.getInstitutionalEmail())))
+          .andExpect(status().isForbidden())
+          .andExpect(jsonPath("$.code").value("TUTOR_CANNOT_JOIN_OWN_STUDYROOM"));
+    } finally {
+      removeCommittedFixture();
+    }
+  }
+
+  // End the test transaction so the controller and service load their own entities, as in production.
+  private void commitFixture() {
+    TestTransaction.flagForCommit();
+    TestTransaction.end();
+  }
+
+  private void removeCommittedFixture() {
+    TestTransaction.start();
+    notificationRepository.deleteAll(notificationsOf(tutor));
+    studyRoomRepository.deleteById(room.getId());
+    tutorRoleRepository.deleteById(mathsRole.getId());
+    tutorApplicationRepository.deleteById(mathsRole.getApplication().getId());
+    subjectRepository.deleteById(maths.getId());
+    categoryRepository.deleteById(category.getId());
+    for (Student student : List.of(tutor, participant, otherStudent)) {
+      studentRepository.deleteById(student.getNumber());
+      degreeRepository.deleteById(student.getDegree().getId());
+    }
+    teacherRepository.deleteById(teacher.getNumber());
+    TestTransaction.flagForCommit();
+    TestTransaction.end();
   }
 
   @Test
