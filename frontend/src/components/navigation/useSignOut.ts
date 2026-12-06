@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { logout } from '../../api/auth';
 import { isBackendError } from '../../api/errors';
 import { useToast } from '../../studymatch-ui';
+import { mayLeave } from '../feedback/leaveQuestion';
 
-// stays logged in if the server didn't end the session, unless it had already expired
+// stays logged in if the server didn't end the session, unless it had already expired. a page with changes not saved
+// asks first, and staying keeps the session (#662)
 export function useSignOut(onSignedOut: () => void) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -14,6 +16,10 @@ export function useSignOut(onSignedOut: () => void) {
   async function signOut() {
     if (pending.current) return;
     pending.current = true;
+    if (!(await mayLeave())) {
+      pending.current = false;
+      return;
+    }
     setBusy(true);
     try {
       await logout();

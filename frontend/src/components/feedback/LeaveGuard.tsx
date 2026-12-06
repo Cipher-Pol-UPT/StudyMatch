@@ -1,6 +1,7 @@
-import { useContext, useEffect, useRef } from 'react';
-import { UNSAFE_DataRouterContext, useBlocker } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useBlocker } from 'react-router-dom';
 import { ConfirmDialog } from '../../studymatch-ui';
+import { setLeaveQuestion } from './leaveQuestion';
 
 interface LeaveGuardProps {
   // there are changes not saved
@@ -12,34 +13,42 @@ interface LeaveGuardProps {
 }
 
 // changes not saved (#662): leaving for another page asks first, whether it's a link, a menu that navigates or the
-// browser's Back, and closing or reloading the tab gets the browser's own question. The asking needs the app's data
-// router, so a page rendered on its own (a test with a plain router) only gets the browser's question
-export function LeaveGuard({ when, ...texts }: LeaveGuardProps) {
-  const dataRouter = useContext(UNSAFE_DataRouterContext);
+// browser's Back (useBlocker, so the app needs its data router), Log out asks through mayLeave, and closing or
+// reloading the tab gets the browser's own question
+export function LeaveGuard({ when, title, text, leave, stay }: LeaveGuardProps) {
+  // once the person chose to leave, nothing more is blocked, like the move to the login page after Log out
+  const allowed = useRef(false);
+  const blocker = useBlocker(({ currentLocation, nextLocation }) =>
+    when && !allowed.current && currentLocation.pathname !== nextLocation.pathname);
+  // Log out waiting for the answer
+  const [answer, setAnswer] = useState<((leave: boolean) => void) | null>(null);
+
   useEffect(() => {
     if (!when) return;
+    allowed.current = false;
     const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener('beforeunload', onUnload);
-    return () => window.removeEventListener('beforeunload', onUnload);
+    setLeaveQuestion(() => new Promise<boolean>(resolve => setAnswer(() => resolve)));
+    return () => {
+      window.removeEventListener('beforeunload', onUnload);
+      setLeaveQuestion(null);
+    };
   }, [when]);
-  return dataRouter ? <AskBeforeLeaving when={when} {...texts} /> : null;
-}
 
-function AskBeforeLeaving({ when, title, text, leave, stay }: LeaveGuardProps) {
-  // only another page: the same page with other filters in the address isn't leaving
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => when && currentLocation.pathname !== nextLocation.pathname);
-  // the dialog closes itself after Leave, which mustn't undo the navigation it just let through
-  const leaving = useRef(false);
+  const decide = (leaving: boolean) => {
+    if (leaving) allowed.current = true;
+    if (answer) {
+      answer(leaving);
+      setAnswer(null);
+    } else if (leaving) blocker.proceed?.();
+    else blocker.reset?.();
+  };
+
   return (
-    <ConfirmDialog open={blocker.state === 'blocked'} tone="danger" title={title} description={text}
+    <ConfirmDialog open={blocker.state === 'blocked' || answer !== null} tone="danger" title={title} description={text}
       confirmLabel={leave} cancelLabel={stay}
-      onConfirm={() => {
-        leaving.current = true;
-        blocker.proceed?.();
-      }}
-      onClose={() => {
-        if (!leaving.current) blocker.reset?.();
-        leaving.current = false;
-      }} />
+      onConfirm={() => decide(true)}
+      // the dialog also closes itself after Leave, which mustn't undo it
+      onClose={() => { if (!allowed.current) decide(false); }} />
   );
 }
