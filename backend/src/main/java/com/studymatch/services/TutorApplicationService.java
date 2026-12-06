@@ -192,11 +192,14 @@ public class TutorApplicationService {
 
   private SubjectTutorApplicationDTO toSubjectApplication(TutorApplication application, Long subjectId) {
     Student student = application.getStudent();
-    Enrolment enrolment = enrolmentService.getPassedEnrolment(student, subjectId);
-    TutorRankingDTO ranking = enrolmentService.getTutorRanking(enrolment);
+    // a grade corrected after applying can take the pass away. that row has no grade or position, the rest still
+    // lists (#659)
+    Optional<Enrolment> enrolment = enrolmentService.findPassedEnrolment(student, subjectId);
+    Integer finalGrade = enrolment.map(Enrolment::getFinalGrade).orElse(null);
+    Integer position = enrolment.map(passed -> enrolmentService.getTutorRanking(passed).position()).orElse(null);
     Teacher decidedBy = application.getDecidedBy();
     return new SubjectTutorApplicationDTO(application.getId(), student.getNumber(), student.getName(),
-        enrolment.getFinalGrade(), ranking.position(), application.getMotivation(),
+        finalGrade, position, application.getMotivation(),
         tutorRoleService.getTutorBadges(student), application.getSubmittedAt(), application.getStatus(),
         application.getDecidedAt(), decidedBy == null ? null : decidedBy.getName(), application.getRejectionReason());
   }

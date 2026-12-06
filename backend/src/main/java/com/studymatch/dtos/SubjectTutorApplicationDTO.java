@@ -7,13 +7,13 @@ import com.studymatch.enums.TutorApplicationStatus;
 
 // approve tutor application (#81): an application for a subject as its teacher sees it, with what they need to
 // decide. a decided one (#659) also says who decided it, when, and the reason a rejection gave; those are null while
-// it's pending
+// it's pending. finalGrade and position are null when a grade correction took the applicant's pass away
 public record SubjectTutorApplicationDTO(
     Long applicationId,
     Long studentNumber,
     String studentName,
-    int finalGrade,
-    int position,
+    Integer finalGrade,
+    Integer position,
     String motivation,
     List<TutorBadgeDTO> previousRatings,
     LocalDateTime submittedAt,

@@ -327,7 +327,7 @@ class TutorApplicationServiceTest {
     ReflectionTestUtils.setField(application, "id", 7L);
     when(tutorApplicationRepository.findBySubjectIdAndStatusOrderBySubmittedAtAsc(SUBJECT_ID,
         TutorApplicationStatus.PENDING)).thenReturn(List.of(application));
-    when(enrolmentService.getPassedEnrolment(student, SUBJECT_ID)).thenReturn(maths);
+    when(enrolmentService.findPassedEnrolment(student, SUBJECT_ID)).thenReturn(Optional.of(maths));
     when(enrolmentService.getTutorRanking(maths)).thenReturn(new TutorRankingDTO(2, 40, true));
     when(tutorRoleService.getTutorBadges(student)).thenReturn(List.of());
 
