@@ -44,7 +44,7 @@ Only against our own machine: the backend on `127.0.0.1:8080` (`./mvnw spring-bo
 - Docker Desktop's VM, where PostgreSQL runs, has 2 CPUs and 2 GB
 - Java 21.0.11, JMeter 5.6.3, Spring Boot defaults (200 Tomcat threads, 10 database connections)
 
-On 6 December every run used a database of its own, `studymatch_load_demo`, with only `data.sql` in it, so the dev database wasn't touched and every run started from the same data. Before each set of runs we did a warm-up of 50 requests that isn't counted, because the first requests after starting the backend are slower while Java compiles the code.
+On 6 December every run used a database of its own, `studymatch_load_demo`, with only `data.sql` in it, so the dev database wasn't touched and every run started from the same data. `performance/load-db.sh` creates it and starts the backend on it; `data.sql` is already a full year, so there's nothing else to load. Before each set of runs we did a warm-up of 50 requests that isn't counted, because the first requests after starting the backend are slower while Java compiles the code.
 
 ## 20 November
 
@@ -98,13 +98,13 @@ Throughput stops growing at 10 users, about 14.5 searches a second, and stays th
 
 ### Where the time went
 
-The bottleneck was the number of queries behind one search: 1,331, all sent one after another to PostgreSQL. Three measurements show it.
+The bottleneck was the number of SQL statements behind a search: 1,331 for one login and one search, all sent one after another to PostgreSQL. Three measurements show it.
 
 **The queries.** With `log_statement = 'all'` on the load database, one login and one search ran 1,331 SQL statements. For a page of 20 students: 420 counts of a class's lessons, 420 counts of an enrolment's absences, 396 loads of a class section and 40 loads of a student's enrolments; the rest load each student's profile, degree and the store items they wear. The attendance and the average were worked out per student, and inside that per enrolment, about 21 each, with a query or two every time. At about 0.28 ms a round trip to PostgreSQL in Docker, 1,331 of them is the 370 ms the baseline measured.
 
 **The CPU.** During the 50-user run the Java process used about 0.75 of a core and PostgreSQL about one of the VM's 2. At 14.7 searches a second the database was answering about 19,000 small queries a second, and that's where the requests waited.
 
-**The connection pool.** The same 50-user run with 30 connections instead of 10 (`SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE=30`) answered 15.9 searches a second with an average of 3,124 ms, against 14.7 and 3,347 with 10. Three times the connections gave the same throughput, because each connection was busy sending its 1,331 queries; more of them only meant more requests waiting at the database at once.
+**The connection pool.** The same 50-user run with 30 connections instead of 10 (`SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE=30`) answered 15.9 searches a second with an average of 3,124 ms, against 14.7 and 3,347 with 10. Three times the connections gave the same throughput, because each connection was busy sending its search's statements; more of them only meant more requests waiting at the database at once.
 
 ### The fix
 
@@ -151,7 +151,7 @@ Every one of the 124 users logged in and nothing failed. The throughput is set b
 
 ### What's left
 
-The teacher's list of an edition's students (`GET /subject-editions/{id}/students`, median 278 ms) is now the slowest page in the mixed run. The fix didn't touch it, so it's the next one to measure the same way. The directory still loads each student's profile and degree one at a time (27 of the 1,331 statements before), but at 59 statements a search they're no longer what limits it.
+The teacher's list of an edition's students (`GET /subject-editions/{id}/students`, median 278 ms) is now the slowest page in the mixed run. The fix didn't touch it, so it's the next one to measure the same way. The directory still loads each student's profile and degree one at a time (27 of the 1,331 statements before), but at 59 statements for a login and a search they're no longer what limits it.
 
 ## Costs we know about but haven't measured
 
