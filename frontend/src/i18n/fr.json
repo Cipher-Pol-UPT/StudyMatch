@@ -1240,6 +1240,8 @@
     "SESSION_IN_PAST": "L’heure de début de la session ne peut pas être antérieure à l’heure actuelle.",
     "SESSION_ALREADY_STARTED": "Cette session a déjà commencé et ne peut pas être modifiée.",
     "SESSION_WITHOUT_STUDENTS": "Choisissez au moins un étudiant pour la session.",
+    "SESSION_OUTSIDE_HOURS": "Une session a lieu du lundi au vendredi, entre 8 h 00 et 20 h 00, et commence et finit à l’heure pile ou à la demie.",
+    "TEACHER_UNAVAILABLE": "Vous avez indiqué {{start}} ce jour-là comme un horaire où vous ne pouvez pas enseigner. Choisissez un autre horaire ou modifiez vos disponibilités.",
     "ROOM_INACTIVE": "La salle {{room}} est désactivée.",
     "ROOM_TAKEN": "La salle {{room}} a déjà une leçon ou une autre session à ce moment-là.",
     "ROOM_TOO_SMALL": "Les salles peuvent accueillir {{capacity}} étudiants, mais la session en compte {{students}}.",

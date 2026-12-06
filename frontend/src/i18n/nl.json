@@ -1240,6 +1240,8 @@
     "SESSION_IN_PAST": "De sessie kan niet in het verleden beginnen.",
     "SESSION_ALREADY_STARTED": "Deze sessie is al begonnen en kan niet meer worden gewijzigd.",
     "SESSION_WITHOUT_STUDENTS": "Kies minstens één student voor de sessie.",
+    "SESSION_OUTSIDE_HOURS": "Een sessie is van maandag tot vrijdag tussen 8:00 en 20:00 en begint en eindigt op het hele of halve uur.",
+    "TEACHER_UNAVAILABLE": "Je hebt {{start}} op die dag aangeduid als een tijd waarop je niet kunt lesgeven. Kies een andere tijd of pas je beschikbaarheid aan.",
     "ROOM_INACTIVE": "Lokaal {{room}} is niet actief.",
     "ROOM_TAKEN": "In lokaal {{room}} is op dat moment al een les of een andere sessie.",
     "ROOM_TOO_SMALL": "In de lokalen passen {{capacity}} studenten, maar de sessie heeft er {{students}}.",
