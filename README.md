@@ -192,6 +192,8 @@ java -jar (Resolve-Path target\studymatch-*.jar)           # Windows (PowerShell
 
 The frontend tests are `npm test` in `frontend/`. More on both, and on the coverage report, in [docs/testing.md](docs/testing.md).
 
+The brief's five API tests (section 7) are MockMvc integration tests that run with the rest. [docs/testing.md](docs/testing.md#the-briefs-api-tests) says why we chose them over a Postman collection and which test covers each one.
+
 `npm run dev` and `vite preview` send three security headers on every page and file: a `Content-Security-Policy`, `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`. The policy is in `frontend/src/securityHeaders.ts`, and `frontend/vite.config.ts` sends it. It allows our own origin plus Google Fonts, GIPHY and the Spotify player, and no site can put StudyMatch in a frame. `npm run dev` also allows inline scripts and styles, which Vite's hot reload needs. Whoever hosts the built `dist/` with something other than `vite preview` has to send the same headers with the preview's policy.
 
 ### Configuration
@@ -307,7 +309,7 @@ The rooms are the campus model's 60 teaching spaces (#478), not real bookings: t
 | [docs/domain.md](docs/domain.md) | the class diagram and the rules it can't show: profile, category levels, cold start, attendance, tutors |
 | [docs/conventions.md](docs/conventions.md) | packages and naming, error codes, DTOs vs models, how the frontend is organised |
 | [docs/contributing.md](docs/contributing.md) | issues, branches, commits, reviews and the Definition of Done |
-| [docs/testing.md](docs/testing.md) | running the tests, the coverage report, and how we write tests |
+| [docs/testing.md](docs/testing.md) | running the tests, the coverage report, how we write tests, and where the brief's five API tests are |
 | [docs/performance.md](docs/performance.md) | the JMeter load test of the student directory, its settings and results |
 | [docs/security.md](docs/security.md) | the security assessment: OWASP ZAP scans as each role, manual tests, dependencies, secrets and what we found |
 | [docs/group-matching.md](docs/group-matching.md) | how Generate Groups scores a grouping, the personality rules behind it, and how we picked the algorithm |
