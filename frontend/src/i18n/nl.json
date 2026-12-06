@@ -2809,7 +2809,8 @@
       "day": "Dag",
       "hours": "Tijd",
       "class": "Klas",
-      "room": "Lokaal"
+      "room": "Lokaal",
+      "showOnMap": "Op de kaart tonen"
     },
     "open": {
       "subject": "Het vak openen",
@@ -3020,6 +3021,7 @@
     "unplaced": "Positie nog te bevestigen",
     "otherRooms": "Andere lokalen op deze verdieping",
     "notOnModel": "nog niet in het model",
+    "linkedRoomNotOnMap": "Lokaal {{room}} staat nog niet op de kaart.",
     "close": "Sluiten",
     "places_one": "{{count}} plaats",
     "places_other": "{{count}} plaatsen",

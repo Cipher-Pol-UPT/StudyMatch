@@ -96,6 +96,7 @@ describe('view calendar', () => {
     expect(card.getByText('09:00 – 11:00')).toBeTruthy();
     expect(card.getByText('T1')).toBeTruthy();
     expect(card.getByText('A.101')).toBeTruthy();
+    expect(card.getByRole('link', { name: 'Show on the map' }).getAttribute('href')).toBe('/map?room=A.101');
     expect(card.getByRole('link', { name: 'Open the subject' }).getAttribute('href')).toBe('/subjects/7');
   });
 
@@ -112,11 +113,14 @@ describe('view calendar', () => {
     const card = within(screen.getByRole('dialog', { name: 'Report' }));
     expect(card.getByText('Evaluation session · Databases')).toBeTruthy();
     expect(card.getByText('B.204')).toBeTruthy();
+    expect(card.getByRole('link', { name: 'Show on the map' }).getAttribute('href')).toBe('/map?room=B.204');
 
     fireEvent.click(card.getByRole('button', { name: 'Close' }));
     fireEvent.click(week.getByRole('button', { name: /^14:00Databases/ }));
     // a lesson made by hand has only its start
-    expect(within(screen.getByRole('dialog', { name: 'Databases' })).getByText('14:00')).toBeTruthy();
+    const lessonCard = within(screen.getByRole('dialog', { name: 'Databases' }));
+    expect(lessonCard.getByText('14:00')).toBeTruthy();
+    expect(lessonCard.queryByRole('link', { name: 'Show on the map' })).toBeNull();
   });
 
   it('on a phone the week is a list day by day, with no grid to scroll sideways', async () => {

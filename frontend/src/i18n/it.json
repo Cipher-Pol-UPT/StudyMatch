@@ -2809,7 +2809,8 @@
       "day": "Giorno",
       "hours": "Orario",
       "class": "Classe",
-      "room": "Aula"
+      "room": "Aula",
+      "showOnMap": "Mostra sulla mappa"
     },
     "open": {
       "subject": "Apri la materia",
@@ -3020,6 +3021,7 @@
     "unplaced": "Posizione da confermare",
     "otherRooms": "Altre aule su questo piano",
     "notOnModel": "non ancora nel modello",
+    "linkedRoomNotOnMap": "L’aula {{room}} non è ancora sulla mappa.",
     "close": "Chiudi",
     "places_one": "{{count}} posto",
     "places_other": "{{count}} posti",

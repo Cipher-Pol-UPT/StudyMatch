@@ -2809,7 +2809,8 @@
       "day": "Tag",
       "hours": "Stunden",
       "class": "Klasse",
-      "room": "Raum"
+      "room": "Raum",
+      "showOnMap": "Auf der Karte anzeigen"
     },
     "open": {
       "subject": "Fach öffnen",
@@ -3020,6 +3021,7 @@
     "unplaced": "Zu bestätigender Standpunkt",
     "otherRooms": "Weitere Räume auf dieser Etage",
     "notOnModel": "noch nicht auf dem Modell",
+    "linkedRoomNotOnMap": "Raum {{room}} ist noch nicht auf der Karte.",
     "close": "Schließen",
     "places_one": "{{count}}-Sitz",
     "places_other": "{{count}} Sitze",

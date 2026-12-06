@@ -2809,7 +2809,8 @@
       "day": "Day",
       "hours": "Hours",
       "class": "Class",
-      "room": "Room"
+      "room": "Room",
+      "showOnMap": "Show on the map"
     },
     "open": {
       "subject": "Open the subject",
@@ -3020,6 +3021,7 @@
     "unplaced": "Position to be confirmed",
     "otherRooms": "Other rooms on this floor",
     "notOnModel": "not on the model yet",
+    "linkedRoomNotOnMap": "Room {{room}} isn't on the map yet.",
     "close": "Close",
     "places_one": "{{count}} seat",
     "places_other": "{{count}} seats",
