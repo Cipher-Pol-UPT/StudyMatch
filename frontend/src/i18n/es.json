@@ -646,7 +646,7 @@
     "ofRoom": "Horario del aula {{code}}",
     "evaluationSession": "Sesión de evaluación",
     "nothing": "Nada programado esta semana",
-    "nothingBody": "No hay lecciones publicadas en esta semana.",
+    "nothingBody": "No hay lecciones publicadas en esta semana. Las lecciones solo existen desde que se publicó el horario.",
     "nothingToPick": {
       "classSection": "No hay ediciones temáticas este año todavía.",
       "teacher": "No hay maestros todavía.",
@@ -1585,7 +1585,7 @@
     "edition": "Edición de la asignatura",
     "how": "Cómo seleccionar al alumnado",
     "choose": "Elegir a los estudiantes",
-    "select": "Seleccionar",
+    "selectPage": "Seleccionar a todos los estudiantes de esta página",
     "enrolSelected_one": "Matricular a {{count}} estudiante",
     "enrolSelected_other": "Matricular a {{count}} estudiantes",
     "noStudentsBody": "Prueba otro nombre o número.",

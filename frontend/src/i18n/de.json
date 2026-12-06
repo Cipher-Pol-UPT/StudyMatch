@@ -646,7 +646,7 @@
     "ofRoom": "Stundenplan für Raum {{code}}",
     "evaluationSession": "Bewertungssitzung",
     "nothing": "Diese Woche ist nichts geplant",
-    "nothingBody": "Es gibt keine veröffentlichten Lektionen in dieser Woche.",
+    "nothingBody": "Es gibt keine veröffentlichten Lektionen in dieser Woche. Lektionen gibt es erst ab der Veröffentlichung des Stundenplans.",
     "nothingToPick": {
       "classSection": "In diesem Studienjahr gibt es noch keine Fachveranstaltungen.",
       "teacher": "Es gibt noch keine Lehrer.",
@@ -1585,7 +1585,7 @@
     "edition": "Fachveranstaltung",
     "how": "So wählen Sie Studierende aus",
     "choose": "Studierende auswählen",
-    "select": "Wählen",
+    "selectPage": "Alle Studierenden auf dieser Seite auswählen",
     "enrolSelected_one": "{{count}} Person einschreiben",
     "enrolSelected_other": "{{count}} Studierende einschreiben",
     "noStudentsBody": "Versuchen Sie es mit einem anderen Namen oder einer anderen Nummer.",
