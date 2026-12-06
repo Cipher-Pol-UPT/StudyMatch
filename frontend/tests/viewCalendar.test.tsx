@@ -12,7 +12,7 @@ vi.mock('../src/api/calendar', () => ({ getCalendar: mocks.getCalendar }));
 vi.mock('../src/api/enrolments', () => ({ getMySubjects: mocks.getMySubjects }));
 vi.mock('../src/api/studentDirectory', () => ({ getMySubjectEditions: mocks.getMySubjectEditions }));
 
-const base = { subjectEditionId: 7, subjectCode: 'BD', subject: 'Databases', allDay: false, classSection: null, room: null };
+const base = { subjectEditionId: 7, subjectCode: 'BD', subject: 'Databases', allDay: false, classSection: null, room: null, open: null, description: null };
 const lesson: CalendarEventData = {
   ...base, type: 'LESSON', id: 1, title: 'Databases', date: '2026-12-04',
   startsAt: '2026-12-04T09:00:00', endsAt: '2026-12-04T11:00:00', classSection: 'T1', room: 'A.101',
@@ -30,7 +30,11 @@ const session: CalendarEventData = {
 };
 const room: CalendarEventData = {
   ...base, type: 'STUDY_ROOM', id: 9, title: 'Databases', subjectEditionId: null, date: '2026-12-04',
-  startsAt: '2026-12-04T18:00:00', endsAt: '2026-12-04T19:00:00',
+  startsAt: '2026-12-04T18:00:00', endsAt: '2026-12-04T19:00:00', open: false, description: 'Joins and indexes',
+};
+// one open to students outside the subject
+const openRoom: CalendarEventData = {
+  ...room, id: 10, startsAt: '2026-12-04T20:00:00', endsAt: '2026-12-04T21:00:00', open: true, description: 'Normal forms for anyone',
 };
 
 function renderCalendar(search: string, role: 'STUDENT' | 'TEACHER' = 'STUDENT') {
@@ -74,6 +78,41 @@ describe('view calendar', () => {
     expect(screen.getByRole('button', { name: 'Friday, December 4, 2026, 3 events' })).toBeTruthy();
   });
 
+  it('an open StudyRoom says so in the list and in its card, a closed one only in its card', async () => {
+    mocks.getCalendar.mockResolvedValue([room, openRoom]);
+    renderCalendar('?date=2026-12-04');
+
+    const day = within(await screen.findByRole('region', { name: 'Friday, December 4, 2026' }));
+    expect((await day.findAllByRole('button')).map(event => event.textContent)).toEqual([
+      '18:00 – 19:00DatabasesStudyRoom',
+      '20:00 – 21:00DatabasesStudyRoom · Open',
+    ]);
+
+    fireEvent.click(day.getByRole('button', { name: /^20:00 – 21:00/ }));
+    let card = within(screen.getByRole('dialog', { name: 'Databases' }));
+    expect(card.getByText('StudyRoom · Open')).toBeTruthy();
+    expect(card.getByText('Students of this subject, and others with it in their degree or enrolment history')).toBeTruthy();
+    expect(card.getByText('Normal forms for anyone')).toBeTruthy();
+    expect(card.getByRole('link', { name: 'See in StudyRooms' }).getAttribute('href')).toBe('/study-rooms');
+    fireEvent.click(card.getByRole('button', { name: 'Close' }));
+
+    fireEvent.click(day.getByRole('button', { name: /^18:00 – 19:00/ }));
+    card = within(await screen.findByRole('dialog', { name: 'Databases' }));
+    expect(card.getByText('Students of this subject')).toBeTruthy();
+    expect(card.getByText('Joins and indexes')).toBeTruthy();
+    expect(card.queryByText(/· Open/)).toBeNull();
+  });
+
+  it("a lesson's card has no who-can-join or description rows", async () => {
+    renderCalendar('?date=2026-12-04');
+
+    fireEvent.click(await screen.findByRole('button', { name: /^09:00 – 11:00/ }));
+
+    const card = within(screen.getByRole('dialog', { name: 'Databases' }));
+    expect(card.queryByText('Who can join')).toBeNull();
+    expect(card.queryByText('Description')).toBeNull();
+  });
+
   it('picking another day shows its events, and the next month loads its own weeks', async () => {
     mocks.getCalendar.mockResolvedValue([session]);
     renderCalendar('?date=2026-12-04');
@@ -96,6 +135,7 @@ describe('view calendar', () => {
     expect(card.getByText('09:00 – 11:00')).toBeTruthy();
     expect(card.getByText('T1')).toBeTruthy();
     expect(card.getByText('A.101')).toBeTruthy();
+    expect(card.getByRole('link', { name: 'Show on the map' }).getAttribute('href')).toBe('/map?room=A.101');
     expect(card.getByRole('link', { name: 'Open the subject' }).getAttribute('href')).toBe('/subjects/7');
   });
 
@@ -112,11 +152,14 @@ describe('view calendar', () => {
     const card = within(screen.getByRole('dialog', { name: 'Report' }));
     expect(card.getByText('Evaluation session · Databases')).toBeTruthy();
     expect(card.getByText('B.204')).toBeTruthy();
+    expect(card.getByRole('link', { name: 'Show on the map' }).getAttribute('href')).toBe('/map?room=B.204');
 
     fireEvent.click(card.getByRole('button', { name: 'Close' }));
     fireEvent.click(week.getByRole('button', { name: /^14:00Databases/ }));
     // a lesson made by hand has only its start
-    expect(within(screen.getByRole('dialog', { name: 'Databases' })).getByText('14:00')).toBeTruthy();
+    const lessonCard = within(screen.getByRole('dialog', { name: 'Databases' }));
+    expect(lessonCard.getByText('14:00')).toBeTruthy();
+    expect(lessonCard.queryByRole('link', { name: 'Show on the map' })).toBeNull();
   });
 
   it('on a phone the week is a list day by day, with no grid to scroll sideways', async () => {

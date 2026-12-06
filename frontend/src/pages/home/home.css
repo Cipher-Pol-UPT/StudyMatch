@@ -7,7 +7,7 @@
 .home__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sm-s4); align-items: start; }
 .home__cards:empty { display: none; }
 .home__hint { margin: var(--sm-s3) 0 0; font-size: 14px; color: var(--sm-text-2); }
-.home__customize { margin-top: var(--sm-s3); }
+.home__edit { justify-self: end; }
 .home__pass { display: flex; justify-content: center; }
 .home__pass .sm-pass-scene { flex: 0 1 340px; }
 .home__editor { border-radius: var(--sm-r-lg); }
@@ -81,6 +81,7 @@ button.home-task:hover { background: var(--sm-fill); }
 
 @media (max-width: 600px) {
   .home { gap: var(--sm-s6); }
+  .home__edit { justify-self: stretch; }
   .home-layout__list li { flex-wrap: wrap; }
   .home-layout__controls { margin-left: auto; }
   .home-cal__table td { height: 64px; padding: var(--sm-s1); }

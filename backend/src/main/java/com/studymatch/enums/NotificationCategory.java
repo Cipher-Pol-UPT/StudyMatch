@@ -12,7 +12,8 @@ public enum NotificationCategory {
   SCHEDULE(Role.STUDENT, Role.TEACHER),
   STUDY_ROOMS(Role.STUDENT),
   GROUPS(Role.STUDENT),
-  ACHIEVEMENTS(Role.STUDENT);
+  ACHIEVEMENTS(Role.STUDENT),
+  MISSIONS(Role.STUDENT);
 
   private final Set<Role> roles;
 

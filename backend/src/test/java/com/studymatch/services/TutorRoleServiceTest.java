@@ -46,10 +46,11 @@ class TutorRoleServiceTest {
   }
 
   @Test
-  @DisplayName("A tutor badge shows the subject, the average rating and the number of ratings")
+  @DisplayName("A tutor badge shows the subject and its id, the average rating and the number of ratings")
   void tutorBadgeShowsSubjectAndRating() {
     // Arrange
     TutorRole tutorRole = ModelTestData.tutorRole(tutor);
+    ReflectionTestUtils.setField(tutorRole.getSubject(), "id", 7L);
     when(tutorRoleRepository.findByStudent(tutor)).thenReturn(List.of(tutorRole));
     when(ratingService.getAverageStars(tutorRole)).thenReturn(4.0);
     when(ratingService.countRatings(tutorRole)).thenReturn(3L);
@@ -60,6 +61,7 @@ class TutorRoleServiceTest {
     // Assert
     assertEquals(1, badges.size());
     assertEquals("Test Subject", badges.get(0).subject());
+    assertEquals(7L, badges.get(0).subjectId());
     assertEquals(4.0, badges.get(0).averageRating());
     assertEquals(3, badges.get(0).ratingCount());
   }
@@ -102,6 +104,9 @@ class TutorRoleServiceTest {
     ReflectionTestUtils.setField(rated, "id", 10L);
     TutorRole unrated = ModelTestData.tutorRole(tutor);
     ReflectionTestUtils.setField(unrated, "id", 11L);
+    // two subjects with the same name, told apart by their id (#711)
+    ReflectionTestUtils.setField(rated.getSubject(), "id", 3L);
+    ReflectionTestUtils.setField(unrated.getSubject(), "id", 4L);
     List<Student> students = List.of(tutor, other);
     List<TutorRole> roles = List.of(rated, unrated);
     when(tutorRoleRepository.findWithSubjectByStudentIn(students)).thenReturn(roles);
@@ -113,7 +118,7 @@ class TutorRoleServiceTest {
 
     // Assert
     assertEquals(Set.of(1L), badges.keySet());
-    assertEquals(List.of(new TutorBadgeDTO("Test Subject", 4.5, 2), new TutorBadgeDTO("Test Subject", null, 0)),
+    assertEquals(List.of(new TutorBadgeDTO("Test Subject", 3L, 4.5, 2), new TutorBadgeDTO("Test Subject", 4L, null, 0)),
         badges.get(1L));
   }
 

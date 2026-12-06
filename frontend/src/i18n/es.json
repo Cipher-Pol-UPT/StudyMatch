@@ -342,7 +342,10 @@
     "noEnrolledBody": "Los estudiantes aparecerán aquí cuando estén matriculados en esta edición de asignaturas.",
     "categoryLevel": "Nivel de la categoría",
     "subjectAttendance": "Asistencia en esta asignatura",
-    "subjectEvidence": "Esta edición de la asignatura"
+    "subjectEvidence": "Esta edición de la asignatura",
+    "grades": "Notas",
+    "notGraded": "Aún sin nota",
+    "noAssignments": "Aún no hay trabajos."
   },
   "traits": {
     "openness": {
@@ -1033,7 +1036,7 @@
       "more": "+{{count}} más"
     },
     "layout": {
-      "open": "Personalizar inicio",
+      "open": "Editar inicio",
       "title": "Personaliza tu inicio",
       "body": "Oculta las tarjetas que no necesitas y mueve las demás arriba o abajo. El inicio cambia mientras lo editas, y Guardar lo deja en tu cuenta, igual en cualquier dispositivo.",
       "moveUp": "Subir {{card}}",
@@ -1042,7 +1045,7 @@
       "moved": "{{card}} está ahora en el puesto {{position}} de {{total}}.",
       "reset": "Volver al predeterminado",
       "saved": "Inicio guardado.",
-      "empty": "Todas las tarjetas están ocultas. Personalizar inicio las vuelve a mostrar.",
+      "empty": "Todas las tarjetas están ocultas.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Pase de estudiante",
@@ -1079,7 +1082,14 @@
     "saved": "Perfil actualizado.",
     "saveLinks": "Guardar enlaces",
     "linksSaved": "Enlaces guardados.",
-    "tryAgain": "Reintentar"
+    "tryAgain": "Reintentar",
+    "ratings": {
+      "title": "Valoraciones",
+      "empty": "Aún no hay comentarios.",
+      "noComment": "Sin comentario",
+      "stars_one": "{{count}} estrella",
+      "stars_other": "{{count}} estrellas"
+    }
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -1167,6 +1177,8 @@
     "STUDYROOM_ALREADY_STARTED": "Este StudyRoom ya ha comenzado.",
     "STUDYROOM_IN_PAST": "El StudyRoom no puede comenzar en el pasado.",
     "STUDYROOM_ENDS_BEFORE_START": "La StudyRoom debe terminar después de que comience.",
+    "STUDYROOM_OUTSIDE_HOURS": "Una StudyRoom empieza y termina el mismo día, entre las 8:00 y las 23:00.",
+    "STUDYROOM_TOO_LONG": "Una StudyRoom dura como máximo 4 horas.",
     "STUDYROOM_OVERLAP": "Coincide con tu StudyRoom de {{subject}} ({{startsAt}} – {{endsAt}}).",
     "STUDYROOM_NOT_ENDED": "El StudyRoom no ha terminado todavía.",
     "STUDYROOM_FULL": "Este StudyRoom está lleno.",
@@ -1248,6 +1260,8 @@
     "SESSION_IN_PAST": "La sesión no puede comenzar en el pasado.",
     "SESSION_ALREADY_STARTED": "La sesión ya ha comenzado y no se puede modificar.",
     "SESSION_WITHOUT_STUDENTS": "Elige al menos un estudiante para la sesión.",
+    "SESSION_OUTSIDE_HOURS": "Una sesión es de lunes a viernes, entre las 8:00 y las 20:00, y empieza y termina en punto o a la media.",
+    "TEACHER_UNAVAILABLE": "Marcaste las {{start}} de ese día como una hora en la que no puedes dar clase. Elige otra hora o cambia tu disponibilidad.",
     "ROOM_INACTIVE": "El aula {{room}} no está activa.",
     "ROOM_TAKEN": "El aula {{room}} ya está reservada para una clase u otra sesión a esa hora.",
     "ROOM_TOO_SMALL": "El aforo de las aulas es de {{capacity}} estudiantes, pero hay {{students}} en la sesión.",
@@ -1266,6 +1280,7 @@
   "validation": {
     "NOT_BLANK": "Este campo es obligatorio.",
     "NOT_NULL": "Este campo es obligatorio.",
+    "WHOLE_NUMBER": "Introduce un número entero.",
     "NOT_EMPTY": "Este campo no debe estar vacío.",
     "SIZE": "Usa entre {{min}} y {{max}} caracteres o elementos.",
     "SIZE_MAX": "Usa un máximo de {{max}} caracteres o elementos.",
@@ -1502,6 +1517,7 @@
     "store": "Tienda",
     "missions": "Misiones",
     "home": "Inicio",
+    "homeLink": "StudyMatch, inicio",
     "rooms": "StudyRooms",
     "chats": "Chats",
     "subjects": "Asignaturas",
@@ -2019,6 +2035,8 @@
     "date": "Fecha",
     "start": "Inicio",
     "end": "Fin",
+    "cantTeachAt": "{{time}} · no puedes dar clase",
+    "cantTeachThatDay": "Marcaste {{times}} en este día como horas en las que no puedes dar clase.",
     "time": "Hora",
     "roomColumn": "Aula",
     "students": "Estudiantes",
@@ -2451,6 +2469,10 @@
         "title": "Nuevo logro: {{achievement}}",
         "body": "Encontrarás el logro y su certificado en la página de logros."
       },
+      "MISSION_COMPLETED": {
+        "title": "Misión completada: {{mission}}",
+        "body": "Has ganado {{coins}} monedas para gastar en la Tienda."
+      },
       "GROUP_PUBLISHED": {
         "title": "Tu grupo está listo",
         "body": "Estás en el grupo {{number}} para {{assignment}} en {{subject}}."
@@ -2553,6 +2575,10 @@
         "ACHIEVEMENTS": {
           "title": "Logros",
           "description": "Un nuevo logro."
+        },
+        "MISSIONS": {
+          "title": "Misiones",
+          "description": "Una misión completada y las monedas que te dio."
         }
       }
     }
@@ -2646,6 +2672,14 @@
     "hours": "{{hours}} horas a la semana marcadas como no disponibles",
     "save": "Guardar disponibilidad",
     "saved": "Disponibilidad guardada.",
+    "movesTitle_one": "¿Mover esta clase?",
+    "movesTitle_other": "¿Mover estas {{count}} clases?",
+    "movesText_one": "Has marcado un horario en el que das esta clase. Al guardar, se pide a Secretaría que la mueva a otro horario.",
+    "movesText_other": "Has marcado un horario en el que das estas clases. Al guardar, se pide a Secretaría que mueva cada una a otro horario.",
+    "movesList": "Clases que Secretaría tendrá que mover",
+    "movesTime": "de {{start}} a {{end}}",
+    "movesConfirm": "Guardar y pedir el cambio",
+    "savedWithMoves": "Disponibilidad guardada. Se ha pedido a Secretaría que mueva las clases de las horas que marcaste.",
     "hint": "Haz clic en una franja de media hora para marcarla o usa las flechas y la barra espaciadora."
   },
   "myGroups": {
@@ -2816,17 +2850,23 @@
       "day": "Día",
       "hours": "Horas",
       "class": "Clase",
-      "room": "Aula"
+      "room": "Aula",
+      "showOnMap": "Mostrar en el mapa",
+      "who": "Quién puede entrar",
+      "openRule": "Estudiantes de esta asignatura y otros que la tienen en su titulación o historial de matrícula",
+      "subjectOnly": "Estudiantes de esta asignatura",
+      "description": "Descripción"
     },
     "open": {
       "subject": "Abrir la asignatura",
-      "rooms": "Abrir StudyRooms",
+      "rooms": "Ver en StudyRooms",
       "students": "Ver estudiantes",
       "assignments": "Ver actividades",
       "sessions": "Ver sesiones"
     },
     "classOf": "Clase {{classSection}}",
-    "roomOf": "Sala {{room}}"
+    "roomOf": "Sala {{room}}",
+    "openRoom": "Abierta"
   },
   "campusMap": {
     "spaceNames": {
@@ -3027,6 +3067,7 @@
     "unplaced": "Posición que debe confirmarse",
     "otherRooms": "Otras salas de esta planta",
     "notOnModel": "no en el modelo todavía",
+    "linkedRoomNotOnMap": "El aula {{room}} aún no aparece en el mapa.",
     "close": "Cerrar",
     "places_one": "Asiento {{count}}",
     "places_other": "Asientos {{count}}",

@@ -103,9 +103,11 @@ export interface ConfirmDialogProps {
   tone?: 'danger' | 'primary';
   reason?: { label: string; placeholder?: string; required?: boolean; maxLength?: number };
   icon?: IconComponent;
+  // shown under the description, e.g. a list of what the action touches
+  children?: ReactNode;
 }
 
-function ConfirmDialogContent({ open, onClose, onConfirm, title, description, confirmLabel = i18n.t('ui.confirm'), cancelLabel = i18n.t('ui.cancel'), tone = 'primary', reason, icon, fieldErrors = [] }: ConfirmDialogProps) {
+function ConfirmDialogContent({ open, onClose, onConfirm, title, description, confirmLabel = i18n.t('ui.confirm'), cancelLabel = i18n.t('ui.cancel'), tone = 'primary', reason, icon, fieldErrors = [], children }: ConfirmDialogProps) {
   useTranslation();
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -152,6 +154,7 @@ function ConfirmDialogContent({ open, onClose, onConfirm, title, description, co
         </>
       }
     >
+      {children}
       {reason && (
         <Textarea
           label={reason.label}

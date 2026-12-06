@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
 
@@ -54,6 +55,7 @@ import com.studymatch.models.Student;
 import com.studymatch.models.Subject;
 import com.studymatch.models.SubjectEdition;
 import com.studymatch.models.Teacher;
+import com.studymatch.models.UnavailableSlot;
 import com.studymatch.repositories.AcademicYearRepository;
 import com.studymatch.repositories.AssignmentRepository;
 import com.studymatch.repositories.CategoryRepository;
@@ -68,6 +70,7 @@ import com.studymatch.repositories.StudentRepository;
 import com.studymatch.repositories.SubjectEditionRepository;
 import com.studymatch.repositories.SubjectRepository;
 import com.studymatch.repositories.TeacherRepository;
+import com.studymatch.repositories.UnavailableSlotRepository;
 
 import jakarta.persistence.EntityManager;
 
@@ -79,7 +82,8 @@ class EvaluationSessionsIntegrationTest {
 
   private static final String PASSWORD = "Test1234";
   private static final String TEACHER = "it.evalsessions.teacher@studymatch.com";
-  private static final LocalDate DAY = LocalDate.of(2090, 1, 15);
+  // a Monday, sessions only go on weekdays (#657)
+  private static final LocalDate DAY = LocalDate.of(2090, 1, 16);
 
   @Autowired private MockMvc mockMvc;
   @Autowired private PasswordEncoder passwordEncoder;
@@ -98,6 +102,7 @@ class EvaluationSessionsIntegrationTest {
   @Autowired private LessonRepository lessonRepository;
   @Autowired private EvaluationSessionRepository evaluationSessionRepository;
   @Autowired private NotificationRepository notificationRepository;
+  @Autowired private UnavailableSlotRepository unavailableSlotRepository;
 
   private SubjectEdition edition;
   private SubjectEdition other;
@@ -112,6 +117,8 @@ class EvaluationSessionsIntegrationTest {
   private Room big;
   private Room spare;
   private MockHttpSession teacher;
+  private Teacher teacherAccount;
+  private AcademicYear year;
 
   // ana, rui and eva in T1, leo in T2. ana is also in another subject's T1, which has its own exam
   @BeforeEach
@@ -120,10 +127,11 @@ class EvaluationSessionsIntegrationTest {
         passwordEncoder.encode(PASSWORD));
     saved.setMustChangePassword(false);
     saved = teacherRepository.save(saved);
+    teacherAccount = saved;
 
     Degree degree = degreeRepository.save(new Degree("IT Eval Sessions Degree", 3));
     Category category = categoryRepository.save(new Category("IT Eval Sessions Category"));
-    AcademicYear year = academicYearRepository.save(new AcademicYear(2089));
+    year = academicYearRepository.save(new AcademicYear(2089));
     edition = edition(subjectRepository.save(new Subject("ITEVS1", "IT Compilers", 6, category)), year, saved);
     other = edition(subjectRepository.save(new Subject("ITEVS2", "IT Graphics", 6, category)), year, saved);
 
@@ -260,7 +268,7 @@ class EvaluationSessionsIntegrationTest {
     assertEquals("Exam", told.getFirst().getParams().get("assignment"));
     assertEquals("IT Compilers", told.getFirst().getParams().get("subject"));
     assertEquals("IT.EVS.B", told.getFirst().getParams().get("room"));
-    assertEquals("2090-01-15T09:00", told.getFirst().getParams().get("startsAt"));
+    assertEquals("2090-01-16T09:00", told.getFirst().getParams().get("startsAt"));
     assertTrue(notificationsOf(rui, NotificationType.EVALUATION_SESSION_SCHEDULED).isEmpty());
   }
 
@@ -318,7 +326,7 @@ class EvaluationSessionsIntegrationTest {
         .andExpect(status().isCreated());
 
     // Act + Assert
-    create(body(DAY, "10:59", "12:00", List.of(big), numbers(rui)))
+    create(body(DAY, "10:30", "12:00", List.of(big), numbers(rui)))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("ROOM_TAKEN"))
         .andExpect(jsonPath("$.params.room").value("IT.EVS.B"));
@@ -445,7 +453,7 @@ class EvaluationSessionsIntegrationTest {
         .content(edit))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.room").value("IT.EVS.X"))
-        .andExpect(jsonPath("$.startsAt").value("2090-01-15T10:00:00"));
+        .andExpect(jsonPath("$.startsAt").value("2090-01-16T10:00:00"));
 
     // Assert
     assertEquals(1, notificationsOf(ana, NotificationType.EVALUATION_SESSION_CHANGED).size());
@@ -566,6 +574,94 @@ class EvaluationSessionsIntegrationTest {
         .contentType(MediaType.APPLICATION_JSON)
         .content("{\"sessionId\":" + later + "}"))
         .andExpect(jsonPath("$.code").value("SESSION_ALREADY_STARTED"));
+  }
+
+  @Test
+  @DisplayName("a session on a Saturday or a Sunday is outside the teaching week (#657)")
+  void weekendIsOutsideHours() throws Exception {
+    // Act + Assert
+    create(body(DAY.plusDays(5), "09:00", "11:00", List.of(big), numbers(ana)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("SESSION_OUTSIDE_HOURS"));
+    create(body(DAY.plusDays(6), "09:00", "11:00", List.of(big), numbers(ana)))
+        .andExpect(jsonPath("$.code").value("SESSION_OUTSIDE_HOURS"));
+    assertTrue(evaluationSessionRepository.findByAssignmentOrderByStartsAtAscRoom_CodeAsc(exam).isEmpty());
+  }
+
+  @Test
+  @DisplayName("a session starts and ends on the hour or half hour, like the manual test's 14:23 to 15:20 (#657)")
+  void oddMinutesAreOutsideHours() throws Exception {
+    // Act + Assert
+    create(body(DAY, "14:23", "15:20", List.of(big), numbers(ana)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("SESSION_OUTSIDE_HOURS"));
+    create(body(DAY, "14:00", "15:20", List.of(big), numbers(ana)))
+        .andExpect(jsonPath("$.code").value("SESSION_OUTSIDE_HOURS"));
+    create(body(DAY, "14:30", "15:30", List.of(big), numbers(ana)))
+        .andExpect(status().isCreated());
+  }
+
+  @Test
+  @DisplayName("a session is between 8:00 and 20:00, both ends included (#657)")
+  void beforeEightOrAfterEightPmIsOutsideHours() throws Exception {
+    // Act + Assert
+    create(body(DAY, "07:30", "09:00", List.of(big), numbers(ana)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("SESSION_OUTSIDE_HOURS"));
+    create(body(DAY, "19:30", "20:30", List.of(big), numbers(ana)))
+        .andExpect(jsonPath("$.code").value("SESSION_OUTSIDE_HOURS"));
+    create(body(DAY, "08:00", "09:00", List.of(big), numbers(ana)))
+        .andExpect(status().isCreated());
+    create(body(DAY, "19:00", "20:00", List.of(big), numbers(rui)))
+        .andExpect(status().isCreated());
+  }
+
+  @Test
+  @DisplayName("a session on a slot the teacher can't teach is refused with that slot, the warning check too (#657)")
+  void teacherUnavailableSlotIsRefused() throws Exception {
+    // Arrange: DAY is a Monday, 10:00 to 10:30 marked as Can't teach
+    unavailableSlotRepository.save(new UnavailableSlot(teacherAccount, year, DAY.getDayOfWeek(), LocalTime.of(10, 0)));
+
+    // Act + Assert
+    create(body(DAY, "09:00", "11:00", List.of(big), numbers(ana)))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("TEACHER_UNAVAILABLE"))
+        .andExpect(jsonPath("$.params.day").value("MONDAY"))
+        .andExpect(jsonPath("$.params.start").value("10:00"));
+    mockMvc.perform(post(sessions(edition, exam) + "/check").with(csrf())
+        .session(teacher)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(body(DAY, "10:00", "10:30", List.of(big), numbers(ana))))
+        .andExpect(jsonPath("$.code").value("TEACHER_UNAVAILABLE"));
+    // right before and right after the slot is fine
+    create(body(DAY, "09:00", "10:00", List.of(big), numbers(ana))).andExpect(status().isCreated());
+    create(body(DAY, "10:30", "11:30", List.of(spare), numbers(rui))).andExpect(status().isCreated());
+  }
+
+  @Test
+  @DisplayName("editing a session onto a weekend or an unavailable slot is refused and the session stays (#657)")
+  void editIntoBadTimeIsRefused() throws Exception {
+    // Arrange
+    create(body(DAY, "09:00", "10:00", List.of(big), numbers(ana))).andExpect(status().isCreated());
+    Long id = evaluationSessionRepository.findByAssignmentOrderByStartsAtAscRoom_CodeAsc(exam).getFirst().getId();
+    unavailableSlotRepository.save(new UnavailableSlot(teacherAccount, year, DAY.getDayOfWeek(), LocalTime.of(14, 0)));
+
+    // Act + Assert
+    edit(id, DAY.plusDays(5), "09:00", "10:00")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("SESSION_OUTSIDE_HOURS"));
+    edit(id, DAY, "14:00", "15:00")
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("TEACHER_UNAVAILABLE"));
+    assertEquals(DAY.atTime(9, 0), evaluationSessionRepository.findById(id).orElseThrow().getStartsAt());
+  }
+
+  private ResultActions edit(Long id, LocalDate date, String start, String end) throws Exception {
+    return mockMvc.perform(put(sessions(edition, exam) + "/" + id).with(csrf())
+        .session(teacher)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"date\":\"" + date + "\",\"start\":\"" + start + "\",\"end\":\"" + end + "\",\"roomId\":"
+            + big.getId() + "," + numbers(ana) + "}"));
   }
 
 }

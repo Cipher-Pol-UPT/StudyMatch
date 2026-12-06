@@ -1,0 +1,8 @@
+/* a tutor's ratings in the tutor badge's dialog (#665) */
+.tutor-ratings { display: grid; gap: 8px; }
+.tutor-ratings__title { margin: 0; font-size: 14px; font-weight: 600; color: var(--sm-text); }
+.tutor-ratings__list { display: grid; gap: 8px; max-height: 320px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.tutor-ratings__item { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--sm-r-md); background: var(--sm-fill); }
+.tutor-ratings__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tutor-ratings__comment { margin: 0; font-size: 14px; color: var(--sm-text); overflow-wrap: anywhere; }
+.tutor-ratings__comment--none { color: var(--sm-text-2); }
