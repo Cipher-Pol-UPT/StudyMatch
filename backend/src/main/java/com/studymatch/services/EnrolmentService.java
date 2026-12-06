@@ -453,8 +453,36 @@ public class EnrolmentService {
   // position (1 is the best), how many students are ranked, and whether the grade is in the top 5%
   // (rounded up, minimum one student, ties at the cut-off all eligible)
   public TutorRankingDTO getTutorRanking(Enrolment enrolment) {
-    List<Integer> grades = finishedGrades(enrolment.getSubjectEdition());
-    int grade = enrolment.getFinalGrade();
+    return rank(enrolment.getFinalGrade(), finishedGrades(enrolment.getSubjectEdition()));
+  }
+
+  // see decided tutor applications (#659): the passed enrolments of many applicants in these subjects, in one select
+  public List<Enrolment> findPassedEnrolments(Collection<Student> students, Collection<Long> subjectIds) {
+    if (students.isEmpty()) {
+      return List.of();
+    }
+    return enrolmentRepository.findByStudentInAndSubjectEdition_Subject_IdInAndStatus(students, subjectIds,
+        EnrolmentStatus.PASSED);
+  }
+
+  // see decided tutor applications (#659): the ranking of each enrolment by its id, every edition's grades loaded
+  // in one select instead of once per applicant
+  public Map<Long, TutorRankingDTO> getTutorRankings(Collection<Enrolment> enrolments) {
+    if (enrolments.isEmpty()) {
+      return Map.of();
+    }
+    Set<Long> editionIds = enrolments.stream()
+        .map(enrolment -> enrolment.getSubjectEdition().getId())
+        .collect(Collectors.toSet());
+    Map<Long, List<Integer>> gradesByEdition = enrolmentRepository.findFinishedGrades(editionIds).stream()
+        .collect(Collectors.groupingBy(EnrolmentRepository.EditionGrade::getEditionId,
+            Collectors.mapping(EnrolmentRepository.EditionGrade::getGrade, Collectors.toList())));
+    return enrolments.stream().collect(Collectors.toMap(Enrolment::getId, enrolment -> rank(enrolment.getFinalGrade(),
+        gradesByEdition.get(enrolment.getSubjectEdition().getId()).stream().sorted(Comparator.reverseOrder()).toList())));
+  }
+
+  // grades are the edition's finished ones, best first, and include this one
+  private static TutorRankingDTO rank(int grade, List<Integer> grades) {
     int position = (int) grades.stream().filter(other -> other > grade).count() + 1;
     int cutoffCount = Math.max(1, (int) Math.ceil(grades.size() * 0.05));
     boolean eligible = grade >= grades.get(cutoffCount - 1);
