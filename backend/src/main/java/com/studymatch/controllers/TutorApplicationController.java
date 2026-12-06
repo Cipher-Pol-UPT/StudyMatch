@@ -15,9 +15,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.studymatch.dtos.ApplyTutorRequestDTO;
-import com.studymatch.dtos.PendingTutorApplicationDTO;
 import com.studymatch.dtos.RejectTutorRequestDTO;
+import com.studymatch.dtos.SubjectTutorApplicationDTO;
 import com.studymatch.dtos.TutorApplicationDTO;
+import com.studymatch.enums.TutorApplicationStatus;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.ErrorCodes;
 import com.studymatch.models.Student;
@@ -57,12 +58,14 @@ public class TutorApplicationController {
 
   @GetMapping
   @PreAuthorize("hasRole('TEACHER')")
-  @Operation(summary = "The pending applications for a subject you teach, with the applicant's grade, rank and ratings")
-  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACCESS_DENIED })
-  public ResponseEntity<List<PendingTutorApplicationDTO>> listPending(@RequestParam Long subjectId,
-      Authentication authentication) {
+  @Operation(summary = "The applications for a subject you teach, with the applicant's grade, rank and ratings. "
+      + "PENDING (the default) oldest first, or APPROVED or REJECTED with who decided, when and the reason, the newest "
+      + "decision first")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACCESS_DENIED, ErrorCode.VALIDATION_FAILED })
+  public ResponseEntity<List<SubjectTutorApplicationDTO>> listApplications(@RequestParam Long subjectId,
+      @RequestParam(defaultValue = "PENDING") TutorApplicationStatus status, Authentication authentication) {
     User teacher = userService.getByInstitutionalEmail(authentication.getName());
-    return ResponseEntity.ok(tutorApplicationService.listPendingApplications(teacher.getNumber(), subjectId));
+    return ResponseEntity.ok(tutorApplicationService.listApplications(teacher.getNumber(), subjectId, status));
   }
 
   @PostMapping("{id}/approve")

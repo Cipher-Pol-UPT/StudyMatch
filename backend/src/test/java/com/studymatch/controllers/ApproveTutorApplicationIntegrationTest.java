@@ -1,5 +1,7 @@
 package com.studymatch.controllers;
 
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -24,6 +26,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.studymatch.enums.NotificationTarget;
@@ -89,6 +92,7 @@ class ApproveTutorApplicationIntegrationTest {
 
   private Teacher teacher;
   private Subject maths;
+  private SubjectEdition mathsEdition;
   private Student applicant;
   private TutorApplication application;
   private MockHttpSession teacherSession;
@@ -106,10 +110,10 @@ class ApproveTutorApplicationIntegrationTest {
     AcademicYear year = academicYearRepository.save(new AcademicYear(2091));
     SubjectEdition edition = new SubjectEdition(maths, year, Set.of(teacher));
     edition.addClassSection("T1");
-    edition = subjectEditionRepository.save(edition);
+    mathsEdition = subjectEditionRepository.save(edition);
 
     applicant = saveStudent("it.appr.applicant@example.com", "Applicant Student");
-    Enrolment enrolment = new Enrolment(applicant, edition.getClassSection("T1"));
+    Enrolment enrolment = new Enrolment(applicant, mathsEdition.getClassSection("T1"));
     enrolment.setFinalGrade(18);
     enrolmentRepository.save(enrolment);
 
@@ -147,7 +151,136 @@ class ApproveTutorApplicationIntegrationTest {
         .andExpect(jsonPath("$[0].studentName").value("Applicant Student"))
         .andExpect(jsonPath("$[0].finalGrade").value(18))
         .andExpect(jsonPath("$[0].position").value(1))
-        .andExpect(jsonPath("$[0].motivation").value("test motivation"));
+        .andExpect(jsonPath("$[0].motivation").value("test motivation"))
+        .andExpect(jsonPath("$[0].status").value("PENDING"))
+        .andExpect(jsonPath("$[0].decidedBy").doesNotExist());
+  }
+
+  // another applicant who passed maths too, with their own application
+  private TutorApplication secondApplication() {
+    Student second = saveStudent("it.appr.second@example.com", "Second Student");
+    Enrolment enrolment = new Enrolment(second, mathsEdition.getClassSection("T1"));
+    enrolment.setFinalGrade(17);
+    enrolmentRepository.save(enrolment);
+    return tutorApplicationRepository.save(new TutorApplication(second, maths, "second motivation"));
+  }
+
+  private ResultActions list(MockHttpSession session, String status) throws Exception {
+    return mockMvc.perform(get("/tutor-applications/").session(session)
+        .param("subjectId", maths.getId().toString())
+        .param("status", status));
+  }
+
+  @Test
+  @DisplayName("Decided applications are listed by status with who decided, when and the reason (#659)")
+  void teacherListsDecidedApplications() throws Exception {
+    // Arrange
+    TutorApplication second = secondApplication();
+    mockMvc.perform(post("/tutor-applications/" + application.getId() + "/approve").with(csrf()).session(teacherSession))
+        .andExpect(status().isOk());
+    mockMvc.perform(post("/tutor-applications/" + second.getId() + "/reject").with(csrf()).session(teacherSession)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"reason\":\"not this year\"}"))
+        .andExpect(status().isOk());
+
+    // Act + Assert
+    list(teacherSession, "APPROVED")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$", hasSize(1)))
+        .andExpect(jsonPath("$[0].studentName").value("Applicant Student"))
+        .andExpect(jsonPath("$[0].finalGrade").value(18))
+        .andExpect(jsonPath("$[0].status").value("APPROVED"))
+        .andExpect(jsonPath("$[0].decidedBy").value("Test Teacher"))
+        .andExpect(jsonPath("$[0].decidedAt").exists())
+        .andExpect(jsonPath("$[0].rejectionReason").doesNotExist());
+    list(teacherSession, "REJECTED")
+        .andExpect(jsonPath("$", hasSize(1)))
+        .andExpect(jsonPath("$[0].studentName").value("Second Student"))
+        .andExpect(jsonPath("$[0].rejectionReason").value("not this year"));
+    // pending stays the default, and they're not pending any more
+    mockMvc.perform(get("/tutor-applications/").session(teacherSession).param("subjectId", maths.getId().toString()))
+        .andExpect(jsonPath("$", hasSize(0)));
+  }
+
+  @Test
+  @DisplayName("Decided applications come newest decision first (#659)")
+  void decidedNewestFirst() throws Exception {
+    // Arrange
+    TutorApplication second = secondApplication();
+    for (TutorApplication decided : List.of(application, second)) {
+      mockMvc.perform(post("/tutor-applications/" + decided.getId() + "/reject").with(csrf()).session(teacherSession))
+          .andExpect(status().isOk());
+    }
+
+    // Act + Assert
+    list(teacherSession, "REJECTED")
+        .andExpect(jsonPath("$[*].studentName").value(contains("Second Student", "Applicant Student")));
+  }
+
+  @Test
+  @DisplayName("A grade corrected to a fail after the decision leaves that row without a grade, the list still loads (#659)")
+  void correctedGradeStillListed() throws Exception {
+    // Arrange
+    TutorApplication second = secondApplication();
+    for (TutorApplication decided : List.of(application, second)) {
+      mockMvc.perform(post("/tutor-applications/" + decided.getId() + "/approve").with(csrf()).session(teacherSession))
+          .andExpect(status().isOk());
+    }
+    Enrolment corrected = enrolmentRepository.findByStudent(applicant).getFirst();
+    corrected.setFinalGrade(8);
+    enrolmentRepository.saveAndFlush(corrected);
+
+    // Act + Assert
+    list(teacherSession, "APPROVED")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[*].studentName").value(contains("Second Student", "Applicant Student")))
+        .andExpect(jsonPath("$[0].finalGrade").value(17))
+        .andExpect(jsonPath("$[1].finalGrade").doesNotExist())
+        .andExpect(jsonPath("$[1].position").doesNotExist())
+        .andExpect(jsonPath("$[1].decidedBy").value("Test Teacher"));
+  }
+
+  @Test
+  @DisplayName("A grade corrected to a fail before the decision can't be approved, only rejected (#659)")
+  void correctedGradeNotApproved() throws Exception {
+    // Arrange
+    Enrolment corrected = enrolmentRepository.findByStudent(applicant).getFirst();
+    corrected.setFinalGrade(8);
+    enrolmentRepository.saveAndFlush(corrected);
+    list(teacherSession, "PENDING")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].finalGrade").doesNotExist());
+
+    // Act + Assert
+    mockMvc.perform(post("/tutor-applications/" + application.getId() + "/approve").with(csrf()).session(teacherSession))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("NOT_ELIGIBLE_FOR_TUTORING"));
+    assertTrue(tutorRoleRepository.findByStudentNumberAndSubjectId(applicant.getNumber(), maths.getId()).isEmpty());
+    mockMvc.perform(post("/tutor-applications/" + application.getId() + "/reject").with(csrf()).session(teacherSession))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("REJECTED"));
+  }
+
+  @Test
+  @DisplayName("Another subject's teacher can't list decided ones, and CANCELLED or a made-up status is refused (#659)")
+  void decidedListChecks() throws Exception {
+    // Arrange
+    Teacher other = teacherRepository.save(new Teacher("it.appr.lister@example.com", "it.appr.lister@studymatch.com",
+        "Other Teacher", passwordEncoder.encode(PASSWORD)));
+    other.setMustChangePassword(false);
+    teacherRepository.saveAndFlush(other);
+    MockHttpSession otherSession = loginAndGetSession(other.getInstitutionalEmail());
+
+    // Act + Assert
+    list(otherSession, "APPROVED")
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
+    list(teacherSession, "CANCELLED")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+    list(teacherSession, "DECIDED")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
   }
 
   @Test
