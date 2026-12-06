@@ -147,6 +147,10 @@ public class TutorApplicationService {
   public TutorApplicationDTO approve(Teacher teacher, Long applicationId) {
     TutorApplication application = getApplication(applicationId);
     checkCanDecide(application.getSubject(), teacher.getNumber());
+    // already decided wins over the ranking, so deciding twice is still a 409 whatever the grades are now
+    if (application.getStatus() != TutorApplicationStatus.PENDING) {
+      throw new StudyMatchException(ErrorCode.APPLICATION_ALREADY_DECIDED);
+    }
 
     // the same check as applying: a grade correction while it waited can take the pass or the top 5% away, the
     // teacher can still reject it (#659)
