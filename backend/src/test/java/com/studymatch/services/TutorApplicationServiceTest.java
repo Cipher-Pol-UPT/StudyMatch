@@ -2,6 +2,7 @@ package com.studymatch.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -22,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.studymatch.dtos.ApplyTutorRequestDTO;
-import com.studymatch.dtos.PendingTutorApplicationDTO;
+import com.studymatch.dtos.SubjectTutorApplicationDTO;
 import com.studymatch.dtos.TutorApplicationDTO;
 import com.studymatch.dtos.TutorEligibleSubjectDTO;
 import com.studymatch.dtos.TutorRankingDTO;
@@ -331,17 +332,21 @@ class TutorApplicationServiceTest {
     when(tutorRoleService.getTutorBadges(student)).thenReturn(List.of());
 
     // Act
-    List<PendingTutorApplicationDTO> result = tutorApplicationService.listPendingApplications(99L, SUBJECT_ID);
+    List<SubjectTutorApplicationDTO> result = tutorApplicationService.listApplications(99L, SUBJECT_ID,
+        TutorApplicationStatus.PENDING);
 
     // Assert
     assertEquals(1, result.size());
-    PendingTutorApplicationDTO item = result.getFirst();
+    SubjectTutorApplicationDTO item = result.getFirst();
     assertEquals(7L, item.applicationId());
     assertEquals(STUDENT_NUMBER, item.studentNumber());
     assertEquals(15, item.finalGrade());
     assertEquals(2, item.position());
     assertEquals("test motivation", item.motivation());
     assertTrue(item.previousRatings().isEmpty());
+    assertEquals(TutorApplicationStatus.PENDING, item.status());
+    assertNull(item.decidedAt());
+    assertNull(item.decidedBy());
   }
 
   @Test
