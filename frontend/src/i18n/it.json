@@ -258,6 +258,17 @@
     "reason": "Motivo (facoltativo)",
     "approved": "Candidatura da tutor approvata.",
     "rejected": "Candidatura da tutor rifiutata.",
+    "pending": "In attesa",
+    "decided": "Decise",
+    "approveTitle": "Approvare la candidatura da tutor?",
+    "approveDescription": "{{name}} diventa tutor di {{subject}} e può creare StudyRoom subito.",
+    "noDecided": "Nessuna candidatura da tutor decisa",
+    "status": {
+      "APPROVED": "Approvata",
+      "REJECTED": "Rifiutata"
+    },
+    "decidedBy": "Decisa da {{name}} il {{date}}",
+    "reasonGiven": "Motivo:",
     "allSubjects_one": "Tutte le materie · {{count}} in attesa",
     "allSubjects_other": "Tutte le materie · {{count}} in attesa",
     "subjectPending_one": "{{subject}} · {{count}} in attesa",

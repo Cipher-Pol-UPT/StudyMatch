@@ -258,6 +258,17 @@
     "reason": "Motivo (opcional)",
     "approved": "Candidatura a tutor aprovada.",
     "rejected": "Candidatura a tutor rejeitada.",
+    "pending": "Pendentes",
+    "decided": "Decididas",
+    "approveTitle": "Aprovar a candidatura a tutor?",
+    "approveDescription": "{{name}} passa a ser tutor de {{subject}} e pode criar salas de estudo logo a seguir.",
+    "noDecided": "Nenhuma candidatura a tutor decidida",
+    "status": {
+      "APPROVED": "Aprovada",
+      "REJECTED": "Rejeitada"
+    },
+    "decidedBy": "Decidida por {{name}} a {{date}}",
+    "reasonGiven": "Motivo:",
     "allSubjects_one": "Todas as unidades curriculares · {{count}} pendente",
     "allSubjects_other": "Todas as unidades curriculares · {{count}} pendentes",
     "subjectPending_one": "{{subject}} · {{count}} pendente",
