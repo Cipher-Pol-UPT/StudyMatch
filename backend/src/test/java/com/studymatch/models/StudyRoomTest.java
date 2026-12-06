@@ -231,6 +231,52 @@ class StudyRoomTest {
     assertEquals(ErrorCode.STUDYROOM_ALREADY_STARTED, e.getCode());
   }
 
+  // the student loaded again in another transaction is another instance with the same number (#682)
+  private static Student sameNumberAs(Student student) {
+    Student copy = ModelTestData.student(student.getName());
+    ReflectionTestUtils.setField(copy, "number", student.getNumber());
+    return copy;
+  }
+
+  @Test
+  @DisplayName("A participant loaded again, another instance with the same number, can leave")
+  void leaveWithAnotherInstance() {
+    // Arrange
+    room.join(ana);
+
+    // Act
+    room.leave(sameNumberAs(ana));
+
+    // Assert
+    assertTrue(room.getParticipations().isEmpty());
+  }
+
+  @Test
+  @DisplayName("Joining again as another instance with the same number is still joining twice")
+  void joinTwiceWithAnotherInstance() {
+    // Arrange
+    room.join(ana);
+
+    // Act
+    StudyMatchException e = assertThrows(StudyMatchException.class, () -> room.join(sameNumberAs(ana)));
+
+    // Assert
+    assertEquals(ErrorCode.ALREADY_JOINED_STUDYROOM, e.getCode());
+  }
+
+  @Test
+  @DisplayName("The tutor loaded again, another instance with the same number, still can't join their own room")
+  void tutorJoinsOwnRoomWithAnotherInstance() {
+    // Arrange
+    ReflectionTestUtils.setField(tutor, "number", 4L);
+
+    // Act
+    StudyMatchException e = assertThrows(StudyMatchException.class, () -> room.join(sameNumberAs(tutor)));
+
+    // Assert
+    assertEquals(ErrorCode.TUTOR_CANNOT_JOIN_OWN_STUDYROOM, e.getCode());
+  }
+
   // edit (#51)
 
   @Test
