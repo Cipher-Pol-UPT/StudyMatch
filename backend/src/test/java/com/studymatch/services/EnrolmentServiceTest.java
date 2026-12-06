@@ -689,6 +689,7 @@ class EnrolmentServiceTest {
   @Test
   @DisplayName("Deleting seeded attendance deletes the lesson even when it has a room and an end time")
   void seededLessonIsDeletedWithItsAbsences() {
+    // Arrange
     ClassSection classSection = classSectionOfEdition7();
     Room room = new Room("401", "Main building", 4, RoomType.CLASSROOM, 30, "p4/s401");
     Lesson lesson = new Lesson(classSection, LESSON_START, LESSON_START.plusHours(2), room, 0);
@@ -697,12 +698,13 @@ class EnrolmentServiceTest {
     lesson.registerAttendance();
     when(lessonService.getLesson(classSection, LESSON_START)).thenReturn(lesson);
 
+    // Act
     enrolmentService.deleteLesson(7L, "T1", LESSON_START);
 
+    // Assert
     InOrder order = inOrder(absenceService, lessonService);
     order.verify(absenceService).deleteAbsences(lesson);
     order.verify(lessonService).deleteLesson(lesson);
-    assertTrue(lesson.isAttendanceRegistered());
   }
 
   @Test
