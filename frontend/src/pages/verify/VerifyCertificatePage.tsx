@@ -30,15 +30,14 @@ export function VerifyCertificatePage() {
   return (
     <AuthLayout centerBrand hideFooter topRight={<ThemeSwitcher />} headline={t('verify.title')} tagline={null}>
       {failure === 'notFound' && (
-        <AuthStatus icon={ShieldX} title={t('verify.notFound')}>
+        <AuthStatus icon={ShieldX} tone="danger" title={t('verify.notFound')}
+          actions={<a className="sm-auth__link" href="/">{t('verify.goToStudyMatch')}</a>}>
           <p>{t('verify.notFoundHint')}</p>
-          <a href="/">{t('verify.goToStudyMatch')}</a>
         </AuthStatus>
       )}
       {failure === 'failed' && (
-        <AuthStatus icon={CircleAlert} title={t('common.unexpectedError')}>
-          <Button variant="secondary" icon={RefreshCw} onClick={retry}>{t('profile.tryAgain')}</Button>
-        </AuthStatus>
+        <AuthStatus icon={CircleAlert} tone="danger" title={t('common.unexpectedError')}
+          actions={<Button variant="secondary" icon={RefreshCw} onClick={retry}>{t('profile.tryAgain')}</Button>} />
       )}
       {failure === null && certificate === null && <div className="verify__loading"><Spinner /></div>}
       {certificate && <VerifiedCertificate certificate={certificate} />}

@@ -79,6 +79,7 @@ public class StudyRoomService {
     // the constructor checks the times first, so a past or backwards room is reported before any overlap
     StudyRoom room = new StudyRoom(tutorRole, request.startsAt(), request.endsAt(), request.capacity(),
         request.description(), request.link(), Boolean.TRUE.equals(request.open()));
+    StudyRoom.checkLimits(request.startsAt(), request.endsAt());
 
     List<StudyRoom> overlapping = studyRoomRepository.findOverlapping(tutorNumber, request.startsAt(),
         request.endsAt());
@@ -103,6 +104,8 @@ public class StudyRoomService {
   @Transactional
   public StudyRoomDTO update(Long tutorNumber, Long roomId, UpdateStudyRoomRequestDTO request) {
     StudyRoom room = getHostedRoom(tutorNumber, roomId);
+    // before the model changes anything (#658)
+    StudyRoom.checkLimits(request.startsAt(), request.endsAt());
 
     // the model checks it's still open and not started, the times and the capacity first,
     // so a past or backwards room is reported before any overlap (the same as create).

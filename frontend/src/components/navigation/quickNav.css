@@ -17,6 +17,9 @@
 .quick-nav__trigger:hover { background: var(--sm-fill-hover); }
 .quick-nav__trigger:focus-visible { outline: none; box-shadow: var(--sm-focus-ring); }
 .quick-nav__trigger-label { min-width: 72px; text-align: left; }
+/* in the top bar's middle it fills its space, the shortcut on the right (#667) */
+.sm-shell__search .quick-nav__trigger { width: 100%; }
+.sm-shell__search .quick-nav__trigger-label { flex: 1; }
 
 /* near the top, so the field stays put while the list grows and shrinks */
 .sm-dialog.quick-nav { align-self: start; margin-top: 10vh; }
@@ -62,7 +65,9 @@
 .quick-nav-help__list .quick-nav__shortcut { margin-left: 0; }
 
 @media (max-width: 720px) {
-  .quick-nav__trigger { width: 40px; padding: 0; justify-content: center; border-radius: 50%; }
+  .quick-nav__trigger,
+  .sm-shell__search .quick-nav__trigger { width: 40px; padding: 0; justify-content: center; border-radius: 50%; }
+  .sm-shell__search { flex: 0 0 auto; }
   .quick-nav__trigger-label,
   .quick-nav__trigger kbd { display: none; }
   /* no keyboard on a phone, so the shortcut hints and the sheet's button go too */

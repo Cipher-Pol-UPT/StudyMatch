@@ -74,6 +74,8 @@
 .sm-auth__status-art--plain::after { display: none; }
 .sm-auth__email-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 14px; border-radius: var(--sm-r-pill); background: var(--sm-surface); box-shadow: var(--sm-shadow-sm); font: 500 15px var(--sm-font); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sm-auth__actions { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 28px; }
+/* a link next to the buttons gets the same room to tap as Forgot password (#651) */
+.sm-auth__actions > .sm-auth__link { display: flex; align-items: center; min-height: 44px; }
 
 .sm-auth__demo { margin-top: 28px; padding: 14px 16px; border-radius: 16px; background: var(--sm-surface); box-shadow: var(--sm-shadow-sm); font-size: 13px; }
 .sm-auth__demo summary { cursor: pointer; font-weight: 500; list-style: none; display: flex; justify-content: space-between; align-items: center; }

@@ -53,10 +53,8 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
   const nav: NavSection[] = [
     {
       title: t(`workspace.roles.${currentUser.role}`),
-      items: [
-        { label: t('nav.home'), icon: House, href: '/', active: pathname === '/' },
-        ...sections.filter(section => section.ready).map(toItem),
-      ],
+      // Home is the logo now (#667)
+      items: sections.filter(section => section.ready).map(toItem),
     },
     ...(comingSoon.length ? [{ title: t('nav.comingSoon'), items: comingSoon.map(toItem), muted: true }] : []),
   ];
@@ -93,9 +91,12 @@ export function RoleLayout({ currentUser, sections, onLoggedOut, activePath, chi
     <TutorApplicationsPendingContext.Provider value={pending}>
     <AppShell
       brand={<Logo size={28} />}
+      brandHref="/"
+      brandLabel={t('nav.homeLink')}
       nav={nav}
       breadcrumbs={hasPageBreadcrumbs ? undefined : breadcrumbs}
-      actions={<><QuickNav role={currentUser.role} pages={quickPages} /><AccountActions user={currentUser} onLoggedOut={onLoggedOut} /></>}
+      search={<QuickNav role={currentUser.role} pages={quickPages} />}
+      actions={<AccountActions user={currentUser} onLoggedOut={onLoggedOut} />}
       linkAs={Link}
       className="app-shell"
       routeKey={pathname}
