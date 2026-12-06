@@ -165,6 +165,11 @@ class ApproveTutorApplicationIntegrationTest {
     return tutorApplicationRepository.save(new TutorApplication(second, maths, "second motivation"));
   }
 
+  private void approve(TutorApplication pending) throws Exception {
+    mockMvc.perform(post("/tutor-applications/" + pending.getId() + "/approve").with(csrf()).session(teacherSession))
+        .andExpect(status().isOk());
+  }
+
   private ResultActions list(MockHttpSession session, String status) throws Exception {
     return mockMvc.perform(get("/tutor-applications/").session(session)
         .param("subjectId", maths.getId().toString())
@@ -220,15 +225,13 @@ class ApproveTutorApplicationIntegrationTest {
   @Test
   @DisplayName("A grade corrected to a fail after the decision leaves that row without a grade, the list still loads (#659)")
   void correctedGradeStillListed() throws Exception {
-    // Arrange
+    // Arrange: only the best of the 2 is in the top 5%, so the classmate is approved once the correction puts them first
     TutorApplication second = secondApplication();
-    for (TutorApplication decided : List.of(application, second)) {
-      mockMvc.perform(post("/tutor-applications/" + decided.getId() + "/approve").with(csrf()).session(teacherSession))
-          .andExpect(status().isOk());
-    }
+    approve(application);
     Enrolment corrected = enrolmentRepository.findByStudent(applicant).getFirst();
     corrected.setFinalGrade(8);
     enrolmentRepository.saveAndFlush(corrected);
+    approve(second);
 
     // Act + Assert
     list(teacherSession, "APPROVED")
@@ -250,6 +253,25 @@ class ApproveTutorApplicationIntegrationTest {
     list(teacherSession, "PENDING")
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].finalGrade").doesNotExist());
+
+    // Act + Assert
+    mockMvc.perform(post("/tutor-applications/" + application.getId() + "/approve").with(csrf()).session(teacherSession))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("NOT_ELIGIBLE_FOR_TUTORING"));
+    assertTrue(tutorRoleRepository.findByStudentNumberAndSubjectId(applicant.getNumber(), maths.getId()).isEmpty());
+    mockMvc.perform(post("/tutor-applications/" + application.getId() + "/reject").with(csrf()).session(teacherSession))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("REJECTED"));
+  }
+
+  @Test
+  @DisplayName("A grade corrected out of the top 5% but still a pass can't be approved, only rejected (#659)")
+  void correctedOutOfTopNotApproved() throws Exception {
+    // Arrange: with 2 students only the best one is in the top 5%, the classmate's 17 beats the corrected 11
+    secondApplication();
+    Enrolment corrected = enrolmentRepository.findByStudent(applicant).getFirst();
+    corrected.setFinalGrade(11);
+    enrolmentRepository.saveAndFlush(corrected);
 
     // Act + Assert
     mockMvc.perform(post("/tutor-applications/" + application.getId() + "/approve").with(csrf()).session(teacherSession))

@@ -148,8 +148,13 @@ public class TutorApplicationService {
     TutorApplication application = getApplication(applicationId);
     checkCanDecide(application.getSubject(), teacher.getNumber());
 
-    // a grade corrected to a fail while it waited can't make a tutor, the teacher can still reject it (#659)
-    enrolmentService.getPassedEnrolment(application.getStudent(), application.getSubject().getId());
+    // the same check as applying: a grade correction while it waited can take the pass or the top 5% away, the
+    // teacher can still reject it (#659)
+    Enrolment enrolment = enrolmentService.getPassedEnrolment(application.getStudent(),
+        application.getSubject().getId());
+    if (!enrolmentService.getTutorRanking(enrolment).eligible()) {
+      throw new StudyMatchException(ErrorCode.NOT_ELIGIBLE_FOR_TUTORING);
+    }
     TutorRole role = application.approve(teacher);
     tutorRoleService.save(role);
     notifyDecision(application, NotificationType.TUTOR_APPLICATION_APPROVED);

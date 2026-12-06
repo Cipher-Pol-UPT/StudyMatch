@@ -71,7 +71,8 @@ public class TutorApplicationController {
   @PostMapping("{id}/approve")
   @PreAuthorize("hasRole('TEACHER')")
   @Operation(summary = "Approve a tutor application for a subject you teach, making the student its tutor")
-  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACCESS_DENIED, ErrorCode.APPLICATION_ALREADY_DECIDED })
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACCESS_DENIED, ErrorCode.APPLICATION_ALREADY_DECIDED,
+      ErrorCode.NOT_ELIGIBLE_FOR_TUTORING })
   public ResponseEntity<TutorApplicationDTO> approve(@PathVariable Long id, Authentication authentication) {
     // hasRole('TEACHER') guarantees this is a Teacher
     Teacher teacher = (Teacher) userService.getByInstitutionalEmail(authentication.getName());
