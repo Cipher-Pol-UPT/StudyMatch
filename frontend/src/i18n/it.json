@@ -1262,6 +1262,7 @@
   "validation": {
     "NOT_BLANK": "Questo campo è obbligatorio.",
     "NOT_NULL": "Questo campo è obbligatorio.",
+    "WHOLE_NUMBER": "Inserisci un numero intero.",
     "NOT_EMPTY": "Questo campo non può essere vuoto.",
     "SIZE": "Usa tra {{min}} e {{max}} caratteri o elementi.",
     "SIZE_MAX": "Usa al massimo {{max}} caratteri o elementi.",
