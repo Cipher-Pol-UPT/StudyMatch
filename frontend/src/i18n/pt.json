@@ -2815,7 +2815,7 @@
       "class": "Turma",
       "room": "Sala",
       "who": "Quem pode entrar",
-      "anyone": "Estudantes de qualquer unidade curricular",
+      "openRule": "Estudantes desta unidade curricular e outros que a têm no seu curso ou histórico de inscrições",
       "subjectOnly": "Estudantes desta unidade curricular",
       "description": "Descrição"
     },
@@ -2828,7 +2828,7 @@
     },
     "classOf": "Turma {{classSection}}",
     "roomOf": "Sala {{room}}",
-    "openRoom": "Aberta a todos"
+    "openRoom": "Aberta"
   },
   "campusMap": {
     "spaceNames": {

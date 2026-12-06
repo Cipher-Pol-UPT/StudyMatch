@@ -2815,7 +2815,7 @@
       "class": "Classe",
       "room": "Aula",
       "who": "Chi può partecipare",
-      "anyone": "Studenti di qualsiasi materia",
+      "openRule": "Studenti di questa materia e altri che la hanno nel loro corso o nello storico delle iscrizioni",
       "subjectOnly": "Studenti di questa materia",
       "description": "Descrizione"
     },
@@ -2828,7 +2828,7 @@
     },
     "classOf": "Classe {{classSection}}",
     "roomOf": "Aula {{room}}",
-    "openRoom": "Aperta a tutti"
+    "openRoom": "Aperta"
   },
   "campusMap": {
     "spaceNames": {

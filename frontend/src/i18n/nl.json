@@ -2815,7 +2815,7 @@
       "class": "Klas",
       "room": "Lokaal",
       "who": "Wie mag meedoen",
-      "anyone": "Studenten van elk vak",
+      "openRule": "Studenten van dit vak en anderen die het in hun opleiding of inschrijvingsgeschiedenis hebben",
       "subjectOnly": "Studenten van dit vak",
       "description": "Beschrijving"
     },
@@ -2828,7 +2828,7 @@
     },
     "classOf": "Klas {{classSection}}",
     "roomOf": "Lokaal {{room}}",
-    "openRoom": "Open voor iedereen"
+    "openRoom": "Open"
   },
   "campusMap": {
     "spaceNames": {

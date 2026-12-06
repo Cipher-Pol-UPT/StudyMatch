@@ -2815,7 +2815,7 @@
       "class": "Klasse",
       "room": "Raum",
       "who": "Wer teilnehmen kann",
-      "anyone": "Studierende aller Fächer",
+      "openRule": "Studierende dieses Fachs und andere, die es in ihrem Studiengang oder ihrer Einschreibungshistorie haben",
       "subjectOnly": "Studierende dieses Fachs",
       "description": "Beschreibung"
     },
@@ -2828,7 +2828,7 @@
     },
     "classOf": "Klasse {{classSection}}",
     "roomOf": "Raum {{room}}",
-    "openRoom": "Offen für alle"
+    "openRoom": "Offen"
   },
   "campusMap": {
     "spaceNames": {

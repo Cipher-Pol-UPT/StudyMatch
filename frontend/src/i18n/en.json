@@ -2815,7 +2815,7 @@
       "class": "Class",
       "room": "Room",
       "who": "Who can join",
-      "anyone": "Students from any subject",
+      "openRule": "Students of this subject, and others with it in their degree or enrolment history",
       "subjectOnly": "Students of this subject",
       "description": "Description"
     },
@@ -2828,7 +2828,7 @@
     },
     "classOf": "Class {{classSection}}",
     "roomOf": "Room {{room}}",
-    "openRoom": "Open to everyone"
+    "openRoom": "Open"
   },
   "campusMap": {
     "spaceNames": {

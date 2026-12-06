@@ -2815,7 +2815,7 @@
       "class": "Clase",
       "room": "Aula",
       "who": "Quién puede entrar",
-      "anyone": "Estudiantes de cualquier asignatura",
+      "openRule": "Estudiantes de esta asignatura y otros que la tienen en su titulación o historial de matrícula",
       "subjectOnly": "Estudiantes de esta asignatura",
       "description": "Descripción"
     },
@@ -2828,7 +2828,7 @@
     },
     "classOf": "Clase {{classSection}}",
     "roomOf": "Sala {{room}}",
-    "openRoom": "Abierta a todos"
+    "openRoom": "Abierta"
   },
   "campusMap": {
     "spaceNames": {

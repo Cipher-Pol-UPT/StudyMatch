@@ -23,7 +23,7 @@ export function EventCard({ event, role, onClose }: EventCardProps) {
     { icon: Users, label: t('calendar.card.class'), value: event.classSection },
     { icon: DoorOpen, label: t('calendar.card.room'), value: event.room },
     // a StudyRoom says who can join it and what it's about (#664)
-    { icon: Globe, label: t('calendar.card.who'), value: event.open === null ? null : t(event.open ? 'calendar.card.anyone' : 'calendar.card.subjectOnly') },
+    { icon: Globe, label: t('calendar.card.who'), value: event.open === null ? null : t(event.open ? 'calendar.card.openRule' : 'calendar.card.subjectOnly') },
     { icon: Text, label: t('calendar.card.description'), value: event.description },
   ];
   return (
