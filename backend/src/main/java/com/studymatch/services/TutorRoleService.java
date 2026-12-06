@@ -45,8 +45,8 @@ public class TutorRoleService {
     Map<Long, Double> stars = ratingService.getAverageStars(roles);
     Map<Long, Long> counts = ratingService.countRatings(roles);
     return roles.stream().collect(Collectors.groupingBy(role -> role.getStudent().getNumber(),
-        Collectors.mapping(role -> new TutorBadgeDTO(role.getSubject().getName(), stars.get(role.getId()),
-            counts.getOrDefault(role.getId(), 0L)), Collectors.toList())));
+        Collectors.mapping(role -> new TutorBadgeDTO(role.getSubject().getName(), role.getSubject().getId(),
+            stars.get(role.getId()), counts.getOrDefault(role.getId(), 0L)), Collectors.toList())));
   }
 
   // certificates: the subject with the best rating, empty if nobody rated them yet
