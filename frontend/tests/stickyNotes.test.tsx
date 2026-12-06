@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createNote, deleteNote, getNotes, updateNote } from '../src/api/notes';
 import { StickyNotes } from '../src/components/notes/StickyNotes';
 import i18n from '../src/i18n';
-import { StudyMatchProvider } from '../src/studymatch-ui';
+import { StudyMatchProvider, ThemeEditor, THEME_STORAGE_KEY } from '../src/studymatch-ui';
 import type { NoteData } from '../src/types/notes';
 
 vi.mock('../src/api/notes', () => ({
@@ -36,6 +36,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   cleanup();
+  localStorage.removeItem(THEME_STORAGE_KEY);
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.mocked(createNote).mockReset();
@@ -44,6 +45,26 @@ afterEach(() => {
 });
 
 describe('sticky notes', () => {
+  it('keeps the picker and an existing note on the same paper when the theme gets dimmer', async () => {
+    render(<StudyMatchProvider><ThemeEditor /><StickyNotes /></StudyMatchProvider>);
+    await screen.findByText('Study recursion');
+
+    const root = document.documentElement;
+    const paper = root.style.getPropertyValue('--sm-note-yellow');
+    const accent = root.style.getPropertyValue('--sm-violet');
+    const picker = within(screen.getByRole('radiogroup', { name: 'Note colour' }));
+    const yellow = picker.getByRole<HTMLButtonElement>('radio', { name: 'Yellow' });
+    expect(yellow.style.background).toBe('var(--sm-note-yellow)');
+    expect(spotOf('Study recursion').querySelector('.sm-note--yellow')).toBeTruthy();
+
+    fireEvent.change(screen.getByRole('slider', { name: 'Lightness' }), { target: { value: '0.8' } });
+
+    expect(root.style.getPropertyValue('--sm-note-yellow')).toBe(paper);
+    expect(root.style.getPropertyValue('--sm-violet')).not.toBe(accent);
+    expect(yellow.style.background).toBe('var(--sm-note-yellow)');
+    expect(spotOf('Study recursion').querySelector('.sm-note--yellow')).toBeTruthy();
+  });
+
   it('shows the notes on the board, the last one changed on top', async () => {
     vi.mocked(getNotes).mockResolvedValue([note(2, 'Newer', { updatedAt: '2026-11-25T10:00:00' }), note(1, 'Older', { updatedAt: '2026-11-24T10:00:00' })]);
     renderNotes();
