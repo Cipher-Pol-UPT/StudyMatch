@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { createMemoryRouter, Link, RouterProvider, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
-import { mayLeave } from '../src/components/feedback/leaveQuestion';
+import { leaveFailed, mayLeave } from '../src/components/feedback/leaveQuestion';
 import { AvailabilityPage } from '../src/pages/teacher/availability/AvailabilityPage';
 import { StudyMatchProvider } from '../src/studymatch-ui';
 import type { ClassInSlotData, UnavailableSlotData } from '../src/types/unavailability';
@@ -144,19 +144,32 @@ describe('teacher availability', () => {
     const cell = (start: string) => slot(`Monday, ${start} to ${start === '08:00' ? '08:30' : start === '08:30' ? '09:00' : '09:30'}`);
 
     fireEvent.pointerDown(await cell('08:00'), { pointerType: 'mouse', button: 0 });
-    fireEvent.pointerEnter(await cell('08:30'));
-    fireEvent.pointerEnter(await cell('09:00'));
+    fireEvent.pointerEnter(await cell('08:30'), { buttons: 1 });
+    fireEvent.pointerEnter(await cell('09:00'), { buttons: 1 });
     fireEvent.pointerUp(window);
     fireEvent.click(await cell('08:00'), { detail: 1 });
     expect([await pressed('Monday, 08:00 to 08:30'), await pressed('Monday, 08:30 to 09:00'), await pressed('Monday, 09:00 to 09:30')])
       .toEqual(['true', 'true', 'true']);
     // after letting go, passing over a slot does nothing
-    fireEvent.pointerEnter(await slot('Monday, 09:30 to 10:00'));
+    fireEvent.pointerEnter(await slot('Monday, 09:30 to 10:00'), { buttons: 1 });
     expect(await pressed('Monday, 09:30 to 10:00')).toBe('false');
 
     fireEvent.pointerDown(await cell('08:30'), { pointerType: 'mouse', button: 0 });
-    fireEvent.pointerEnter(await cell('09:00'));
+    fireEvent.pointerEnter(await cell('09:00'), { buttons: 1 });
     fireEvent.pointerUp(window);
+    expect([await pressed('Monday, 08:00 to 08:30'), await pressed('Monday, 08:30 to 09:00'), await pressed('Monday, 09:00 to 09:30')])
+      .toEqual(['true', 'false', 'false']);
+  });
+
+  it('a drag let go outside the window stops at the next slot it passes, with the button up', async () => {
+    backend([]);
+    open();
+
+    fireEvent.pointerDown(await slot('Monday, 08:00 to 08:30'), { pointerType: 'mouse', button: 0 });
+    // no pointerup reaches the page, the mouse comes back with no button down
+    fireEvent.pointerEnter(await slot('Monday, 08:30 to 09:00'), { buttons: 0 });
+    fireEvent.pointerEnter(await slot('Monday, 09:00 to 09:30'), { buttons: 1 });
+
     expect([await pressed('Monday, 08:00 to 08:30'), await pressed('Monday, 08:30 to 09:00'), await pressed('Monday, 09:00 to 09:30')])
       .toEqual(['true', 'false', 'false']);
   });
@@ -238,6 +251,23 @@ describe('teacher availability', () => {
     act(() => { answer = mayLeave(); });
     fireEvent.click(within(await screen.findByRole('dialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Leave' }));
     await expect(answer).resolves.toBe(true);
+  });
+
+  it('asks again after Leave when Log out then fails, since the marks are still there', async () => {
+    backend([]);
+    open();
+    fireEvent.click(await slot('Monday, 08:00 to 08:30'));
+    let answer!: Promise<boolean>;
+    act(() => { answer = mayLeave(); });
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Leave' }));
+    await expect(answer).resolves.toBe(true);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    act(() => { leaveFailed(); });
+    fireEvent.click(screen.getByRole('link', { name: 'Go to the calendar' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Leave without saving?' })).toBeTruthy();
+    expect(screen.queryByText('Calendar page')).toBeNull();
   });
 
   it('leaves straight away with nothing changed', async () => {
