@@ -26,3 +26,7 @@
 .directory-statute-form__actions { display: flex; justify-content: flex-end; gap: 8px; }
 .directory-statute-actions { display: flex; gap: 8px; }
 .directory-class-cell { display: inline-flex; align-items: center; gap: 4px; }
+
+/* a teacher's subjects, one academic year at a time (#672) */
+.directory-year { display: grid; gap: 12px; }
+.directory-year__title { margin: 0; color: var(--sm-text-2); font: 500 13px var(--sm-mono); letter-spacing: .02em; }

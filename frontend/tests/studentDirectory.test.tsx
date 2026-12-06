@@ -173,6 +173,18 @@ describe('staff student directory', () => {
 });
 
 describe('teacher student directory', () => {
+  it("groups the teacher's subjects by academic year, the newest first (#672)", async () => {
+    const older = { ...edition, id: 5, academicYear: 2025 };
+    const other = { ...edition, id: 8, subject: { ...edition.subject, id: 4, code: 'CS102', name: 'Algorithms' } };
+    backend(url => url.pathname === '/api/subject-editions/' ? reply([older, edition, other]) : undefined);
+    open('/students', 'TEACHER');
+
+    const years = await screen.findAllByRole('region', { name: /^\d{4}\/\d{4}$/ });
+    expect(years.map(year => within(year).getByRole('heading', { level: 2 }).textContent)).toEqual(['2026/2027', '2025/2026']);
+    expect(within(years[0]).getAllByRole('heading', { level: 3 }).map(heading => heading.textContent)).toEqual(['Algorithms', 'Programming']);
+    expect(within(years[1]).getByRole('link', { name: /Programming/ }).getAttribute('href')).toBe('/subject-editions/5/students');
+  });
+
   it('opens students from a taught subject and filters by name and class', async () => {
     const fetchMock = backend();
     open('/students', 'TEACHER');
