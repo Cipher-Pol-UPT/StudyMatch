@@ -23,7 +23,7 @@ const rejectedEva = {
 };
 
 // the teacher's first subject has nothing waiting, the second has Ana's application (#527). Algorithms also has Rui
-// approved and Eva rejected, Databases Rui approved again (#666)
+// approved and Eva rejected, Databases Rui approved again (#666), whose grade was corrected to a fail since (#659)
 function stubBackend(conflict = false) {
   const fetchApi = vi.fn(async (url: string, options?: RequestInit) => {
     switch (url) {
@@ -41,7 +41,7 @@ function stubBackend(conflict = false) {
       case '/api/tutor-applications/?subjectId=20&status=PENDING':
         return Response.json([{ ...applicant, status: 'PENDING', decidedAt: null, decidedBy: null, rejectionReason: null }]);
       case '/api/tutor-applications/?subjectId=10&status=APPROVED':
-        return Response.json([{ ...approvedRui, applicationId: 34, decidedAt: '2026-11-01T10:00:00' }]);
+        return Response.json([{ ...approvedRui, applicationId: 34, decidedAt: '2026-11-01T10:00:00', finalGrade: null, position: null }]);
       case '/api/tutor-applications/?subjectId=20&status=APPROVED':
         return Response.json([approvedRui]);
       case '/api/tutor-applications/?subjectId=20&status=REJECTED':
@@ -187,6 +187,15 @@ describe('teacher tutor applications', () => {
 
     const cards = await screen.findAllByRole('article');
     expect(cards.map(card => within(card).getByRole('heading', { level: 2 }).textContent)).toEqual(['Eva Lopes', 'Rui Costa']);
+  });
+
+  it('a decided applicant whose grade was corrected to a fail shows a dash for the grade and position (#659)', async () => {
+    renderApplications('/tutor-applications?subjectId=10');
+    fireEvent.click(await screen.findByRole('tab', { name: 'Decided' }));
+
+    const card = await screen.findByRole('article');
+    expect(within(card).getAllByText('—')).toHaveLength(2);
+    expect(within(card).queryByText(/\/20$/)).toBeNull();
   });
 });
 
