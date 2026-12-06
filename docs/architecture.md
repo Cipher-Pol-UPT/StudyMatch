@@ -144,7 +144,7 @@ A message's files are in Postgres, in two tables. `attachment` has the name, typ
 
 Enrolling students, creating an assignment and grading lock the subject edition row (`SubjectEditionRepository.findLockedById`, `PESSIMISTIC_WRITE`) until the transaction ends. Without the lock, two Staff could enrol the same student at the same moment, or two grades for the same student could both miss setting the final grade. Unique columns (emails, codes, names) catch what's left: if two requests pass the "already exists?" check at once, the second insert fails and the service turns that into the same `..._ALREADY_EXISTS` code.
 
-`data.sql` runs after Hibernate on every start and skips rows that already exist. The `test` profile turns it off, because the tests create their own data.
+`data.sql` runs after Hibernate on every start and skips rows that already exist. The `test` profile turns it off, because the tests create their own data. The demo lesson seed uses each weekly session's duration and an active room of its type, with a two-hour classroom fallback for subjects without a plan (#678). It adds only past starts and respects days off.
 
 ## Email
 

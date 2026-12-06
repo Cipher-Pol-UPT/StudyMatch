@@ -31,7 +31,7 @@ public class Lesson {
   @Column(name = "starts_at")
   private LocalDateTime startsAt;
 
-  // only lessons from a published schedule (#347) have these, a lesson made for attendance (#38) doesn't
+  // Timetabled lessons and seeded history have these. A lesson made for attendance (#38) doesn't.
   @Column(name = "ends_at")
   private LocalDateTime endsAt;
 
@@ -86,7 +86,7 @@ public class Lesson {
     return session;
   }
 
-  // from the timetable (#347), an extra lesson has no end
+  // A lesson with an end stays on the timetable when its attendance record is cleared.
   public boolean isPublished() {
     return endsAt != null;
   }
