@@ -8,7 +8,7 @@ import { StudyMatchProvider } from '../src/studymatch-ui';
 
 const applicant = {
   applicationId: 31, subjectId: 20, studentNumber: 50001, studentName: 'Ana Silva', finalGrade: 19, position: 2,
-  motivation: 'I help my classmates with the labs.',
+  editionSize: 40, motivation: 'I help my classmates with the labs.',
   previousRatings: [{ subject: 'Programming I', averageRating: 4.5, ratingCount: 3 }],
   submittedAt: '2026-11-22T12:00:00',
 };
@@ -22,7 +22,7 @@ const rejectedEva = {
   rejectionReason: 'Give a concrete tutoring example.',
 };
 const correctedRui = {
-  ...approvedRui, applicationId: 34, subjectId: 10, decidedAt: '2026-11-01T10:00:00', finalGrade: null, position: null,
+  ...approvedRui, applicationId: 34, subjectId: 10, decidedAt: '2026-11-01T10:00:00', finalGrade: null, position: null, editionSize: null,
 };
 const olderLeo = {
   ...approvedRui, applicationId: 35, studentNumber: 50004, studentName: 'Leo Dias', decidedAt: '2026-10-01T10:00:00',
@@ -113,7 +113,8 @@ describe('teacher tutor applications', () => {
     // with every subject showing, the card says which one it's for
     expect(within(card).getByText('Algorithms (ALG)')).toBeTruthy();
     expect(within(card).getByText('19/20')).toBeTruthy();
-    expect(within(card).getByText('2')).toBeTruthy();
+    // the position out of how many were ranked, like Become a tutor (#700)
+    expect(within(card).getByText('2 of 40')).toBeTruthy();
     expect(within(card).getByText(applicant.motivation)).toBeTruthy();
     expect(within(card).getByRole('img', { name: /Programming I.*4\.5/ })).toBeTruthy();
     await waitFor(() => expect(setMenu).toHaveBeenLastCalledWith(1));
@@ -191,6 +192,7 @@ describe('teacher tutor applications', () => {
     expect(within(cards[0]).getByText('Rejected')).toBeTruthy();
     expect(within(cards[0]).getByText('Give a concrete tutoring example.')).toBeTruthy();
     expect(within(cards[0]).getByText(/^Decided by Test Teacher on .*2026/)).toBeTruthy();
+    expect(within(cards[0]).getByText('2 of 40')).toBeTruthy();
     expect(within(cards[1]).getByText('Approved')).toBeTruthy();
     expect(within(cards[1]).queryByText('Reason:')).toBeNull();
     // with every subject showing, each says which one; and nothing can be decided again
