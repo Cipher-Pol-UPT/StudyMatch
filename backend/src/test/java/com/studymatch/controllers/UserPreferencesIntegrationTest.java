@@ -172,8 +172,9 @@ class UserPreferencesIntegrationTest {
     // Act + Assert
     mockMvc.perform(get("/users/me/preferences").session(anaSession))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.categories.length()").value(6))
+        .andExpect(jsonPath("$.categories.length()").value(7))
         .andExpect(jsonPath("$.categories[0].category").value("GRADES"))
+        .andExpect(jsonPath("$.categories[6].category").value("MISSIONS"))
         .andExpect(jsonPath("$.categories[?(@.on == false)]").isEmpty())
         .andExpect(jsonPath("$.chatLevel").value("ALL"))
         .andExpect(jsonPath("$.studyRoomSuggestions").value(true));

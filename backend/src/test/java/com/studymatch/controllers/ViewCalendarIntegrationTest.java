@@ -201,7 +201,7 @@ class ViewCalendarIntegrationTest {
     joined.join(anaStudent);
     joined = studyRoomRepository.save(joined);
     hosted = studyRoomRepository.save(new StudyRoom(tutorRole(anaStudent, networks.getSubject(), b),
-        FROM.plusDays(4).atTime(10, 0), FROM.plusDays(4).atTime(11, 0), 3, "hosted", LINK));
+        FROM.plusDays(4).atTime(10, 0), FROM.plusDays(4).atTime(11, 0), 3, "hosted", LINK, true));
     StudyRoom cancelled = new StudyRoom(tutorRole(tutor, networks.getSubject(), b), FROM.plusDays(5).atTime(10, 0),
         FROM.plusDays(5).atTime(11, 0), 3, "cancelled", LINK);
     cancelled.join(anaStudent);
@@ -300,6 +300,23 @@ class ViewCalendarIntegrationTest {
         .andExpect(jsonPath("$[6].endsAt").value(FROM.plusDays(3) + "T12:00:00"))
         .andExpect(jsonPath("$[6].room").value("IT-CAL-C1"))
         .andExpect(jsonPath("$[7].id").value(hosted.getId()));
+  }
+
+  @Test
+  @DisplayName("a StudyRoom says if it's open and its description, the other events have them null")
+  void studyRoomOpenAndDescription() throws Exception {
+    mockMvc.perform(calendar(FROM, TO).session(ana))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[4].id").value(joined.getId()))
+        .andExpect(jsonPath("$[4].open").value(false))
+        .andExpect(jsonPath("$[4].description").value("joined"))
+        .andExpect(jsonPath("$[7].id").value(hosted.getId()))
+        .andExpect(jsonPath("$[7].open").value(true))
+        .andExpect(jsonPath("$[7].description").value("hosted"))
+        .andExpect(jsonPath("$[0].open").value(nullValue()))
+        .andExpect(jsonPath("$[1].open").value(nullValue()))
+        .andExpect(jsonPath("$[6].open").value(nullValue()))
+        .andExpect(jsonPath("$[6].description").value(nullValue()));
   }
 
   @Test

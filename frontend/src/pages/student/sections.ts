@@ -15,13 +15,13 @@ export const SECTIONS: Section[] = [
   { key: 'rooms', path: '/study-rooms', icon: BookOpen, color: 'var(--sm-lead)', bg: 'var(--sm-tint-lavender)', ready: true },
   { key: 'chats', path: '/chats', icon: MessagesSquare, color: 'var(--sm-tech)', bg: 'var(--sm-tint-sky)', ready: true },
   { key: 'grades', path: '/grades', icon: FilePenLine, color: 'var(--sm-exec)', bg: 'var(--sm-tint-mint)', ready: true },
-  { key: 'help', path: '/help', icon: LifeBuoy, color: 'var(--sm-exec)', bg: 'var(--sm-tint-mint)', ready: true },
   { key: 'subjects', path: '/subjects', icon: FolderOpen, color: 'var(--sm-tech)', bg: 'var(--sm-tint-sky)', ready: true },
   { key: 'calendar', path: '/calendar', icon: CalendarDays, color: 'var(--sm-lead)', bg: 'var(--sm-tint-lavender)', ready: true },
   { key: 'map', path: '/map', icon: MapIcon, color: 'var(--sm-lead)', bg: 'var(--sm-tint-lavender)', ready: true },
   { key: 'groups', path: '/groups', icon: Users, color: 'var(--sm-creative)', bg: 'var(--sm-tint-peach)', ready: true },
   { key: 'missions', path: '/missions', icon: Target, color: 'var(--sm-lemon-ink)', bg: 'var(--sm-tint-lemon)', ready: true },
   { key: 'store', path: '/store', icon: ShoppingBag, color: 'var(--sm-violet-ink)', bg: 'var(--sm-tint-lavender)', ready: true },
+  { key: 'help', path: '/help', icon: LifeBuoy, color: 'var(--sm-exec)', bg: 'var(--sm-tint-mint)', ready: true },
 ];
 
 export const ACCOUNT: Section[] = [

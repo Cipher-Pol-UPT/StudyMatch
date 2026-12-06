@@ -331,7 +331,10 @@
     "noEnrolledBody": "Les étudiants apparaîtront ici lorsqu'ils seront inscrits à cette édition thématique.",
     "categoryLevel": "Niveau de la catégorie",
     "subjectAttendance": "Présence dans cette matière",
-    "subjectEvidence": "Cette édition de la matière"
+    "subjectEvidence": "Cette édition de la matière",
+    "grades": "Notes",
+    "notGraded": "Pas encore noté",
+    "noAssignments": "Pas encore de travaux."
   },
   "traits": {
     "openness": {
@@ -1022,7 +1025,7 @@
       "more": "+{{count}} plus"
     },
     "layout": {
-      "open": "Personnaliser l'accueil",
+      "open": "Modifier l’accueil",
       "title": "Personnalisez votre accueil",
       "body": "Masquez les cartes dont vous n'avez pas besoin et déplacez les autres vers le haut ou le bas. L'accueil change au fur et à mesure, et Enregistrer le garde sur votre compte, identique sur tous vos appareils.",
       "moveUp": "Monter {{card}}",
@@ -1031,7 +1034,7 @@
       "moved": "{{card}} est maintenant en position {{position}} sur {{total}}.",
       "reset": "Revenir à l'accueil par défaut",
       "saved": "Accueil enregistré.",
-      "empty": "Toutes les cartes sont masquées. Personnaliser l'accueil les affiche à nouveau.",
+      "empty": "Toutes les cartes sont masquées.",
       "cards": {
         "STUDENT_PASS": {
           "name": "Carte d'étudiant",
@@ -1156,6 +1159,8 @@
     "STUDYROOM_ALREADY_STARTED": "Ce StudyRoom a déjà commencé.",
     "STUDYROOM_IN_PAST": "Le StudyRoom ne peut pas démarrer dans le passé.",
     "STUDYROOM_ENDS_BEFORE_START": "Le StudyRoom doit se terminer après le démarrage.",
+    "STUDYROOM_OUTSIDE_HOURS": "Un StudyRoom commence et se termine le même jour, entre 8 h 00 et 23 h 00.",
+    "STUDYROOM_TOO_LONG": "Un StudyRoom dure au maximum 4 heures.",
     "STUDYROOM_OVERLAP": "Cela chevauche votre {{subject}} StudyRoom ({{startsAt}} – {{endsAt}}).",
     "STUDYROOM_NOT_ENDED": "Le StudyRoom n'a pas encore pris fin.",
     "STUDYROOM_FULL": "Ce StudyRoom est plein.",
@@ -1237,6 +1242,8 @@
     "SESSION_IN_PAST": "L’heure de début de la session ne peut pas être antérieure à l’heure actuelle.",
     "SESSION_ALREADY_STARTED": "Cette session a déjà commencé et ne peut pas être modifiée.",
     "SESSION_WITHOUT_STUDENTS": "Choisissez au moins un étudiant pour la session.",
+    "SESSION_OUTSIDE_HOURS": "Une session a lieu du lundi au vendredi, entre 8 h 00 et 20 h 00, et commence et finit à l’heure pile ou à la demie.",
+    "TEACHER_UNAVAILABLE": "Vous avez indiqué {{start}} ce jour-là comme un horaire où vous ne pouvez pas enseigner. Choisissez un autre horaire ou modifiez vos disponibilités.",
     "ROOM_INACTIVE": "La salle {{room}} est désactivée.",
     "ROOM_TAKEN": "La salle {{room}} a déjà une leçon ou une autre session à ce moment-là.",
     "ROOM_TOO_SMALL": "Les salles peuvent accueillir {{capacity}} étudiants, mais la session en compte {{students}}.",
@@ -1255,6 +1262,7 @@
   "validation": {
     "NOT_BLANK": "Ce champ est obligatoire.",
     "NOT_NULL": "Ce champ est obligatoire.",
+    "WHOLE_NUMBER": "Saisissez un nombre entier.",
     "NOT_EMPTY": "Ce champ ne doit pas être vide.",
     "SIZE": "Utilisez entre {{min}} et {{max}} caractères ou éléments.",
     "SIZE_MAX": "Utilisez au maximum {{max}} caractères ou éléments.",
@@ -1491,6 +1499,7 @@
     "store": "Boutique",
     "missions": "Missions",
     "home": "Accueil",
+    "homeLink": "StudyMatch, accueil",
     "rooms": "StudyRooms",
     "chats": "Discussions",
     "subjects": "Matières",
@@ -2440,6 +2449,10 @@
         "title": "Nouvelle réalisation : {{achievement}}",
         "body": "C'est sur votre page de réalisations, avec son certificat."
       },
+      "MISSION_COMPLETED": {
+        "title": "Mission terminée : {{mission}}",
+        "body": "Vous avez gagné {{coins}} pièces à dépenser dans la Boutique."
+      },
       "GROUP_PUBLISHED": {
         "title": "Votre groupe est prêt",
         "body": "Vous êtes dans le groupe {{number}} pour {{assignment}} dans {{subject}}."
@@ -2542,6 +2555,10 @@
         "ACHIEVEMENTS": {
           "title": "Réussites",
           "description": "Une nouvelle réussite."
+        },
+        "MISSIONS": {
+          "title": "Missions",
+          "description": "Une mission terminée et les pièces qu'elle vous a rapportées."
         }
       }
     }
@@ -2805,17 +2822,22 @@
       "day": "Jour",
       "hours": "Heures",
       "class": "Classe",
-      "room": "Salle"
+      "room": "Salle",
+      "who": "Qui peut rejoindre",
+      "openRule": "Étudiants de cette matière, et d’autres qui l’ont dans leur formation ou leur historique d’inscriptions",
+      "subjectOnly": "Étudiants de cette matière",
+      "description": "Description"
     },
     "open": {
       "subject": "Ouvrir la matière",
-      "rooms": "Ouvrir StudyRooms",
+      "rooms": "Voir dans StudyRooms",
       "students": "Voir les étudiants",
       "assignments": "Voir les évaluations",
       "sessions": "Voir les sessions"
     },
     "classOf": "Classe {{classSection}}",
-    "roomOf": "Salle {{room}}"
+    "roomOf": "Salle {{room}}",
+    "openRoom": "Ouverte"
   },
   "campusMap": {
     "spaceNames": {
