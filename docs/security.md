@@ -224,6 +224,14 @@ ZAP doesn't speak STOMP, so we tested `/ws` with raw STOMP frames from a small N
 
 - **Conclusion:** works. `ChatSubscriptionInterceptor` only lets a member subscribe to an exact chat id, `WebSocketSecurityConfig` checks the CSRF token on `CONNECT` and denies sending to topics, and the handshake only takes the frontend's origin. Subscribing to `/user/queue/chats/8602` as João is accepted, but that queue is João's own: the backend only sends there with `convertAndSendToUser` to a chat's members, so it stays empty.
 
+## CodeQL
+
+CodeQL (#196, see [testing.md](testing.md#codeql)) has scanned every pull request and every push to `main` since 28 November, for Java and TypeScript. In that time it raised one alert, and nothing was left to fix.
+
+- **Client-side cross-site scripting through the DOM (High), `FileDrop.tsx`: false positive, dismissed.** The drop area previews the image the user just picked: `URL.createObjectURL` turns the file into a `blob:` address and it goes into an `<img src>`. CodeQL follows text from the DOM into an attribute and flags it, but this address is made by the browser, points only at the user's own file on their own machine, and an `<img>` doesn't run script from it, whatever the file contains. Nothing from the server or another user reaches it.
+
+The Java side found nothing. The checks that would usually show up there (SQL built from strings, paths from requests, logging user input) are covered by Spring Data's parameterised queries, files stored in the database instead of on disk, and `@PlainText` on what people type.
+
 ## Dependencies
 
 The libraries we use can have known vulnerabilities even when our code is fine. We checked both sides on 2026-12-04, and the full lists are in [dependency-scan.md](security/dependency-scan.md):
