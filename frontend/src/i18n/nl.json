@@ -2635,7 +2635,16 @@
     "hours": "{{hours}} uur per week als niet beschikbaar aangegeven",
     "save": "Beschikbaarheid opslaan",
     "saved": "Beschikbaarheid opgeslagen.",
-    "hint": "Klik op een half uur om het aan te geven, of gebruik de pijltjestoetsen en de spatiebalk."
+    "hint": "Klik op een half uur om het te markeren, sleep over meerdere, of klik op de naam van een dag voor de hele dag. De pijltjestoetsen en spatie werken ook.",
+    "markDay": "Hele {{day}} markeren",
+    "unmarkDay": "Hele {{day}} vrijgeven",
+    "yourClass": "Jouw les",
+    "slotWithClass": "{{slot}}, jouw les {{lesson}}",
+    "busy": "Je hebt {{hours}} van de 60 uur in de week gemarkeerd. Het rooster past misschien niet al je lessen in.",
+    "leaveTitle": "Weggaan zonder opslaan?",
+    "leaveText": "De halve uren die je wijzigde zijn nog niet opgeslagen.",
+    "leave": "Weggaan",
+    "stay": "Blijven"
   },
   "myGroups": {
     "title": "Mijn groepen",

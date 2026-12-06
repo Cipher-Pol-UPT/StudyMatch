@@ -1,15 +1,20 @@
 /* Availability (#343): the week grid, 5 days by 24 half hours */
-.availability__card { display: grid; gap: 16px; }
+.availability__card { display: grid; gap: 16px; overflow: visible; } /* the card's clipping would stop the Save bar sticking (#662) */
 .availability__summary { margin: 0; }
 .availability__scroll { overflow-x: auto; }
 .availability__grid { width: 100%; min-width: 300px; border-collapse: separate; border-spacing: 4px 2px; table-layout: fixed; }
 .availability__grid th { font: 500 12px var(--sm-font); color: var(--sm-text-2); text-align: center; padding: 0 0 8px; }
+/* a day's name marks or unmarks the whole day (#662) */
+.availability__day { width: 100%; padding: 4px 0; border: 0; border-radius: 6px; background: none; font: inherit; color: inherit; cursor: pointer; }
+.availability__day:hover:not(:disabled) { background: var(--sm-fill); color: var(--sm-text); }
+.availability__day:focus-visible { outline: none; box-shadow: var(--sm-focus-ring); }
+.availability__day:disabled { cursor: default; }
 .availability__grid tbody th { width: 52px; padding: 0 8px 0 0; text-align: right; font-family: var(--sm-mono); vertical-align: top; transform: translateY(-6px); }
 .availability__grid td { padding: 0; }
 .availability__day-short { display: none; }
 
 .availability__slot {
-  display: block; width: 100%; height: 22px; padding: 0;
+  display: block; width: 100%; height: 22px; padding: 0; user-select: none;
   border: 1px solid var(--sm-border); border-radius: 6px;
   background: var(--sm-surface-2); cursor: pointer;
 }
@@ -20,11 +25,18 @@
   background: repeating-linear-gradient(135deg, var(--sm-danger-50) 0 6px, var(--sm-danger-100) 6px 12px);
 }
 .availability__slot:disabled { cursor: default; }
+/* one of the teacher's classes: a violet edge, so a mark over it still shows its stripes */
+.availability__slot[data-class] { box-shadow: inset 4px 0 0 var(--sm-violet); }
+.availability__slot[data-class]:not([aria-pressed='true']) { background: var(--sm-violet-50); }
 
 .availability__legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--sm-text-2); }
 .availability__legend li { display: flex; align-items: center; gap: 8px; }
 .availability__legend .availability__slot { width: 28px; height: 16px; cursor: default; }
-.availability__actions { position: sticky; bottom: 16px; display: flex; justify-content: flex-end; gap: 12px; }
+.availability__actions {
+  position: sticky; bottom: 16px; z-index: 2; display: flex; justify-content: flex-end; gap: 12px;
+  padding: 10px; border-radius: var(--sm-r-pill); background: var(--sm-glass-canvas); box-shadow: var(--sm-shadow-md);
+  backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px);
+}
 .availability__empty { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--sm-text-2); }
 
 @media (max-width: 640px) {

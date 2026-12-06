@@ -2635,7 +2635,16 @@
     "hours": "{{hours}} Stunden pro Woche, die als nicht verfügbar markiert sind",
     "save": "Verfügbarkeit speichern",
     "saved": "Verfügbarkeit gespeichert.",
-    "hint": "Klicken Sie eine halbe Stunde, um es zu markieren, oder verwenden Sie die Pfeiltasten und Leertaste."
+    "hint": "Klicken Sie auf eine halbe Stunde, um sie zu markieren, ziehen Sie über mehrere, oder klicken Sie auf einen Tagesnamen für den ganzen Tag. Pfeiltasten und Leertaste gehen auch.",
+    "markDay": "Ganzen {{day}} markieren",
+    "unmarkDay": "Ganzen {{day}} freigeben",
+    "yourClass": "Ihre Stunde",
+    "slotWithClass": "{{slot}}, Ihre Stunde {{lesson}}",
+    "busy": "Sie haben {{hours}} der 60 Wochenstunden markiert. Der Stundenplan passt vielleicht nicht alle Ihre Stunden ein.",
+    "leaveTitle": "Ohne Speichern verlassen?",
+    "leaveText": "Die geänderten halben Stunden sind noch nicht gespeichert.",
+    "leave": "Verlassen",
+    "stay": "Bleiben"
   },
   "myGroups": {
     "title": "Meine Gruppen",

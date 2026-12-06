@@ -2635,7 +2635,16 @@
     "hours": "{{hours}} horas por semana marcadas como indisponíveis",
     "save": "Guardar disponibilidade",
     "saved": "Disponibilidade guardada.",
-    "hint": "Clique numa meia hora para a marcar, ou use as setas e a barra de espaços."
+    "hint": "Clique numa meia hora para a marcar, arraste por várias, ou clique no nome de um dia para o dia todo. As setas e a barra de espaços também funcionam.",
+    "markDay": "Marcar toda a {{day}}",
+    "unmarkDay": "Desmarcar toda a {{day}}",
+    "yourClass": "A sua aula",
+    "slotWithClass": "{{slot}}, a sua aula {{lesson}}",
+    "busy": "Marcou {{hours}} das 60 horas da semana. O horário pode não conseguir encaixar todas as suas aulas.",
+    "leaveTitle": "Sair sem guardar?",
+    "leaveText": "As meias horas que alterou ainda não foram guardadas.",
+    "leave": "Sair",
+    "stay": "Ficar"
   },
   "myGroups": {
     "title": "Os meus grupos",
