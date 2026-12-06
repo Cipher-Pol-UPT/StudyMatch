@@ -2805,17 +2805,22 @@
       "day": "Tag",
       "hours": "Stunden",
       "class": "Klasse",
-      "room": "Raum"
+      "room": "Raum",
+      "who": "Wer teilnehmen kann",
+      "anyone": "Studierende aller Fächer",
+      "subjectOnly": "Studierende dieses Fachs",
+      "description": "Beschreibung"
     },
     "open": {
       "subject": "Fach öffnen",
-      "rooms": "StudyRooms öffnen",
+      "rooms": "In StudyRooms ansehen",
       "students": "Studierende anzeigen",
       "assignments": "Aufgaben öffnen",
       "sessions": "Prüfungstermine öffnen"
     },
     "classOf": "Klasse {{classSection}}",
-    "roomOf": "Raum {{room}}"
+    "roomOf": "Raum {{room}}",
+    "openRoom": "Offen für alle"
   },
   "campusMap": {
     "spaceNames": {

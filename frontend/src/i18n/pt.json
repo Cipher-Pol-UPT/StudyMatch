@@ -2805,17 +2805,22 @@
       "day": "Dia",
       "hours": "Horas",
       "class": "Turma",
-      "room": "Sala"
+      "room": "Sala",
+      "who": "Quem pode entrar",
+      "anyone": "Estudantes de qualquer unidade curricular",
+      "subjectOnly": "Estudantes desta unidade curricular",
+      "description": "Descrição"
     },
     "open": {
       "subject": "Abrir a unidade curricular",
-      "rooms": "Abrir StudyRooms",
+      "rooms": "Ver nas StudyRooms",
       "students": "Abrir os estudantes",
       "assignments": "Abrir os trabalhos",
       "sessions": "Abrir as sessões"
     },
     "classOf": "Turma {{classSection}}",
-    "roomOf": "Sala {{room}}"
+    "roomOf": "Sala {{room}}",
+    "openRoom": "Aberta a todos"
   },
   "campusMap": {
     "spaceNames": {

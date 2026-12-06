@@ -2805,17 +2805,22 @@
       "day": "Giorno",
       "hours": "Orario",
       "class": "Classe",
-      "room": "Aula"
+      "room": "Aula",
+      "who": "Chi può partecipare",
+      "anyone": "Studenti di qualsiasi materia",
+      "subjectOnly": "Studenti di questa materia",
+      "description": "Descrizione"
     },
     "open": {
       "subject": "Apri la materia",
-      "rooms": "Apri le StudyRooms",
+      "rooms": "Vedi nelle StudyRooms",
       "students": "Apri gli studenti",
       "assignments": "Apri le prove",
       "sessions": "Apri le sessioni"
     },
     "classOf": "Classe {{classSection}}",
-    "roomOf": "Aula {{room}}"
+    "roomOf": "Aula {{room}}",
+    "openRoom": "Aperta a tutti"
   },
   "campusMap": {
     "spaceNames": {
