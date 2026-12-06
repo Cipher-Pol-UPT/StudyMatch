@@ -8,6 +8,7 @@ import { useRemoteData } from '../../hooks/useRemoteData';
 import { Button, buttonClass, ProfileView } from '../../studymatch-ui';
 import { toProfileView } from '../profile/toProfileView';
 import '../../styles/roleLayout.css';
+import { TutorRatingList } from '../profile/TutorRatingList';
 
 export interface ClassmateProfilePageProps {
   // the logged-in student, whose own number opens My profile instead
@@ -45,6 +46,7 @@ function ClassmateProfile({ id }: { id: number }) {
         <DataLoadState error={profile.error} retry={profile.retry} />
       ) : (
         <ProfileView profile={toProfileView(profile.data)} viewer={{ showPrivate: false, canEdit: false }}
+          renderTutorRatings={subject => <TutorRatingList number={String(id)} subject={subject} />}
           actions={(
             <Link to={`/chats/direct/${id}`} className={buttonClass({ variant: 'primary' })}>
               <MessageCircle size={18} aria-hidden />{t('classmate.message')}
