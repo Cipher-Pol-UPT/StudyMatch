@@ -203,29 +203,25 @@ Everything has a default that matches `docker-compose.yml`, so nothing needs to 
 | `DB_NAME` | `studymatch` | database name (also read by `docker compose`) |
 | `DB_USER` | `studymatch` | database user (also read by `docker compose`) |
 | `DB_PASSWORD` | `studymatch` | database password (also read by `docker compose`) |
-| `MAIL_HOST` | `localhost` | SMTP server |
-| `MAIL_PORT` | `1025` | SMTP port |
-| `MAIL_USERNAME` | empty | SMTP login |
+| `MAIL_USERNAME` | empty | SMTP login. When it's set, host, port, login, STARTTLS and sender default to Gmail |
 | `MAIL_PASSWORD` | empty | SMTP password |
-| `MAIL_AUTH` | `false` | `true` if the SMTP server needs a login |
-| `MAIL_STARTTLS` | `false` | `true` to use STARTTLS |
-| `MAIL_FROM` | `no-reply@studymatch.com` | sender of every email |
+| `MAIL_HOST` | `localhost` (Mailpit), `smtp.gmail.com` with a login | SMTP server |
+| `MAIL_PORT` | `1025`, `587` with a login | SMTP port |
+| `MAIL_AUTH` | `false`, `true` with a login | `true` if the SMTP server needs a login |
+| `MAIL_STARTTLS` | `false`, `true` with a login | `true` to require STARTTLS |
+| `MAIL_FROM` | `no-reply@studymatch.com`, the login with one | sender of every email |
 | `GOOGLE_CLIENT_ID` | empty | Google OAuth client that creates the StudyRooms' Meet links |
 | `GOOGLE_CLIENT_SECRET` | empty | its secret |
 | `GOOGLE_REFRESH_TOKEN` | empty | refresh token of the StudyMatch Google account the Meet links are made on |
 
-By default every email goes to Mailpit, so nobody outside your machine gets one. To send real ones, use the StudyMatch Gmail account: turn on 2-Step Verification, create an app password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) and put both in `backend/.env`, which git ignores:
+The backend sends real email through the StudyMatch Gmail account. Turn on 2-Step Verification on it, create an app password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) and put both in `backend/.env`, which git ignores:
 
 ```bash
 MAIL_USERNAME=your-account@gmail.com
 MAIL_PASSWORD=your-app-password
 ```
 
-Then run the backend with the `gmail` profile. It sets the other `MAIL_*` variables for Gmail and sends from that same address, because Gmail won't send from any other:
-
-```bash
-./mvnw spring-boot:run -Dspring-boot.run.profiles=gmail
-```
+That's all, `./mvnw spring-boot:run` then sends through Gmail, from that same address, because Gmail won't send from any other. Without `MAIL_USERNAME` every email goes to Mailpit instead, so nobody outside your machine gets one.
 
 The app password is a full login to the account, so never commit it. The tests never send real email, so CI doesn't need it.
 
