@@ -24,7 +24,8 @@ export function weekdayOf(date: string): Weekday | null {
 // the starts of the slots the teacher can't teach on that date, in time order
 export function blockedOn(date: string, slots: UnavailableSlotData[]): string[] {
   const weekday = weekdayOf(date);
-  return slots.filter(slot => slot.day === weekday).map(slot => slot.start.slice(0, 5)).sort();
+  return slots.filter(slot => slot.day === weekday).map(slot => slot.start.slice(0, 5))
+    .sort((first, second) => minutes(first) - minutes(second));
 }
 
 // the first of those slots that start to end overlaps, a slot being 30 minutes; touching ends don't clash
