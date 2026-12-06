@@ -28,6 +28,7 @@ export function toProfileView(data: StudentProfileData, myAttendance?: MyAttenda
     ...toSubjectAttendance(myAttendance),
     tutorBadges: data.tutorBadges.map(badge => ({
       subject: badge.subject,
+      subjectId: badge.subjectId,
       rating: badge.averageRating ?? undefined,
       ratings: badge.ratingCount,
     })),

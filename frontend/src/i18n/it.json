@@ -1072,7 +1072,14 @@
     "saved": "Profilo aggiornato.",
     "saveLinks": "Salva link",
     "linksSaved": "Link salvati.",
-    "tryAgain": "Riprova"
+    "tryAgain": "Riprova",
+    "ratings": {
+      "title": "Valutazioni",
+      "empty": "Ancora nessun commento.",
+      "noComment": "Nessun commento",
+      "stars_one": "{{count}} stella",
+      "stars_other": "{{count}} stelle"
+    }
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -2018,6 +2025,8 @@
     "date": "Data",
     "start": "Inizio",
     "end": "Fine",
+    "cantTeachAt": "{{time}} · non disponibile",
+    "cantTeachThatDay": "Hai segnato {{times}} di questo giorno come orari in cui non puoi insegnare.",
     "time": "Orario",
     "roomColumn": "Aula",
     "students": "Studenti",
@@ -2450,6 +2459,10 @@
         "title": "Nuovo traguardo: {{achievement}}",
         "body": "Lo trovi nella pagina dei traguardi, con il suo certificato."
       },
+      "MISSION_COMPLETED": {
+        "title": "Missione completata: {{mission}}",
+        "body": "Hai guadagnato {{coins}} monete da spendere nel Negozio."
+      },
       "GROUP_PUBLISHED": {
         "title": "Il tuo gruppo è pronto",
         "body": "Sei nel gruppo {{number}} per {{assignment}} in {{subject}}."
@@ -2552,6 +2565,10 @@
         "ACHIEVEMENTS": {
           "title": "Traguardi",
           "description": "Un nuovo traguardo."
+        },
+        "MISSIONS": {
+          "title": "Missioni",
+          "description": "Una missione completata e le monete che ti ha dato."
         }
       }
     }
@@ -2645,6 +2662,14 @@
     "hours": "{{hours}} ore a settimana segnate come non disponibili",
     "save": "Salva disponibilità",
     "saved": "Disponibilità salvata.",
+    "movesTitle_one": "Spostare questa lezione?",
+    "movesTitle_other": "Spostare queste {{count}} lezioni?",
+    "movesText_one": "Hai segnato un orario in cui tieni questa lezione. Salvando, la segreteria riceve una richiesta per spostarla.",
+    "movesText_other": "Hai segnato orari in cui tieni queste lezioni. Salvando, la segreteria riceve una richiesta per spostare ciascuna.",
+    "movesList": "Lezioni che la segreteria dovrà spostare",
+    "movesTime": "dalle {{start}} alle {{end}}",
+    "movesConfirm": "Salva e chiedi lo spostamento",
+    "savedWithMoves": "Disponibilità salvata. È stato chiesto alla segreteria di spostare le lezioni negli orari che hai segnato.",
     "hint": "Fai clic su una mezz'ora per segnarla, oppure usa i tasti freccia e la barra spaziatrice."
   },
   "myGroups": {

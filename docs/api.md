@@ -133,8 +133,9 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | GET | `/tutors/me/subjects` | Student | the subjects you tutor |
 | GET | `/tutors/me/applicable-subjects` | Student | the subjects you passed, with your grade, position and whether you can apply to tutor them |
 | POST | `/tutor-applications/` | Student in the subject's top 5% | apply to tutor a subject, creating a Pending application |
-| GET | `/tutor-applications/?subjectId=` | Teacher of the subject's current edition | the Pending applications, with the applicant's grade, rank and previous ratings |
-| POST | `/tutor-applications/{id}/approve` | Teacher of the subject's current edition | approve the application, making the student the subject's tutor |
+| GET | `/tutor-applications/?subjectId=` | Teacher of the subject's current edition | the pending applications, oldest first, each with `subjectId`, the applicant's grade, rank, previous ratings and `status`. `decidedAt`, `decidedBy` and `rejectionReason` are null while pending. `finalGrade` and `position` are the current ones, so an applicant whose grade was corrected to a fail since has them null |
+| GET | `/tutor-applications/decided?subjectId=&status=&page=` | Teacher | the approved and rejected applications as a page of 20 (`content`, `page`, `size`, `totalElements`, `totalPages`), the newest decision first, with `decidedAt`, `decidedBy` (the teacher's name) and `rejectionReason`. `subjectId` is optional: without it, every subject you teach this year; with it, `NOT_FOUND` or `ACCESS_DENIED` like the pending list. `status=APPROVED` or `REJECTED` keeps one of the two, `PENDING`, `CANCELLED` or another value is `VALIDATION_FAILED`. `finalGrade` and `position` are the current ones, not a copy from when it was decided |
+| POST | `/tutor-applications/{id}/approve` | Teacher of the subject's current edition | approve the application, making the student the subject's tutor. `APPLICATION_ALREADY_DECIDED` (409) comes first, then `NOT_ELIGIBLE_FOR_TUTORING` (403) when a grade correction means the applicant is no longer in the top 5% |
 | POST | `/tutor-applications/{id}/reject` | Teacher of the subject's current edition | reject the application, with an optional reason |
 | POST | `/study-rooms/` | Student who tutors the subject | create a StudyRoom with a supplied Meet link or a link the server creates. Optional `open` defaults to `false`. Set it to `true` to admit students who can see the room and have passed the subject or aren't currently enrolled. A room starts and ends on one day between 8:00 and 23:00 (`STUDYROOM_OUTSIDE_HOURS`) and lasts at most 4 hours (`STUDYROOM_TOO_LONG`) |
 | PUT | `/study-rooms/{id}` | the room's tutor | edit a StudyRoom before it starts, with the same time, overlap and capacity rules as creating. The subject is fixed. Omitting `open` keeps its saved value |
@@ -149,7 +150,7 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | POST | `/study-rooms/{id}/join` | Student | join an available StudyRoom if you're enrolled in the current edition and haven't passed the subject, or if `open` is true and the subject is in your degree or enrolment history. Returns `NOT_ELIGIBLE_FOR_STUDYROOM` as HTTP 403 when that subject rule is not met |
 | POST | `/study-rooms/{id}/leave` | Student who joined | leave a StudyRoom before it starts, freeing the place |
 | POST | `/study-rooms/{id}/cancel` | the room's tutor | cancel a StudyRoom before it starts, with an optional reason |
-| GET | `/students/{number}/ratings` | Anyone logged in | a tutor's ratings and comments, newest first, without who wrote them |
+| GET | `/students/{number}/ratings` | Anyone logged in | a tutor's ratings and comments, newest first, without who wrote them. Each has the subject's name and `subjectId`, like the profile's tutor badges, so subjects with the same name stay apart |
 
 ## Achievements
 

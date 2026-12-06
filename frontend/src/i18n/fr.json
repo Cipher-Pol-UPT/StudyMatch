@@ -1072,7 +1072,14 @@
     "saved": "Profil mis à jour.",
     "saveLinks": "Enregistrer les liens",
     "linksSaved": "Liens enregistrés.",
-    "tryAgain": "Réessayer"
+    "tryAgain": "Réessayer",
+    "ratings": {
+      "title": "Évaluations",
+      "empty": "Pas encore de commentaires.",
+      "noComment": "Sans commentaire",
+      "stars_one": "{{count}} étoile",
+      "stars_other": "{{count}} étoiles"
+    }
   },
   "notFound": {
     "title": "Page introuvable",
@@ -2018,6 +2025,8 @@
     "date": "Date",
     "start": "Début",
     "end": "Fin",
+    "cantTeachAt": "{{time}} · indisponible",
+    "cantTeachThatDay": "Vous avez indiqué {{times}} ce jour-là comme des horaires où vous ne pouvez pas enseigner.",
     "time": "Heure",
     "roomColumn": "Salle",
     "students": "Étudiants",
@@ -2450,6 +2459,10 @@
         "title": "Nouvelle réalisation : {{achievement}}",
         "body": "C'est sur votre page de réalisations, avec son certificat."
       },
+      "MISSION_COMPLETED": {
+        "title": "Mission terminée : {{mission}}",
+        "body": "Vous avez gagné {{coins}} pièces à dépenser dans la Boutique."
+      },
       "GROUP_PUBLISHED": {
         "title": "Votre groupe est prêt",
         "body": "Vous êtes dans le groupe {{number}} pour {{assignment}} dans {{subject}}."
@@ -2552,6 +2565,10 @@
         "ACHIEVEMENTS": {
           "title": "Réussites",
           "description": "Une nouvelle réussite."
+        },
+        "MISSIONS": {
+          "title": "Missions",
+          "description": "Une mission terminée et les pièces qu'elle vous a rapportées."
         }
       }
     }
@@ -2645,6 +2662,14 @@
     "hours": "{{hours}} heures par semaine marquées comme non disponibles",
     "save": "Enregistrer la disponibilité",
     "saved": "Disponibilité sauvegardée.",
+    "movesTitle_one": "Déplacer ce cours ?",
+    "movesTitle_other": "Déplacer ces {{count}} cours ?",
+    "movesText_one": "Vous avez marqué un créneau où vous donnez ce cours. En enregistrant, le secrétariat reçoit une demande pour le déplacer.",
+    "movesText_other": "Vous avez marqué des créneaux où vous donnez ces cours. En enregistrant, le secrétariat reçoit une demande pour déplacer chacun.",
+    "movesList": "Cours que le secrétariat devra déplacer",
+    "movesTime": "de {{start}} à {{end}}",
+    "movesConfirm": "Enregistrer et demander le déplacement",
+    "savedWithMoves": "Disponibilités enregistrées. Le secrétariat a été prié de déplacer les cours des heures que vous avez marquées.",
     "hint": "Cliquez sur une demi-heure pour le marquer, ou utilisez les touches fléchées et Espace."
   },
   "myGroups": {

@@ -1072,7 +1072,14 @@
     "saved": "Perfil actualizado.",
     "saveLinks": "Guardar enlaces",
     "linksSaved": "Enlaces guardados.",
-    "tryAgain": "Reintentar"
+    "tryAgain": "Reintentar",
+    "ratings": {
+      "title": "Valoraciones",
+      "empty": "Aún no hay comentarios.",
+      "noComment": "Sin comentario",
+      "stars_one": "{{count}} estrella",
+      "stars_other": "{{count}} estrellas"
+    }
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -2018,6 +2025,8 @@
     "date": "Fecha",
     "start": "Inicio",
     "end": "Fin",
+    "cantTeachAt": "{{time}} · no puedes dar clase",
+    "cantTeachThatDay": "Marcaste {{times}} en este día como horas en las que no puedes dar clase.",
     "time": "Hora",
     "roomColumn": "Aula",
     "students": "Estudiantes",
@@ -2450,6 +2459,10 @@
         "title": "Nuevo logro: {{achievement}}",
         "body": "Encontrarás el logro y su certificado en la página de logros."
       },
+      "MISSION_COMPLETED": {
+        "title": "Misión completada: {{mission}}",
+        "body": "Has ganado {{coins}} monedas para gastar en la Tienda."
+      },
       "GROUP_PUBLISHED": {
         "title": "Tu grupo está listo",
         "body": "Estás en el grupo {{number}} para {{assignment}} en {{subject}}."
@@ -2552,6 +2565,10 @@
         "ACHIEVEMENTS": {
           "title": "Logros",
           "description": "Un nuevo logro."
+        },
+        "MISSIONS": {
+          "title": "Misiones",
+          "description": "Una misión completada y las monedas que te dio."
         }
       }
     }
@@ -2645,6 +2662,14 @@
     "hours": "{{hours}} horas a la semana marcadas como no disponibles",
     "save": "Guardar disponibilidad",
     "saved": "Disponibilidad guardada.",
+    "movesTitle_one": "¿Mover esta clase?",
+    "movesTitle_other": "¿Mover estas {{count}} clases?",
+    "movesText_one": "Has marcado un horario en el que das esta clase. Al guardar, se pide a Secretaría que la mueva a otro horario.",
+    "movesText_other": "Has marcado un horario en el que das estas clases. Al guardar, se pide a Secretaría que mueva cada una a otro horario.",
+    "movesList": "Clases que Secretaría tendrá que mover",
+    "movesTime": "de {{start}} a {{end}}",
+    "movesConfirm": "Guardar y pedir el cambio",
+    "savedWithMoves": "Disponibilidad guardada. Se ha pedido a Secretaría que mueva las clases de las horas que marcaste.",
     "hint": "Haz clic en una franja de media hora para marcarla o usa las flechas y la barra espaciadora."
   },
   "myGroups": {

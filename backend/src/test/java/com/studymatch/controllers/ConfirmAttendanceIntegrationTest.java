@@ -342,8 +342,10 @@ class ConfirmAttendanceIntegrationTest {
         .andExpect(jsonPath("$.fieldErrors[0].field").value("attendeeNumbers"));
   }
 
-  private List<Notification> notificationsOf(User user) {
-    return notificationRepository.findByRecipientNumber(user.getNumber(), Pageable.unpaged()).getContent();
+  // only the given type: confirming also completes missions, which notify too (#680)
+  private List<Notification> notificationsOf(User user, NotificationType type) {
+    return notificationRepository.findByRecipientNumber(user.getNumber(), Pageable.unpaged()).getContent().stream()
+        .filter(notification -> notification.getType() == type).toList();
   }
 
   @Test
@@ -353,12 +355,11 @@ class ConfirmAttendanceIntegrationTest {
     confirm(room.getId(), "{\"attendeeNumbers\": [" + ana.getNumber() + "]}").andExpect(status().isOk());
 
     // Assert
-    List<Notification> notifications = notificationsOf(ana);
+    List<Notification> notifications = notificationsOf(ana, NotificationType.STUDYROOM_RATING_OPEN);
     assertEquals(1, notifications.size());
-    assertEquals(NotificationType.STUDYROOM_RATING_OPEN, notifications.getFirst().getType());
     assertEquals(room.getId(), notifications.getFirst().getTargetId());
     assertEquals("Tutor Test", notifications.getFirst().getParams().get("tutor"));
-    assertTrue(notificationsOf(bruno).isEmpty());
+    assertTrue(notificationsOf(bruno, NotificationType.STUDYROOM_RATING_OPEN).isEmpty());
   }
 
   @Test
@@ -369,9 +370,8 @@ class ConfirmAttendanceIntegrationTest {
         .andExpect(status().isOk());
 
     // Assert
-    List<Notification> notifications = notificationsOf(tutor);
+    List<Notification> notifications = notificationsOf(tutor, NotificationType.ACHIEVEMENT_EARNED);
     assertEquals(1, notifications.size());
-    assertEquals(NotificationType.ACHIEVEMENT_EARNED, notifications.getFirst().getType());
     assertEquals(NotificationTarget.ACHIEVEMENT, notifications.getFirst().getTarget());
     assertEquals("FIRST_STUDYROOM", notifications.getFirst().getParams().get("achievement"));
   }

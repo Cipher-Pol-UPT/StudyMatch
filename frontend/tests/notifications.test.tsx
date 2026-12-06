@@ -37,6 +37,8 @@ const belowMinimum: NotificationData = { id: 10, type: 'ATTENDANCE_BELOW_MINIMUM
   target: 'SUBJECT_EDITION', targetId: 14, createdAt: at(7), read: false };
 const graded: NotificationData = { id: 11, type: 'FINAL_GRADE_SET', params: { subject: 'Databases', finalGrade: 15 },
   target: 'SUBJECT_EDITION', targetId: 14, createdAt: at(8), read: false };
+const mission: NotificationData = { id: 12, type: 'MISSION_COMPLETED', params: { mission: 'MAKE_STUDY_NOTE', coins: 50 },
+  target: 'MISSION', targetId: null, createdAt: at(1), read: false };
 function ProfileShown() {
   return <p>Profile {useLocation().hash}</p>;
 }
@@ -305,6 +307,19 @@ describe('notifications', () => {
     expect(screen.getByText('Assistiu a 68% das aulas de Databases, abaixo do mínimo de 70%.')).toBeTruthy();
   });
 
+  it('a completed mission names the mission and its coins, in both languages (#680)', async () => {
+    answer([mission]);
+    renderAt('/notifications');
+    expect(await screen.findByText('Mission completed: Write a study note')).toBeTruthy();
+    expect(screen.getByText('You earned 50 coins to spend in the Store.')).toBeTruthy();
+    cleanup();
+
+    await i18n.changeLanguage('pt');
+    renderAt('/notifications');
+    expect(await screen.findByText('Missão concluída: Escreva uma nota de estudo')).toBeTruthy();
+    expect(screen.getByText('Ganhou 50 moedas para gastar na Loja.')).toBeTruthy();
+  });
+
   it("an attendance warning opens that subject's attendance on the profile", async () => {
     answer([lowAttendance]);
     renderAt('/notifications');
@@ -394,5 +409,9 @@ describe('pathOf', () => {
 
   it('an attendance warning still opens the profile attendance', () => {
     expect(pathOf(notification('ATTENDANCE_WARNING', 'SUBJECT_EDITION', 14), 'STUDENT')).toBe('/profile#attendance-14');
+  });
+
+  it('a completed mission opens Missions (#680)', () => {
+    expect(pathOf(notification('MISSION_COMPLETED', 'MISSION', null), 'STUDENT')).toBe('/missions');
   });
 });
