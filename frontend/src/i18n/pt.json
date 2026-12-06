@@ -2449,6 +2449,10 @@
         "title": "Nova conquista: {{achievement}}",
         "body": "Está na sua página de conquistas, com o certificado."
       },
+      "MISSION_COMPLETED": {
+        "title": "Missão concluída: {{mission}}",
+        "body": "Ganhou {{coins}} moedas para gastar na Loja."
+      },
       "GROUP_PUBLISHED": {
         "title": "O seu grupo está pronto",
         "body": "Está no grupo {{number}} de {{assignment}} em {{subject}}."
@@ -2551,6 +2555,10 @@
         "ACHIEVEMENTS": {
           "title": "Conquistas",
           "description": "Uma conquista nova."
+        },
+        "MISSIONS": {
+          "title": "Missões",
+          "description": "Uma missão concluída e as moedas que deu."
         }
       }
     }

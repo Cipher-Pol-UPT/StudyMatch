@@ -2449,6 +2449,10 @@
         "title": "New achievement: {{achievement}}",
         "body": "It's on your achievements page, with its certificate."
       },
+      "MISSION_COMPLETED": {
+        "title": "Mission completed: {{mission}}",
+        "body": "You earned {{coins}} coins to spend in the Store."
+      },
       "GROUP_PUBLISHED": {
         "title": "Your group is ready",
         "body": "You're in group {{number}} for {{assignment}} in {{subject}}."
@@ -2551,6 +2555,10 @@
         "ACHIEVEMENTS": {
           "title": "Achievements",
           "description": "A new achievement."
+        },
+        "MISSIONS": {
+          "title": "Missions",
+          "description": "A mission completed and the coins it gave."
         }
       }
     }

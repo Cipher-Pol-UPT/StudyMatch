@@ -2449,6 +2449,10 @@
         "title": "Nuovo traguardo: {{achievement}}",
         "body": "Lo trovi nella pagina dei traguardi, con il suo certificato."
       },
+      "MISSION_COMPLETED": {
+        "title": "Missione completata: {{mission}}",
+        "body": "Hai guadagnato {{coins}} monete da spendere nel Negozio."
+      },
       "GROUP_PUBLISHED": {
         "title": "Il tuo gruppo è pronto",
         "body": "Sei nel gruppo {{number}} per {{assignment}} in {{subject}}."
@@ -2551,6 +2555,10 @@
         "ACHIEVEMENTS": {
           "title": "Traguardi",
           "description": "Un nuovo traguardo."
+        },
+        "MISSIONS": {
+          "title": "Missioni",
+          "description": "Una missione completata e le monete che ti ha dato."
         }
       }
     }
