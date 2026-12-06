@@ -8,12 +8,17 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.studymatch.dtos.ApplyTutorRequestDTO;
-import com.studymatch.dtos.PendingTutorApplicationDTO;
+import com.studymatch.dtos.PageDTO;
+import com.studymatch.dtos.SubjectTutorApplicationDTO;
 import com.studymatch.dtos.TutorApplicationDTO;
+import com.studymatch.dtos.TutorBadgeDTO;
 import com.studymatch.dtos.TutorEligibleSubjectDTO;
 import com.studymatch.dtos.TutorRankingDTO;
 import com.studymatch.dtos.TutorSubjectDTO;
@@ -34,6 +39,8 @@ import com.studymatch.repositories.TutorApplicationRepository;
 
 @Service
 public class TutorApplicationService {
+
+  static final int DECIDED_PER_PAGE = 20;
 
   private final TutorApplicationRepository tutorApplicationRepository;
   private final EnrolmentService enrolmentService;
@@ -124,14 +131,46 @@ public class TutorApplicationService {
     return TutorApplicationDTO.from(application);
   }
 
-  // approve tutor application (#81): the pending applications for a subject, with the applicant's grade, rank and ratings
+  // approve tutor application (#81): the pending applications for a subject, oldest first, with the applicant's
+  // grade, rank and ratings
   @Transactional(readOnly = true)
-  public List<PendingTutorApplicationDTO> listPendingApplications(Long teacherNumber, Long subjectId) {
+  public List<SubjectTutorApplicationDTO> listApplications(Long teacherNumber, Long subjectId) {
     checkCanDecide(subjectService.getSubject(subjectId), teacherNumber);
-    return tutorApplicationRepository
-        .findBySubjectIdAndStatusOrderBySubmittedAtAsc(subjectId, TutorApplicationStatus.PENDING).stream()
-        .map(application -> toPendingApplication(application, subjectId))
-        .toList();
+    return toSubjectApplications(tutorApplicationRepository.findBySubjectIdAndStatusOrderBySubmittedAtAsc(subjectId,
+        TutorApplicationStatus.PENDING));
+  }
+
+  // see decided tutor applications (#659): the approved and rejected ones, or only one of the two, the newest
+  // decision first, a page at a time. One subject, or with none every subject the teacher teaches this year. A
+  // pending or cancelled one isn't decided, so asking for those is a VALIDATION_FAILED
+  @Transactional(readOnly = true)
+  public PageDTO<SubjectTutorApplicationDTO> listDecided(Long teacherNumber, Long subjectId,
+      TutorApplicationStatus status, int page) {
+    if (status == TutorApplicationStatus.PENDING || status == TutorApplicationStatus.CANCELLED) {
+      throw new StudyMatchException(ErrorCode.VALIDATION_FAILED);
+    }
+    List<Long> subjectIds;
+    if (subjectId != null) {
+      checkCanDecide(subjectService.getSubject(subjectId), teacherNumber);
+      subjectIds = List.of(subjectId);
+    } else {
+      subjectIds = subjectEditionService.listCurrentTaughtBy(teacherNumber).stream()
+          .map(edition -> edition.subject().id())
+          .toList();
+    }
+    List<TutorApplicationStatus> statuses = status == null
+        ? List.of(TutorApplicationStatus.APPROVED, TutorApplicationStatus.REJECTED)
+        : List.of(status);
+    PageRequest pageRequest = PageRequest.of(Math.max(page, 0), DECIDED_PER_PAGE,
+        Sort.by(Sort.Order.desc("decidedAt"), Sort.Order.desc("id")));
+
+    // a teacher with nothing to teach this year has nothing to page through
+    Page<TutorApplication> applications = subjectIds.isEmpty()
+        ? Page.empty(pageRequest)
+        : tutorApplicationRepository.findBySubjectIdInAndStatusIn(subjectIds, statuses, pageRequest);
+    List<SubjectTutorApplicationDTO> rows = toSubjectApplications(applications.getContent());
+    return new PageDTO<>(rows, applications.getNumber(), applications.getSize(), applications.getTotalElements(),
+        applications.getTotalPages());
   }
 
   // approve tutor application (#81): the student becomes the subject's tutor
@@ -139,7 +178,18 @@ public class TutorApplicationService {
   public TutorApplicationDTO approve(Teacher teacher, Long applicationId) {
     TutorApplication application = getApplication(applicationId);
     checkCanDecide(application.getSubject(), teacher.getNumber());
+    // already decided wins over the ranking, so deciding twice is still a 409 whatever the grades are now
+    if (application.getStatus() != TutorApplicationStatus.PENDING) {
+      throw new StudyMatchException(ErrorCode.APPLICATION_ALREADY_DECIDED);
+    }
 
+    // the same check as applying: a grade correction while it waited can take the pass or the top 5% away, the
+    // teacher can still reject it (#659)
+    Enrolment enrolment = enrolmentService.getPassedEnrolment(application.getStudent(),
+        application.getSubject().getId());
+    if (!enrolmentService.getTutorRanking(enrolment).eligible()) {
+      throw new StudyMatchException(ErrorCode.NOT_ELIGIBLE_FOR_TUTORING);
+    }
     TutorRole role = application.approve(teacher);
     tutorRoleService.save(role);
     notifyDecision(application, NotificationType.TUTOR_APPLICATION_APPROVED);
@@ -182,13 +232,36 @@ public class TutorApplicationService {
         .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
   }
 
-  private PendingTutorApplicationDTO toPendingApplication(TutorApplication application, Long subjectId) {
-    Student student = application.getStudent();
-    Enrolment enrolment = enrolmentService.getPassedEnrolment(student, subjectId);
-    TutorRankingDTO ranking = enrolmentService.getTutorRanking(enrolment);
-    return new PendingTutorApplicationDTO(application.getId(), student.getNumber(), student.getName(),
-        enrolment.getFinalGrade(), ranking.position(), application.getMotivation(),
-        tutorRoleService.getTutorBadges(student), application.getSubmittedAt());
+  // every row's grade, rank and ratings loaded together, so the list costs the same few selects however long it is
+  // (#659)
+  private List<SubjectTutorApplicationDTO> toSubjectApplications(List<TutorApplication> applications) {
+    Set<Student> students = applications.stream().map(TutorApplication::getStudent).collect(Collectors.toSet());
+    Set<Long> subjectIds = applications.stream()
+        .map(application -> application.getSubject().getId())
+        .collect(Collectors.toSet());
+    Map<String, Enrolment> passed = enrolmentService.findPassedEnrolments(students, subjectIds).stream()
+        .collect(Collectors.toMap(enrolment -> key(enrolment.getStudent().getNumber(),
+            enrolment.getSubjectEdition().getSubject().getId()), enrolment -> enrolment, (first, second) -> first));
+    Map<Long, TutorRankingDTO> rankings = enrolmentService.getTutorRankings(passed.values());
+    Map<Long, List<TutorBadgeDTO>> badges = tutorRoleService.getTutorBadges(students);
+
+    return applications.stream().map(application -> {
+      Student student = application.getStudent();
+      // a grade corrected after applying can take the pass away. that row has no grade or position, the rest still
+      // lists
+      Enrolment enrolment = passed.get(key(student.getNumber(), application.getSubject().getId()));
+      Teacher decidedBy = application.getDecidedBy();
+      return new SubjectTutorApplicationDTO(application.getId(), application.getSubject().getId(),
+          student.getNumber(), student.getName(),
+          enrolment == null ? null : enrolment.getFinalGrade(),
+          enrolment == null ? null : rankings.get(enrolment.getId()).position(), application.getMotivation(),
+          badges.getOrDefault(student.getNumber(), List.of()), application.getSubmittedAt(), application.getStatus(),
+          application.getDecidedAt(), decidedBy == null ? null : decidedBy.getName(), application.getRejectionReason());
+    }).toList();
+  }
+
+  private static String key(Long studentNumber, Long subjectId) {
+    return studentNumber + ":" + subjectId;
   }
 
   private TutorEligibleSubjectDTO toEligibleSubject(Enrolment enrolment, Set<Long> pendingSubjects,
