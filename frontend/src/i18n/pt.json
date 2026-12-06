@@ -913,7 +913,7 @@
   "achievements": {
     "FIRST_STUDYROOM": {
       "name": "Primeira sala de estudo",
-      "description": "Participação numa primeira sala de estudo.",
+      "description": "Reconhecimento pela tutoria de uma primeira sala de estudo.",
       "criteria": "Dar tutoria na sua primeira sala de estudo."
     },
     "DEDICATED_TUTOR": {

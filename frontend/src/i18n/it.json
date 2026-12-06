@@ -913,7 +913,7 @@
   "achievements": {
     "FIRST_STUDYROOM": {
       "name": "Prima StudyRoom",
-      "description": "Partecipazione a una prima StudyRoom.",
+      "description": "Riconoscimento per aver tenuto una prima StudyRoom come tutor.",
       "criteria": "Tieni la tua prima StudyRoom come tutor."
     },
     "DEDICATED_TUTOR": {

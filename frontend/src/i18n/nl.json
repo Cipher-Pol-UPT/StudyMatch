@@ -913,7 +913,7 @@
   "achievements": {
     "FIRST_STUDYROOM": {
       "name": "Eerste StudyRoom",
-      "description": "Deelname aan een eerste StudyRoom.",
+      "description": "Erkenning voor het geven van een eerste StudyRoom als tutor.",
       "criteria": "Geef je eerste StudyRoom als tutor."
     },
     "DEDICATED_TUTOR": {
