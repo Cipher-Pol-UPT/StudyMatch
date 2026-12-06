@@ -331,7 +331,10 @@
     "noEnrolledBody": "Hier erscheinen die Studierenden, sobald sie in dieser Fachveranstaltung eingeschrieben sind.",
     "categoryLevel": "Kategorieniveau",
     "subjectAttendance": "Anwesenheit in diesem Fach",
-    "subjectEvidence": "Diese Fachveranstaltung"
+    "subjectEvidence": "Diese Fachveranstaltung",
+    "grades": "Noten",
+    "notGraded": "Noch nicht bewertet",
+    "noAssignments": "Noch keine Aufgaben."
   },
   "traits": {
     "openness": {
@@ -1156,6 +1159,8 @@
     "STUDYROOM_ALREADY_STARTED": "Dieser StudyRoom hat bereits begonnen.",
     "STUDYROOM_IN_PAST": "Der StudyRoom kann in der Vergangenheit nicht starten.",
     "STUDYROOM_ENDS_BEFORE_START": "Der StudyRoom muss nach dem Start enden.",
+    "STUDYROOM_OUTSIDE_HOURS": "Ein StudyRoom beginnt und endet am selben Tag zwischen 8:00 und 23:00 Uhr.",
+    "STUDYROOM_TOO_LONG": "Ein StudyRoom dauert höchstens 4 Stunden.",
     "STUDYROOM_OVERLAP": "Dieser Termin überschneidet sich mit Ihrem StudyRoom für {{subject}} ({{startsAt}} – {{endsAt}}).",
     "STUDYROOM_NOT_ENDED": "Der StudyRoom ist noch nicht beendet.",
     "STUDYROOM_FULL": "Dieser StudyRoom ist voll.",
@@ -1493,6 +1498,7 @@
     "store": "Shop",
     "missions": "Missionen",
     "home": "Startseite",
+    "homeLink": "StudyMatch, Startseite",
     "rooms": "StudyRooms",
     "chats": "Chats",
     "subjects": "Fächer",

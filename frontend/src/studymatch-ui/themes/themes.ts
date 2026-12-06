@@ -206,7 +206,14 @@ export function buildTheme(settings: ThemeSettings): Palette {
   return theme;
 }
 
-// the stickers and the achievements' art are drawings, so they're turned by a filter instead
-export function artFilter({ hue, saturation, lightness }: ThemeSettings) {
-  return `hue-rotate(${hue}deg) saturate(${saturation}) brightness(${Math.min(1.5, Math.max(0.5, lightness))})`;
+// the achievements' art is a drawing, so a filter turns it instead. it follows the hue and saturation but not the
+// lightness, which made it dark or washed out (#668). stickers aren't turned at all: one sent in a chat has to look
+// the same for whoever reads it
+export function artFilter({ hue, saturation }: ThemeSettings) {
+  return `hue-rotate(${hue}deg) saturate(${saturation})`;
 }
+
+// the logo is the brand, the same in every theme (#668): its dots, and its box from the base palette so it only
+// follows light or dark
+export const LOGO_DOTS = ['#7a6bff', '#2a9fd6', '#eb6834', '#1baf7a'] as const;
+export const logoBox = (mode: ThemeSettings['mode']) => (mode === 'dark' ? DARK_PALETTE : LIGHT_PALETTE)['--sm-inverse'];

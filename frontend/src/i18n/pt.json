@@ -331,7 +331,10 @@
     "noEnrolledBody": "Os estudantes aparecerão aqui quando forem inscritos nesta edição da unidade curricular.",
     "categoryLevel": "Nível na categoria",
     "subjectAttendance": "Assiduidade nesta unidade curricular",
-    "subjectEvidence": "Esta edição da unidade curricular"
+    "subjectEvidence": "Esta edição da unidade curricular",
+    "grades": "Classificações",
+    "notGraded": "Ainda sem classificação",
+    "noAssignments": "Ainda não há trabalhos."
   },
   "traits": {
     "openness": {
@@ -1156,6 +1159,8 @@
     "STUDYROOM_ALREADY_STARTED": "Esta sala de estudo já começou.",
     "STUDYROOM_IN_PAST": "A sala de estudo não pode começar no passado.",
     "STUDYROOM_ENDS_BEFORE_START": "A sala de estudo tem de terminar depois do início.",
+    "STUDYROOM_OUTSIDE_HOURS": "Uma sala de estudo começa e acaba no mesmo dia, entre as 8:00 e as 23:00.",
+    "STUDYROOM_TOO_LONG": "Uma sala de estudo dura no máximo 4 horas.",
     "STUDYROOM_OVERLAP": "Sobrepõe-se à sua sala de estudo de {{subject}} ({{startsAt}} – {{endsAt}}).",
     "STUDYROOM_NOT_ENDED": "A sala de estudo ainda não terminou.",
     "STUDYROOM_FULL": "Esta sala de estudo está lotada.",
@@ -1493,6 +1498,7 @@
     "store": "Loja",
     "missions": "Missões",
     "home": "Início",
+    "homeLink": "StudyMatch, início",
     "rooms": "Salas de estudo",
     "chats": "Conversas",
     "subjects": "Unidades curriculares",

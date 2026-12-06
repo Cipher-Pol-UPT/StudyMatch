@@ -331,7 +331,10 @@
     "noEnrolledBody": "Students will appear here when they are enrolled in this subject edition.",
     "categoryLevel": "Category level",
     "subjectAttendance": "Attendance in this subject",
-    "subjectEvidence": "This subject edition"
+    "subjectEvidence": "This subject edition",
+    "grades": "Grades",
+    "notGraded": "Not graded yet",
+    "noAssignments": "No assignments yet."
   },
   "traits": {
     "openness": {
@@ -1156,6 +1159,8 @@
     "STUDYROOM_ALREADY_STARTED": "This StudyRoom has already started.",
     "STUDYROOM_IN_PAST": "The StudyRoom cannot start in the past.",
     "STUDYROOM_ENDS_BEFORE_START": "The StudyRoom must end after it starts.",
+    "STUDYROOM_OUTSIDE_HOURS": "A StudyRoom starts and ends on the same day between 8:00 and 23:00.",
+    "STUDYROOM_TOO_LONG": "A StudyRoom lasts at most 4 hours.",
     "STUDYROOM_OVERLAP": "This overlaps your {{subject}} StudyRoom ({{startsAt}} – {{endsAt}}).",
     "STUDYROOM_NOT_ENDED": "The StudyRoom has not ended yet.",
     "STUDYROOM_FULL": "This StudyRoom is full.",
@@ -1493,6 +1498,7 @@
     "store": "Store",
     "missions": "Missions",
     "home": "Home",
+    "homeLink": "StudyMatch, home",
     "rooms": "StudyRooms",
     "chats": "Chats",
     "subjects": "Subjects",
