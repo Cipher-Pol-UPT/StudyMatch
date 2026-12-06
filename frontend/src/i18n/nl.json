@@ -1262,6 +1262,7 @@
   "validation": {
     "NOT_BLANK": "Dit veld is verplicht.",
     "NOT_NULL": "Dit veld is verplicht.",
+    "WHOLE_NUMBER": "Vul een heel getal in.",
     "NOT_EMPTY": "Dit veld mag niet leeg zijn.",
     "SIZE": "Gebruik tussen {{min}} en {{max}} tekens of items.",
     "SIZE_MAX": "Gebruik hoogstens {{max}} tekens of items.",
