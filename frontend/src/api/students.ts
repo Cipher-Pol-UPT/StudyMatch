@@ -14,6 +14,11 @@ export function updateMyProfile(changes: UpdateProfileRequest): Promise<StudentP
   return request<StudentProfileData>('PUT', '/students/me/profile', changes);
 }
 
+// every link after the change (#547): one left out or blank is removed
+export function updateMyLinks(links: StudentProfileData['links']): Promise<StudentProfileData> {
+  return request<StudentProfileData>('PUT', '/students/me/profile/links', { links });
+}
+
 export function registerStudent(student: StudentRegistration): Promise<RegisteredStudent> {
   return request<RegisteredStudent>('POST', '/students/', student);
 }

@@ -12,7 +12,7 @@ export interface TutorApplicationData {
 }
 export interface CreateStudyRoomRequest {
   subjectId: number | null; startsAt: string | null; endsAt: string | null;
-  description: string | null; capacity: number; link: string | null;
+  description: string | null; capacity: number; link: string | null; open: boolean;
 }
 // Edit StudyRoom (#51): everything but the subject, which can't change
 export type UpdateStudyRoomRequest = Omit<CreateStudyRoomRequest, 'subjectId'>;
@@ -20,7 +20,7 @@ export type UpdateStudyRoomRequest = Omit<CreateStudyRoomRequest, 'subjectId'>;
 export interface StudyRoomData {
   id: number; subjectId: number; subjectName: string; tutorNumber: number; tutorName: string;
   startsAt: string; endsAt: string; description: string | null; capacity: number; link: string | null;
-  status: StudyRoomStatus; participantCount: number; availablePlaces: number;
+  status: StudyRoomStatus; participantCount: number; availablePlaces: number; open: boolean;
 }
 // the View StudyRoom (#43) detail: the calendar row plus the tutor's rating and what you can do
 export interface StudyRoomDetailData extends StudyRoomData {

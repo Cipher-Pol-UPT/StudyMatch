@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../i18n';
+import { LOGO_DOTS } from '../../themes/themes';
 import { EASE_OUT } from '../../utils/shared';
 
 export interface MarkProps {
@@ -11,7 +12,8 @@ export interface MarkProps {
   animate?: boolean;
 }
 
-export function Mark({ size = 40, bg = 'var(--sm-inverse)', dots = ['#7a70ff', '#2a9fd6', '#eb6834', '#1baf7a'], animate }: MarkProps) {
+// the brand's colours, never turned by the theme (#668). the box follows light or dark only, black without a theme
+export function Mark({ size = 40, bg = 'var(--sm-logo-box, #000000)', dots = [...LOGO_DOTS], animate }: MarkProps) {
   useTranslation();
   return (
     <motion.span
@@ -69,7 +71,7 @@ export function Logo({ size = 32, inverted, markOnly, animate }: LogoProps) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: size * 0.32, fontFamily: 'var(--sm-font)', color: inverted ? 'var(--sm-white)' : 'var(--sm-text)' }}>
       <motion.span style={{ display: 'inline-flex' }} animate={{ rotate: signed ? 360 : 0 }} transition={{ duration: signed ? 0.9 : 0, ease: EASE_OUT }}>
-        <Mark size={size} bg={inverted ? 'var(--sm-white)' : 'var(--sm-inverse)'} animate={animate} />
+        <Mark size={size} bg={inverted ? '#ffffff' : undefined} animate={animate} />
       </motion.span>
       {!markOnly && <span style={{ fontSize: size * 0.56, fontWeight: 500, letterSpacing: '-0.025em', lineHeight: 1 }}>StudyMatch</span>}
       <AnimatePresence>

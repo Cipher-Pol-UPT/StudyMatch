@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createNote, deleteNote, getNotes, updateNote } from '../src/api/notes';
 import { StickyNotes } from '../src/components/notes/StickyNotes';
 import i18n from '../src/i18n';
-import { StudyMatchProvider } from '../src/studymatch-ui';
+import { StudyMatchProvider, ThemeEditor, THEME_STORAGE_KEY } from '../src/studymatch-ui';
 import type { NoteData } from '../src/types/notes';
 
 vi.mock('../src/api/notes', () => ({
@@ -36,6 +36,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   cleanup();
+  localStorage.removeItem(THEME_STORAGE_KEY);
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.mocked(createNote).mockReset();
@@ -44,6 +45,26 @@ afterEach(() => {
 });
 
 describe('sticky notes', () => {
+  it('keeps the picker and an existing note on the same paper when the theme gets dimmer', async () => {
+    render(<StudyMatchProvider><ThemeEditor /><StickyNotes /></StudyMatchProvider>);
+    await screen.findByText('Study recursion');
+
+    const root = document.documentElement;
+    const paper = root.style.getPropertyValue('--sm-note-yellow');
+    const accent = root.style.getPropertyValue('--sm-violet');
+    const picker = within(screen.getByRole('radiogroup', { name: 'Note colour' }));
+    const yellow = picker.getByRole<HTMLButtonElement>('radio', { name: 'Yellow' });
+    expect(yellow.style.background).toBe('var(--sm-note-yellow)');
+    expect(spotOf('Study recursion').querySelector('.sm-note--yellow')).toBeTruthy();
+
+    fireEvent.change(screen.getByRole('slider', { name: 'Lightness' }), { target: { value: '0.8' } });
+
+    expect(root.style.getPropertyValue('--sm-note-yellow')).toBe(paper);
+    expect(root.style.getPropertyValue('--sm-violet')).not.toBe(accent);
+    expect(yellow.style.background).toBe('var(--sm-note-yellow)');
+    expect(spotOf('Study recursion').querySelector('.sm-note--yellow')).toBeTruthy();
+  });
+
   it('shows the notes on the board, the last one changed on top', async () => {
     vi.mocked(getNotes).mockResolvedValue([note(2, 'Newer', { updatedAt: '2026-11-25T10:00:00' }), note(1, 'Older', { updatedAt: '2026-11-24T10:00:00' })]);
     renderNotes();
@@ -158,9 +179,13 @@ describe('sticky notes', () => {
   });
 
   describe('dragging', () => {
+    const capture = vi.fn<(this: HTMLElement, pointerId: number) => void>();
+    const pointerTarget = (fallback: () => HTMLElement) => capture.mock.contexts.at(-1) ?? fallback();
+
     beforeEach(() => {
-      // jsdom has no real pointer to capture
-      Object.defineProperty(HTMLElement.prototype, 'setPointerCapture', { value: vi.fn(), configurable: true });
+      // Route pointer events to the capture target when they leave the note, as a browser would.
+      capture.mockClear();
+      Object.defineProperty(HTMLElement.prototype, 'setPointerCapture', { value: capture, configurable: true });
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, top: 0, left: 0, right: 1000, bottom: 500, width: 1000, height: 500, toJSON: () => ({}) });
     });
 
@@ -179,6 +204,40 @@ describe('sticky notes', () => {
 
       expect(updateNote).toHaveBeenCalledTimes(1);
       expect(updateNote).toHaveBeenCalledWith(1, { x: 30, y: 30 });
+    });
+
+    it.each([
+      { area: 'open board near the lower-right corner', x: 80, y: 64, moveTarget: board },
+      { area: 'another note across the board', x: 50, y: 10, moveTarget: () => spotOf('Buy pens') },
+    ])('keeps a quick drop over $area after reloading the notes', async ({ x, y, moveTarget }) => {
+      let stored = note(1, 'Study recursion');
+      vi.mocked(getNotes).mockImplementation(async () => [stored, note(2, 'Buy pens', { x: 50 })]);
+      vi.mocked(updateNote).mockImplementation(async (_, changes) => {
+        stored = { ...stored, ...changes };
+        return stored;
+      });
+      renderNotes();
+      const start = await screen.findByText('Study recursion');
+      Object.defineProperties(spotOf('Study recursion'), {
+        offsetWidth: { value: 168 }, offsetHeight: { value: 168 },
+      });
+
+      await act(async () => {
+        fireEvent.pointerDown(start, { button: 0, clientX: 120, clientY: 70, pointerId: 1 });
+        // The first move is already off the note. The pointer travels a bit farther before release.
+        fireEvent.pointerMove(pointerTarget(moveTarget), { clientX: x * 10 + 16, clientY: y * 5 + 20, pointerId: 1, buttons: 1 });
+        fireEvent.pointerUp(pointerTarget(moveTarget), { clientX: x * 10 + 20, clientY: y * 5 + 20, pointerId: 1 });
+      });
+
+      expect(updateNote).toHaveBeenCalledExactlyOnceWith(1, { x, y });
+      expect(spotOf('Study recursion').style.left).toContain(`min(${x}%`);
+      expect(spotOf('Study recursion').style.top).toContain(`min(${y}%`);
+
+      cleanup();
+      renderNotes();
+      await screen.findByText('Study recursion');
+      expect(spotOf('Study recursion').style.left).toContain(`min(${x}%`);
+      expect(spotOf('Study recursion').style.top).toContain(`min(${y}%`);
     });
 
     it('puts the note back where it was when the drop fails to save', async () => {
@@ -321,6 +380,57 @@ describe('sticky notes', () => {
     expect(texts[0]).toContain('Buy pens');
     expect(texts[1]).toContain('Study recursion');
     expect(board()).toBeNull();
+    // lines of a notebook, not sticky notes one under the other
+    expect(notebook.querySelector('.sm-note')).toBeNull();
+  });
+
+  it('on a phone a line opens with the cursor at the end and saves when you tap away', async () => {
+    screenWidth(true);
+    vi.mocked(updateNote).mockResolvedValue(note(1, 'Study recursion and trees'));
+    renderNotes();
+    fireEvent.click(await screen.findByRole('button', { name: 'Open note: Study recursion' }));
+
+    const box = screen.getByRole('textbox', { name: 'Note text' }) as HTMLTextAreaElement;
+    expect(document.activeElement).toBe(box);
+    expect(box.selectionStart).toBe('Study recursion'.length);
+    fireEvent.change(box, { target: { value: 'Study recursion and trees' } });
+    fireEvent.blur(box);
+
+    expect(await screen.findByRole('button', { name: 'Open note: Study recursion and trees' })).toBeTruthy();
+    expect(updateNote).toHaveBeenCalledWith(1, { text: 'Study recursion and trees' });
+  });
+
+  it('on a phone the colour changes from the open line and a line deletes straight away', async () => {
+    screenWidth(true);
+    vi.mocked(updateNote).mockResolvedValue(note(1, 'Study recursion', { colour: 'BLUE' }));
+    vi.mocked(deleteNote).mockResolvedValue(undefined);
+    renderNotes();
+    fireEvent.click(await screen.findByRole('button', { name: 'Open note: Study recursion' }));
+
+    const line = screen.getByRole('textbox', { name: 'Note text' }).closest('li') as HTMLElement;
+    fireEvent.click(within(line).getByRole('radio', { name: 'Blue' }));
+    await waitFor(() => expect(updateNote).toHaveBeenCalledWith(1, { colour: 'BLUE' }));
+
+    const pens = screen.getByRole('button', { name: 'Open note: Buy pens' }).closest('li') as HTMLElement;
+    fireEvent.click(within(pens).getByRole('button', { name: 'Remove note' }));
+    await waitFor(() => expect(screen.queryByText('Buy pens')).toBeNull());
+    expect(deleteNote).toHaveBeenCalledWith(2);
+  });
+
+  it('a note added on a phone gets a spot on the board, so it shows on the desktop too', async () => {
+    screenWidth(true);
+    vi.mocked(createNote).mockImplementation(async request => note(3, request.text, { colour: request.colour, x: request.x, y: request.y }));
+    renderNotes();
+    await screen.findByText('Study recursion');
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'New note' }), { target: { value: 'Exam on the 12th' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Stick' }));
+
+    expect(await screen.findByRole('button', { name: 'Open note: Exam on the 12th' })).toBeTruthy();
+    const sent = vi.mocked(createNote).mock.calls[0][0];
+    expect([sent.x, sent.y]).not.toEqual([10, 10]);
+    expect(sent.x).toBeGreaterThanOrEqual(0);
+    expect(sent.y).toBeGreaterThanOrEqual(0);
   });
 
   it('keeps a text that failed to save on its note when another note is opened first', async () => {

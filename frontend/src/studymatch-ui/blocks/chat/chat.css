@@ -12,9 +12,9 @@
 
 /* the list reads like a second column of the sidebar beside it */
 .sm-chat__list { display: flex; flex-direction: column; min-height: 0; background: var(--sm-glass); border-right: 1px solid var(--sm-hairline); }
-/* the page's name is in the top bar, so the head only holds the actions */
+.sm-chat__list-title { margin: 0; padding: 16px 16px 0; font: 500 20px var(--sm-font); }
 .sm-chat__list-head { display: flex; align-items: center; gap: 8px; padding: 16px 16px 12px; }
-.sm-chat__new { display: flex; flex: 1; gap: 6px; }
+.sm-chat__new { display: flex; flex: 1; align-items: center; gap: 6px; }
 .sm-chat__new > .sm-btn { flex: 1; }
 .sm-chat__rows { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 8px 8px; }
 .sm-chat__rows:has(> .sm-empty:only-child) { display: grid; align-content: center; }
@@ -252,6 +252,12 @@
   /* a long message fills the width, so there's no room on its left: Edit and Delete sit above its corner */
   .sm-msg__tools { top: auto; bottom: 100%; right: 0; transform: none; }
   .sm-msg:not(.sm-msg--mine) .sm-msg__tools { right: auto; left: 0; }
+  /* iOS zooms the page into any field with text under 16px */
+  .sm-composer__input { font-size: 16px; }
+  /* at 16px "Message <long chat name>" would take three lines and grow the box before anything's typed */
+  .sm-composer__input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* search and members cover the whole chat, a strip of messages beside them doesn't line up with anything */
+  .sm-chat__sheet { width: 100%; border-left: 0; }
 }
 
 /* the foot of the chat list, with the Blocked users link (#225) */
@@ -340,19 +346,19 @@
 /* the same 36px as the box's text and send button, so they share one line */
 .sm-composer__attach { flex: none; }
 
-/* files dragged over the chat */
-.sm-drop { position: absolute; inset: 10px; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 6px; border: 2px dashed var(--sm-violet); border-radius: var(--sm-r-xl); background: color-mix(in srgb, var(--sm-violet-50) 88%, transparent); backdrop-filter: blur(6px); color: var(--sm-violet-ink); text-align: center; pointer-events: none; animation: sm-drop-in var(--sm-dur-2) var(--sm-ease-out); }
-.sm-drop b { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
-.sm-drop > span { font-size: 13px; color: var(--sm-text-2); }
-.sm-drop__papers { position: relative; width: 180px; height: 100px; margin-bottom: 10px; }
-.sm-drop__paper { position: absolute; left: 50%; top: 14px; transform-origin: 50% 120%; transform: translateX(calc(-50% + (var(--i) - 1) * 38px)) rotate(calc((var(--i) - 1) * 14deg)) translateY(calc((var(--i) - 1) * (var(--i) - 1) * 6px)); animation: sm-drop-float 1.6s var(--sm-ease-out) calc(var(--i) * .15s) infinite alternate; }
-.sm-drop__paper .sm-paper { width: 44px; height: 54px; padding: 12px 8px 6px; box-shadow: var(--sm-shadow-md); clip-path: none; }
-.sm-drop__paper .sm-paper::after { display: none; }
-.sm-drop__plus { position: absolute; left: 50%; bottom: -6px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--sm-r-pill); background: var(--sm-violet); color: var(--sm-on-accent); box-shadow: var(--sm-shadow-violet); transform: translateX(-50%); }
-@keyframes sm-drop-in { from { opacity: 0; transform: scale(.98); } }
-@keyframes sm-drop-float { to { translate: 0 -6px; } }
+/* files dragged over the chat. its own prefix, since sharing FileDrop's class made every FileDrop an unclickable overlay (#649) */
+.sm-chat-drop { position: absolute; inset: 10px; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 6px; border: 2px dashed var(--sm-violet); border-radius: var(--sm-r-xl); background: color-mix(in srgb, var(--sm-violet-50) 88%, transparent); backdrop-filter: blur(6px); color: var(--sm-violet-ink); text-align: center; pointer-events: none; animation: sm-chat-drop-in var(--sm-dur-2) var(--sm-ease-out); }
+.sm-chat-drop b { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.sm-chat-drop > span { font-size: 13px; color: var(--sm-text-2); }
+.sm-chat-drop__papers { position: relative; width: 180px; height: 100px; margin-bottom: 10px; }
+.sm-chat-drop__paper { position: absolute; left: 50%; top: 14px; transform-origin: 50% 120%; transform: translateX(calc(-50% + (var(--i) - 1) * 38px)) rotate(calc((var(--i) - 1) * 14deg)) translateY(calc((var(--i) - 1) * (var(--i) - 1) * 6px)); animation: sm-chat-drop-float 1.6s var(--sm-ease-out) calc(var(--i) * .15s) infinite alternate; }
+.sm-chat-drop__paper .sm-paper { width: 44px; height: 54px; padding: 12px 8px 6px; box-shadow: var(--sm-shadow-md); clip-path: none; }
+.sm-chat-drop__paper .sm-paper::after { display: none; }
+.sm-chat-drop__plus { position: absolute; left: 50%; bottom: -6px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--sm-r-pill); background: var(--sm-violet); color: var(--sm-on-accent); box-shadow: var(--sm-shadow-violet); transform: translateX(-50%); }
+@keyframes sm-chat-drop-in { from { opacity: 0; transform: scale(.98); } }
+@keyframes sm-chat-drop-float { to { translate: 0 -6px; } }
 @media (prefers-reduced-motion: reduce) {
-  .sm-drop, .sm-drop__paper, .sm-upload { animation: none; }
+  .sm-chat-drop, .sm-chat-drop__paper, .sm-upload { animation: none; }
   .sm-paper, .sm-msg__image img, .sm-file__download { transition: none; }
 }
 /* ─── Stickers (#215) ───────────────────────────── */
@@ -378,7 +384,7 @@
 .sm-stickers__item .sm-sticker { transition: transform var(--sm-dur-2) var(--sm-ease-out), filter var(--sm-dur-2); }
 /* pointed at: a soft violet tile, and the sticker grows a little and lifts */
 .sm-stickers__item:hover, .sm-stickers__item:focus-visible { background: var(--sm-tint-lavender); }
-.sm-stickers__item:hover .sm-sticker, .sm-stickers__item:focus-visible .sm-sticker { transform: scale(1.1) translateY(-2px); filter: drop-shadow(0 6px 8px rgba(74, 61, 245, 0.22)); }
+.sm-stickers__item:hover .sm-sticker, .sm-stickers__item:focus-visible .sm-sticker { transform: scale(1.1) translateY(-2px); filter: drop-shadow(0 6px 8px var(--sm-violet-a18)); }
 .sm-stickers__item:active { transform: scale(0.9); }
 .sm-stickers__item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--sm-violet); }
 .sm-stickers__badge { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--sm-surface); color: var(--sm-violet); box-shadow: var(--sm-shadow-sm); }

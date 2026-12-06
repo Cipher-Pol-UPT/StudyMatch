@@ -29,7 +29,7 @@
 .sm-stepper__hint { font-size: 14px; color: var(--sm-text-2); }
 .sm-stepper--error .sm-stepper__hint { color: var(--sm-danger-ink); }
 .sm-stepper__control { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--sm-r-pill); background: var(--sm-fill); outline: none; }
-.sm-stepper__control:focus-visible { box-shadow: var(--sm-focus-ring); }
+.sm-stepper__control:has(input:focus-visible) { box-shadow: var(--sm-focus-ring); }
 .sm-stepper__control button {
   width: 36px;
   height: 36px;
@@ -46,6 +46,8 @@
 .sm-stepper__control button:active:not(:disabled) { transform: scale(0.88); }
 .sm-stepper__control button:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
 .sm-stepper__value { min-width: 48px; text-align: center; font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.sm-stepper__value input { width: auto; min-width: 2ch; padding: 0; border: 0; outline: none; background: none; color: inherit; font: inherit; text-align: center; font-variant-numeric: tabular-nums; }
+.sm-stepper__value input:disabled { cursor: not-allowed; }
 .sm-stepper__value small { margin-left: 4px; font-size: 13px; font-weight: 400; color: var(--sm-text-2); }
 
 /* ─── File drop ──────────────────────────────────────────── */

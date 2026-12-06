@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import i18n from '../src/i18n';
@@ -16,7 +16,7 @@ const profile = { number: 50001, name: 'Alex Silva', banner: null, pfp: null, ab
 const workspaces = [
   { role: 'ADMIN' as const, title: 'Administrator workspace', links: ['Create account', 'Accounts'] },
   { role: 'STAFF' as const, title: 'Staff workspace', links: ['Students', 'Register student', 'Enrolments', 'Analytics'] },
-  { role: 'TEACHER' as const, title: 'Teacher workspace', links: ['Students', 'My subjects', 'Assignments', 'Assignment groups', 'Grades', 'Tutor applications'] },
+  { role: 'TEACHER' as const, title: 'Teacher workspace', links: ['Students', 'Assignments', 'Grades', 'Tutor applications'] },
 ];
 
 function backend(user: CurrentUser | null, loginUser = user, logoutFails = false) {
@@ -59,38 +59,78 @@ describe('role areas', () => {
   it.each(workspaces)('opens the $role home after logging in', async ({ role, title }) => {
     backend(null, { ...base, role });
     start();
+    const header = await screen.findByRole('banner');
+    fireEvent.click(within(header).getByRole('link', { name: 'Log in' }));
     await screen.findByRole('button', { name: 'Log in' });
     fireEvent.change(screen.getByLabelText('Institutional email'), { target: { value: base.institutionalEmail } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Test1234' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
     expect(await screen.findByText(title, { selector: 'p' })).toBeTruthy();
+    expect(window.location.pathname).toBe('/');
   });
 
-  it('lists the staff sections that are not built yet under coming soon', async () => {
-    backend({ ...base, role: 'STAFF' });
+  // every menu item opens a real page, so nothing sits under Coming soon (#514)
+  it.each(workspaces)('has nothing under coming soon for $role', async ({ role, title }) => {
+    backend({ ...base, role });
     start();
-    await screen.findByText('Staff workspace', { selector: 'p' });
-    expect(screen.getByText('Coming soon')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Student classes' }).classList.contains('sm-nav-item--muted')).toBe(true);
-    expect(screen.getByRole('link', { name: 'Students' }).classList.contains('sm-nav-item--muted')).toBe(false);
+    await screen.findByText(title, { selector: 'p' });
+    expect(screen.queryByText('Coming soon')).toBeNull();
+    expect(document.querySelector('.sm-nav-item--muted')).toBeNull();
   });
 
-  it('opens an unimplemented staff feature as an empty state', async () => {
+  it('no longer has a placeholder page for student classes', async () => {
+    window.history.replaceState({}, '', '/student-classes');
     backend({ ...base, role: 'STAFF' });
     start();
-    await screen.findByText('Staff workspace', { selector: 'p' });
-    fireEvent.click(screen.getByRole('link', { name: 'Student classes' }));
-    expect(await screen.findByRole('heading', { name: 'Student classes' })).toBeTruthy();
-    expect(screen.getByText(i18n.t('placeholder.comingSoon'))).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '404 · Page not found' })).toBeTruthy();
+    expect(screen.queryByText(i18n.t('placeholder.comingSoon'))).toBeNull();
   });
 
   it.each(['ADMIN', 'TEACHER', 'STUDENT'] as Role[])('does not open staff routes for %s', async role => {
     window.history.replaceState({}, '', '/students/50002');
     const fetchMock = backend({ ...base, role });
     start();
-    await screen.findByRole('heading', { name: 'Hello, Alex Silva.' });
-    await waitFor(() => expect(window.location.pathname).toBe('/'));
+    expect(await screen.findByRole('heading', { name: '404 · Page not found' })).toBeTruthy();
+    expect(window.location.pathname).toBe('/students/50002');
     expect(fetchMock.mock.calls.some(([url]) => String(url) === '/api/students/50002')).toBe(false);
+  });
+
+  it.each([
+    ['ADMIN', '/unknown-page'],
+    ['STAFF', '/unknown-page'],
+    ['TEACHER', '/subject-editions/1/assignments/unknown'],
+    ['STUDENT', '/chats/unknown'],
+  ] as const)('shows a 404 and links back to the %s home', async (role, pathname) => {
+    window.history.replaceState({}, '', pathname);
+    backend({ ...base, role });
+    start();
+
+    expect(await screen.findByRole('heading', { name: '404 · Page not found' })).toBeTruthy();
+    const topBar = within(screen.getByRole('banner'));
+    const trail = within(topBar.getByRole('navigation', { name: 'Workspace breadcrumb' }));
+    expect(trail.getAllByRole('link').map(link => link.textContent)).toEqual(['Home']);
+    expect(topBar.queryByText('Page not found')).toBeNull();
+    expect(window.location.pathname).toBe(pathname);
+    fireEvent.click(screen.getByRole('link', { name: 'Back to home' }));
+    expect(window.location.pathname).toBe('/');
+    expect(await screen.findByRole('heading', { name: 'Hello, Alex Silva.' })).toBeTruthy();
+    expect(topBar.getByText('Home')).toBeTruthy();
+  });
+
+  it.each(['TEACHER', 'STAFF'] as const)('a %s goes home from the logo, and Home is not in the side menu', async (role) => {
+    window.history.replaceState({}, '', '/unknown-page');
+    backend({ ...base, role });
+    start();
+
+    await screen.findByRole('heading', { name: '404 · Page not found' });
+    const menu = within(screen.getByRole('complementary', { name: 'Main navigation' }));
+    expect(menu.queryByRole('link', { name: 'Home' })).toBeNull();
+    const logo = menu.getByRole('link', { name: 'StudyMatch, home' });
+    expect(logo.getAttribute('aria-current')).toBeNull();
+    fireEvent.click(logo);
+    expect(window.location.pathname).toBe('/');
+    expect(await screen.findByRole('heading', { name: 'Hello, Alex Silva.' })).toBeTruthy();
+    expect(menu.getByRole('link', { name: 'StudyMatch, home' }).getAttribute('aria-current')).toBe('page');
   });
 
   it('does not send a teacher to the student personality gate', async () => {
@@ -109,7 +149,7 @@ describe('logout', () => {
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeTruthy();
     if (role !== 'STUDENT') expect(await screen.findByText('You have been logged out.')).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith('/api/users/logout', expect.objectContaining({ method: 'POST', credentials: 'include', headers: { 'X-XSRF-TOKEN': 'test-token' } }));
-    expect(window.location.pathname).toBe('/');
+    expect(window.location.pathname).toBe('/login');
     // the socket calls happen in an effect, which can land a moment after the screen updates
     await waitFor(() => expect(disconnectChatSocket).toHaveBeenCalledTimes(role === 'STUDENT' || role === 'TEACHER' ? 1 : 0));
   });

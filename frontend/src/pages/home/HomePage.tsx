@@ -1,24 +1,121 @@
+import { Pencil } from 'lucide-react';
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { getHomeLayout } from '../../api/homeLayout';
 import { StickyNotes } from '../../components/notes/StickyNotes';
-import { Card, IconTile, StudentPass, type StudentProfile } from '../../studymatch-ui';
+import { useRemoteData } from '../../hooks/useRemoteData';
+import { Button, Card, IconTile, StudentPass, useToast, type StudentProfile } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
+import type { HomeCard } from '../../types/enums';
+import type { HomeCardData } from '../../types/homeLayout';
 import { SECTIONS } from '../student/sections';
 import { GettingStartedCard, NextAchievementCard, TutoringCard } from './HomeCards';
+import { DEFAULT_LAYOUT, homeRows, withEveryCard } from './homeLayout';
+import { HomeLayoutEditor } from './HomeLayoutEditor';
 import './home.css';
-import { TaskCalendar } from './TaskCalendar';
-import type { CalendarTask } from './types';
+import { StudentWeek } from './StudentWeek';
 
 export interface HomePageProps {
   currentUser: CurrentUser;
   profile: StudentProfile | null;
   failed?: boolean;
-  tasks?: CalendarTask[];
-  onTaskClick?: (task: CalendarTask) => void;
 }
 
-export function HomePage({ currentUser, profile, failed, tasks = [], onTaskClick }: HomePageProps) {
+export function HomePage({ currentUser, profile, failed }: HomePageProps) {
   const { t } = useTranslation();
+  const toast = useToast();
+  const layout = useRemoteData('home-layout', getHomeLayout);
+  const [saved, setSaved] = useState<HomeCardData[] | null>(null);
+  // the layout being changed, shown on the home until it's saved or cancelled
+  const [draft, setDraft] = useState<HomeCardData[] | null>(null);
+  // Opening the editor moves focus into it. Closing it returns focus to Edit home.
+  const focus = useRef<'editor' | 'editButton' | null>(null);
+  const editButton = useRef<HTMLButtonElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
+
+  // without the saved layout the home is the default one, the same as before anyone changed it
+  // and a reply without a list of cards counts as no layout, it can't break the home
+  const loaded = layout.data ? withEveryCard(Array.isArray(layout.data.cards) ? layout.data.cards : []) : null;
+  const current = saved ?? loaded ?? (layout.error === undefined ? null : DEFAULT_LAYOUT);
+  const shown = (draft ?? current ?? []).filter(entry => entry.visible).map(entry => entry.card);
+  // the pass sits beside the greeting while it's the first card, as it always did
+  const passInHead = shown[0] === 'STUDENT_PASS';
+  const rows = homeRows(passInHead ? shown.slice(1) : shown);
+
+  // in the same commit that shows the editor or the button again, before anything else can run
+  useLayoutEffect(() => {
+    const target = focus.current;
+    focus.current = null;
+    if (target) {
+      (target === 'editor' ? editor : editButton).current?.focus();
+    }
+  });
+
+  function startEditing(cards: HomeCardData[]) {
+    focus.current = 'editor';
+    setDraft(cards);
+  }
+
+  function stopEditing() {
+    focus.current = 'editButton';
+    setDraft(null);
+  }
+
+  function showSaved(cards: HomeCardData[]) {
+    setSaved(cards);
+    stopEditing();
+    toast.success(t('home.layout.saved'));
+  }
+
+  function pass() {
+    return profile?.personality ? (
+      <StudentPass
+        name={profile.name}
+        number={profile.studentNumber}
+        year={profile.curricularYear}
+        programme={profile.programme}
+        traits={profile.personality}
+        skin={profile.wearing?.PASS_SKIN}
+      />
+    ) : null;
+  }
+
+  function smallCard(card: HomeCard, student: StudentProfile) {
+    if (card === 'GETTING_STARTED') return <GettingStartedCard key={card} profile={student} />;
+    if (card === 'NEXT_ACHIEVEMENT') return <NextAchievementCard key={card} profile={student} />;
+    return <TutoringCard key={card} profile={student} />;
+  }
+
+  function wideCard(card: HomeCard): ReactNode {
+    switch (card) {
+      case 'STUDENT_PASS':
+        return profile?.personality ? <div className="home__pass">{pass()}</div> : null;
+      case 'QUICK_ACTIONS':
+        return (
+          <section aria-labelledby="home-actions">
+            <h2 id="home-actions">{t('home.quickActions')}</h2>
+            <div className="home__actions">
+              {SECTIONS.filter((s) => s.ready).map((s) => (
+                <Link key={s.key} to={s.path} className="home-action">
+                  <Card>
+                    <IconTile icon={s.icon} color={s.color} bg={s.bg} size={48} shape="square" />
+                    <h3>{t(`nav.${s.key}`)}</h3>
+                    <p>{t(`home.actions.${s.key}`)}</p>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          </section>
+        );
+      case 'WEEK':
+        return <StudentWeek />;
+      case 'STICKY_NOTES':
+        return <StickyNotes />;
+      default:
+        return null;
+    }
+  }
 
   return (
     <div className="home">
@@ -30,49 +127,25 @@ export function HomePage({ currentUser, profile, failed, tasks = [], onTaskClick
           )}
           {failed && <p role="alert">{t('common.unexpectedError')}</p>}
         </div>
-        {profile?.personality && (
-          <StudentPass
-            name={profile.name}
-            number={profile.studentNumber}
-            year={profile.curricularYear}
-            programme={profile.programme}
-            traits={profile.personality}
-          />
-        )}
+        {passInHead && pass()}
       </header>
 
-      {profile && (
-        <div className="home__cards">
-          <GettingStartedCard profile={profile} />
-          <NextAchievementCard profile={profile} />
-          <TutoringCard profile={profile} />
+      {draft ? (
+        <div ref={editor} tabIndex={-1} className="home__editor" role="region" aria-label={t('home.layout.title')}>
+          <HomeLayoutEditor cards={draft} onChange={setDraft} onSaved={showSaved} onCancel={stopEditing} />
         </div>
+      ) : (
+        <Button ref={editButton} icon={Pencil} className="home__edit"
+          disabled={current === null} onClick={() => current && startEditing(current)}>
+          {t('home.layout.open')}
+        </Button>
       )}
 
-      <section aria-labelledby="home-actions">
-        <h2 id="home-actions">{t('home.quickActions')}</h2>
-        <div className="home__actions">
-          {SECTIONS.filter((s) => s.ready).map((s) => (
-            <Link key={s.key} to={s.path} className="home-action">
-              <Card>
-                <IconTile icon={s.icon} color={s.color} bg={s.bg} size={48} shape="square" />
-                <h3>{t(`nav.${s.key}`)}</h3>
-                <p>{t(`home.actions.${s.key}`)}</p>
-              </Card>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {current !== null && shown.length === 0 && <p className="home__hint">{t('home.layout.empty')}</p>}
 
-      <section aria-labelledby="home-agenda">
-        <Card>
-          <h2 id="home-agenda">{t('home.thisWeek')}</h2>
-          <TaskCalendar tasks={tasks} weeks={1} showWeekends onTaskClick={onTaskClick} />
-          {tasks.length === 0 && <p className="home__hint">{t('home.noTasksBody')}</p>}
-        </Card>
-      </section>
-
-      <StickyNotes />
+      {rows.map(row => row.kind === 'small'
+        ? profile && <div key={row.cards.join()} className="home__cards">{row.cards.map(card => smallCard(card, profile))}</div>
+        : <Fragment key={row.card}>{wideCard(row.card)}</Fragment>)}
     </div>
   );
 }

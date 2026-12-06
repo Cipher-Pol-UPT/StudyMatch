@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isBackendError, type BackendError } from '../../api/errors';
-import { updateMyProfile } from '../../api/students';
-import { Card, EditProfileForm, ProfileHeader, type CroppedImage, type ProfileEdits } from '../../studymatch-ui';
+import { updateMyLinks, updateMyProfile } from '../../api/students';
+import { Card, EditProfileForm, EditProfileLinksForm, ProfileHeader, type CroppedImage, type ProfileEdits } from '../../studymatch-ui';
 import type { StudentProfileData } from '../../types/studentProfile';
 import { toProfileView } from './toProfileView';
 
 export interface EditProfileProps {
   profile: StudentProfileData;
   onSaved: (saved: StudentProfileData) => void;
+  // the links save on their own and the editor stays open (#548)
+  onLinksSaved: (saved: StudentProfileData) => void;
   onCancel: () => void;
 }
 
-export function EditProfile({ profile, onSaved, onCancel }: EditProfileProps) {
+export function EditProfile({ profile, onSaved, onLinksSaved, onCancel }: EditProfileProps) {
   const { t } = useTranslation();
   const [banner, setBanner] = useState(profile.banner);
   const [pfp, setPfp] = useState(profile.pfp);
@@ -26,6 +28,10 @@ export function EditProfile({ profile, onSaved, onCancel }: EditProfileProps) {
     setPfp(await toDataUrl(image));
   }
 
+  async function saveLinks(links: StudentProfileData['links']) {
+    onLinksSaved(await updateMyLinks(links));
+  }
+
   async function save(edits: ProfileEdits) {
     try {
       onSaved(await updateMyProfile({ banner, pfp, ...edits }));
@@ -37,7 +43,8 @@ export function EditProfile({ profile, onSaved, onCancel }: EditProfileProps) {
   return (
     <div className="profile-edit">
       <ProfileHeader
-        profile={draft}
+        // the links are edited in the form below, not shown up here
+        profile={{ ...draft, links: undefined }}
         viewer={{ showPrivate: true, canEdit: true }}
         editable
         onAvatarChange={changePfp}
@@ -45,6 +52,10 @@ export function EditProfile({ profile, onSaved, onCancel }: EditProfileProps) {
       />
       <Card title={t('ui.edit_profile')}>
         <EditProfileForm profile={draft} onSubmit={save} onCancel={onCancel} />
+      </Card>
+      <Card title={t('fields.links')}>
+        {/* after a save the fields show the links as the backend keeps them (no @, Discord in lowercase) */}
+        <EditProfileLinksForm key={JSON.stringify(profile.links ?? {})} links={profile.links ?? {}} onSubmit={saveLinks} />
       </Card>
     </div>
   );

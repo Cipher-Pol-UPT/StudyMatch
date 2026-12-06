@@ -9,6 +9,7 @@ import type { TutorEligibleSubjectData } from '../src/types/studyRooms';
 vi.mock('../src/api/studyRooms', () => ({
   getMyTutorSubjects: vi.fn(() => Promise.resolve([])),
   getStudyRooms: vi.fn(() => Promise.resolve([])),
+  getStudyRoomSuggestions: vi.fn(() => Promise.resolve([])),
   getStudyRoom: vi.fn(() => Promise.resolve({})),
   getApplicableSubjects: vi.fn(),
   applyForTutoring: vi.fn(),

@@ -176,6 +176,22 @@ class EditStudyRoomIntegrationTest {
   }
 
   @Test
+  @DisplayName("Editing can open and close a StudyRoom, and omitting open keeps the saved value")
+  void editsRoomAccess() throws Exception {
+    String request = body(tomorrowAt(14), tomorrowAt(16), 5, LINK);
+    String fields = request.substring(0, request.length() - 1);
+    update(room.getId(), fields + ", \"open\": true}")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.open").value(true));
+    update(room.getId(), request)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.open").value(true));
+    update(room.getId(), fields + ", \"open\": false}")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.open").value(false));
+  }
+
+  @Test
   @DisplayName("A student who doesn't host the room can't edit it")
   void notHostCannotEdit() throws Exception {
     // Arrange
@@ -255,6 +271,23 @@ class EditStudyRoomIntegrationTest {
     update(room.getId(), body(tomorrowAt(16), tomorrowAt(14), 5, LINK))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("STUDYROOM_ENDS_BEFORE_START"));
+  }
+
+  @Test
+  @DisplayName("A room can't be edited to before 8:00, past 23:00 or longer than 4 hours, and keeps its times (#658)")
+  void editIntoBadTimesRejected() throws Exception {
+    // Act + Assert
+    update(room.getId(), body(tomorrowAt(3), tomorrowAt(5), 5, LINK))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("STUDYROOM_OUTSIDE_HOURS"));
+    update(room.getId(), body(tomorrowAt(22), tomorrowAt(23).plusMinutes(30), 5, LINK))
+        .andExpect(jsonPath("$.code").value("STUDYROOM_OUTSIDE_HOURS"));
+    update(room.getId(), body(tomorrowAt(10), tomorrowAt(15), 5, LINK))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("STUDYROOM_TOO_LONG"));
+    StudyRoom saved = studyRoomRepository.findById(room.getId()).orElseThrow();
+    assertEquals(tomorrowAt(14), saved.getStartsAt());
+    assertEquals(tomorrowAt(16), saved.getEndsAt());
   }
 
   @Test

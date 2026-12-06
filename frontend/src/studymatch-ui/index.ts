@@ -5,13 +5,13 @@
 import './styles/base.css';
 import './styles/fonts.css';
 import './styles/tokens.css';
-import './styles/themes.css';
 
 export { StudyMatchProvider,type StudyMatchProviderProps } from './Provider';
 export { ThemeProvider,type ThemeProviderProps } from './themes/ThemeProvider';
 export { useTheme } from './themes/ThemeContext';
-export { THEMES,DEFAULT_THEME,THEME_STORAGE_KEY,isThemeId,type ThemeId } from './themes/themes';
-export { ThemeSelector } from './components/theme/ThemeSelector';
+export { DEFAULT_THEME,THEME_STORAGE_KEY,buildTheme,readThemeSettings,type ThemeMode,type ThemeSettings } from './themes/themes';
+export { LIGHT_PALETTE,DARK_PALETTE } from './themes/palette';
+export { ThemeEditor } from './components/theme/ThemeEditor';
 export { ThemeSwitcher } from './components/theme/ThemeSwitcher';
 
 // Utilities
@@ -52,7 +52,7 @@ export { ControlRow,Switch,Toggle,type ControlRowProps,type SwitchProps } from '
 export { Accordion,type AccordionItem,type AccordionProps } from './components/accordion/Accordion';
 export { Avatar,AvatarStack,type AvatarProps,type AvatarStackProps } from './components/avatar/Avatar';
 export { AVATAR_GRADIENTS,initialsOf } from './components/avatar/Avatar.shared';
-export { Badge,DomainStatus,ProfileDot,ProfileTag,StatusPill,type BadgeProps,type ProfileKey,type ProfileTagProps,type StatusPillProps,type StatusTone } from './components/badge/Badge';
+export { Badge,DeveloperBadge,DomainStatus,ProfileDot,ProfileTag,StatusPill,type BadgeProps,type ProfileKey,type ProfileTagProps,type StatusPillProps,type StatusTone } from './components/badge/Badge';
 export { DOMAIN_STATUS,PROFILES,PROFILE_KEYS } from './components/badge/Badge.shared';
 export { Card,StatCard,type CardProps,type CardTone,type StatCardProps } from './components/card/Card';
 export { isDarkTone } from './components/card/Card.shared';
@@ -115,6 +115,7 @@ export { ChatStickerButton,ChatStickerPicker,type ChatStickerButtonProps,type Ch
 export { EMOJI_CATEGORIES } from './blocks/chat/emojiCategories';
 export { PersonalityTest,type PersonalityQuestion,type PersonalityTestProps } from './blocks/personality/PersonalityTest';
 export { EditProfileForm,type EditProfileFormProps,type ProfileEdits } from './blocks/profile/EditProfileForm';
+export { EditProfileLinksForm,type EditProfileLinksFormProps } from './blocks/profile/EditProfileLinksForm';
 export { ImageCropper,type CroppedImage,type ImageCropperProps } from './blocks/profile/ImageCropper';
 export { AvatarUploader,BannerUploader,ProfileBanner,type AvatarUploaderProps,type BannerPreset,type BannerUploaderProps,type ProfileBannerProps } from './blocks/profile/ProfileMedia';
 export { BANNER_PRESETS,validateProfileImage } from './blocks/profile/ProfileMedia.shared';

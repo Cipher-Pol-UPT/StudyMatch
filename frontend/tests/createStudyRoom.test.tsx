@@ -9,6 +9,7 @@ vi.mock('../src/api/studyRooms', () => ({
   getMyTutorSubjects: vi.fn(),
   createStudyRoom: vi.fn(),
   getStudyRooms: vi.fn(() => Promise.resolve([])),
+  getStudyRoomSuggestions: vi.fn(() => Promise.resolve([])),
   getStudyRoom: vi.fn(() => Promise.resolve({})),
   joinStudyRoom: vi.fn(),
   leaveStudyRoom: vi.fn(),
@@ -62,10 +63,11 @@ describe('create study room', () => {
     vi.mocked(createStudyRoom).mockResolvedValue({
       id: 1, subjectId: 9, subjectName: 'Test Physics', tutorNumber: 45123, tutorName: 'Test Tutor',
       startsAt: '2026-10-20T18:00:00', endsAt: '2026-10-20T19:00:00', description: 'Test session', capacity: 8,
-      link: 'https://meet.google.com/abc-defg-hij', status: 'SCHEDULED', participantCount: 0,
+      link: 'https://meet.google.com/abc-defg-hij', status: 'SCHEDULED', participantCount: 0, availablePlaces: 8, open: false,
     });
     renderPage();
     const dialog = await openForm();
+    expect(within(dialog).getByRole('switch', { name: 'Let students outside this subject join' }).getAttribute('aria-checked')).toBe('false');
 
     fireEvent.change(within(dialog).getByLabelText('Subject'), { target: { value: '9' } });
     fillLink(dialog, ' https://meet.google.com/abc-defg-hij ');
@@ -75,10 +77,26 @@ describe('create study room', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New StudyRoom' })).toBeNull(), { timeout: 3000 });
     expect(createStudyRoom).toHaveBeenCalledWith({
       subjectId: 9, startsAt: '2026-10-20T18:00', endsAt: '2026-10-20T19:00', capacity: 8,
-      link: 'https://meet.google.com/abc-defg-hij', description: 'Test session',
+      link: 'https://meet.google.com/abc-defg-hij', description: 'Test session', open: false,
     });
     expect(screen.getByRole('button', { name: /^View Test session,/ })).toBeTruthy();
     expect(await screen.findByText('StudyRoom created.')).toBeTruthy();
+  });
+
+  it('creates an open room and marks it on the calendar', async () => {
+    vi.mocked(createStudyRoom).mockResolvedValue({
+      id: 2, subjectId: 7, subjectName: 'Test Maths', tutorNumber: 45123, tutorName: 'Test Tutor',
+      startsAt: '2026-10-20T18:00:00', endsAt: '2026-10-20T19:00:00', description: null, capacity: 8,
+      link: 'https://meet.google.com/abc-defg-hij', status: 'SCHEDULED', participantCount: 0, availablePlaces: 8, open: true,
+    });
+    renderPage();
+    const dialog = await openForm();
+    fireEvent.click(within(dialog).getByRole('switch', { name: 'Let students outside this subject join' }));
+    fillLink(dialog, 'https://meet.google.com/abc-defg-hij');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create StudyRoom' }));
+
+    expect(await screen.findByRole('button', { name: /^View Test Maths.*Open to students outside this subject/ })).toBeTruthy();
+    expect(createStudyRoom).toHaveBeenCalledWith(expect.objectContaining({ open: true }));
   });
 
   it('keeps the form open with the backend error when the room is refused', async () => {
@@ -111,16 +129,18 @@ describe('create study room', () => {
 
   // generate a Google Meet link (#269)
 
-  it('asks for the Meet link to be created by default, sending no link', async () => {
+  it('starts on the tutor’s own link and sends no link when automatic creation is selected', async () => {
     vi.mocked(createStudyRoom).mockResolvedValue({
       id: 2, subjectId: 7, subjectName: 'Test Maths', tutorNumber: 45123, tutorName: 'Test Tutor',
       startsAt: '2026-10-20T18:00:00', endsAt: '2026-10-20T19:00:00', description: null, capacity: 8,
-      link: 'https://meet.google.com/xyz-wxyz-xyz', status: 'SCHEDULED', participantCount: 0,
+      link: 'https://meet.google.com/xyz-wxyz-xyz', status: 'SCHEDULED', participantCount: 0, availablePlaces: 8, open: false,
     });
     renderPage();
     const dialog = await openForm();
 
-    expect(within(dialog).getByRole('radio', { name: /Create a Meet link for me/ })).toHaveProperty('checked', true);
+    expect(within(dialog).getByRole('radio', { name: /Use my own link/ })).toHaveProperty('checked', true);
+    expect(within(dialog).getByLabelText('Google Meet link')).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('radio', { name: /Create a Meet link for me/ }));
     expect(within(dialog).queryByLabelText('Google Meet link')).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create StudyRoom' }));
 
@@ -133,6 +153,7 @@ describe('create study room', () => {
     renderPage();
     const dialog = await openForm();
 
+    fireEvent.click(within(dialog).getByRole('radio', { name: /Create a Meet link for me/ }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create StudyRoom' }));
 
     expect(await within(dialog).findByText("The Google Meet link couldn't be created right now. Paste your own link to create the StudyRoom.")).toBeTruthy();

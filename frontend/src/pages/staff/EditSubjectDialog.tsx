@@ -6,9 +6,10 @@ import { getTeachers } from '../../api/timetables';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { Banner, Button, Dialog, NumberStepper, TextField, useFormFeedback } from '../../studymatch-ui';
-import type { SubjectEditionData } from '../../types/studentDirectory';
-import type { SubjectData } from '../../types/subjects';
+import type { CurrentEditionData, SubjectData } from '../../types/subjects';
+import { SectionTeachers } from './SectionTeachers';
 import { SubjectTeachers } from './SubjectTeachers';
+import { SubjectWeeklyPlan } from './SubjectWeeklyPlan';
 import '../../styles/subjects.css';
 
 interface EditSubjectDialogProps {
@@ -17,7 +18,7 @@ interface EditSubjectDialogProps {
   onSaved: (subject: SubjectData) => void;
 }
 
-// edit subject (#26): name and ECTS, and the teachers of this year's edition. Code and category stay, they define
+// edit subject (#26): name, ECTS and the weekly plan (#339), and the teachers of this year's edition. Code and category stay, they define
 // the students' category levels
 export function EditSubjectDialog({ subject, onClose, onSaved }: EditSubjectDialogProps) {
   const { t } = useTranslation();
@@ -41,7 +42,7 @@ export function EditSubjectDialog({ subject, onClose, onSaved }: EditSubjectDial
 }
 
 interface EditSubjectFormProps extends EditSubjectDialogProps {
-  edition: SubjectEditionData | null;
+  edition: CurrentEditionData | null;
   onBusy: (busy: boolean) => void;
 }
 
@@ -49,9 +50,13 @@ interface EditSubjectFormProps extends EditSubjectDialogProps {
 function EditSubjectForm({ subject, edition, onClose, onSaved, onBusy }: EditSubjectFormProps) {
   const { t } = useTranslation();
   const teachers = useRemoteData('teachers', getTeachers);
-  const feedback = useFormFeedback([], { AT_LEAST_ONE_TEACHER_REQUIRED: 'teachers', TEACHER_STILL_TEACHES_SECTION: 'teachers' });
+  const feedback = useFormFeedback([], {
+    AT_LEAST_ONE_TEACHER_REQUIRED: 'teachers', TEACHER_STILL_TEACHES_SECTION: 'teachers',
+    INVALID_SESSION_LENGTH: 'weeklySessions', TOO_MANY_WEEKLY_SESSIONS: 'weeklySessions',
+  });
   const [name, setName] = useState(subject.name);
   const [ects, setEcts] = useState(subject.ects);
+  const [weeklySessions, setWeeklySessions] = useState(subject.weeklySessions);
   const [teacherNumbers, setTeacherNumbers] = useState(edition?.teachers.map((teacher) => teacher.number) ?? []);
   // the backend refuses an edition without teachers, so say it as soon as the last one is removed
   const noTeacherLeft = edition !== null && teacherNumbers.length === 0;
@@ -62,7 +67,7 @@ function EditSubjectForm({ subject, edition, onClose, onSaved, onBusy }: EditSub
     void feedback.submit(async () => {
       try {
         const saved = await updateSubject(subject.id, {
-          name: name.trim(), ects, ...(edition ? { teacherNumbers } : {}),
+          name: name.trim(), ects, weeklySessions, ...(edition ? { teacherNumbers } : {}),
         });
         onSaved(saved);
       } finally {
@@ -82,12 +87,16 @@ function EditSubjectForm({ subject, edition, onClose, onSaved, onBusy }: EditSub
       </div>
       <TextField label={t('subjects.category')} value={subject.category.name} disabled />
 
+      <SubjectWeeklyPlan value={weeklySessions} onChange={setWeeklySessions} error={feedback.fieldError('weeklySessions')}
+        disabled={feedback.busy} />
+
       {edition ? (
         <>
           {teachers.error !== undefined && <Banner tone="warning">{t('subjects.loadFailed')}</Banner>}
           <SubjectTeachers label={t('subjects.editionTeachers', { year: `${edition.academicYear}/${edition.academicYear + 1}` })}
             teachers={teachers.data ?? edition.teachers} value={teacherNumbers} onChange={setTeacherNumbers}
             error={noTeacherLeft ? t('subjects.keepOneTeacher') : feedback.fieldError('teachers')} disabled={feedback.busy} />
+          <SectionTeachers edition={edition} disabled={feedback.busy} />
         </>
       ) : (
         <Banner tone="info">{t('subjects.noEditionThisYear')}</Banner>

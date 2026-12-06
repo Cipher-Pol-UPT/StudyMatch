@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import org.apache.pdfbox.Loader;
@@ -22,6 +23,8 @@ import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -180,7 +183,8 @@ class ExportGroupsIntegrationTest {
     group(assignment, 2, true, carla);
 
     // Act
-    MvcResult result = export(assignment, "CSV")
+    MvcResult result = mockMvc.perform(get("/subject-editions/" + edition.getId() + "/assignments/" + assignment.getId()
+        + "/groups/export").param("format", "CSV").param("language", "fr").session(loginAs(TEACHER)))
         .andExpect(status().isOk())
         .andExpect(header().string(HttpHeaders.CONTENT_TYPE, "text/csv;charset=UTF-8"))
         .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"groups.csv\""))
@@ -192,6 +196,34 @@ class ExportGroupsIntegrationTest {
         "1," + ana.getNumber() + ",Ana," + email(ana),
         "1," + bruno.getNumber() + ",Bruno," + email(bruno),
         "2," + carla.getNumber() + ",Carla," + email(carla)), csv.lines().toList());
+  }
+
+  @ParameterizedTest
+  @DisplayName("Group PDFs use localized headings and student counts with English fallback")
+  @CsvSource({
+      "es, Grupo 1, Número de estudiante, 1 estudiante, 2 estudiantes",
+      "fr, Groupe 1, Numéro étudiant, 1 étudiant, 2 étudiants",
+      "de, Gruppe 1, Matrikelnummer, 1 Studierender, 2 Studierende",
+      "it, Gruppo 1, Numero di matricola, 1 studente, 2 studenti",
+      "nl, Groep 1, Studentnummer, 1 student, 2 studenten",
+      "ja, Group 1, Student number, 1 student, 2 students"
+  })
+  void localizesPdfHeadings(String language, String heading, String studentNumber, String singular, String plural)
+      throws Exception {
+    Assignment assignment = project();
+    group(assignment, 1, true, ana, bruno);
+    group(assignment, 2, true, carla);
+
+    byte[] pdf = mockMvc.perform(get("/subject-editions/" + edition.getId() + "/assignments/" + assignment.getId()
+        + "/groups/export").param("format", "PDF").param("language", language).session(loginAs(TEACHER)))
+        .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+    try (PDDocument document = Loader.loadPDF(pdf)) {
+      String text = new PDFTextStripper().getText(document).replaceAll("\\s+", " ");
+      assertTrue(text.contains(heading), text);
+      assertTrue(text.contains(studentNumber.toUpperCase(Locale.ROOT)), text);
+      assertTrue(text.contains(singular), text);
+      assertTrue(text.contains(plural), text);
+    }
   }
 
   @Test

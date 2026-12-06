@@ -9,12 +9,14 @@ import type { GradeColumn } from '../src/types/grades';
 import type { GroupGenerationData, GroupPreviewData } from '../src/types/groups';
 import type { SubjectEditionData } from '../src/types/studentDirectory';
 
-const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1'] };
-const project: GradeColumn = { id: 1, name: 'Test Project', type: 'PROJECT', weight: 60, groupWork: true };
-const exam: GradeColumn = { id: 2, name: 'Test Exam', type: 'EXAM', weight: 40, groupWork: false };
+const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [], weeklySessions: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1'] };
+const project: GradeColumn = { id: 1, name: 'Test Project', type: 'PROJECT', weight: 60, groupWork: true, inUse: false };
+const exam: GradeColumn = { id: 2, name: 'Test Exam', type: 'EXAM', weight: 40, groupWork: false, inUse: false };
 const draft: GroupPreviewData[] = [
-  { number: 1, size: 2, sharedLanguages: ['PORTUGUESE', 'ENGLISH'], members: [{ number: 50001, name: 'Test Ana', classSection: 'T1' }, { number: 50002, name: 'Test Rui', classSection: 'T1' }] },
-  { number: 2, size: 2, sharedLanguages: [], members: [{ number: 50003, name: 'Test Eva', classSection: 'T1' }, { number: 50004, name: 'Test Leo', classSection: 'T1' }] },
+  { number: 1, size: 2, sharedLanguages: ['PORTUGUESE', 'ENGLISH'], members: [{ number: 50001, name: 'Test Ana', classSection: 'T1' }, { number: 50002, name: 'Test Rui', classSection: 'T1' }],
+    summary: { level: { lowest: 11.4, highest: 15.6 }, attendance: { lowest: 78, highest: 95 }, personality: { lowAgreeableness: 0, lowEmotionalStability: 0, lowConscientiousness: 0, highConscientiousness: 0, extraverts: 1 } } },
+  { number: 2, size: 2, sharedLanguages: [], members: [{ number: 50003, name: 'Test Eva', classSection: 'T1' }, { number: 50004, name: 'Test Leo', classSection: 'T1' }],
+    summary: { level: null, attendance: null, personality: null } },
 ];
 // a small class: two groups of two, nothing to search
 const smallClass: GroupGenerationData = { students: 4, groups: 2, optimalSize: 2, searchMillis: 0 };
@@ -34,6 +36,8 @@ function backend(answers: Record<string, (url: URL) => Response> = {}) {
     if (method === 'GET' && url.pathname.endsWith('/groups') && !answers[`GET ${url.pathname}`]) return reply({ draft: [], published: [] });
     // the side menu's unread count, none here
     if (url.pathname === '/api/chats/unread-count') return reply(0);
+    // the side menu's waiting tutor applications, none here
+    if (url.pathname === '/api/academic-years/') return reply([]);
     const key = `${method} ${url.pathname}`;
     calls.push(`${key}${url.search}`);
     const answer = answers[key];
@@ -49,6 +53,9 @@ function open(path = '/subject-editions/7/assignments/1/groups') {
 
 const GENERATE = 'POST /api/subject-editions/7/assignments/1/groups';
 const SAVED = 'GET /api/subject-editions/7/assignments/1/groups';
+// publishing checks the draft against the assignment's rule (#526)
+const ASSIGNMENT = 'GET /api/subject-editions/7/assignments/1';
+const assignment = { id: 1, name: 'Test Project', type: 'PROJECT', date: '2026-12-10', weight: 60, grouping: { minSize: 2, optimalSize: 2, maxSize: 3, sameClass: false, separations: [] } };
 // the draft once published, as the backend keeps it
 const published = draft.map((group, index) => ({
   ...group, id: 11 + index, status: 'PUBLISHED', members: group.members.map(member => ({ ...member, attendanceApplicable: true, blocked: false })),
@@ -79,6 +86,8 @@ describe('generate groups (teacher)', () => {
     expect(screen.getByText('Shares Portuguese, English.')).toBeTruthy();
     // no language in common is pointed out
     expect(screen.getByText('These students have no language in common.')).toBeTruthy();
+    // and each group says what made it (#540)
+    expect(screen.getByText('Grades 11–16 · attendance 78–95% · 1 extravert')).toBeTruthy();
     expect(screen.getAllByText('Draft')).toHaveLength(2);
   });
 
@@ -123,17 +132,40 @@ describe('generate groups (teacher)', () => {
     expect(calls.filter(call => call.startsWith(GENERATE))).toHaveLength(2);
   });
 
-  it('confirming publishes the groups and tells the teacher', async () => {
-    const calls = backend({ [GENERATE]: () => reply(draft, 201), 'POST /api/subject-editions/7/assignments/1/groups/publish': () => reply(null, 204) });
+  it('confirming asks first, then publishes the groups and tells the teacher', async () => {
+    const calls = backend({ [GENERATE]: () => reply(draft, 201), [ASSIGNMENT]: () => reply(assignment), 'POST /api/subject-editions/7/assignments/1/groups/publish': () => reply(null, 204) });
     open();
     fireEvent.click(await button('Generate groups'));
 
     fireEvent.click(await button('Confirm and publish'));
 
+    // how many groups and students, and the group with a warning (#526)
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('2 groups, 4 students. Every student is told and each group gets its chat.')).toBeTruthy();
+    expect(within(dialog).getByText('1 group has warnings')).toBeTruthy();
+    expect(within(dialog).getByText('Group 2: These students have no language in common.')).toBeTruthy();
+    expect(calls).not.toContain('POST /api/subject-editions/7/assignments/1/groups/publish');
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm and publish' }));
+
     expect(await screen.findByText('Groups published. Students can see them now.')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getAllByText('Published')).toHaveLength(2);
     expect(screen.queryByRole('button', { name: 'Confirm and publish' })).toBeNull();
     expect(calls).toContain('POST /api/subject-editions/7/assignments/1/groups/publish');
+  });
+
+  it('cancelling the confirmation publishes nothing', async () => {
+    const calls = backend({ [GENERATE]: () => reply(draft, 201), [ASSIGNMENT]: () => reply(assignment) });
+    open();
+    fireEvent.click(await button('Generate groups'));
+    fireEvent.click(await button('Confirm and publish'));
+
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getAllByText('Draft')).toHaveLength(2);
+    expect(calls).not.toContain('POST /api/subject-editions/7/assignments/1/groups/publish');
   });
 
   it('discarding the draft goes back to generating', async () => {

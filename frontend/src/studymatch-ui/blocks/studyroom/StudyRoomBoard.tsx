@@ -13,18 +13,19 @@ import { Banner } from '../../components/overlay/Banner';
 import { Dialog } from '../../components/overlay/Dialog';
 import { Checkbox } from '../../components/selection/Checkbox';
 import { RadioGroup } from '../../components/selection/Radio';
+import { Switch } from '../../components/selection/Switch';
 import { useFormFeedback } from '../../utils/useFormFeedback';
 import { StudyRoomCard,type StudyRoomCardProps } from './StudyRoomCard';
 import { CAPACITY_RANGE,type StudyRoom,type StudyRoomActions,type StudyRoomPerson } from './model';
 
 // times are local "2026-11-15T18:00", null when the date or the time is missing
 export interface StudyRoomDraft {
-  subjectId: number | null; startsAt: string | null; endsAt: string | null; capacity: number; link: string | null; description: string;
+  subjectId: number | null; startsAt: string | null; endsAt: string | null; capacity: number; link: string | null; description: string; open: boolean;
 }
 export interface CreateStudyRoomFormProps extends FormFeedbackProps {
   subjects: { id: number; name: string }[]; onSubmit: (draft: StudyRoomDraft) => Promise<void>; onCancel?: () => void; now?: Date;
   // editing a room (#50): its values filled in, the subject locked and its own Meet link, saved with Save changes
-  room?: { subjectId: number; startsAt: string; endsAt: string; capacity: number; link: string | null; description: string | null };
+  room?: { subjectId: number; startsAt: string; endsAt: string; capacity: number; link: string | null; description: string | null; open: boolean };
 }
 // the backend's codes about one field show under it, the rest (an overlap) in the banner at the top
 const CODE_FIELDS = { STUDYROOM_IN_PAST: 'startsAt', STUDYROOM_ENDS_BEFORE_START: 'endsAt', CAPACITY_BELOW_PARTICIPANTS: 'capacity' } as const;
@@ -39,7 +40,8 @@ export function CreateStudyRoomForm({ subjects, onSubmit, onCancel, now = new Da
   const [from, setFrom] = useState(room ? room.startsAt.slice(11, 16) : '18:00');
   const [to, setTo] = useState(room ? room.endsAt.slice(11, 16) : '19:00');
   const [capacity, setCapacity] = useState(room?.capacity ?? 8);
-  const [linkMode, setLinkMode] = useState<'auto' | 'own'>(room ? 'own' : 'auto');
+  const [open, setOpen] = useState(room?.open ?? false);
+  const [linkMode, setLinkMode] = useState<'auto' | 'own'>('own');
   const [link, setLink] = useState(room?.link ?? '');
   const [description, setDescription] = useState(room?.description ?? '');
   const at = (time: string) => date && time ? `${date}T${time}` : null;
@@ -48,7 +50,7 @@ export function CreateStudyRoomForm({ subjects, onSubmit, onCancel, now = new Da
     void feedback.submit(async () => {
       try {
         await onSubmit({ subjectId: subjectId ? Number(subjectId) : null, startsAt: at(from), endsAt: at(to),
-          capacity, link: linkMode === 'auto' ? null : link.trim(), description: description.trim() });
+          capacity, link: linkMode === 'auto' ? null : link.trim(), description: description.trim(), open });
       } catch (error) {
         // Google couldn't make it, so the tutor can paste one straight away
         if (isBackendError(error) && error.code === 'MEET_LINK_UNAVAILABLE') setLinkMode('own');
@@ -71,6 +73,9 @@ export function CreateStudyRoomForm({ subjects, onSubmit, onCancel, now = new Da
       <NumberStepper label={t('rooms.places')} hint={t('rooms.placesHint', CAPACITY_RANGE)} value={capacity} onValueChange={setCapacity}
         min={CAPACITY_RANGE.min} max={CAPACITY_RANGE.max} disabled={feedback.busy} error={feedback.fieldError('capacity')} />
     </div>
+    <Switch checked={open} onCheckedChange={setOpen} disabled={feedback.busy}>
+      {t('rooms.openToOtherStudents')}
+    </Switch>
     {!room && <RadioGroup label={t('rooms.meetChoice')} variant="cards" orientation="horizontal" value={linkMode} disabled={feedback.busy}
       onValueChange={value => setLinkMode(value as 'auto' | 'own')} options={[
         { value: 'auto', label: t('rooms.meetAuto'), description: t('rooms.meetAutoHint') },

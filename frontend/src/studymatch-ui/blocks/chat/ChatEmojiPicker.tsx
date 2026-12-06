@@ -3,7 +3,6 @@ import { lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { Spinner } from '../../components/progress/Progress';
 import { useTheme } from '../../themes/ThemeContext';
-import { THEMES } from '../../themes/themes';
 import { EMOJI_CATEGORIES } from './emojiCategories';
 import { useAnchoredPanel } from './useAnchoredPanel';
 import './chat.css';
@@ -31,7 +30,7 @@ export interface ChatEmojiPickerProps {
 export function ChatEmojiPicker({ anchor, label, searchLabel, loadingLabel, categoryNames, onPick, onClose }: ChatEmojiPickerProps) {
   const { box, host } = useAnchoredPanel<HTMLDivElement>(anchor, onClose, { width: WIDTH, height: HEIGHT });
   const { theme } = useTheme();
-  const dark = THEMES.find(option => option.id === theme)?.mode === 'dark';
+  const dark = theme.mode === 'dark';
 
   return createPortal(
     <div ref={box} className="sm-emoji" role="dialog" aria-label={label}>

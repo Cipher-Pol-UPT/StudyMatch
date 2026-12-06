@@ -27,17 +27,18 @@ export function Rating({ value, defaultValue = 0, onValueChange, max = 5, size =
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const interactive = !readOnly && !!onValueChange;
   const shown = hover ?? current;
+  const formatted = new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(current);
 
   const meta = (showValue || count !== undefined) && (
     <span className="sm-rating__meta">
-      {showValue && <b>{current.toFixed(1)}</b>}
-      {count !== undefined && <span>({count})</span>}
+      {showValue && <b>{formatted}</b>}
+      {count !== undefined && <span>({new Intl.NumberFormat(i18n.language).format(count)})</span>}
     </span>
   );
 
   if (!interactive) {
     return (
-      <span className={cx('sm-rating', className)} role="img" aria-label={i18n.t('ui.rating_value', {label,value:current.toFixed(1),max})}>
+      <span className={cx('sm-rating', className)} role="img" aria-label={i18n.t('ui.rating_value', {label,value:formatted,max})}>
         {Array.from({ length: max }).map((_, i) => {
           const fill = Math.max(0, Math.min(1, current - i));
           return (

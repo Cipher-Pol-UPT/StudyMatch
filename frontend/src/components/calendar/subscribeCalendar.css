@@ -1,0 +1,9 @@
+.subscribe-calendar { display: grid; gap: var(--sm-s5); }
+.subscribe-calendar__link { display: flex; align-items: flex-start; gap: var(--sm-s3); }
+.subscribe-calendar__link > :first-child { flex: 1; min-width: 0; }
+/* centred on the field's box, which has the label inside */
+.subscribe-calendar__link > button { margin-top: 6px; }
+.subscribe-calendar__steps { display: grid; gap: var(--sm-s2); }
+.subscribe-calendar__steps h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.subscribe-calendar__steps p, .subscribe-calendar__note { margin: 0; font-size: 14px; color: var(--sm-text-2); }
+.subscribe-calendar__actions { display: flex; justify-content: flex-end; gap: var(--sm-s3); }

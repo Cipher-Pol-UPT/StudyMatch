@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -138,6 +140,23 @@ class RegisterCategoryIntegrationTest {
         .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
         .andExpect(jsonPath("$.fieldErrors[0].field").value("name"))
         .andExpect(jsonPath("$.fieldErrors[0].code").value("SIZE_MAX"));
+  }
+
+  // what ZAP saved in the security assessment, and the other characters a name can't have (#620)
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(strings = { "any?\\r\\nSet-cookie: Tamper=1", "Tab\\there", "Null\\u0000byte" })
+  @DisplayName("A name with a line break, a tab or another control character is INVALID, and nothing is saved")
+  void controlCharactersInName(String name) throws Exception {
+    // Arrange - the JSON escapes become the real characters
+    MockHttpSession staff = loginAsStaff();
+
+    // Act + Assert
+    registerCategory(staff, "{\"name\":\"" + name + "\"}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+        .andExpect(jsonPath("$.fieldErrors[0].field").value("name"))
+        .andExpect(jsonPath("$.fieldErrors[0].code").value("INVALID"));
+    assertFalse(categoryRepository.existsByNameIgnoreCase("Tab\there"));
   }
 
   // only the staff

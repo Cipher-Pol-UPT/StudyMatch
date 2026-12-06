@@ -103,7 +103,7 @@ export function PresentationsForm({ editionId, assignmentId, rooms, onSaved, onC
             </ol>
           </>
         )}
-        <div className="sessions__actions">
+        <div className="sessions__actions sm-dialog__actions">
           <Button variant="ghost" onClick={() => setPlan(undefined)} disabled={feedback.busy}>{t('presentations.back')}</Button>
           <Button icon={CalendarPlus} loading={feedback.busy} disabled={slots.length === 0} onClick={() => void save()}>
             {t('presentations.save', { count: slots.length })}
@@ -145,7 +145,7 @@ export function PresentationsForm({ editionId, assignmentId, rooms, onSaved, onC
           onChange={event => setMinutes(event.target.value)} />
       </div>
       {rooms.length === 0 && <p className="sm-caption">{t('sessions.noRooms')}</p>}
-      <div className="sessions__actions">
+      <div className="sessions__actions sm-dialog__actions">
         <Button variant="ghost" onClick={onCancel} disabled={feedback.busy}>{t('common.cancel')}</Button>
         <Button type="submit" loading={feedback.busy} disabled={!ready}>{t('presentations.preview')}</Button>
       </div>

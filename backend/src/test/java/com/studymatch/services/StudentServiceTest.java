@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -36,6 +37,7 @@ import com.studymatch.dtos.TutorBadgeDTO;
 import com.studymatch.dtos.UpdateProfileRequestDTO;
 import com.studymatch.enums.Achievement;
 import com.studymatch.enums.Language;
+import com.studymatch.enums.ProfileLink;
 import com.studymatch.enums.StatuteType;
 import com.studymatch.events.AcademicYearStartedEvent;
 import com.studymatch.exceptions.ErrorCode;
@@ -218,7 +220,7 @@ class StudentServiceTest {
   @DisplayName("The public part shows the tutor badges and the achievements")
   void publicPartShowsBadges() {
     // Arrange
-    List<TutorBadgeDTO> tutorBadges = List.of(new TutorBadgeDTO("Test Subject", 4.0, 3));
+    List<TutorBadgeDTO> tutorBadges = List.of(new TutorBadgeDTO("Test Subject", 7L, 4.0, 3));
     List<AchievementBadgeDTO> achievements = List.of(
         new AchievementBadgeDTO(Achievement.FIRST_STUDYROOM, LocalDateTime.of(2026, 10, 1, 12, 0)));
     when(tutorRoleService.getTutorBadges(student)).thenReturn(tutorBadges);
@@ -310,6 +312,56 @@ class StudentServiceTest {
     // Assert
     assertEquals(ErrorCode.INVALID_PROFILE_PHOTO, e.getCode());
     verify(studentRepository, never()).save(any());
+  }
+
+  // profile links (#547)
+
+  @Test
+  @DisplayName("Editing links saves them checked and answers with the whole profile")
+  void editingLinksSavesThem() {
+    // Arrange
+    when(studentRepository.findLockedByNumber(STUDENT_NUMBER)).thenReturn(Optional.of(student));
+
+    // Act
+    StudentProfileDTO profile = studentService.updateLinks(STUDENT_NUMBER,
+        Map.of(ProfileLink.GITHUB, " @test-user ", ProfileLink.WEBSITE, "https://example.com"));
+
+    // Assert
+    assertEquals(Map.of(ProfileLink.GITHUB, "test-user", ProfileLink.WEBSITE, "https://example.com"), profile.links());
+    assertNotNull(profile.privateProfile());
+    verify(studentRepository).save(student);
+  }
+
+  @Test
+  @DisplayName("Editing with an invalid link throws its code and saves nothing")
+  void editingWithAnInvalidLinkIsRejected() {
+    // Arrange
+    student.setLinks(Map.of(ProfileLink.REDDIT, "test_user"));
+    when(studentRepository.findLockedByNumber(STUDENT_NUMBER)).thenReturn(Optional.of(student));
+
+    // Act
+    StudyMatchException e = assertThrows(StudyMatchException.class,
+        () -> studentService.updateLinks(STUDENT_NUMBER, Map.of(ProfileLink.REDDIT, "test user")));
+
+    // Assert
+    assertEquals(ErrorCode.INVALID_PROFILE_USERNAME, e.getCode());
+    assertEquals(Map.of(ProfileLink.REDDIT, "test_user"), student.getLinks());
+    verify(studentRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("Another student sees the links, without the private part")
+  void anotherStudentSeesTheLinks() {
+    // Arrange
+    student.setLinks(Map.of(ProfileLink.SPOTIFY, "https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy"));
+    Student otherStudent = withNumber(ModelTestData.student("Other Test Student"), OTHER_STUDENT_NUMBER);
+
+    // Act
+    StudentProfileDTO profile = studentService.getProfile(STUDENT_NUMBER, otherStudent);
+
+    // Assert
+    assertEquals(Map.of(ProfileLink.SPOTIFY, "https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy"), profile.links());
+    assertNull(profile.privateProfile());
   }
 
   // edit student statute

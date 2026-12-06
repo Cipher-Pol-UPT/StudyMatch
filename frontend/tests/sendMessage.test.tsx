@@ -5,7 +5,7 @@ import i18n from '../src/i18n';
 import { forgetConversations } from '../src/pages/chats/conversations';
 import { TeacherArea } from '../src/pages/teacher/TeacherArea';
 import { StudyMatchProvider } from '../src/studymatch-ui';
-import type { ChatContactData, MessageData } from '../src/types/chat';
+import type { ChatContactData, ChatSummaryData, MessageData } from '../src/types/chat';
 
 // these render a whole area, which takes longer than the default second when every test file runs at once
 configure({ asyncUtilTimeout: 5000 });
@@ -15,6 +15,10 @@ const ana: ChatContactData = { number: 50001, name: 'Test Ana', role: 'STUDENT' 
 const rui: ChatContactData = { number: 9001, name: 'Test Rui', role: 'TEACHER' };
 const me: ChatContactData = { number: 9, name: 'Test Teacher', role: 'TEACHER' };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const group: ChatSummaryData = {
+  chatId: 5, name: 'Test Study Group', contact: null, picture: false, pictureUpdatedAt: null,
+  lastMessage: null, unread: 0, assignment: false,
+};
 
 // the DM lookup always says you've never talked; each send is answered by `answer`, which gets the text sent
 function backend(answer: (text: string) => Promise<Response> = async text => reply(sent(text), 201)) {
@@ -41,7 +45,9 @@ function backend(answer: (text: string) => Promise<Response> = async text => rep
   return sends;
 }
 
-const sent = (text: string): MessageData => ({ id: 1, chatId: 7, author: me, text, sentAt: '2026-11-21T10:30:00', editedAt: null });
+const sent = (text: string, chatId = 7): MessageData => ({
+  id: 1, chatId, author: me, text, sentAt: '2026-11-21T10:30:00', editedAt: null, reply: false, replyTo: null,
+});
 
 function open(path = `/chats/direct/${ana.number}`) {
   render(<StudyMatchProvider><MemoryRouter initialEntries={[path]}><TeacherArea currentUser={{ number: 9, name: 'Test Teacher', institutionalEmail: 'teacher@school.pt', role: 'TEACHER', mustChangePassword: false, personalityTestRequired: false }} onLoggedOut={vi.fn()} /></MemoryRouter></StudyMatchProvider>);
@@ -91,6 +97,37 @@ describe('send a message', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
 
     await waitFor(() => expect(sends).toHaveLength(1));
+  });
+
+  it('sends and confirms a message in a group chat', async () => {
+    let confirm: (response: Response) => void = () => undefined;
+    const send = vi.fn<(_body: unknown) => Promise<Response>>(
+      () => new Promise(resolve => { confirm = resolve; }),
+    );
+    const messagesPath = `/api/chats/${group.chatId}/messages`;
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (input, init) => {
+      const { pathname } = new URL(String(input), 'https://test.invalid');
+      if (pathname === messagesPath && init?.method === 'POST') return send(JSON.parse(String(init.body)));
+      if (pathname === messagesPath) return reply({ messages: [], hasMore: false });
+      if (pathname === `/api/chats/${group.chatId}/read`) return new Response(null, { status: 204 });
+      if (pathname === `/api/chats/${group.chatId}/members`) return reply([me, ana, rui]);
+      if (pathname === '/api/chats/') return reply([group]);
+      if (pathname === '/api/chats/unread-count') return reply(0);
+      if (pathname === '/api/blocks/') return reply([]);
+      throw new Error(`Unexpected request: ${pathname}`);
+    }));
+    open(`/chats/group/${group.chatId}`);
+    await type(await screen.findByRole('combobox', { name: `Message ${group.name}` }), 'Hello group');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    const log = within(await screen.findByRole('log', { name: 'Messages' }));
+    expect(await log.findByText(i18n.t('chats.sending'))).toBeTruthy();
+    expect(send).toHaveBeenCalledExactlyOnceWith({ text: 'Hello group' });
+    confirm(reply(sent('Hello group', group.chatId), 201));
+    await waitFor(() => expect(log.queryByText(i18n.t('chats.sending'))).toBeNull());
+    expect(log.getByText('Hello group')).toBeTruthy();
+    expect(log.queryByText('Not sent')).toBeNull();
   });
 
   it('adds a line with Shift+Enter instead of sending', async () => {

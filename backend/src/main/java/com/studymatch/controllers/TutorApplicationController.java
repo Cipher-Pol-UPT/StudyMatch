@@ -15,9 +15,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.studymatch.dtos.ApplyTutorRequestDTO;
-import com.studymatch.dtos.PendingTutorApplicationDTO;
+import com.studymatch.dtos.PageDTO;
 import com.studymatch.dtos.RejectTutorRequestDTO;
+import com.studymatch.dtos.SubjectTutorApplicationDTO;
 import com.studymatch.dtos.TutorApplicationDTO;
+import com.studymatch.enums.TutorApplicationStatus;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.ErrorCodes;
 import com.studymatch.models.Student;
@@ -57,18 +59,33 @@ public class TutorApplicationController {
 
   @GetMapping
   @PreAuthorize("hasRole('TEACHER')")
-  @Operation(summary = "The pending applications for a subject you teach, with the applicant's grade, rank and ratings")
+  @Operation(summary = "The pending applications for a subject you teach, oldest first, with the applicant's grade, "
+      + "rank and ratings")
   @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACCESS_DENIED })
-  public ResponseEntity<List<PendingTutorApplicationDTO>> listPending(@RequestParam Long subjectId,
+  public ResponseEntity<List<SubjectTutorApplicationDTO>> listApplications(@RequestParam Long subjectId,
       Authentication authentication) {
     User teacher = userService.getByInstitutionalEmail(authentication.getName());
-    return ResponseEntity.ok(tutorApplicationService.listPendingApplications(teacher.getNumber(), subjectId));
+    return ResponseEntity.ok(tutorApplicationService.listApplications(teacher.getNumber(), subjectId));
+  }
+
+  @GetMapping("decided")
+  @PreAuthorize("hasRole('TEACHER')")
+  @Operation(summary = "Approved and rejected applications, 20 per page, the newest decision first, with who decided, "
+      + "when and the reason. For one subject you teach, or every subject you teach this year without subjectId. "
+      + "status=APPROVED or REJECTED keeps only those")
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACCESS_DENIED, ErrorCode.VALIDATION_FAILED })
+  public ResponseEntity<PageDTO<SubjectTutorApplicationDTO>> listDecided(
+      @RequestParam(required = false) Long subjectId, @RequestParam(required = false) TutorApplicationStatus status,
+      @RequestParam(defaultValue = "0") int page, Authentication authentication) {
+    User teacher = userService.getByInstitutionalEmail(authentication.getName());
+    return ResponseEntity.ok(tutorApplicationService.listDecided(teacher.getNumber(), subjectId, status, page));
   }
 
   @PostMapping("{id}/approve")
   @PreAuthorize("hasRole('TEACHER')")
   @Operation(summary = "Approve a tutor application for a subject you teach, making the student its tutor")
-  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACCESS_DENIED, ErrorCode.APPLICATION_ALREADY_DECIDED })
+  @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACCESS_DENIED, ErrorCode.APPLICATION_ALREADY_DECIDED,
+      ErrorCode.NOT_ELIGIBLE_FOR_TUTORING })
   public ResponseEntity<TutorApplicationDTO> approve(@PathVariable Long id, Authentication authentication) {
     // hasRole('TEACHER') guarantees this is a Teacher
     Teacher teacher = (Teacher) userService.getByInstitutionalEmail(authentication.getName());

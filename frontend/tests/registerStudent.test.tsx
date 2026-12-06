@@ -210,4 +210,68 @@ describe('import students from a CSV file', () => {
 
     expect(await screen.findByText('Something went wrong. Please try again.')).toBeTruthy();
   });
+
+  it('downloads the template as students.csv', async () => {
+    mockBackend({
+      'GET /api/degrees/': { status: 200, body: DEGREES },
+      'GET /api/students/import/template': { status: 200, body: 'name,personalEmail,degreeProgramme,curricularYear' },
+    });
+    URL.createObjectURL = vi.fn(() => 'blob:test');
+    URL.revokeObjectURL = vi.fn();
+    const downloads: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { downloads.push(this.download); });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('tab', { name: 'Import from CSV' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download template' }));
+
+    await waitFor(() => expect(downloads).toEqual(['students.csv']));
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
+  });
+
+  it('says why a row was refused on import, when it passed the preview', async () => {
+    mockBackend({
+      'GET /api/degrees/': { status: 200, body: DEGREES },
+      'POST /api/students/import/preview': { status: 200, body: PREVIEW },
+      'POST /api/students/import': { status: 200, body: [{ row: 2, status: 'REJECTED', number: null, institutionalEmail: null, errors: [{ field: 'personalEmail', code: 'PERSONAL_EMAIL_ALREADY_EXISTS' }] }] },
+    });
+    renderPage();
+
+    await uploadFile();
+    fireEvent.click(await screen.findByRole('button', { name: 'Import 1 students' }));
+
+    expect(await screen.findByText('Personal email: This personal email is already used by another account.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Send credentials again' })).toBeNull();
+  });
+
+  it('opens the resend form with the email from the file', async () => {
+    mockBackend({
+      'GET /api/degrees/': { status: 200, body: DEGREES },
+      'POST /api/students/import/preview': { status: 200, body: PREVIEW },
+      'POST /api/students/import': { status: 200, body: [{ row: 2, status: 'EMAIL_NOT_SENT', number: 50001, institutionalEmail: '50001@students.test.com', errors: [] }] },
+    });
+    renderPage();
+
+    await uploadFile();
+    fireEvent.click(await screen.findByRole('button', { name: 'Import 1 students' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Send credentials again' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Send credentials again' });
+    expect(within(dialog).getByLabelText('Personal email')).toHaveProperty('value', 'student@example.com');
+  });
+
+  it('keeps the preview and shows the error when the import fails', async () => {
+    mockBackend({
+      'GET /api/degrees/': { status: 200, body: DEGREES },
+      'POST /api/students/import/preview': { status: 200, body: PREVIEW },
+      'POST /api/students/import': { status: 500 },
+    });
+    renderPage();
+
+    await uploadFile();
+    fireEvent.click(await screen.findByRole('button', { name: 'Import 1 students' }));
+
+    expect(await screen.findByText('Something went wrong. Please try again.')).toBeTruthy();
+    expect(screen.getByText('1 ready to import, 2 with errors. Nothing is created until you confirm.')).toBeTruthy();
+  });
 });

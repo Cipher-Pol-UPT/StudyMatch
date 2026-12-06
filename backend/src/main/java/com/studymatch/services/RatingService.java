@@ -1,8 +1,11 @@
 package com.studymatch.services;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalDouble;
+import java.util.stream.Collectors;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -13,6 +16,8 @@ import com.studymatch.dtos.PendingTutorRatingDTO;
 import com.studymatch.dtos.RateTutorRequestDTO;
 import com.studymatch.dtos.RatingDTO;
 import com.studymatch.enums.Achievement.SubjectRating;
+import com.studymatch.enums.Mission.Action;
+import com.studymatch.events.MissionActivityEvent;
 import com.studymatch.events.TutorActivityEvent;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
@@ -57,6 +62,7 @@ public class RatingService {
       throw new StudyMatchException(ErrorCode.ROOM_ALREADY_RATED);
     }
     eventPublisher.publishEvent(new TutorActivityEvent(rating.getTutorRole().getStudent()));
+    eventPublisher.publishEvent(new MissionActivityEvent(studentNumber, Action.TUTOR_RATED));
     return RatingDTO.from(rating);
   }
 
@@ -78,6 +84,26 @@ public class RatingService {
 
   public long countRatings(TutorRole tutorRole) {
     return ratingRepository.countByParticipation_StudyRoom_TutorRole(tutorRole);
+  }
+
+  // see decided tutor applications (#659): getAverageStars for many roles at once, by role id. A role nobody rated
+  // has no entry
+  public Map<Long, Double> getAverageStars(Collection<TutorRole> tutorRoles) {
+    if (tutorRoles.isEmpty()) {
+      return Map.of();
+    }
+    return ratingRepository.findAverageStarsPerStudentIn(tutorRoles).stream()
+        .collect(Collectors.groupingBy(RatingRepository.RoleStars::getRoleId,
+            Collectors.averagingDouble(RatingRepository.RoleStars::getStars)));
+  }
+
+  // see decided tutor applications (#659): countRatings for many roles at once, by role id
+  public Map<Long, Long> countRatings(Collection<TutorRole> tutorRoles) {
+    if (tutorRoles.isEmpty()) {
+      return Map.of();
+    }
+    return ratingRepository.countByTutorRoleIn(tutorRoles).stream()
+        .collect(Collectors.toMap(RatingRepository.RoleCount::getRoleId, RatingRepository.RoleCount::getRatings));
   }
 
   // public, shown on the tutor's profile, newest first

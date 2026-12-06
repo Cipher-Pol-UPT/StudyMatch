@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { login } from '../../api/auth';
 import { isBackendError } from '../../api/errors';
+import { LanguagePicker } from '../../components/navigation/LanguagePicker';
 import { AuthLayout, BlockedNotice, LoginForm, ThemeSwitcher, useToast } from '../../studymatch-ui';
 import type { CurrentUser } from '../../types/currentUser';
 import type { LoginInput } from '../../types/forms';
@@ -51,7 +52,8 @@ export function LoginPage({ onLoggedIn }: LoginPageProps) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <AuthLayout centerBrand hideArt hideFooter topRight={<ThemeSwitcher />} headline={<RevealText text={t('auth.headline')} />}>
+      <AuthLayout centerBrand hideArt hideFooter topRight={<div className="login__settings"><LanguagePicker /><ThemeSwitcher /></div>}
+        headline={<RevealText text={t('auth.headline')} />}>
         <FadeIn key={view}>
           {view === 'accountBlocked' && (
             <BlockedNotice message={<p>{t('errors.ACCOUNT_BLOCKED')}</p>} contact={{ label: t('support.link'), href: CONTACT_SUPPORT_PATH }} onBack={() => setView('login')} />

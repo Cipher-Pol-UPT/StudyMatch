@@ -18,6 +18,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.mail.MailException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -40,12 +41,15 @@ import com.studymatch.dtos.StudentRecordDTO;
 import com.studymatch.dtos.StudentSummaryDTO;
 import com.studymatch.dtos.UpdateProfileRequestDTO;
 import com.studymatch.enums.AccountStatus;
+import com.studymatch.enums.ProfileLink;
 import com.studymatch.enums.Role;
+import com.studymatch.enums.StoreItemKind;
 import com.studymatch.events.AcademicYearStartedEvent;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.Degree;
 import com.studymatch.models.PersonalityProfile;
+import com.studymatch.models.StoreItem;
 import com.studymatch.models.Student;
 import com.studymatch.models.User;
 import com.studymatch.repositories.StudentRepository;
@@ -88,6 +92,31 @@ public class StudentService {
     this.validator = validator;
     this.transactionTemplate = transactionTemplate;
     this.institutionDomain = institutionDomain;
+  }
+
+  // wear a store item (#550) in place of the one of its kind. the store checks it's theirs first, and the student is
+  // locked so two at once can't leave two of one kind on
+  @Transactional
+  public Map<StoreItemKind, String> wear(Long studentNumber, StoreItem item) {
+    Student student = getLockedByNumber(studentNumber);
+    student.wear(item);
+    studentRepository.save(student);
+    return student.getWearing();
+  }
+
+  @Transactional
+  public Map<StoreItemKind, String> takeOff(Long studentNumber, StoreItem item) {
+    Student student = getLockedByNumber(studentNumber);
+    student.takeOff(item);
+    studentRepository.save(student);
+    return student.getWearing();
+  }
+
+  // the student comes back locked, so a mission can tell them about its coins (#680)
+  @Transactional(propagation = Propagation.MANDATORY)
+  public Student lockForCoinUpdate(Long studentNumber) {
+    return studentRepository.findLockedByNumber(studentNumber)
+        .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
   }
 
   // view students (staff): every filter is optional, only the ones given end up in the query
@@ -226,6 +255,18 @@ public class StudentService {
     student.setSkills(changes.skills());
     student.setInterests(changes.interests());
     student.setLanguages(changes.languages());
+    studentRepository.save(student);
+
+    return toProfile(student, getPrivateProfile(student));
+  }
+
+  // profile links (#547): replaces them all, so the same call saves, changes and removes. the student is locked first,
+  // so a save from another tab waits and then replaces this one whole, never a mix of the two
+  @Transactional
+  public StudentProfileDTO updateLinks(Long studentNumber, Map<ProfileLink, String> links) {
+    Student student = studentRepository.findLockedByNumber(studentNumber)
+        .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
+    student.setLinks(links);
     studentRepository.save(student);
 
     return toProfile(student, getPrivateProfile(student));
@@ -401,6 +442,11 @@ public class StudentService {
   public Map<Long, Student> findByNumbers(Collection<Long> studentNumbers) {
     return studentRepository.findAllById(studentNumbers).stream()
         .collect(Collectors.toMap(Student::getNumber, student -> student));
+  }
+
+  private Student getLockedByNumber(Long studentNumber) {
+    return studentRepository.findLockedByNumber(studentNumber)
+        .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_FOUND));
   }
 
   private Student getByNumber(Long studentNumber) {

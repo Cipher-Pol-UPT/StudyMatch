@@ -10,6 +10,8 @@ export function toProfileView(data: StudentProfileData, myAttendance?: MyAttenda
 
   return {
     name: data.name,
+    developer: data.developer,
+    wearing: data.wearing,
     studentNumber: String(data.number),
     institutionalEmail: privateProfile?.institutionalEmail ?? '',
     programme: privateProfile?.degree ?? '',
@@ -20,11 +22,13 @@ export function toProfileView(data: StudentProfileData, myAttendance?: MyAttenda
     skills: data.skills,
     interests: data.interests,
     languages: data.languages,
+    links: data.links ?? {},
     personality,
     attendance: toAttendance(privateProfile),
     ...toSubjectAttendance(myAttendance),
     tutorBadges: data.tutorBadges.map(badge => ({
       subject: badge.subject,
+      subjectId: badge.subjectId,
       rating: badge.averageRating ?? undefined,
       ratings: badge.ratingCount,
     })),

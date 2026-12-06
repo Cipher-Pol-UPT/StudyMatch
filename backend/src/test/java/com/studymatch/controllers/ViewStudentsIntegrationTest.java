@@ -178,6 +178,19 @@ class ViewStudentsIntegrationTest {
   }
 
   @Test
+  @DisplayName("A number past Long.MAX_VALUE is searched as a name instead of crashing (boundary)")
+  void staffSearchTooLongNumber() throws Exception {
+    // Long.MAX_VALUE + 1, so without the length check Long.valueOf would throw
+    staffSearch("9223372036854775808").andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+  }
+
+  @Test
+  @DisplayName("A search with only spaces is ignored and lists everyone")
+  void staffSearchBlank() throws Exception {
+    staffSearch("   ").andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2));
+  }
+
+  @Test
   @DisplayName("Blocked accounts can be filtered by status")
   void staffFilterByStatus() throws Exception {
     rui.block("test reason");

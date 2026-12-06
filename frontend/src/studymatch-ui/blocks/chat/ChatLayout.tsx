@@ -1,5 +1,7 @@
 import { ArrowDown, ArrowUp, Camera, Paperclip, Check, ChevronLeft, CircleAlert, CornerUpLeft, EyeOff, Pencil, Reply, SmilePlus, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, type ElementType, type MouseEvent, type PointerEvent, type ReactNode, type Ref, type UIEventHandler } from 'react';
+import type { WornItems } from '../../../types/store';
+import { CosmeticName } from '../../cosmetics/Cosmetics';
 import { Avatar } from '../../components/avatar/Avatar';
 import { Button, IconButton } from '../../components/button/Button';
 import { Spinner } from '../../components/progress/Progress';
@@ -21,17 +23,17 @@ export function ChatLayout({ list, thread, view, label }: ChatLayoutProps) {
 
 export interface ChatListPaneProps {
   title: string;
+  showTitle?: boolean;
   actions?: ReactNode;
   // under the list, like the Blocked users link (#225)
   foot?: ReactNode;
   children?: ReactNode;
 }
 
-export function ChatListPane({ title, actions, foot, children }: ChatListPaneProps) {
+export function ChatListPane({ title, showTitle, actions, foot, children }: ChatListPaneProps) {
   return (
     <section className="sm-chat__list" aria-label={title}>
-      {/* the top bar already shows the page's name; the heading stays for screen readers */}
-      <h1 className="sm-visually-hidden">{title}</h1>
+      <h1 className={showTitle ? 'sm-chat__list-title' : 'sm-visually-hidden'}>{title}</h1>
       {actions && <div className="sm-chat__list-head"><div className="sm-chat__new">{actions}</div></div>}
       <div className="sm-chat__rows">{children}</div>
       {foot && <div className="sm-chat__list-foot">{foot}</div>}
@@ -85,6 +87,7 @@ export function ChatJump({ label, onClick }: { label: string; onClick: () => voi
 }
 
 export interface ChatHeadProps {
+  wearing?: WornItems;
   name: string;
   // the chat's picture; initials when there's none
   avatarSrc?: string;
@@ -104,16 +107,18 @@ export interface ChatHeadProps {
   online?: boolean;
   // a page of the chats that isn't a chat, like Blocked users, has no picture
   noAvatar?: boolean;
+  // beside the name, like the developer badge (#546)
+  badge?: ReactNode;
 }
 
 // who the conversation is with; the back button only shows on a phone
-export function ChatHead({ name, avatarSrc, subtitle, backLabel, onBack, profileHref, profileLabel, linkAs, actions, group, online, noAvatar }: ChatHeadProps) {
+export function ChatHead({ name, avatarSrc, subtitle, backLabel, onBack, profileHref, profileLabel, linkAs, actions, group, online, noAvatar, badge, wearing }: ChatHeadProps) {
   const LinkAs = linkAs ?? 'a';
   const who = (
     <>
-      {!noAvatar && <Avatar name={name} src={avatarSrc} size={40} shape={group ? 'square' : 'circle'} presence={online ? 'online' : undefined} />}
+      {!noAvatar && <Avatar name={name} src={avatarSrc} size={40} wearing={wearing} shape={group ? 'square' : 'circle'} presence={online ? 'online' : undefined} />}
       <div className="sm-chat__head-text">
-        <h2 className="sm-chat__head-name">{name}</h2>
+        <h2 className="sm-chat__head-name"><CosmeticName name={name} gradient={wearing?.NAME_GRADIENT} />{badge}</h2>
         {subtitle && <div className={online ? 'sm-chat__head-sub sm-chat__head-sub--online' : 'sm-chat__head-sub'}>{subtitle}</div>}
       </div>
     </>
@@ -130,12 +135,12 @@ export function ChatHead({ name, avatarSrc, subtitle, backLabel, onBack, profile
 }
 
 // a person in a list with something to do on the right, like Unblock (#225)
-export function ChatPersonRow({ name, avatarSrc, subtitle, action }: { name: string; avatarSrc?: string; subtitle?: string; action?: ReactNode }) {
+export function ChatPersonRow({ name, avatarSrc, subtitle, action, badge, wearing }: { wearing?: WornItems; name: string; avatarSrc?: string; subtitle?: string; action?: ReactNode; badge?: ReactNode }) {
   return (
     <li className="sm-person sm-person--row">
-      <Avatar name={name} src={avatarSrc} size={40} />
+      <Avatar name={name} src={avatarSrc} size={40} wearing={wearing} />
       <span className="sm-person__text">
-        <span className="sm-person__name">{name}</span>
+        <span className="sm-person__name"><CosmeticName name={name} gradient={wearing?.NAME_GRADIENT} />{badge}</span>
         {subtitle && <span className="sm-person__sub">{subtitle}</span>}
       </span>
       {action}
@@ -165,6 +170,7 @@ export function ChatSheet({ label, title, closeLabel, onClose, children }: ChatS
 }
 
 export interface ChatResultProps {
+  gradient?: string;
   author: string;
   time: string;
   dateTime: string;
@@ -174,11 +180,11 @@ export interface ChatResultProps {
 }
 
 // a search result: who, when, and the words that matched; clicking it goes to the message
-export function ChatResult({ author, time, dateTime, children, onClick }: ChatResultProps) {
+export function ChatResult({ author, gradient, time, dateTime, children, onClick }: ChatResultProps) {
   return (
     <li>
       <button type="button" className="sm-chat__result" onClick={onClick}>
-        <span className="sm-chat__result-meta"><b>{author}</b><time dateTime={dateTime}>{time}</time></span>
+        <span className="sm-chat__result-meta"><b><CosmeticName name={author} gradient={gradient} /></b><time dateTime={dateTime}>{time}</time></span>
         <span className="sm-chat__result-text">{children}</span>
       </button>
     </li>
@@ -186,6 +192,7 @@ export function ChatResult({ author, time, dateTime, children, onClick }: ChatRe
 }
 
 export interface ChatStartProps {
+  wearing?: WornItems;
   name: string;
   avatarSrc?: string;
   group?: boolean;
@@ -193,17 +200,18 @@ export interface ChatStartProps {
 }
 
 // the top of a conversation: who it's with, and a word on how to begin
-export function ChatStart({ name, avatarSrc, group, children }: ChatStartProps) {
+export function ChatStart({ name, avatarSrc, group, children, wearing }: ChatStartProps) {
   return (
     <div className="sm-chat__start">
-      <Avatar name={name} src={avatarSrc} size={64} shape={group ? 'square' : 'circle'} />
-      <h3>{name}</h3>
+      <Avatar name={name} src={avatarSrc} size={64} wearing={wearing} shape={group ? 'square' : 'circle'} />
+      <h3><CosmeticName name={name} gradient={wearing?.NAME_GRADIENT} /></h3>
       {children && <p>{children}</p>}
     </div>
   );
 }
 
 export interface ChatPersonProps {
+  wearing?: WornItems;
   name: string;
   subtitle: string;
   tag?: string;
@@ -214,13 +222,13 @@ export interface ChatPersonProps {
 }
 
 // someone to message, a row of the New message search
-export function ChatPerson({ name, subtitle, tag, picked, disabled, onPick }: ChatPersonProps) {
+export function ChatPerson({ name, subtitle, tag, picked, disabled, onPick, wearing }: ChatPersonProps) {
   return (
     <li>
       <button type="button" className="sm-person sm-person--pick" onClick={onPick} disabled={disabled} aria-pressed={picked}>
-        <Avatar name={name} size={38} />
+        <Avatar name={name} size={38} wearing={wearing} />
         <span className="sm-person__text">
-          <span className="sm-person__name">{name}</span>
+          <span className="sm-person__name"><CosmeticName name={name} gradient={wearing?.NAME_GRADIENT} /></span>
           <span className="sm-person__sub">{subtitle}</span>
         </span>
         {picked ? <span className="sm-person__check"><Check size={13} strokeWidth={2.5} aria-hidden /></span> : tag && <span className="sm-person__tag">{tag}</span>}
@@ -268,6 +276,7 @@ export function ChatRows({ label, children }: { label: string; children: ReactNo
 }
 
 export interface ChatRowProps {
+  wearing?: WornItems;
   name: string;
   avatarSrc?: string;
   // a group chat's picture is square, a person's round
@@ -287,18 +296,20 @@ export interface ChatRowProps {
   // the other person in a DM has the app open: a green dot on the picture, read out as onlineLabel (#223)
   online?: boolean;
   onlineLabel?: string;
+  // beside the name, like the developer badge (#546)
+  badge?: ReactNode;
 }
 
 // one chat in the list: picture, name, the latest message, when, and how many you haven't read
-export function ChatRow({ name, avatarSrc, group, preview, time, dateTime, unread, unreadLabel, href, current, linkAs, online, onlineLabel }: ChatRowProps) {
+export function ChatRow({ name, avatarSrc, group, preview, time, dateTime, unread, unreadLabel, href, current, linkAs, online, onlineLabel, badge, wearing }: ChatRowProps) {
   const LinkAs = linkAs ?? 'a';
   return (
     <li>
       <LinkAs href={href} to={linkAs ? href : undefined} className={`sm-chat__row${unread ? ' sm-chat__row--unread' : ''}`}
         aria-current={current ? 'page' : undefined}>
-        <Avatar name={name} src={avatarSrc} size={46} shape={group ? 'square' : 'circle'} presence={online ? 'online' : undefined} />
+        <Avatar name={name} src={avatarSrc} size={46} wearing={wearing} shape={group ? 'square' : 'circle'} presence={online ? 'online' : undefined} />
         <span className="sm-chat__row-text">
-          <span className="sm-chat__row-name">{name}{online && onlineLabel && <span className="sm-visually-hidden">, {onlineLabel}</span>}</span>
+          <span className="sm-chat__row-name"><CosmeticName name={name} gradient={wearing?.NAME_GRADIENT} />{badge}{online && onlineLabel && <span className="sm-visually-hidden">, {onlineLabel}</span>}</span>
           <span className="sm-chat__row-last">{preview}</span>
         </span>
         <span className="sm-chat__row-side">
@@ -328,6 +339,7 @@ export function ChatMessages({ label, children }: ChatMessagesProps) {
 // the original a reply quotes, above it: who wrote it and one line of it. Clicking it goes to the original.
 // gone: the original was deleted, so there's only `text` saying so, in grey and not clickable
 export interface ChatQuote {
+  gradient?: string;
   author?: string;
   text: string;
   gone?: boolean;
@@ -348,6 +360,7 @@ export interface ChatReaction {
 }
 
 export interface ChatMessageProps {
+  wearing?: WornItems;
   // on the message's row, for going to it
   id?: string;
   // the text, or the text with its @mentions marked (ChatMention, #240)
@@ -365,6 +378,8 @@ export interface ChatMessageProps {
   // the first of a run by the same person, which shows who and when
   first?: boolean;
   author?: string;
+  // beside the author's name, like the developer badge (#546)
+  authorBadge?: ReactNode;
   // the author's picture; their initials when there's none
   avatarSrc?: string;
   // the author has the app open, a green dot on their picture (#223)
@@ -414,7 +429,7 @@ const DOUBLE_TAP_MS = 300;
 // a double click on these is theirs, not the message's
 const OWN_CLICKS = 'button, a, textarea, input';
 
-export function ChatMessage({ id, text, time, dateTime, mine = false, first = true, author, avatarSrc, online, hidden, editedLabel, editedTitle, status, statusLabel, retryLabel, discardLabel, onRetry, onDiscard,
+export function ChatMessage({ id, text, time, dateTime, mine = false, first = true, author, authorBadge, avatarSrc, online, wearing, hidden, editedLabel, editedTitle, status, statusLabel, retryLabel, discardLabel, onRetry, onDiscard,
   toolsLabel, editLabel = '', deleteLabel = '', onEdit, onDelete, editor, quote, replyLabel = '', onReply,
   reactions, onReaction, reactLabel = '', onAddReaction, onDoubleTap, picking, files, sticker, gif, mentioned }: ChatMessageProps) {
   const cls = ['sm-msg', mine && 'sm-msg--mine', mentioned && 'sm-msg--mentioned', first && 'sm-msg--first', status === 'sending' && 'sm-msg--sending', picking && 'sm-msg--picking'].filter(Boolean).join(' ');
@@ -449,11 +464,11 @@ export function ChatMessage({ id, text, time, dateTime, mine = false, first = tr
   }, [doubleTaps, editing]);
   return (
     <div className={cls} id={id}>
-      {!mine && <div className="sm-msg__avatar">{first && author && <Avatar name={author} src={avatarSrc} size={36} presence={online ? 'online' : undefined} />}</div>}
+      {!mine && <div className="sm-msg__avatar">{first && author && <Avatar name={author} src={avatarSrc} size={36} wearing={wearing} presence={online ? 'online' : undefined} />}</div>}
       <div className="sm-msg__main">
         {first && (
           <div className="sm-msg__meta">
-            {!mine && author && <b>{author}</b>}
+            {!mine && author && <b><CosmeticName name={author} gradient={wearing?.NAME_GRADIENT} />{authorBadge}</b>}
             <time dateTime={dateTime}>{time}</time>
           </div>
         )}
@@ -508,13 +523,13 @@ export function ChatMessage({ id, text, time, dateTime, mine = false, first = tr
   );
 }
 
-function ChatMessageQuote({ author, text, gone, label, onClick }: ChatQuote) {
+function ChatMessageQuote({ author, gradient, text, gone, label, onClick }: ChatQuote) {
   if (gone || !onClick) {
-    return <span className={`sm-msg__quote${gone ? ' sm-msg__quote--gone' : ''}`}><CornerUpLeft size={13} aria-hidden />{author && <b>{author}</b>}<span>{text}</span></span>;
+    return <span className={`sm-msg__quote${gone ? ' sm-msg__quote--gone' : ''}`}><CornerUpLeft size={13} aria-hidden />{author && <b><CosmeticName name={author} gradient={gradient} /></b>}<span>{text}</span></span>;
   }
   return (
     <button type="button" className="sm-msg__quote" aria-label={label} onClick={onClick}>
-      <CornerUpLeft size={13} aria-hidden />{author && <b>{author}</b>}<span>{text}</span>
+      <CornerUpLeft size={13} aria-hidden />{author && <b><CosmeticName name={author} gradient={gradient} /></b>}<span>{text}</span>
     </button>
   );
 }
@@ -727,6 +742,7 @@ export function ChatComposer({ label, placeholder, value, onChange, onSend, send
 }
 
 export interface ChatMentionOption {
+  wearing?: WornItems;
   key: string;
   name: string;
   // under the name, like their role and number
@@ -752,8 +768,8 @@ export function ChatMentionList({ id, label, options, active, onPick }: ChatMent
         <li key={option.key} id={`${id}-${option.key}`} role="option" aria-selected={index === active}
           className={`sm-mentions__option${index === active ? ' sm-mentions__option--active' : ''}`}
           onMouseDown={event => { event.preventDefault(); onPick(option); }}>
-          <Avatar name={option.name} src={option.avatarSrc} size={28} />
-          <span className="sm-mentions__name">{option.name}</span>
+          <Avatar name={option.name} src={option.avatarSrc} size={28} wearing={option.wearing} />
+          <span className="sm-mentions__name"><CosmeticName name={option.name} gradient={option.wearing?.NAME_GRADIENT} /></span>
           {option.detail && <span className="sm-mentions__detail">{option.detail}</span>}
         </li>
       ))}

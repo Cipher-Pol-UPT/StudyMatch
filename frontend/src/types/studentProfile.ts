@@ -1,5 +1,6 @@
-import type { Achievement, Language } from './enums';
+import type { Achievement, Language, ProfileLink } from './enums';
 import type { PersonalityProfileData } from './personalityProfile';
+import type { WornItems } from './store';
 
 export interface PrivateProfileData {
   institutionalEmail: string;
@@ -12,6 +13,7 @@ export interface PrivateProfileData {
 
 export interface TutorBadgeData {
   subject: string;
+  subjectId: number;
   averageRating: number | null;
   ratingCount: number;
 }
@@ -24,12 +26,17 @@ export interface AchievementBadgeData {
 export interface StudentProfileData {
   number: number;
   name: string;
+  // one of StudyMatch's developers (#545)
+  developer?: boolean;
+  wearing?: WornItems;
   banner: string | null;
   pfp: string | null;
   aboutMe: string | null;
   skills: string[];
   interests: string[];
   languages: Language[];
+  // only the links the student filled in (#547), SPOTIFY is an open.spotify.com link
+  links: Partial<Record<ProfileLink, string>>;
   tutorBadges: TutorBadgeData[];
   achievements: AchievementBadgeData[];
   privateProfile: PrivateProfileData | null;

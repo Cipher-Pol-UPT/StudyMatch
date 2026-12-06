@@ -1,5 +1,13 @@
 /* one edition's grades (#426, #427) */
 .my-grades__card { overflow: hidden; }
+/* the same widths in every subject's table, so the columns line up one under the other (#533);
+   the assignment takes what's left */
+.my-grades__card .sm-table { table-layout: fixed; }
+.my-grades__card .sm-table th:nth-child(2) { width: 150px; }
+.my-grades__card .sm-table th:nth-child(3) { width: 130px; }
+.my-grades__card .sm-table th:nth-child(4) { width: 96px; }
+.my-grades__card .sm-table th:nth-child(5) { width: 140px; }
+.my-grades__card .sm-table td { overflow-wrap: anywhere; }
 .my-grades__final { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 16px 24px; border-top: 1px solid var(--sm-border); }
 .my-grades__final strong { margin-left: auto; font-size: 18px; font-weight: 500; }
 .my-grades__final p { flex-basis: 100%; margin: 0; }
@@ -7,4 +15,6 @@
 @media (max-width: 640px) {
   .my-grades__card .sm-table :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; }
   .my-grades__card .sm-table :is(th, td) { padding-left: 12px; padding-right: 12px; }
+  .my-grades__card .sm-table th:nth-child(4) { width: 76px; }
+  .my-grades__card .sm-table th:nth-child(5) { width: 112px; }
 }

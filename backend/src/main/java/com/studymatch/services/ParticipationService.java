@@ -1,6 +1,11 @@
 package com.studymatch.services;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.studymatch.enums.Achievement;
 import com.studymatch.exceptions.ErrorCode;
@@ -21,6 +26,16 @@ public class ParticipationService {
   public Participation getParticipation(Long studyRoomId, Long studentNumber) {
     return participationRepository.findByStudyRoom_IdAndStudent_Number(studyRoomId, studentNumber)
         .orElseThrow(() -> new StudyMatchException(ErrorCode.NOT_A_PARTICIPANT));
+  }
+
+  @Transactional(propagation = Propagation.MANDATORY)
+  public List<Participation> findDueMissionBookings(LocalDateTime now) {
+    return participationRepository.findDueMissionBookings(now);
+  }
+
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void finishMissionBooking(Long id) {
+    participationRepository.finishMissionBooking(id);
   }
 
   // achievements: different students who attended the tutor's rooms that count

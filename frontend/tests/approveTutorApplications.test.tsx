@@ -1,8 +1,9 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { TeacherTutorApplicationsPage } from '../src/pages/teacher/TeacherTutorApplicationsPage';
+import { TutorApplicationsPendingContext, useTutorApplicationsPendingCount } from '../src/pages/teacher/tutorApplicationsPending';
 import { StudyMatchProvider } from '../src/studymatch-ui';
 
 const applicant = {
@@ -12,7 +13,8 @@ const applicant = {
   submittedAt: '2026-11-22T12:00:00',
 };
 
-function renderApplications(path = '/tutor-applications', conflict = false) {
+// the teacher's first subject has nothing waiting, the second has Ana's application (#527)
+function stubBackend(conflict = false) {
   const fetchApi = vi.fn(async (url: string, options?: RequestInit) => {
     switch (url) {
       case '/api/academic-years/':
@@ -38,17 +40,25 @@ function renderApplications(path = '/tutor-applications', conflict = false) {
     throw new Error(`Unexpected request: ${url}`);
   });
   vi.stubGlobal('fetch', fetchApi);
+  return fetchApi;
+}
+
+function renderApplications(path = '/tutor-applications', conflict = false, setMenu = vi.fn()) {
+  const fetchApi = stubBackend(conflict);
   render(
     <StudyMatchProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <TeacherTutorApplicationsPage />
-      </MemoryRouter>
+      <TutorApplicationsPendingContext.Provider value={{ count: 0, set: setMenu }}>
+        <MemoryRouter initialEntries={[path]}>
+          <TeacherTutorApplicationsPage />
+        </MemoryRouter>
+      </TutorApplicationsPendingContext.Provider>
     </StudyMatchProvider>,
   );
   return fetchApi;
 }
 
 const subjectLink = '/tutor-applications?subjectId=20';
+const options = () => screen.getAllByRole('option').map(option => option.textContent);
 
 beforeEach(async () => { await i18n.changeLanguage('en'); });
 afterEach(() => {
@@ -57,24 +67,40 @@ afterEach(() => {
 });
 
 describe('teacher tutor applications', () => {
-  it('lists only current subjects and approves a pending application', async () => {
-    const fetchApi = renderApplications();
-    await screen.findByText('No pending tutor applications');
-    expect(screen.queryByRole('option', { name: /Old subject/ })).toBeNull();
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: '20' } });
+  it('opens on every current subject, with how many are pending in each, and approves one', async () => {
+    const setMenu = vi.fn();
+    const fetchApi = renderApplications('/tutor-applications', false, setMenu);
 
     const card = await screen.findByRole('article');
+    expect(options()).toEqual(['All subjects · 1 pending', 'Databases (DB) · 0 pending', 'Algorithms (ALG) · 1 pending']);
     expect(within(card).getByText('Ana Silva')).toBeTruthy();
+    // with every subject showing, the card says which one it's for
+    expect(within(card).getByText('Algorithms (ALG)')).toBeTruthy();
     expect(within(card).getByText('19/20')).toBeTruthy();
     expect(within(card).getByText('2')).toBeTruthy();
     expect(within(card).getByText(applicant.motivation)).toBeTruthy();
     expect(within(card).getByRole('img', { name: /Programming I.*4\.5/ })).toBeTruthy();
+    await waitFor(() => expect(setMenu).toHaveBeenLastCalledWith(1));
     fireEvent.click(within(card).getByRole('button', { name: 'Approve' }));
 
     expect(await screen.findByText('Tutor application approved.')).toBeTruthy();
     expect(await screen.findByText('No pending tutor applications')).toBeTruthy();
     expect(screen.queryByRole('article')).toBeNull();
+    expect(options()).toEqual(['All subjects · 0 pending', 'Databases (DB) · 0 pending', 'Algorithms (ALG) · 0 pending']);
+    expect(setMenu).toHaveBeenLastCalledWith(0);
     expect(fetchApi).toHaveBeenCalledWith('/api/tutor-applications/31/approve', expect.objectContaining({ method: 'POST', body: undefined }));
+  });
+
+  it('picks one subject, and only shows its applications', async () => {
+    renderApplications();
+    await screen.findByRole('article');
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '10' } });
+    expect(await screen.findByText('No pending tutor applications')).toBeTruthy();
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '20' } });
+    const card = await screen.findByRole('article');
+    // one subject picked, the card doesn't repeat it
+    expect(within(card).queryByText('Algorithms (ALG)')).toBeNull();
   });
 
   it.each([
@@ -100,5 +126,19 @@ describe('teacher tutor applications', () => {
     expect(await screen.findByText('This application has already been decided.')).toBeTruthy();
     expect(await screen.findByText('No pending tutor applications')).toBeTruthy();
     expect(screen.queryByRole('article')).toBeNull();
+  });
+});
+
+describe('the side menu count', () => {
+  it('adds up the applications waiting in every current subject', async () => {
+    stubBackend();
+    const { result } = renderHook(() => useTutorApplicationsPendingCount(true));
+    await waitFor(() => expect(result.current.count).toBe(1));
+  });
+
+  it('asks nothing for the roles that decide none', () => {
+    const fetchApi = stubBackend();
+    expect(renderHook(() => useTutorApplicationsPendingCount(false)).result.current.count).toBe(0);
+    expect(fetchApi).not.toHaveBeenCalled();
   });
 });

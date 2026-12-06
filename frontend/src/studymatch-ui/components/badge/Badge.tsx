@@ -1,5 +1,7 @@
+import { Code2 } from 'lucide-react';
 import type { HTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../../i18n';
 import { cx } from '../../utils/cx';
 import './badge.css';
 import { DOMAIN_STATUS,PROFILES } from './Badge.shared';
@@ -16,6 +18,19 @@ export function Badge({ tone = 'violet', dot, className, children, ...rest }: Ba
   return (
     <span className={cx('sm-badge', tone !== 'violet' && `sm-badge--${tone}`, dot && 'sm-badge--dot', className)} {...rest}>
       {dot ? null : children}
+    </span>
+  );
+}
+
+// one of StudyMatch's developers, next to their name wherever it shows (#546): the code sign, with the word where
+// there's room. The tooltip and what's read out say what it means
+export function DeveloperBadge({ withLabel, className }: { withLabel?: boolean; className?: string }) {
+  useTranslation();
+  const label = i18n.t('ui.studymatch_developer');
+  return (
+    <span className={cx('sm-dev-badge', withLabel && 'sm-dev-badge--label', className)} title={label} role="img" aria-label={label}>
+      <Code2 size={withLabel ? 13 : 11} strokeWidth={2.5} aria-hidden />
+      {withLabel && <span aria-hidden>{i18n.t('ui.developer')}</span>}
     </span>
   );
 }
@@ -65,7 +80,7 @@ export function ProfileTag({ profile, short, size = 'md', className }: ProfileTa
   return (
     <span
       className={cx('sm-status', 'sm-profile-tag', size === 'sm' && 'sm-status--sm', className)}
-      style={{ background: `color-mix(in srgb, ${p.color} 12%, white)` }}
+      style={{ background: `color-mix(in srgb, ${p.color} 12%, var(--sm-surface))` }}
     >
       <span className="sm-profile-tag__icon" style={{ background: p.color }}>
         <Icon size={11} strokeWidth={2.5} aria-hidden />
@@ -75,7 +90,7 @@ export function ProfileTag({ profile, short, size = 'md', className }: ProfileTa
   );
 }
 
-export function ProfileDot({ profile, size = 26, ring = '#fff' }: { profile: ProfileKey; size?: number; ring?: string }) {
+export function ProfileDot({ profile, size = 26, ring = 'var(--sm-surface)' }: { profile: ProfileKey; size?: number; ring?: string }) {
   useTranslation();
   const p = PROFILES[profile];
   const Icon = p.icon;
@@ -84,7 +99,7 @@ export function ProfileDot({ profile, size = 26, ring = '#fff' }: { profile: Pro
       title={p.label}
       aria-label={p.label}
       role="img"
-      style={{ width: size, height: size, borderRadius: '50%', background: p.color, color: '#fff', display: 'inline-grid', placeItems: 'center', boxShadow: `0 0 0 2px ${ring}`, flexShrink: 0 }}
+      style={{ width: size, height: size, borderRadius: '50%', background: p.color, color: 'var(--sm-white)', display: 'inline-grid', placeItems: 'center', boxShadow: `0 0 0 2px ${ring}`, flexShrink: 0 }}
     >
       <Icon size={size * 0.5} strokeWidth={2.5} aria-hidden />
     </span>

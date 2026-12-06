@@ -1,12 +1,15 @@
 import { useState,type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../i18n';
+import type { WornItems } from '../../../types/store';
+import { PictureEffect } from '../../cosmetics/Cosmetics';
+import { frameUrl } from '../../cosmetics/catalogue';
 import { cx } from '../../utils/cx';
 import { hashString } from '../../utils/shared';
 import { type ProfileKey } from '../badge/Badge';
 import { PROFILES } from '../badge/Badge.shared';
 import './avatar.css';
-import { AVATAR_GRADIENTS,initialsOf } from './Avatar.shared';
+import { AVATAR_GRADIENTS,AVATAR_INKS,initialsOf } from './Avatar.shared';
 
 export interface AvatarProps {
   name: string;
@@ -17,22 +20,34 @@ export interface AvatarProps {
   presence?: 'online' | 'away' | 'offline';
   shape?: 'circle' | 'square';
   className?: string;
+  wearing?: WornItems;
 }
 
-export function Avatar({ name, src, size = 44, color, profile, presence, shape = 'circle', className }: AvatarProps) {
+export function Avatar({ name, src, size = 44, color, profile, presence, shape = 'circle', className, wearing }: AvatarProps) {
   useTranslation();
   const [failed, setFailed] = useState(false);
-  const bg = color ?? AVATAR_GRADIENTS[hashString(name) % AVATAR_GRADIENTS.length];
+  const pick = hashString(name) % AVATAR_GRADIENTS.length;
+  const bg = color ?? AVATAR_GRADIENTS[pick];
+  const ink = color ? undefined : AVATAR_INKS[pick];
   const P = profile ? PROFILES[profile] : null;
   const showImg = src && !failed;
+  const frame = shape === 'circle' ? frameUrl(wearing?.FRAME) : undefined;
+  const background = showImg ? 'var(--sm-fill)' : bg;
+  const portrait = showImg ? <img src={src} alt="" onError={() => setFailed(true)} /> : <span aria-hidden>{initialsOf(name)}</span>;
   return (
     <span
       className={cx('sm-avatar', shape === 'square' && 'sm-avatar--square', className)}
-      style={{ width: size, height: size, background: showImg ? 'var(--sm-fill)' : bg, fontSize: size * 0.38 }}
+      style={{ width: size, height: size, background: frame ? undefined : background, color: ink, fontSize: size * 0.38 }}
       role="img"
       aria-label={P ? `${name}, ${P.label}` : name}
     >
-      {showImg ? <img src={src} alt="" onError={() => setFailed(true)} /> : <span aria-hidden>{initialsOf(name)}</span>}
+      {frame ? (
+        <>
+          <span className="sm-avatar__portrait" style={{ background }}>{portrait}</span>
+          <img className="sm-avatar__frame" src={frame} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        </>
+      ) : portrait}
+      {shape === 'circle' && <PictureEffect code={wearing?.PICTURE_EFFECT} />}
       {P && (
         <span className="sm-avatar__badge" style={{ background: P.color }} aria-hidden>
           <P.icon size={Math.max(8, size * 0.2)} strokeWidth={3} />

@@ -1,3 +1,4 @@
+/* never turned by the theme: a sticker in a chat looks the same for whoever reads it (#668) */
 .sm-sticker { display: block; overflow: visible; }
 .sm-sticker__object,
 .sm-sticker__shadow,

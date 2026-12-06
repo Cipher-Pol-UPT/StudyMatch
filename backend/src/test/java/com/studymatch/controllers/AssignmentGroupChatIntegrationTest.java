@@ -218,6 +218,23 @@ class AssignmentGroupChatIntegrationTest {
   }
 
   @Test
+  @DisplayName("A message in an assigned group's chat rewards its author once that day")
+  void groupMessageMission() throws Exception {
+    publish();
+    Long chatId = chatOf(1).getId();
+    MockHttpSession sender = studentSession(0);
+    for (String message : List.of("I'll start the notes", "The notes are ready")) {
+      mockMvc.perform(post("/chats/" + chatId + "/messages").with(csrf()).session(sender)
+          .contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"" + message + "\"}"))
+          .andExpect(status().isCreated());
+    }
+    mockMvc.perform(get("/students/me/coins").session(sender))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.balance").value(50));
+    mockMvc.perform(get("/students/me/coins").session(studentSession(1)))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.balance").value(0));
+  }
+
+  @Test
   @DisplayName("Another group's chat is NOT_FOUND, like any chat you're not in (GR8)")
   void otherGroupNotFound() throws Exception {
     // Arrange

@@ -59,15 +59,30 @@ public class Assignment {
 
   public Assignment(SubjectEdition subjectEdition, String name, AssignmentType type, LocalDate date,
       BigDecimal weight, GroupingRule groupingRule) {
-    if (groupingRule != null && type != AssignmentType.PROJECT) {
-      throw new StudyMatchException(ErrorCode.GROUP_WORK_NOT_ALLOWED_FOR_EXAMS);
-    }
+    checkGroupWork(type, groupingRule);
     this.subjectEdition = subjectEdition;
     this.name = name;
     this.type = type;
     this.date = date;
     this.weight = weight;
     this.groupingRule = groupingRule;
+  }
+
+  // edit: everything but the edition, a new grouping rule replacing the old one with its separations
+  public void update(String name, AssignmentType type, LocalDate date, BigDecimal weight,
+      GroupingRule groupingRule) {
+    checkGroupWork(type, groupingRule);
+    this.name = name;
+    this.type = type;
+    this.date = date;
+    this.weight = weight;
+    this.groupingRule = groupingRule;
+  }
+
+  private static void checkGroupWork(AssignmentType type, GroupingRule groupingRule) {
+    if (groupingRule != null && type != AssignmentType.PROJECT) {
+      throw new StudyMatchException(ErrorCode.GROUP_WORK_NOT_ALLOWED_FOR_EXAMS);
+    }
   }
 
   public Long getId() {

@@ -64,7 +64,7 @@ export function useMentions({ members, me, draft, picked, onPick, moveCaret, pho
     onKey,
     list: <ChatMentionList id={listId} label={t('chats.mentions.label')} active={at}
       options={options.map(person => ({ key: String(person.number), name: person.name, avatarSrc: photoOf(person),
-        detail: t(`roles.${person.role}`) }))}
+        wearing: person.wearing, detail: t(`roles.${person.role}`) }))}
       onPick={option => pick(options.find(person => String(person.number) === option.key)!)} />,
   } : undefined;
 

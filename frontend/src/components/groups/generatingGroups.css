@@ -44,8 +44,8 @@
 .generating-groups__steps li.is-current { color: var(--sm-text); font-weight: 500; }
 .generating-groups__steps li.is-done { color: var(--sm-text-2); }
 .generating-groups__mark { display: inline-grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; background: var(--sm-fill); }
-.is-current .generating-groups__mark { background: var(--sm-violet); color: var(--sm-white); }
-.is-done .generating-groups__mark { background: var(--sm-exec); color: var(--sm-white); }
+.is-current .generating-groups__mark { background: var(--sm-violet); color: var(--sm-on-accent); }
+.is-done .generating-groups__mark { background: var(--sm-exec); color: var(--sm-on-exec); }
 
 @media (max-width: 720px) { .generating-groups__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .generating-groups__stage { --step: 17px; --dot: 14px; } }

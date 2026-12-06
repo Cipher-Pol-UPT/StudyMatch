@@ -2,6 +2,8 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../i18n';
+import { PASS_SKINS } from '../../cosmetics/catalogue';
+import '../../cosmetics/cosmetics.css';
 import { hashString } from '../../utils/shared';
 import { type ProfileKey } from '../badge/Badge';
 import { PROFILES,PROFILE_KEYS } from '../badge/Badge.shared';
@@ -37,16 +39,18 @@ export interface StudentPassProps {
   teammates?: string[];
   color?: string;
   programme?: string;
+  skin?: string;
 }
 
-export function StudentPass({ name, number, year, group, traits, teammates = [], color = 'var(--sm-violet)', programme = 'StudyMatch' }: StudentPassProps) {
+export function StudentPass({ name, number, year, group, traits, teammates = [], color = 'var(--sm-violet)', programme = 'StudyMatch', skin }: StudentPassProps) {
   useTranslation();
   const [flipped, setFlipped] = useState(false);
   // once there's a group, the back shows the teammates again
   const showTraits = traits && !group;
+  const passSkin = skin && PASS_SKINS.has(skin) ? skin : undefined;
   const [tilt, setTilt] = useState({ x: 0, y: 0, gx: 50, gy: 50 });
   return (
-    <div className="sm-pass-scene">
+    <div className="sm-pass-scene" data-cosmetic={passSkin}>
       <motion.button
         type="button"
         className="sm-pass-btn"
@@ -65,7 +69,7 @@ export function StudentPass({ name, number, year, group, traits, teammates = [],
         aria-label={i18n.t('ui.student_pass', {name,side: !flipped ? i18n.t('ui.showing_front') : showTraits ? i18n.t('ui.showing_personality') : i18n.t('ui.showing_teammates')})}
       >
         <div className="sm-pass">
-          <Pattern seed={name} color={color} />
+          {!passSkin && <Pattern seed={name} color={color} />}
           <span className="sm-pass__sheen" style={{ background: `radial-gradient(60% 60% at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,.55), transparent 70%)` }} />
           <div className="sm-pass__row">
             <span style={{ fontSize: 15, fontWeight: 500, letterSpacing: '-0.01em' }}>{programme}</span>
@@ -83,7 +87,7 @@ export function StudentPass({ name, number, year, group, traits, teammates = [],
         </div>
         <div className="sm-pass sm-pass--back">
           <div className="sm-pass__row">
-            <span className="sm-eyebrow" style={{ color: 'rgba(255,255,255,.6)' }}>
+            <span className="sm-eyebrow" style={{ color: 'color-mix(in srgb, currentColor 60%, transparent)' }}>
               {showTraits ? i18n.t('ui.personality_profile') : group && `${group} ${i18n.t('ui.teammates')}`}
             </span>
           </div>
@@ -106,7 +110,7 @@ export function StudentPass({ name, number, year, group, traits, teammates = [],
               ))}
             </div>
           )}
-          <div style={{ fontFamily: 'var(--sm-mono)', fontSize: 11, opacity: 0.5 }}> {i18n.t('ui.tap_to_flip_back')} </div>
+          <div style={{ fontFamily: 'var(--sm-mono)', fontSize: 11, opacity: 0.5 }}>{i18n.t('ui.flip_back')}</div>
         </div>
       </motion.button>
     </div>

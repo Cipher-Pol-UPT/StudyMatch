@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -37,6 +38,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.studymatch.enums.AssignmentType;
 import com.studymatch.enums.Language;
 import com.studymatch.enums.StatuteType;
+import com.studymatch.models.Absence;
 import com.studymatch.models.AcademicYear;
 import com.studymatch.models.Assignment;
 import com.studymatch.models.Category;
@@ -44,6 +46,7 @@ import com.studymatch.models.Degree;
 import com.studymatch.models.Enrolment;
 import com.studymatch.models.Group;
 import com.studymatch.models.GroupingRule;
+import com.studymatch.models.Lesson;
 import com.studymatch.models.PersonalityProfile;
 import com.studymatch.models.Staff;
 import com.studymatch.models.Student;
@@ -51,12 +54,14 @@ import com.studymatch.models.Subject;
 import com.studymatch.models.SubjectEdition;
 import com.studymatch.models.Teacher;
 import com.studymatch.models.User;
+import com.studymatch.repositories.AbsenceRepository;
 import com.studymatch.repositories.AcademicYearRepository;
 import com.studymatch.repositories.AssignmentRepository;
 import com.studymatch.repositories.CategoryRepository;
 import com.studymatch.repositories.DegreeRepository;
 import com.studymatch.repositories.EnrolmentRepository;
 import com.studymatch.repositories.GroupRepository;
+import com.studymatch.repositories.LessonRepository;
 import com.studymatch.repositories.StaffRepository;
 import com.studymatch.repositories.StudentRepository;
 import com.studymatch.repositories.SubjectEditionRepository;
@@ -87,6 +92,8 @@ class ViewGroupsIntegrationTest {
   @Autowired private EnrolmentRepository enrolmentRepository;
   @Autowired private AssignmentRepository assignmentRepository;
   @Autowired private GroupRepository groupRepository;
+  @Autowired private LessonRepository lessonRepository;
+  @Autowired private AbsenceRepository absenceRepository;
   @Autowired private EntityManager entityManager;
 
   private SubjectEdition edition;
@@ -171,6 +178,36 @@ class ViewGroupsIntegrationTest {
     return viewGroups(TEACHER, edition.getId(), assignment.getId());
   }
 
+  // a subject of the same category finished in an earlier year with these final grades, the summary's level
+  private void finishedBefore(Student student, int finalGrade) {
+    Subject subject = subjectRepository.save(new Subject("ITVIEWGRP" + student.getName().toUpperCase(),
+        "IT View Groups Before", 6, edition.getSubject().getCategory()));
+    AcademicYear year = academicYearRepository.findById(2092)
+        .orElseGet(() -> academicYearRepository.save(new AcademicYear(2092)));
+    SubjectEdition earlier = new SubjectEdition(subject, year, edition.getTeachers());
+    earlier.addClassSection("T1");
+    earlier = subjectEditionRepository.save(earlier);
+    Enrolment enrolment = new Enrolment(student, earlier.getClassSection("T1"));
+    enrolment.setFinalGrade(finalGrade);
+    enrolmentRepository.save(enrolment);
+  }
+
+  // one T1 lesson yesterday that these students missed without a reason
+  private void lessonMissedBy(Student... absent) {
+    Lesson lesson = lessonRepository.save(new Lesson(edition.getClassSection("T1"), LocalDateTime.now().minusDays(1)));
+    for (Student student : absent) {
+      absenceRepository.save(new Absence(lesson, enrolmentRepository
+          .findBySubjectEditionIdAndStudent_Number(edition.getId(), student.getNumber()).orElseThrow(), false));
+    }
+  }
+
+  private void tested(Student student, double conscientiousness, double extraversion, double agreeableness,
+      double neuroticism) {
+    student.setPersonalityProfile(new PersonalityProfile(0.5, conscientiousness, extraversion, agreeableness,
+        neuroticism));
+    studentRepository.save(student);
+  }
+
   @Test
   @DisplayName("Published groups come with their members by name, each one's class and the languages they share")
   void publishedGroups() throws Exception {
@@ -197,6 +234,74 @@ class ViewGroupsIntegrationTest {
         .andExpect(jsonPath("$.published[0].members[1].classSection").value("T2"))
         .andExpect(jsonPath("$.published[1].number").value(2))
         .andExpect(jsonPath("$.published[1].sharedLanguages.length()").value(0));
+  }
+
+  @Test
+  @DisplayName("Each group says what made it: the lowest and highest level and attendance, and each flag's count")
+  void groupSummary() throws Exception {
+    // Arrange - Ana 16, Bruno 12 and Carla 11 before in the category, Duarte nothing yet
+    finishedBefore(ana, 16);
+    finishedBefore(bruno, 12);
+    finishedBefore(carla, 11);
+    // Bruno missed T1's only lesson, Carla's T2 has had none
+    lessonMissedBy(bruno);
+    // with four tested students each flag goes to one: Ana the most conscientious and extravert, Bruno the least
+    // agreeable and conscientious, Carla the least emotionally stable
+    tested(ana, 0.9, 0.9, 0.8, 0.2);
+    tested(bruno, 0.2, 0.3, 0.1, 0.3);
+    tested(carla, 0.5, 0.5, 0.6, 0.9);
+    tested(duarte, 0.6, 0.4, 0.7, 0.4);
+    Assignment assignment = project();
+    group(assignment, 1, true, ana, bruno);
+    group(assignment, 2, false, carla, duarte);
+
+    // Act + Assert
+    viewGroups(assignment)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.published[0].summary.level.lowest").value(12.0))
+        .andExpect(jsonPath("$.published[0].summary.level.highest").value(16.0))
+        .andExpect(jsonPath("$.published[0].summary.attendance.lowest").value(0.0))
+        .andExpect(jsonPath("$.published[0].summary.attendance.highest").value(100.0))
+        .andExpect(jsonPath("$.published[0].summary.personality.lowAgreeableness").value(1))
+        .andExpect(jsonPath("$.published[0].summary.personality.lowEmotionalStability").value(0))
+        .andExpect(jsonPath("$.published[0].summary.personality.lowConscientiousness").value(1))
+        .andExpect(jsonPath("$.published[0].summary.personality.highConscientiousness").value(1))
+        .andExpect(jsonPath("$.published[0].summary.personality.extraverts").value(1))
+        // only Carla has grades and only Duarte attendance, so a range would be that one student's number
+        .andExpect(jsonPath("$.draft[0].summary.level").isEmpty())
+        .andExpect(jsonPath("$.draft[0].summary.attendance").isEmpty())
+        // both took the test, so the flags still show
+        .andExpect(jsonPath("$.draft[0].summary.personality.lowEmotionalStability").value(1))
+        .andExpect(jsonPath("$.draft[0].summary.personality.lowAgreeableness").value(0))
+        .andExpect(jsonPath("$.draft[0].summary.personality.extraverts").value(0))
+        // never one student's numbers
+        .andExpect(jsonPath("$.published[0].members[0].level").doesNotExist())
+        .andExpect(jsonPath("$.published[0].members[0].attendance").doesNotExist());
+  }
+
+  @Test
+  @DisplayName("A number only one member has stays out of the summary, so it's never one student's (boundary, two show)")
+  void summaryNeverShowsOneStudent() throws Exception {
+    // Arrange - a lesson both attended, but Ana has a statute (GR7), and only Ana took the test
+    lessonMissedBy();
+    ana.assignStatute(StatuteType.WORKING_STUDENT, LocalDate.now().plusYears(1));
+    studentRepository.save(ana);
+    tested(ana, 0.9, 0.9, 0.8, 0.2);
+    Assignment assignment = project();
+    group(assignment, 1, true, ana, bruno);
+    group(assignment, 2, true, carla);
+
+    // Act + Assert
+    viewGroups(assignment)
+        .andExpect(status().isOk())
+        // nobody has grades, Ana's statute leaves only Bruno's attendance and only Ana has flags
+        .andExpect(jsonPath("$.published[0].summary.level").isEmpty())
+        .andExpect(jsonPath("$.published[0].summary.attendance").isEmpty())
+        .andExpect(jsonPath("$.published[0].summary.personality").isEmpty())
+        // Carla on her own, whose T2 has had no lessons
+        .andExpect(jsonPath("$.published[1].summary.level").isEmpty())
+        .andExpect(jsonPath("$.published[1].summary.attendance").isEmpty())
+        .andExpect(jsonPath("$.published[1].summary.personality").isEmpty());
   }
 
   @Test

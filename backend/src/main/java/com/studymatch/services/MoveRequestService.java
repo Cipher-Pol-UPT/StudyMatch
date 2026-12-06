@@ -5,11 +5,9 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -21,6 +19,7 @@ import com.studymatch.dtos.MoveOptionDTO;
 import com.studymatch.dtos.MoveRequestDTO;
 import com.studymatch.dtos.UnavailableSlotDTO;
 import com.studymatch.enums.MoveRequestStatus;
+import com.studymatch.enums.NotificationTarget;
 import com.studymatch.enums.NotificationType;
 import com.studymatch.events.SchedulePublishedEvent;
 import com.studymatch.events.SlotsMarkedEvent;
@@ -33,7 +32,6 @@ import com.studymatch.models.Schedule;
 import com.studymatch.models.ScheduleEntry;
 import com.studymatch.models.Teacher;
 import com.studymatch.models.UnavailableSlot;
-import com.studymatch.models.User;
 import com.studymatch.repositories.MoveRequestRepository;
 import com.studymatch.scheduling.MoveOptions;
 import com.studymatch.scheduling.MoveOptions.Option;
@@ -159,11 +157,15 @@ public class MoveRequestService {
         dayOffService.datesWithoutClasses(year));
     request.accept();
 
-    Set<User> recipients = new HashSet<>(enrolmentService.studentsOf(List.of(request.getClassSection())));
-    recipients.add(request.getTeacher());
-    notificationService.notifyAll(recipients, NotificationType.CLASS_MOVED, null, null, Map.of(
+    // the students as far as their preferences let it, the teacher who asked always (#458)
+    Map<String, Object> params = Map.of(
         "subject", subjectOf(request), "classSection", request.getClassSection().getCode(),
-        "day", option.day().name(), "start", option.start().toString(), "room", room.getCode()));
+        "day", option.day().name(), "start", option.start().toString(), "room", room.getCode());
+    Long editionId = request.getClassSection().getSubjectEdition().getId();
+    notificationService.notifyAll(enrolmentService.studentsOf(List.of(request.getClassSection())),
+        NotificationType.CLASS_MOVED, NotificationTarget.SUBJECT_EDITION, editionId, params);
+    notificationService.notifyAnyway(request.getTeacher(), NotificationType.CLASS_MOVED,
+        NotificationTarget.SUBJECT_EDITION, editionId, params);
     return MoveRequestDTO.from(request);
   }
 
@@ -171,7 +173,8 @@ public class MoveRequestService {
   public MoveRequestDTO reject(int startYear, int semester, Long requestId) {
     MoveRequest request = getOpen(startYear, semester, moveRequestRepository.findLockedById(requestId));
     request.reject();
-    notificationService.notify(request.getTeacher(), NotificationType.CLASS_MOVE_REJECTED, null, null, Map.of(
+    notificationService.notify(request.getTeacher(), NotificationType.CLASS_MOVE_REJECTED,
+        NotificationTarget.SUBJECT_EDITION, request.getClassSection().getSubjectEdition().getId(), Map.of(
         "subject", subjectOf(request), "classSection", request.getClassSection().getCode(),
         "day", request.getDay().name(), "start", request.getStart().toString()));
     return MoveRequestDTO.from(request);

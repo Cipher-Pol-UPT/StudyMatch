@@ -41,6 +41,11 @@ public interface EnrolmentRepository extends JpaRepository<Enrolment, Long> {
   @EntityGraph(attributePaths = { "student", "subjectEdition", "subjectEdition.subject" })
   List<Enrolment> findByStudentInAndFinalGradeIsNotNull(Collection<Student> students);
 
+  // grouping evidence: every enrolment of these students with its class and category
+  @EntityGraph(attributePaths = { "classSection", "subjectEdition", "subjectEdition.subject",
+      "subjectEdition.subject.category" })
+  List<Enrolment> findWithSubjectByStudentIn(Collection<Student> students);
+
   List<Enrolment> findByClassSection(ClassSection classSection);
 
   // publish schedule: the students of the classes that changed, in one select
@@ -72,9 +77,33 @@ public interface EnrolmentRepository extends JpaRepository<Enrolment, Long> {
     long getStudents();
   }
 
+  // StudyRoom suggestions (#449): subjects the student is taking this year and hasn't passed yet.
+  @Query("""
+      select distinct e.subjectEdition.subject from Enrolment e
+      where e.student.number = :studentNumber and e.subjectEdition.academicYear = :academicYear
+        and not exists (select p from Enrolment p where p.student.number = :studentNumber
+          and p.subjectEdition.subject = e.subjectEdition.subject and p.status = :passed)""")
+  List<Subject> findStudyRoomSubjects(Long studentNumber, AcademicYear academicYear, EnrolmentStatus passed);
+
   // generate schedule: how many seats each class of the year needs, counted in the database
   @Query("select e.classSection.id as sectionId, count(e) as students from Enrolment e "
       + "where e.subjectEdition.academicYear = :academicYear group by e.classSection.id")
   List<SectionCount> countByClassSection(AcademicYear academicYear);
+
+  // see decided tutor applications (#659): every applicant's passed enrolment in one select, with its edition
+  @EntityGraph(attributePaths = { "student", "subjectEdition", "subjectEdition.subject" })
+  List<Enrolment> findByStudentInAndSubjectEdition_Subject_IdInAndStatus(Collection<Student> students,
+      Collection<Long> subjectIds, EnrolmentStatus status);
+
+  interface EditionGrade {
+    Long getEditionId();
+
+    Integer getGrade();
+  }
+
+  // see decided tutor applications (#659): the finished grades of many editions at once, to rank each applicant
+  @Query("select e.subjectEdition.id as editionId, e.finalGrade as grade from Enrolment e "
+      + "where e.subjectEdition.id in :editionIds and e.finalGrade is not null")
+  List<EditionGrade> findFinishedGrades(Collection<Long> editionIds);
 
 }

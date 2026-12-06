@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -21,8 +22,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.studymatch.dtos.StudentProfileDTO;
+import com.studymatch.dtos.UpdateProfileLinksRequestDTO;
 import com.studymatch.dtos.UpdateProfileRequestDTO;
 import com.studymatch.enums.Language;
+import com.studymatch.enums.ProfileLink;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.ModelTestData;
@@ -58,8 +61,8 @@ class StudentControllerTest {
     student = ModelTestData.student("Test Student");
     ReflectionTestUtils.setField(student, "number", NUMBER);
     authentication = UsernamePasswordAuthenticationToken.authenticated(EMAIL, null, List.of());
-    profile = new StudentProfileDTO(NUMBER, "Test Student", null, null, null, Set.of(), Set.of(),
-        Set.of(Language.PORTUGUESE), List.of(), List.of(), null);
+    profile = new StudentProfileDTO(NUMBER, "Test Student", false, Map.of(), null, null, null, Set.of(), Set.of(),
+        Set.of(Language.PORTUGUESE), Map.of(), List.of(), List.of(), null);
     when(userService.getByInstitutionalEmail(EMAIL)).thenReturn(student);
   }
 
@@ -101,6 +104,22 @@ class StudentControllerTest {
 
     // Act
     ResponseEntity<StudentProfileDTO> response = controller.updateMyProfile(changes, authentication);
+
+    // Assert
+    assertEquals(200, response.getStatusCode().value());
+    assertSame(profile, response.getBody());
+  }
+
+  @Test
+  @DisplayName("Editing my links changes the logged in student's links")
+  void editingLinksUsesTheLoggedInStudent() {
+    // Arrange
+    Map<ProfileLink, String> links = Map.of(ProfileLink.GITHUB, "test-user");
+    when(studentService.updateLinks(NUMBER, links)).thenReturn(profile);
+
+    // Act
+    ResponseEntity<StudentProfileDTO> response =
+        controller.updateMyLinks(new UpdateProfileLinksRequestDTO(links), authentication);
 
     // Assert
     assertEquals(200, response.getStatusCode().value());

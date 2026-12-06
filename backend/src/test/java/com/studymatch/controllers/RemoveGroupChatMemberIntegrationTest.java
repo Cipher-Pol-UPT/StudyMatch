@@ -1,6 +1,7 @@
 package com.studymatch.controllers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -208,10 +209,10 @@ class RemoveGroupChatMemberIntegrationTest {
         .content("{\"memberNumbers\":[" + rui.getNumber() + "]}"))
         .andExpect(status().isOk());
 
-    // Assert
-    assertEquals(List.of(NotificationLevel.ALL), settingsOfRui().stream()
-        .map(ChatSettings::getNotificationLevel)
-        .toList());
+    // Assert - no level of the chat's own, it follows his preferences
+    List<ChatSettings> settings = settingsOfRui();
+    assertEquals(1, settings.size());
+    assertNull(settings.getFirst().getNotificationLevel());
   }
 
   @Test

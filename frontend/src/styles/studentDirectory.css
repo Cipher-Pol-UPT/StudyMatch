@@ -11,6 +11,10 @@
 .directory-details > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
 .directory-details dt { color: var(--sm-text-2); }
 .directory-details dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+/* the student's grades in the edition, under its details (#670) */
+.directory-details__heading { margin: 20px 0 12px; padding-top: 16px; border-top: 1px solid var(--sm-hairline); font-size: 15px; font-weight: 600; }
+.directory-details dd.directory-details__none { font-weight: 400; color: var(--sm-text-2); }
+.directory-details__final { padding-top: 12px; border-top: 1px dashed var(--sm-hairline); }
 /* the Big Five as five slim bars, one line tall, in the profile page's trait colours */
 .student-personality { display: inline-flex; cursor: help; }
 .student-personality__bars { display: inline-flex; align-items: flex-end; gap: 5px; }

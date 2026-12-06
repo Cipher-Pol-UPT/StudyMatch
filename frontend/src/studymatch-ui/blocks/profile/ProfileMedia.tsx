@@ -64,12 +64,14 @@ export interface AvatarUploaderProps {
   onChange: (image: CroppedImage | null) => void;
   size?: number;
   maxSize?: number;
+  // the card's colour by default, so the ring matches the theme; white was a bright ring in dark mode (#520)
   ring?: string;
   disabled?: boolean;
   className?: string;
+  wearing?: import('../../../types/store').WornItems;
 }
 
-export function AvatarUploader({ name, src, onChange, size = 120, maxSize = DEFAULT_IMAGE_MAX, ring = 'var(--sm-white)', disabled, className }: AvatarUploaderProps) {
+export function AvatarUploader({ name, src, onChange, size = 120, maxSize = DEFAULT_IMAGE_MAX, ring = 'var(--sm-surface)', disabled, className, wearing }: AvatarUploaderProps) {
   useTranslation();
   const picker = useImagePicker(maxSize);
   const btn = (
@@ -79,7 +81,7 @@ export function AvatarUploader({ name, src, onChange, size = 120, maxSize = DEFA
   );
   return (
     <span className={cx('sm-avatar-up', className)} style={{ width: size, height: size, ['--ring' as string]: ring } as CSSProperties}>
-      <Avatar name={name} src={src ?? undefined} size={size} />
+      <Avatar name={name} src={src ?? undefined} size={size} wearing={wearing} />
       {!disabled && (
         <span className="sm-avatar-up__slot">
           {src ? (

@@ -6,23 +6,28 @@ import java.util.Random;
 
 // Artificial Bee Colony (Karaboga) with an annealing-style acceptance: food sources are groupings; employed bees try
 // a change on their own source, onlookers visit the better sources more often, and a source nobody improves for a
-// while is left for a new one. A change is a swap or a pairing copied from another source, and a worse one is
-// sometimes kept, with a chance that cools over the budget
+// while is left for a new one. A change is a pairing copied from another source, a swap, or now and then a move to
+// another group, and a worse one is sometimes kept, with a chance that cools over the budget
 public final class BeeColonyMatching implements MatchingAlgorithm {
 
   // sources: food sources (and employed bees); limit: tries without improving before a scout replaces a source;
   // partnerShare: changes that copy a pairing from another source instead of a random swap;
+  // moveShare: changes that move a student to another group, the only ones that change the group sizes;
   // temperature: above 0 a worse change is sometimes kept, cooling to a thousandth by the end
-  public record Settings(int sources, int limit, double partnerShare, double temperature) {
+  public record Settings(int sources, int limit, double partnerShare, double moveShare, double temperature) {
 
     public Settings withTemperature(double value) {
-      return new Settings(sources, limit, partnerShare, value);
+      return new Settings(sources, limit, partnerShare, moveShare, value);
+    }
+
+    public Settings withMoveShare(double value) {
+      return new Settings(sources, limit, partnerShare, value, temperature);
     }
 
   }
 
   // from MatchingTuning; see docs/group-matching.md
-  public static final Settings DEFAULTS = new Settings(10, 3_000, 0.9, 0.2);
+  public static final Settings DEFAULTS = new Settings(10, 3_000, 0.9, 0.005, 0.2);
 
   private final GreedyMatching greedy = new GreedyMatching();
   private final Settings settings;
@@ -37,9 +42,15 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
 
   @Override
   public Grouping solve(MatchingProblem problem, MatchingBudget budget, Random random) {
+    // the first source always, so there's a valid grouping however short the budget; the others while it lasts
     List<TrackedCost> sources = new ArrayList<>();
-    for (int source = 0; source < settings.sources(); source++) {
-      sources.add(new TrackedCost(problem, greedy.solve(problem, budget, random)));
+    sources.add(new TrackedCost(problem, greedy.solve(problem, budget, random)));
+    while (sources.size() < settings.sources()) {
+      Grouping start = greedy.solveWithin(problem, budget, random);
+      if (start == null) {
+        break;
+      }
+      sources.add(new TrackedCost(problem, start));
     }
     if (problem.getGroupCount() < 2) {
       return sources.getFirst().grouping();
@@ -72,12 +83,17 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
     }
   }
 
-  // scouts: a source nobody improved for limit tries is left for a new one
+  // scouts: a source nobody improved for limit tries is left for a new one, while there's budget to search it; a
+  // restart cut off by the deadline keeps the source it had
   private void scout(MatchingProblem problem, List<TrackedCost> sources, int[] trials, MatchingBudget budget,
       Random random) {
     for (int source = 0; source < sources.size(); source++) {
       if (trials[source] > settings.limit()) {
-        sources.set(source, new TrackedCost(problem, greedy.solve(problem, budget, random)));
+        Grouping restart = greedy.solveWithin(problem, budget, random);
+        if (restart == null) {
+          return;
+        }
+        sources.set(source, new TrackedCost(problem, restart));
         trials[source] = 0;
       }
     }
@@ -97,9 +113,7 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
   private boolean forage(MatchingProblem problem, List<TrackedCost> sources, int index, MatchingBudget budget,
       Random random) {
     TrackedCost source = sources.get(index);
-    Step step = random.nextDouble() < settings.partnerShare()
-        ? Step.learnPair(problem, source, sources.get(random.nextInt(sources.size())), random)
-        : new Step.Swap(random.nextInt(problem.size()), random.nextInt(problem.size()));
+    Step step = change(problem, sources, source, random);
     if (step == null || !step.allowed(problem, source) || !budget.spend()) {
       return false;
     }
@@ -113,6 +127,19 @@ public final class BeeColonyMatching implements MatchingAlgorithm {
       step.undo(source);
     }
     return false;
+  }
+
+  // mostly a pairing copied from another source, sometimes a random swap, and now and then a move
+  private Step change(MatchingProblem problem, List<TrackedCost> sources, TrackedCost source, Random random) {
+    double pick = random.nextDouble();
+    if (pick < settings.partnerShare()) {
+      return Step.learnPair(problem, source, sources.get(random.nextInt(sources.size())), random);
+    }
+    if (pick < settings.partnerShare() + settings.moveShare()) {
+      int student = random.nextInt(problem.size());
+      return new Step.Move(student, source.groupOf(student), random.nextInt(problem.getGroupCount()));
+    }
+    return new Step.Swap(random.nextInt(problem.size()), random.nextInt(problem.size()));
   }
 
   private boolean keepsWorse(double increase, MatchingBudget budget, Random random) {

@@ -17,7 +17,7 @@ const rui = member(50002, 'Test Rui');
 const eva = member(50003, 'Test Eva');
 const leo = member(50004, 'Test Leo');
 const group = (id: number, number: number, members: SavedGroupMemberData[], status: GroupData['status'] = 'DRAFT'): GroupData =>
-  ({ id, number, status, size: members.length, sharedLanguages: ['ENGLISH'], members });
+  ({ id, number, status, size: members.length, sharedLanguages: ['ENGLISH'], members, summary: { level: null, attendance: null, personality: null } });
 const draft = [group(11, 1, [ana, rui]), group(12, 2, [eva, leo])];
 const rule: GroupingData = { minSize: 2, optimalSize: 2, maxSize: 3, sameClass: true, separations: [] };
 
@@ -123,8 +123,8 @@ describe('edit groups, the rules', () => {
   });
 });
 
-const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1'] };
-const project: GradeColumn = { id: 1, name: 'Test Project', type: 'PROJECT', weight: 60, groupWork: true };
+const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [], weeklySessions: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1'] };
+const project: GradeColumn = { id: 1, name: 'Test Project', type: 'PROJECT', weight: 60, groupWork: true, inUse: false };
 const reply = (body: unknown, status = 200) => new Response(status === 204 ? null : JSON.stringify(body), { status });
 const GROUPS = '/api/subject-editions/7/assignments/1/groups';
 
@@ -234,6 +234,8 @@ describe('edit groups (teacher)', () => {
     open();
     fireEvent.click(await screen.findByRole('button', { name: 'Generate groups' }, { timeout: 3000 }));
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm and publish' }, { timeout: 3000 }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Confirm and publish' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     fireEvent.click(await screen.findByRole('button', { name: 'Edit groups' }));
 
     expect(await screen.findByText(/These groups are published/)).toBeTruthy();

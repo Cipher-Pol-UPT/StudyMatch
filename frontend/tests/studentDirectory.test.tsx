@@ -12,7 +12,7 @@ const ana: StudentSummaryData = { number: 50001, name: 'Ana Silva', degree: 'Inf
 const rui: StudentSummaryData = { ...ana, number: 50002, name: 'Rui Costa', curricularYear: 1, attendance: null, averageGrade: null, personalityProfile: null, accountStatus: 'BLOCKED' };
 const profile: StudentProfileData = { number: ana.number, name: ana.name, banner: null, pfp: null, aboutMe: 'Learning together.', skills: [], interests: [], languages: ['PORTUGUESE'], tutorBadges: [], achievements: [], privateProfile: { institutionalEmail: 'ana@school.pt', degree: 'Informatics', curricularYear: 2, personalityProfile: ana.personalityProfile, attendance: 99, hasAcademicHistory: true } };
 const record: StudentRecordData = { profile: { ...profile, privateProfile: { ...profile.privateProfile!, attendance: null } }, personalEmail: 'ana.personal@example.com', accountStatus: 'ACTIVE', statuteType: 'WORKING_STUDENT', statuteEndDate: '2030-09-01', averageGrade: 14, categoryLevels: [{ categoryId: 1, category: 'Programming', level: 14 }], enrolments: [{ subjectCode: 'CS101', subjectName: 'Programming', ects: 6, academicYear: 2026, classSection: 'T1', status: 'PASSED', finalGrade: 14 }] };
-const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'CS101', name: 'Programming', ects: 6, category: { id: 1, name: 'Software' }, degrees: [] }, teachers: [{ number: 9, name: 'Teacher' }], classSections: ['T1', 'T2'] };
+const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'CS101', name: 'Programming', ects: 6, category: { id: 1, name: 'Software' }, degrees: [], weeklySessions: [] }, teachers: [{ number: 9, name: 'Teacher' }], classSections: ['T1', 'T2'] };
 const enrolled: EditionStudentData[] = [
   { number: ana.number, name: ana.name, classSection: 'T1', personalityProfile: ana.personalityProfile, categoryLevel: 14, attendance: 50 },
   { number: rui.number, name: rui.name, classSection: 'T2', personalityProfile: null, categoryLevel: null, attendance: null },
@@ -35,6 +35,12 @@ function backend(override?: Override) {
     }
     if (url.pathname === '/api/students/50001') return reply(record);
     if (url.pathname === '/api/students/50001/profile') return reply(profile);
+    // the grade sheet the teacher's view of a student shows their grades from (#670)
+    if (url.pathname === '/api/subject-editions/7/grades') return reply({
+      weightsComplete: false,
+      assignments: [{ id: 21, name: 'Test exam', type: 'EXAM', weight: 60, groupWork: false, inUse: true }],
+      students: [{ number: ana.number, name: ana.name, classSection: 'T1', grades: { 21: 13 }, finalGrade: null, status: 'IN_PROGRESS' }],
+    });
     if (url.pathname === '/api/subject-editions/7/students') {
       const search = (url.searchParams.get('search') ?? '').toLowerCase();
       return reply(enrolled.filter(row => (!search || row.name.toLowerCase().includes(search) || String(row.number) === search)
@@ -101,7 +107,6 @@ describe('staff student directory', () => {
     fireEvent.change(screen.getByLabelText('Degree'), { target: { value: '5' } });
     fireEvent.change(screen.getByLabelText('Curricular year'), { target: { value: '2' } });
     fireEvent.change(screen.getByLabelText('Account status'), { target: { value: 'BLOCKED' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
     await screen.findByText('No students match these filters');
     const url = new URL(String(fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/students/?')).at(-1)![0]), 'https://test.invalid');
     expect(Object.fromEntries(url.searchParams)).toEqual({ search: 'Ana & Rui', degreeId: '5', curricularYear: '2', status: 'BLOCKED', page: '0' });
@@ -135,6 +140,7 @@ describe('staff student directory', () => {
     expect(screen.getByText('Sep 1, 2030')).toBeTruthy();
     expect(screen.getByText('CS101 · Programming')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Edit profile' })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Workspace breadcrumb' })).toBeNull();
     const trail = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
     expect(trail.getByText('Ana Silva').getAttribute('aria-current')).toBe('page');
     const back = new URL(trail.getByRole('link', { name: 'Students' }).getAttribute('href')!, 'https://test.invalid');
@@ -165,7 +171,6 @@ describe('staff student directory', () => {
     open();
     await screen.findByRole('option', { name: 'Informatics' });
     fireEvent.change(screen.getByLabelText('Search by name or number'), { target: { value: 'Rui' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
     await screen.findByRole('link', { name: 'Rui Costa' });
     await act(async () => release(reply({ content: [ana], page: 0, size: 20, totalElements: 1, totalPages: 1 })));
     expect(screen.queryByRole('link', { name: 'Ana Silva' })).toBeNull();
@@ -181,10 +186,13 @@ describe('teacher student directory', () => {
     await screen.findByRole('link', { name: 'Ana Silva' });
     fireEvent.change(screen.getByLabelText('Search by name or number'), { target: { value: 'Rui' } });
     fireEvent.change(screen.getByLabelText('Class'), { target: { value: 'T2' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
     expect(await screen.findByRole('link', { name: 'Rui Costa' })).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole('link', { name: 'Ana Silva' })).toBeNull());
-    expect(fetchMock).toHaveBeenCalledWith('/api/subject-editions/7/students?search=Rui&classSection=T2', expect.objectContaining({ method: 'GET' }));
+    // the class applies at once and the search once typing stops, so their order in the address varies
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => {
+      const asked = new URL(String(url), 'https://test.invalid');
+      return asked.pathname === '/api/subject-editions/7/students' && asked.searchParams.get('classSection') === 'T2' && asked.searchParams.get('search') === 'Rui';
+    })).toBe(true));
     expect(fetchMock.mock.calls.some(([url]) => String(url).startsWith('/api/students/?'))).toBe(false);
   });
 
@@ -194,6 +202,7 @@ describe('teacher student directory', () => {
     fireEvent.click(await screen.findByRole('link', { name: 'Ana Silva' }));
     expect(await screen.findByRole('heading', { name: 'Ana Silva' })).toBeTruthy();
     expect(screen.getAllByText('50%')).toHaveLength(2);
+    expect(screen.getByText('13')).toBeTruthy();
     expect(screen.queryByText('99%')).toBeNull();
     expect(screen.queryByText('ana.personal@example.com')).toBeNull();
     expect(screen.queryByText(i18n.t('statutes.WORKING_STUDENT'))).toBeNull();
@@ -207,6 +216,7 @@ describe('teacher student directory', () => {
     open('/subject-editions/7/students?classSection=T1', 'TEACHER');
     fireEvent.click(await screen.findByRole('link', { name: 'Ana Silva' }));
     await screen.findByRole('heading', { name: 'Ana Silva' });
+    expect(screen.queryByRole('navigation', { name: 'Workspace breadcrumb' })).toBeNull();
     const trails = screen.getAllByRole('navigation', { name: 'Breadcrumb' });
     expect(trails).toHaveLength(1);
     expect(within(trails[0]).getByText('50001').getAttribute('aria-current')).toBe('page');
@@ -234,7 +244,6 @@ describe('teacher student directory', () => {
     open('/subject-editions/7/students', 'TEACHER');
     expect(await screen.findByText('No students enrolled')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Search by name or number'), { target: { value: 'Nobody' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
     expect(await screen.findByText('No students match these filters')).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: 'Clear filters' })[0]);
     expect(await screen.findByText('No students enrolled')).toBeTruthy();

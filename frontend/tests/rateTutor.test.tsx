@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../src/i18n';
 import { pathOf } from '../src/pages/notifications/notificationText';
@@ -8,9 +8,12 @@ import type { CurrentUser } from '../src/types/currentUser';
 
 vi.mock('../src/api/studyRooms', () => ({
   getStudyRooms: vi.fn(async () => []),
+  getStudyRoomSuggestions: vi.fn(() => Promise.resolve([])),
   getMyTutorSubjects: vi.fn(async () => []),
 }));
 vi.mock('../src/api/subjects', () => ({ getSubjects: vi.fn(async () => []) }));
+vi.mock('../src/api/enrolments', () => ({ getMySubjects: vi.fn(async () => []) }));
+vi.mock('../src/api/academicYears', () => ({ getAcademicYears: vi.fn(async () => [{ startYear: 2026, semesters: null }]) }));
 
 const student: CurrentUser = {
   number: 45123, name: 'Ana Silva', institutionalEmail: '45123@studymatch.com',
@@ -19,12 +22,13 @@ const student: CurrentUser = {
 const pending = { roomId: 31, subjectName: 'Algorithms', tutorName: 'Tiago Costa',
   endsAt: '2026-11-25T18:00:00', closesAt: '2026-12-02T18:00:00' };
 const other = { ...pending, roomId: 32, subjectName: 'Databases', tutorName: 'Leonor Faria' };
+const pendingRatings = [pending, other, { ...pending, roomId: 33, tutorName: 'Expired Tutor', closesAt: '2026-11-28T18:00:00' }];
 
-function renderPage({ error, ratingRoom }: { error?: string; ratingRoom?: string } = {}) {
+function renderPage({ error, ratingRoom, ratings = pendingRatings }: {
+  error?: string; ratingRoom?: string; ratings?: typeof pendingRatings;
+} = {}) {
   const fetchApi = vi.fn(async (url: string) => {
-    if (url === '/api/ratings/pending') return Response.json([
-      pending, other, { ...pending, roomId: 33, tutorName: 'Expired Tutor', closesAt: '2026-11-28T18:00:00' },
-    ]);
+    if (url === '/api/ratings/pending') return Response.json(ratings);
     if (url === '/api/study-rooms/31/rating') {
       return error ? Response.json({ code: error }, { status: 409 }) : Response.json({ stars: 5 }, { status: 201 });
     }
@@ -49,6 +53,17 @@ afterEach(() => {
 });
 
 describe('rate a tutor', () => {
+  it('shows no rating prompts or errors after loading an empty ratings list', async () => {
+    const fetchApi = renderPage({ ratings: [] });
+    expect(fetchApi).toHaveBeenCalledWith('/api/ratings/pending', expect.objectContaining({ method: 'GET' }));
+    await act(async () => { await fetchApi.mock.results[0].value; });
+
+    expect(screen.queryByRole('button', { name: 'Rate tutor' })).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByText(i18n.t('tutorRatings.loadFailed'))).toBeNull();
+    expect(screen.queryByText(i18n.t('tutorRatings.unavailable'))).toBeNull();
+  });
+
   it.each([
     { comment: '  Clear examples.  ', expected: 'Clear examples.' },
     { comment: '', expected: null },

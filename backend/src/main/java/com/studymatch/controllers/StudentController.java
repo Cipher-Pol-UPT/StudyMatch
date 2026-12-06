@@ -45,6 +45,7 @@ import com.studymatch.dtos.StatuteRequestDTO;
 import com.studymatch.dtos.StudentProfileDTO;
 import com.studymatch.dtos.StudentRecordDTO;
 import com.studymatch.dtos.StudentSummaryDTO;
+import com.studymatch.dtos.UpdateProfileLinksRequestDTO;
 import com.studymatch.dtos.UpdateProfileRequestDTO;
 import com.studymatch.enums.AccountStatus;
 import com.studymatch.exceptions.ErrorCode;
@@ -179,7 +180,8 @@ public class StudentController {
   @PreAuthorize("hasRole('STAFF')")
   @Operation(summary = "Read a students CSV and check every row, nothing is saved. Row problems come in each row's errors")
   @ErrorCodes({ ErrorCode.CSV_EMPTY, ErrorCode.CSV_MISSING_COLUMNS, ErrorCode.CSV_TOO_MANY_ROWS,
-      ErrorCode.CSV_WRONG_ENCODING, ErrorCode.CSV_INVALID, ErrorCode.FILE_TOO_LARGE })
+      ErrorCode.CSV_WRONG_ENCODING, ErrorCode.CSV_INVALID, ErrorCode.FILE_TOO_LARGE,
+      ErrorCode.INVALID_FILE })
   public ResponseEntity<List<ImportPreviewRowDTO>> previewImport(@RequestPart("file") MultipartFile file)
       throws IOException {
     return ResponseEntity.ok(studentService.previewImport(csvReader.read(file.getBytes())));
@@ -211,6 +213,19 @@ public class StudentController {
       Authentication authentication) {
     User student = userService.getByInstitutionalEmail(authentication.getName());
     return ResponseEntity.ok(studentService.updateProfile(student.getNumber(), changes));
+  }
+
+  // profile links (#547): every link after the change, so saving, changing and removing are the same call
+  @PutMapping("me/profile/links")
+  @PreAuthorize("hasRole('STUDENT')")
+  @Operation(summary = "Replace your profile links: a username for each platform, an https website and an "
+      + "open.spotify.com track, artist, album or playlist. A platform left out, null or blank is removed")
+  @ErrorCodes({ ErrorCode.INVALID_PROFILE_USERNAME, ErrorCode.INVALID_WEBSITE, ErrorCode.WEBSITE_NOT_HTTPS,
+      ErrorCode.INVALID_SPOTIFY_LINK })
+  public ResponseEntity<StudentProfileDTO> updateMyLinks(@Valid @RequestBody UpdateProfileLinksRequestDTO changes,
+      Authentication authentication) {
+    User student = userService.getByInstitutionalEmail(authentication.getName());
+    return ResponseEntity.ok(studentService.updateLinks(student.getNumber(), changes.links()));
   }
 
   @GetMapping("{number}/profile")

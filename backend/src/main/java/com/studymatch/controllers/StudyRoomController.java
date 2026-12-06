@@ -31,6 +31,7 @@ import com.studymatch.models.Student;
 import com.studymatch.models.User;
 import com.studymatch.services.RatingService;
 import com.studymatch.services.StudyRoomService;
+import com.studymatch.services.StudyRoomSuggestionService;
 import com.studymatch.services.UserService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -43,12 +44,14 @@ import jakarta.validation.Valid;
 public class StudyRoomController {
 
   private final StudyRoomService studyRoomService;
+  private final StudyRoomSuggestionService suggestionService;
   private final RatingService ratingService;
   private final UserService userService;
 
-  public StudyRoomController(StudyRoomService studyRoomService, RatingService ratingService,
-      UserService userService) {
+  public StudyRoomController(StudyRoomService studyRoomService, StudyRoomSuggestionService suggestionService,
+      RatingService ratingService, UserService userService) {
     this.studyRoomService = studyRoomService;
+    this.suggestionService = suggestionService;
     this.ratingService = ratingService;
     this.userService = userService;
   }
@@ -56,9 +59,10 @@ public class StudyRoomController {
   @PostMapping
   @PreAuthorize("hasRole('STUDENT')")
   @Operation(summary = "Create a StudyRoom for a subject you tutor. ACCESS_DENIED if you don't tutor it. "
+      + "Set open to let students who have passed or aren't currently enrolled join if they can see the room. "
       + "Without a link the server creates the Google Meet link, MEET_LINK_UNAVAILABLE if Google can't")
-  @ErrorCodes({ ErrorCode.STUDYROOM_IN_PAST, ErrorCode.STUDYROOM_ENDS_BEFORE_START, ErrorCode.STUDYROOM_OVERLAP,
-      ErrorCode.MEET_LINK_UNAVAILABLE })
+  @ErrorCodes({ ErrorCode.STUDYROOM_IN_PAST, ErrorCode.STUDYROOM_ENDS_BEFORE_START, ErrorCode.STUDYROOM_OUTSIDE_HOURS,
+      ErrorCode.STUDYROOM_TOO_LONG, ErrorCode.STUDYROOM_OVERLAP, ErrorCode.MEET_LINK_UNAVAILABLE })
   public ResponseEntity<StudyRoomDTO> create(@Valid @RequestBody CreateStudyRoomRequestDTO request,
       Authentication authentication) {
     User tutor = userService.getByInstitutionalEmail(authentication.getName());
@@ -67,11 +71,12 @@ public class StudyRoomController {
 
   @PutMapping("{id}")
   @PreAuthorize("hasRole('STUDENT')")
-  @Operation(summary = "Edit a StudyRoom you host before it starts. The subject can't change, "
-      + "cancel and create a new room instead")
+  @Operation(summary = "Edit a StudyRoom you host before it starts, including whether it is open to other students. "
+      + "The subject can't change, cancel and create a new room instead")
   @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACCESS_DENIED, ErrorCode.STUDYROOM_CLOSED,
       ErrorCode.STUDYROOM_ALREADY_STARTED, ErrorCode.STUDYROOM_IN_PAST, ErrorCode.STUDYROOM_ENDS_BEFORE_START,
-      ErrorCode.STUDYROOM_OVERLAP, ErrorCode.CAPACITY_BELOW_PARTICIPANTS, ErrorCode.MEET_LINK_UNAVAILABLE })
+      ErrorCode.STUDYROOM_OUTSIDE_HOURS, ErrorCode.STUDYROOM_TOO_LONG, ErrorCode.STUDYROOM_OVERLAP,
+      ErrorCode.CAPACITY_BELOW_PARTICIPANTS, ErrorCode.MEET_LINK_UNAVAILABLE })
   public ResponseEntity<StudyRoomDTO> update(@PathVariable Long id,
       @Valid @RequestBody UpdateStudyRoomRequestDTO request, Authentication authentication) {
     User tutor = userService.getByInstitutionalEmail(authentication.getName());
@@ -80,13 +85,24 @@ public class StudyRoomController {
 
   @GetMapping
   @PreAuthorize("hasRole('STUDENT')")
-  @Operation(summary = "The StudyRooms still open, sorted by start, filtered by subject, tutor, topic or date. "
+  @Operation(summary = "Active StudyRooms you host or joined, plus active rooms for subjects in your degree "
+      + "or that you have taken. Sorted by start and filtered by subject, tutor, topic or date. "
       + "The link is null unless you're the tutor or already joined")
   public ResponseEntity<List<StudyRoomDTO>> list(@RequestParam(required = false) Long subjectId,
       @RequestParam(required = false) String tutor, @RequestParam(required = false) String topic,
       @RequestParam(required = false) LocalDate date, Authentication authentication) {
     User viewer = userService.getByInstitutionalEmail(authentication.getName());
     return ResponseEntity.ok(studyRoomService.listRooms(viewer.getNumber(), subjectId, tutor, topic, date));
+  }
+
+  @GetMapping("suggestions")
+  @PreAuthorize("hasRole('STUDENT')")
+  @Operation(summary = "Up to three StudyRooms for subjects you are taking this year, the soonest first, "
+      + "within the next 42 days, with places left, that you don't host or already joined and that don't overlap "
+      + "your lessons, evaluation sessions or other StudyRooms. Empty when nothing fits")
+  public ResponseEntity<List<StudyRoomDTO>> suggestions(Authentication authentication) {
+    Student student = (Student) userService.getByInstitutionalEmail(authentication.getName());
+    return ResponseEntity.ok(suggestionService.suggest(student));
   }
 
   @GetMapping("{id}")
@@ -134,7 +150,8 @@ public class StudyRoomController {
 
   @PostMapping("{id}/join")
   @PreAuthorize("hasRole('STUDENT')")
-  @Operation(summary = "Join an open StudyRoom, if you're enrolled in the subject and haven't passed it")
+  @Operation(summary = "Join a StudyRoom before it starts if you're currently enrolled and haven't passed the subject, "
+      + "or if the room is open and the subject is in your degree or enrolment history")
   @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.NOT_ELIGIBLE_FOR_STUDYROOM, ErrorCode.JOINED_STUDYROOM_OVERLAP,
       ErrorCode.STUDYROOM_CLOSED, ErrorCode.STUDYROOM_ALREADY_STARTED, ErrorCode.TUTOR_CANNOT_JOIN_OWN_STUDYROOM,
       ErrorCode.ALREADY_JOINED_STUDYROOM, ErrorCode.STUDYROOM_FULL })

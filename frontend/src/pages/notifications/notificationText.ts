@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { ArrowRightLeft, Award, CalendarClock, CalendarPlus, CalendarX, CalendarX2, CircleAlert, CircleCheck, ClipboardCheck, ClipboardList, GraduationCap, LogOut, MessageCircle, MessageSquareReply, PencilLine, Star, TriangleAlert, UserCheck, UserRoundCheck, UserRoundX, Users, UsersRound } from 'lucide-react';
+import { ArrowRightLeft, Award, CalendarClock, CalendarPlus, CalendarX, CalendarX2, CircleAlert, CircleCheck, ClipboardCheck, ClipboardList, GraduationCap, LogOut, MessageCircle, MessageSquareReply, PencilLine, Star, Target, TriangleAlert, UserCheck, UserRoundCheck, UserRoundX, Users, UsersRound } from 'lucide-react';
 import type { IconComponent, NotificationItem } from '../../studymatch-ui';
 import type { NotificationType, Role } from '../../types/enums';
 import type { NotificationData } from '../../types/notifications';
@@ -14,6 +14,7 @@ const LOOK: Record<NotificationType, { icon: IconComponent; tone: NonNullable<No
   STUDYROOM_CANCELLED: { icon: CalendarX, tone: 'danger' },
   STUDYROOM_RATING_OPEN: { icon: Star, tone: 'warning' },
   ACHIEVEMENT_EARNED: { icon: Award, tone: 'violet' },
+  MISSION_COMPLETED: { icon: Target, tone: 'success' },
   GROUP_PUBLISHED: { icon: Users, tone: 'success' },
   GROUP_UPDATED: { icon: UsersRound, tone: 'info' },
   TICKET_ANSWERED: { icon: MessageSquareReply, tone: 'info' },
@@ -53,6 +54,7 @@ export function messageOf(notification: NotificationData, t: TFunction, language
     params.day = new Intl.DateTimeFormat(language, { weekday: 'long' }).format(new Date(2024, 0, 1 + WEEKDAYS.indexOf(params.day)));
   }
   if (typeof params.achievement === 'string') params.achievement = t(`achievements.${params.achievement}.name`);
+  if (typeof params.mission === 'string') params.mission = t(`missions.catalogue.${params.mission}.title`);
   // an academic year as the rest of the app writes it, 2026/2027
   if (typeof params.startYear === 'number') params.year = t('daysOff.year', { from: params.startYear, to: params.startYear + 1 });
   const key = `notifications.types.${notification.type}`;
@@ -71,15 +73,20 @@ export function timeOf(createdAt: string, language: string, now = new Date()) {
   return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
 }
 
-export function itemOf(notification: NotificationData, t: TFunction, language: string): NotificationItem {
+export function itemOf(notification: NotificationData, t: TFunction, language: string, path: string | null): NotificationItem {
   const { title, body } = messageOf(notification, t, language);
   const look = LOOK[notification.type] ?? { icon: Award, tone: 'violet' };
-  return { id: String(notification.id), title, body, time: timeOf(notification.createdAt, language), read: notification.read, ...look };
+  return { id: String(notification.id), title, body, time: timeOf(notification.createdAt, language), read: notification.read, clickable: path !== null, ...look };
 }
 
 // the page a notification opens for this role, or null when it opens nothing. A group's notification opens Study
 // groups, where the student's groups go; a teacher's tutor application opens their applications
 export function pathOf(notification: NotificationData, role: Role): string | null {
+  // the published timetable is a whole-semester event with no single target: it opens the student's subjects or
+  // the availability the schedule came from
+  if (notification.type === 'SCHEDULE_PUBLISHED') {
+    return role === 'STUDENT' ? '/subjects' : role === 'TEACHER' ? '/availability' : null;
+  }
   switch (notification.target) {
     case 'STUDYROOM': return role === 'STUDENT' && notification.type === 'STUDYROOM_RATING_OPEN' && notification.targetId !== null
       ? `/study-rooms?rate=${notification.targetId}` : '/study-rooms';
@@ -90,10 +97,18 @@ export function pathOf(notification: NotificationData, role: Role): string | nul
       return typeof subjectId === 'number' ? `/tutor-applications?subjectId=${subjectId}` : '/tutor-applications';
     }
     case 'ACHIEVEMENT': return '/achievements';
+    case 'MISSION': return '/missions';
     case 'TICKET': return notification.targetId === null ? '/help' : `/help/${notification.targetId}`;
     case 'CHAT': return notification.targetId === null ? '/chats' : `/chats/open/${notification.targetId}`;
-    // grades and evaluation sessions point at a subject too, only the attendance warnings open something (#453)
-    case 'SUBJECT_EDITION': return ATTENDANCE.has(notification.type) ? `/profile#attendance-${notification.targetId}` : null;
+    // grades, evaluation sessions and class moves point at the subject edition; the attendance warnings open the
+    // student's profile instead
+    case 'SUBJECT_EDITION': {
+      if (notification.targetId === null) return null;
+      if (ATTENDANCE.has(notification.type)) return `/profile#attendance-${notification.targetId}`;
+      if (role === 'STUDENT') return `/subjects/${notification.targetId}`;
+      if (role === 'TEACHER') return '/availability';
+      return null;
+    }
     default: return null;
   }
 }

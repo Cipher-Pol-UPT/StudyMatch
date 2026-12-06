@@ -84,9 +84,11 @@ We use a server-side session, not JWT. `POST /users/login` checks the institutio
 
 We picked sessions because the browser handles the cookie and logging out really ends the session on the server. A JWT stays valid until it expires and has to be stored somewhere JavaScript can read it.
 
+Unknown frontend addresses show a translated 404 at the requested URL (#513). Its home link returns to `/`. Guests can still sign in from a valid workspace link and continue at that address. Once signed in, a route that belongs to a different role shows the 404 if the current role has no matching page.
+
 ### CSRF
 
-A session cookie is sent automatically, so another website could make your browser send a POST to StudyMatch with your session. To stop that, the backend uses Spring Security's `csrf.spa()`: it sets an `XSRF-TOKEN` cookie that JavaScript can read, and every POST, PUT, PATCH or DELETE has to send the same value back in the `X-XSRF-TOKEN` header. `client.ts` does that on every request. Another site can make the browser send our cookies, but it can't read them, so it can't fill in the header. A missing or wrong token gets 403 `CSRF_TOKEN_INVALID`.
+A session cookie is sent automatically, so another website could make your browser send a POST to StudyMatch with your session. To stop that, the backend uses Spring Security's `csrf.spa()`: it sets an `XSRF-TOKEN` cookie that JavaScript can read (SameSite=Lax like the session's, from Tomcat's cookie processor in `CookieConfig`, since this cookie doesn't read the session property), and every POST, PUT, PATCH or DELETE has to send the same value back in the `X-XSRF-TOKEN` header. `client.ts` does that on every request. Another site can make the browser send our cookies, but it can't read them, so it can't fill in the header. A missing or wrong token gets 403 `CSRF_TOKEN_INVALID`.
 
 Swagger UI does the same thing (`springdoc.swagger-ui.csrf.enabled=true`), so "Try it out" works after logging in through `POST /users/login` on the same page.
 
@@ -146,4 +148,4 @@ Enrolling students, creating an assignment and grading lock the subject edition 
 
 ## Email
 
-`EmailSender` sends through Spring Mail: account credentials, new one-time passwords and password reset codes. Locally it goes to Mailpit (http://localhost:8025); the `MAIL_*` variables point it at a real SMTP server. The `gmail` profile (`application-gmail.properties`) does that for the StudyMatch Gmail account. It reads the login and app password from `backend/.env` or the environment, and it sends from the account's own address, since Gmail refuses any other (see the README). When an account is created, the account is committed before the email is sent, so a mail failure never undoes it. The response says `emailSent: false` and Staff can resend the credentials later.
+`EmailSender` sends through Spring Mail: account credentials, new one-time passwords and password reset codes. With the StudyMatch Gmail login and app password in `backend/.env` or the environment, `GmailDefaults` (an `EnvironmentPostProcessor`, registered in `META-INF/spring.factories`) points the other `MAIL_*` variables at Gmail and sends from the account's own address, since Gmail refuses any other (see the README). Any `MAIL_*` variable that is set still wins. Without a login it goes to Mailpit (http://localhost:8025). When an account is created, the account is committed before the email is sent, so a mail failure never undoes it. The response says `emailSent: false` and Staff can resend the credentials later.

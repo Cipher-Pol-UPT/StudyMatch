@@ -7,7 +7,7 @@
 .study-rooms__hint { display: flex; align-items: flex-start; gap: 7px; margin-top: 12px; color: var(--sm-text-2); font-size: 12px; line-height: 1.5; }
 .study-rooms__hint svg { flex: none; margin-top: 1px; color: var(--sm-violet-ink); }
 .study-rooms__create { margin-top: 16px; }
-.sm-dialog.study-rooms-dialog { max-width: 560px; padding: 24px; }
+.sm-dialog.study-rooms-dialog { max-width: 560px; --sm-dialog-pad: 24px; }
 .study-rooms-dialog .sm-dialog__close { position: absolute; top: 16px; right: 16px; bottom: auto; left: auto; margin: 0; }
 .study-rooms-dialog .sm-dialog__title { display: flex; align-items: center; min-height: 32px; margin: 0 48px 0 0; color: var(--sm-text-2); font-size: 13px; line-height: 1.4; letter-spacing: 0; }
 .study-rooms-dialog .study-room-preview { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
@@ -51,7 +51,7 @@
 .study-rooms-mini__grid > button[data-event='true']::after { position: absolute; bottom: 1px; width: 3px; height: 3px; border-radius: 50%; background: var(--sm-violet); content: ''; }
 .study-rooms-mini__grid > button:hover { background: var(--sm-fill); }
 .study-rooms-mini__grid > button[aria-pressed='true'] { background: var(--sm-violet); color: var(--sm-on-accent); }
-.study-rooms-mini__grid > button[aria-pressed='true']::after { background: white; }
+.study-rooms-mini__grid > button[aria-pressed='true']::after { background: var(--sm-on-accent); }
 
 .study-rooms-calendar { min-width: 0; overflow: hidden; border: 1px solid var(--sm-border); border-radius: 22px; background: var(--sm-surface); box-shadow: var(--sm-shadow-sm); }
 .study-rooms-calendar__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 84px; padding: 16px 18px; }
@@ -59,11 +59,12 @@
 .study-rooms-calendar__toolbar p, .study-rooms__list-heading p { margin: 5px 0 0; color: var(--sm-text-2); font-size: 11px; line-height: 1.5; }
 .study-rooms-calendar__navigation { display: flex; align-items: center; gap: 2px; }
 .study-rooms-calendar__navigation > .sm-btn { margin-right: 7px; }
-.study-rooms-calendar__scroll { overflow-x: auto; }
+/* relative so the days' hidden labels stay in here, or they stick out past the screen and the page scrolls sideways (#528) */
+.study-rooms-calendar__scroll { position: relative; overflow-x: auto; }
 .study-rooms-calendar__table { width: 100%; min-width: 620px; table-layout: fixed; border-collapse: collapse; }
-.study-rooms-calendar__table th { padding: 12px 8px; border-top: 1px solid rgb(150 155 170 / 24%); color: var(--sm-text-2); font: 400 11px var(--sm-mono); text-align: left; text-transform: uppercase; }
-.study-rooms-calendar__table td { height: 105px; padding: 8px 5px; border-top: 1px solid rgb(150 155 170 / 27%); vertical-align: top; }
-.study-rooms-calendar__table td + td { border-left: 1px solid rgb(150 155 170 / 27%); }
+.study-rooms-calendar__table th { padding: 12px 8px; border-top: 1px solid color-mix(in srgb, var(--sm-gray-400) 24%, transparent); color: var(--sm-text-2); font: 400 11px var(--sm-mono); text-align: left; text-transform: uppercase; }
+.study-rooms-calendar__table td { height: 105px; padding: 8px 5px; border-top: 1px solid color-mix(in srgb, var(--sm-gray-400) 27%, transparent); vertical-align: top; }
+.study-rooms-calendar__table td + td { border-left: 1px solid color-mix(in srgb, var(--sm-gray-400) 27%, transparent); }
 .study-rooms-calendar__table td[data-outside='true'] { background: var(--sm-gray-25); }
 .study-rooms-calendar__day { display: grid; place-items: center; width: 22px; height: 22px; margin-bottom: 5px; border-radius: 50%; color: var(--sm-text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
 td[data-outside='true'] .study-rooms-calendar__day { color: var(--sm-text-3); }
@@ -74,6 +75,8 @@ td[data-today='true'] .study-rooms-calendar__day { background: var(--sm-violet);
 .study-rooms-calendar__event > span { display: grid; align-content: center; gap: 3px; min-width: 0; }
 .study-rooms-calendar__event b { overflow: hidden; font: 450 11px var(--sm-font); text-overflow: ellipsis; white-space: nowrap; }
 .study-rooms-calendar__event small { color: var(--sm-text-2); font: 400 11px var(--sm-font); font-variant-numeric: tabular-nums; }
+.study-rooms-calendar__access { display: flex; align-items: center; gap: 3px; color: var(--sm-violet-ink); font-size: 10px; }
+.study-rooms-calendar__access > svg { flex: none; }
 .study-rooms-calendar__event:hover { background: var(--sm-fill); }
 .study-rooms-calendar__event[aria-pressed='true'] { background: var(--sm-violet-50); box-shadow: inset 0 0 0 1px var(--sm-violet-100); }
 .study-rooms-calendar__event:focus-visible { outline: 2px solid var(--sm-violet); outline-offset: 1px; }
@@ -88,13 +91,17 @@ td[data-today='true'] .study-rooms-calendar__day { background: var(--sm-violet);
 .study-room-preview__title h3 { margin: 7px 0 0; font-size: 18px; font-weight: 550; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .study-room-preview__status { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 20px; background: var(--sm-violet-50); color: var(--sm-violet-ink); font-size: 10px; white-space: nowrap; }
 .study-room-preview__status > i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.study-room-preview__status[data-state='open'] { background: var(--sm-success-50); color: var(--sm-success-ink); }
+.study-room-preview__status[data-state='available'] { background: var(--sm-success-50); color: var(--sm-success-ink); }
 .study-room-preview__status[data-state='full'] { background: var(--sm-gray-100); color: var(--sm-text-2); }
 .study-room-preview__status[data-state='completed'] { background: var(--sm-gray-100); color: var(--sm-text-2); }
 .study-room-preview__time { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--sm-text-2); font-size: 12px; line-height: 1.5; }
 .study-room-preview__time > svg { flex: none; }
+.study-room-preview__access { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--sm-violet-ink); font-size: 12px; line-height: 1.5; }
+.study-room-preview__access > svg { flex: none; }
+.study-room-preview__restriction { max-width: 32ch; margin: 0; color: var(--sm-text-2); font-size: 12px; line-height: 1.5; }
 .study-room-preview .sm-progress-head { font-size: 11px; }
-.study-room-preview__footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--sm-border); }
+.study-room-preview__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--sm-border); }
+.study-room-preview__buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
 .study-room-preview__tutor { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .study-room-preview__tutor .sm-avatar { flex: none; }
 .study-room-preview__tutor > div { display: grid; gap: 4px; min-width: 0; }
@@ -113,6 +120,9 @@ td[data-today='true'] .study-rooms-calendar__day { background: var(--sm-violet);
 .study-rooms__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 15px; }
 .study-rooms__cards .study-room-preview__head { flex-wrap: wrap; }
 .study-rooms__cards .study-room-preview__status { margin-left: 70px; }
+/* Fits your week (#450): the suggestions above the calendar, in the same cards as the lists */
+.study-rooms__fits { padding: 18px 8px 4px; }
+.study-rooms__fits .study-rooms__list-heading { margin-bottom: 15px; }
 
 @media (max-width: 980px) {
   .study-rooms__board { grid-template-columns: 210px minmax(0, 1fr); gap: 12px; }
@@ -133,6 +143,15 @@ td[data-today='true'] .study-rooms-calendar__day { background: var(--sm-violet);
   .study-rooms-calendar__toolbar { padding: 15px 12px; }
   .study-rooms-calendar__toolbar h2 { font-size: 16px; }
   .study-rooms-calendar__navigation .sm-btn { margin-right: 0; padding-inline: 12px; }
+  /* the month fits the screen: a room is its colour and time, its name is in the button's label */
+  .study-rooms-calendar__table { min-width: 0; }
+  .study-rooms-calendar__table th { padding: 10px 0; text-align: center; }
+  .study-rooms-calendar__table td { height: 76px; padding: 6px 2px; }
+  .study-rooms-calendar__day { margin-inline: auto; }
+  .study-rooms-calendar__event { gap: 3px; min-height: 26px; padding: 3px 2px; }
+  .study-rooms-calendar__event b { display: none; }
+  .study-rooms-calendar__event small { font-size: 10px; }
+  .study-rooms-calendar__access > span { display: none; }
   .study-rooms__personal { min-height: 350px; padding: 12px 3px; }
   .study-rooms__cards { grid-template-columns: minmax(0, 1fr); }
   .study-room-preview__head { flex-wrap: nowrap; }

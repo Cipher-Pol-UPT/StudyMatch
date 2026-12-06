@@ -1,11 +1,13 @@
 package com.studymatch.models;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 import org.hibernate.annotations.ColumnDefault;
 
 import com.studymatch.enums.AccountStatus;
 import com.studymatch.enums.Role;
+import com.studymatch.enums.StoreItemKind;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 
@@ -70,6 +72,14 @@ public abstract class User {
 
   @ColumnDefault("0")
   private int resetCodeAttempts;
+
+  // sha-256 of the calendar link's token (#454), the token is only shown once when it's made
+  @Column(length = 64, unique = true)
+  private String calendarTokenHash;
+
+  // one of the app's developers (#545), any role. Only backend/scripts/developers.sql sets it, so there's no setter
+  @ColumnDefault("false")
+  private boolean developer;
 
   protected User() {
   }
@@ -210,6 +220,24 @@ public abstract class User {
 
   public int getResetCodeAttempts() {
     return resetCodeAttempts;
+  }
+
+  public boolean hasCalendarLink() {
+    return calendarTokenHash != null;
+  }
+
+  // the first link and New link both land here, and the old one stops working
+  public void replaceCalendarToken(String tokenHash) {
+    this.calendarTokenHash = tokenHash;
+  }
+
+  public boolean isDeveloper() {
+    return developer;
+  }
+
+  // the store items worn (#550), each kind's code. Only students buy them, so it's empty for everyone else
+  public Map<StoreItemKind, String> getWearing() {
+    return Map.of();
   }
 
   public abstract Role getRole();

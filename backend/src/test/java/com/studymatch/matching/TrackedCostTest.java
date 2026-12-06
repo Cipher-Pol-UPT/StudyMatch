@@ -1,5 +1,6 @@
 package com.studymatch.matching;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Random;
@@ -38,6 +39,39 @@ class TrackedCostTest {
     }
   }
 
+  @ParameterizedTest(name = "{0} students, seed {1}")
+  @CsvSource({ "20, 5", "30, 6", "65, 7" })
+  @DisplayName("Undo puts back the grouping and the cost from before the last swap or move")
+  void undoPutsBack(int students, long seed) {
+    // Arrange
+    MatchingProblem problem = MatchingTestData.randomProblem(students, 0.05, seed, 3, 4, 5);
+    TrackedCost tracked = new TrackedCost(problem,
+        new GreedyMatching().solve(problem, MatchingBudget.evaluations(0), new Random(seed)));
+    Random random = new Random(seed);
+
+    for (int step = 0; step < 300; step++) {
+      int[] before = groups(tracked, problem.size());
+      double cost = tracked.total();
+      int student = random.nextInt(problem.size());
+      if (random.nextBoolean()) {
+        tracked.swap(student, random.nextInt(problem.size()));
+      } else {
+        tracked.move(student, random.nextInt(problem.getGroupCount()));
+      }
+      if (random.nextBoolean()) {
+        continue;
+      }
+
+      // Act
+      tracked.undo();
+
+      // Assert
+      assertArrayEquals(before, groups(tracked, problem.size()));
+      assertEquals(cost, tracked.total());
+      assertEquals(MatchingCost.cost(problem, tracked.grouping()), tracked.total(), DELTA);
+    }
+  }
+
   @Test
   @DisplayName("Swapping the same two students again brings the cost back")
   void swapTwiceUndoes() {
@@ -54,6 +88,14 @@ class TrackedCostTest {
 
     // Assert
     assertEquals(before, tracked.total(), DELTA);
+  }
+
+  private static int[] groups(TrackedCost tracked, int students) {
+    int[] groups = new int[students];
+    for (int student = 0; student < students; student++) {
+      groups[student] = tracked.groupOf(student);
+    }
+    return groups;
   }
 
 }

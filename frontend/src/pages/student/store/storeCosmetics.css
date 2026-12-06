@@ -1,0 +1,71 @@
+.store-cosmetic__stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.store-item__preview[data-kind="FRAME"] {
+  background: radial-gradient(circle, #8998ad, #566478);
+}
+
+.store-cosmetic__frame, .store-cosmetic__picture, .store-cosmetic__opening {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.store-cosmetic__frame { width: min(154px, 100vw - 5rem); aspect-ratio: 1; }
+.store-cosmetic__frame img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.store-cosmetic__avatar {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e6ebf7;
+  color: #344163;
+}
+.store-cosmetic__frame .store-cosmetic__avatar { width: 45%; }
+
+.store-cosmetic__picture { width: 110px; height: 110px; }
+.store-cosmetic__name, .store-cosmetic__title {
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  text-align: center;
+}
+.store-cosmetic__name { color: #fff; background: #23263c; font-size: clamp(17px, 5vw, 23px); font-weight: 750; }
+.store-cosmetic__title { display: grid; gap: 3px; color: var(--sm-text); background: var(--sm-surface); }
+.store-cosmetic__title span { color: var(--store-title-ink, var(--sm-text-2)); font-size: 13px; overflow-wrap: anywhere; }
+.store-cosmetic__pass {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: space-between;
+  gap: 12px;
+  width: min(150px, 100vw - 5rem);
+  aspect-ratio: 1.65;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--store-pass, linear-gradient(135deg, #24284d, #4a3f77));
+  box-shadow: var(--sm-shadow-sm);
+  color: var(--store-pass-ink, #fff);
+  font-size: 13px;
+  font-weight: 650;
+}
+.store-cosmetic__pass svg { grid-column: 2; grid-row: 1; }
+.store-cosmetic__pass i { grid-column: 1; grid-row: 2; width: 44%; border-top: 3px solid currentColor; border-radius: 6px; opacity: .6; }
+
+.store-cosmetic__opening { width: 108px; height: 108px; overflow: hidden; border-radius: 12px; }
+.store-cosmetic__replay { position: absolute; right: 8px; bottom: 8px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .store-cosmetic__frame img { animation: store-frame-pulse 2.4s ease-in-out 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .store-cosmetic__replay { display: none; }
+}
+@keyframes store-frame-pulse { 50% { transform: scale(1.035); } }

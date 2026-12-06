@@ -11,11 +11,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
@@ -28,6 +31,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -44,6 +48,7 @@ import com.studymatch.enums.Role;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
 import com.studymatch.models.Teacher;
+import com.studymatch.security.LoginAttemptLimiter;
 import com.studymatch.services.UserService;
 
 class UserControllerTest {
@@ -66,7 +71,8 @@ class UserControllerTest {
     userService = mock(UserService.class);
     authenticationManager = mock(AuthenticationManager.class);
     securityContextRepository = mock(SecurityContextRepository.class);
-    controller = new UserController(userService, authenticationManager, securityContextRepository);
+    controller = new UserController(userService, authenticationManager, securityContextRepository,
+        new LoginAttemptLimiter(Clock.systemUTC()));
 
     teacher = new Teacher("t@example.com", EMAIL, "Test Teacher", "hash");
     teacher.setMustChangePassword(false);
@@ -159,6 +165,24 @@ class UserControllerTest {
   }
 
   @Test
+  @DisplayName("Logins that broke on the user lookup (database down) don't use up the account's or the ip's tries")
+  void lookupFailureDoesntCount() {
+    // Arrange - as many as the ip allows, all on the same account, which allows far fewer
+    when(authenticationManager.authenticate(any()))
+        .thenThrow(new InternalAuthenticationServiceException("database down"));
+    for (int i = 0; i < LoginAttemptLimiter.MAX_FAILURES_PER_IP; i++) {
+      assertThrows(InternalAuthenticationServiceException.class, () -> controller.login(LOGIN, request, response));
+    }
+
+    // Act - the database is back (doReturn, when() would call the mock that still throws)
+    doReturn(authenticated).when(authenticationManager).authenticate(any());
+    when(userService.getByInstitutionalEmail(EMAIL)).thenReturn(teacher);
+
+    // Assert - neither limit was touched, so it isn't 429
+    assertDoesNotThrow(() -> controller.login(LOGIN, request, response));
+  }
+
+  @Test
   @DisplayName("A blocked user with the right password gets ACCOUNT_BLOCKED and no session")
   void blockedUserGetsNoSession() {
     // Arrange
@@ -172,6 +196,28 @@ class UserControllerTest {
     assertEquals(ErrorCode.ACCOUNT_BLOCKED, e.getCode());
     verify(securityContextRepository, never()).saveContext(any(), any(), any());
     assertNull(SecurityContextHolder.getContext().getAuthentication());
+  }
+
+  @Test
+  @DisplayName("A blocked user's right password neither clears their earlier failures nor counts as one")
+  void blockedLoginKeepsFailures() {
+    // Arrange - one try short of the account limit
+    when(authenticationManager.authenticate(any())).thenThrow(new BadCredentialsException("bad credentials"));
+    for (int i = 0; i < LoginAttemptLimiter.MAX_FAILURES_PER_ACCOUNT - 1; i++) {
+      assertThrows(BadCredentialsException.class, () -> controller.login(LOGIN, request, response));
+    }
+
+    // Act - the right password, on an account that's blocked
+    doReturn(authenticated).when(authenticationManager).authenticate(any());
+    when(userService.getByInstitutionalEmail(EMAIL)).thenReturn(teacher);
+    teacher.block("test reason");
+    assertThrows(StudyMatchException.class, () -> controller.login(LOGIN, request, response));
+
+    // Assert - the 4 failures are still there and the blocked login added none, so 1 more is let in, then 429
+    doThrow(new BadCredentialsException("bad credentials")).when(authenticationManager).authenticate(any());
+    assertThrows(BadCredentialsException.class, () -> controller.login(LOGIN, request, response));
+    StudyMatchException e = assertThrows(StudyMatchException.class, () -> controller.login(LOGIN, request, response));
+    assertEquals(ErrorCode.TOO_MANY_LOGIN_ATTEMPTS, e.getCode());
   }
 
   // create account

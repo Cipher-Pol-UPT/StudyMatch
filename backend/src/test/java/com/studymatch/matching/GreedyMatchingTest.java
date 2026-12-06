@@ -1,11 +1,14 @@
 package com.studymatch.matching;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -61,6 +64,51 @@ class GreedyMatchingTest {
     // Act + Assert
     assertThrows(UnmetSeparationsException.class,
         () -> greedy.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(1)));
+  }
+
+  @Test
+  @DisplayName("A start that can be skipped stops partway when the deadline passes")
+  void deadlineStopsAPass() {
+    // Arrange - a clock that moves 1 ns per read, up after 10 ns, so 10 reads in; a full pass reads once per student
+    MatchingProblem problem = MatchingTestData.randomProblem(40, 0.05, 8, 3, 4, 5);
+    AtomicLong clock = new AtomicLong();
+    MatchingBudget budget = MatchingBudget.evaluations(BUDGET, Duration.ofNanos(10), clock::getAndIncrement);
+
+    // Act
+    Grouping grouping = greedy.solveWithin(problem, budget, new Random(8));
+
+    // Assert - no grouping, and it stopped well before placing all 40
+    assertNull(grouping);
+    assertTrue(clock.get() < 20, "read the clock " + clock.get() + " times");
+  }
+
+  @Test
+  @DisplayName("A start that can be skipped doesn't begin once the budget is up")
+  void noBudgetNoStart() {
+    // Arrange
+    MatchingProblem problem = MatchingTestData.randomProblem(30, 0.05, 9, 3, 4, 5);
+
+    // Act
+    Grouping grouping = greedy.solveWithin(problem, MatchingBudget.evaluations(BUDGET, Duration.ZERO), new Random(9));
+
+    // Assert
+    assertNull(grouping);
+  }
+
+  @Test
+  @DisplayName("With time left, a start that can be skipped gives the same groups as a normal one")
+  void withinMatchesSolve() {
+    // Arrange
+    MatchingProblem problem = MatchingTestData.randomProblem(30, 0.15, 10, 3, 4, 5);
+
+    // Act
+    Grouping normal = greedy.solve(problem, MatchingBudget.evaluations(BUDGET), new Random(10));
+    Grouping within = greedy.solveWithin(problem, MatchingBudget.evaluations(BUDGET), new Random(10));
+
+    // Assert
+    for (int student = 0; student < problem.size(); student++) {
+      assertEquals(normal.groupOf(student), within.groupOf(student));
+    }
   }
 
 }

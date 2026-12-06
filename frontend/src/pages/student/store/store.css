@@ -1,0 +1,21 @@
+.store-page__header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.store-page__panel { display: grid; gap: 16px; }
+.store-page__panel:focus-visible { outline: none; box-shadow: var(--sm-focus-ring); }
+.store-page__rotation, .store-item__price { display: inline-flex; align-items: center; gap: 8px; }
+.store-page__rotation { margin: 0; color: var(--sm-text-2); font-size: 14px; }
+.store-page__rotation svg, .store-item__price svg { flex: 0 0 auto; }
+.store-page__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.store-item { display: grid; grid-template-rows: auto 1fr; overflow: hidden; min-width: 0; }
+.store-item__preview {
+  position: relative; display: grid; place-items: center;
+  min-height: 152px; padding: 8px; overflow: hidden;
+  color: var(--sm-violet-ink); background: var(--sm-tint-lavender);
+}
+.store-item__preview[data-kind="PICTURE_EFFECT"], .store-item__preview[data-kind="PASS_SKIN"] { color: var(--sm-sky-ink); background: var(--sm-tint-sky); }
+.store-item__preview[data-kind="NAME_GRADIENT"], .store-item__preview[data-kind="STICKER"] { color: var(--sm-peach-ink); background: var(--sm-tint-peach); }
+.store-item__preview[data-kind="TITLE"], .store-item__preview[data-kind="OPENING_EFFECT"] { color: var(--sm-lemon-ink); background: var(--sm-tint-lemon); }
+.store-item__details { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 14px 16px 16px; }
+.store-item__details h3 { margin: 0 0 3px; font-size: 16px; overflow-wrap: anywhere; }
+.store-item__details p { margin: 0; }
+.store-item__actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.store-item__price { font-size: 13px; font-weight: 600; }

@@ -1,4 +1,176 @@
 {
+  "landing": {
+    "navigation": "Explore StudyMatch",
+    "nav": {
+      "groups": "Groups",
+      "study-rooms": "StudyRooms",
+      "for-schools": "For schools",
+      "updates": "Updates"
+    },
+    "login": "Log in",
+    "start": "Get started",
+    "hero": {
+      "title": "Group work that starts on the right foot",
+      "body": "Build balanced project groups using personality, grades and attendance, and give students a place to study with a tutor.",
+      "groups": "See how groups are made"
+    },
+    "groups": {
+      "title": "A group tool that does the sorting for you",
+      "body": "Teachers can draft teams in minutes. Students see who they’re working with, and staff can manage the records that keep courses running."
+    },
+    "highlights": {
+      "balanced": {
+        "title": "Balanced by design",
+        "body": "StudyMatch considers personality, grades and attendance together when it puts teams together."
+      },
+      "roles": {
+        "title": "A workspace for each role",
+        "body": "Students, tutors, teachers and staff can work from the same course records."
+      },
+      "fast": {
+        "title": "Less manual work for staff",
+        "body": "Find a student, record attendance from the timetable or manage an enrolment in one place."
+      }
+    },
+    "features": {
+      "matching": {
+        "title": "Groups you can review before publishing",
+        "body": "Set the group size, choose the criteria and generate a draft. Review or move members before you publish. Students get a notification and a group chat when the groups are published.",
+        "link": "See what goes into a group"
+      },
+      "study-rooms": {
+        "title": "StudyRooms with a tutor",
+        "body": "Tutors host online sessions for their subjects. Students can browse sessions for their subjects, reserve a place and open the meeting link after joining.",
+        "link": "Get access to StudyRooms"
+      },
+      "grades": {
+        "title": "Grades and weights in one place",
+        "body": "Students can see their marks and how much each assignment counts. The subject view explains when there isn’t enough information for a final grade.",
+        "link": "See what students can do"
+      },
+      "staff-tools": {
+        "title": "Staff tools for the busy part of the day",
+        "body": "Open a lesson from the timetable and mark attendance. Registrations, enrolments, timetables and special statutes are available in the staff workspace.",
+        "link": "Explore the staff role"
+      }
+    },
+    "schools": {
+      "title": "Built for everyone in the course",
+      "body": "Students, tutors, teachers and staff each have tools for their work, built on the same course records."
+    },
+    "roles": {
+      "students": {
+        "title": "Students",
+        "item1": "Complete your personality profile",
+        "item2": "Find and join StudyRooms",
+        "item3": "See your grades and groups"
+      },
+      "tutors": {
+        "title": "Tutors",
+        "item1": "Apply to tutor a subject",
+        "item2": "Host StudyRooms",
+        "item3": "Confirm who attended"
+      },
+      "teachers": {
+        "title": "Teachers",
+        "item1": "Create assignments and set weights",
+        "item2": "Generate and publish groups",
+        "item3": "Review tutor applications"
+      },
+      "staff": {
+        "title": "Staff",
+        "item1": "Register and enrol students",
+        "item2": "Record attendance",
+        "item3": "Build and publish timetables"
+      }
+    },
+    "updates": {
+      "483": {
+        "title": "Rooms follow the campus",
+        "body": "Rooms are organised by building and floor."
+      },
+      "496": {
+        "title": "The student home week",
+        "body": "Upcoming events appear on the home page."
+      },
+      "499": {
+        "title": "Teachers by class",
+        "body": "Each class shows who teaches it."
+      },
+      "title": "Recently shipped"
+    },
+    "closing": "Ready for the next group project?",
+    "credit": "A student project by Cipher Pol at UPT.",
+    "product": "Product",
+    "people": "Roles",
+    "grades": "Grades",
+    "help": "Help",
+    "onboard": {
+      "back": "← Back to StudyMatch",
+      "title": "Get started with StudyMatch",
+      "body": "Your school provides your StudyMatch account. Once you have your credentials, you can sign in with your institutional email.",
+      "account": {
+        "title": "Get your account",
+        "body": "Ask your school’s staff for access. They can provide your institutional email and temporary password."
+      },
+      "login": {
+        "title": "Sign in",
+        "body": "Use your institutional email and temporary password. StudyMatch will ask you to choose a new password."
+      },
+      "workspace": {
+        "title": "Open your workspace",
+        "body": "Students can complete their personality profile and find their subjects. Teachers and staff go straight to their workspace after setup."
+      }
+    },
+    "preview": {
+      "workspace": "Example workspace · Programming I",
+      "sidebar": {
+        "home": "Home",
+        "students": "Students",
+        "subjects": "My subjects",
+        "availability": "Availability",
+        "chats": "Chats"
+      },
+      "project": "My subjects › Programming I › Team project",
+      "teamProject": "Team project",
+      "draft": "Draft",
+      "classSize": "6 groups · 24 students",
+      "groupCount": "6 groups",
+      "group": "Group {{number}}",
+      "groups": {
+        "1": "One organiser and a range of grades",
+        "2": "Experienced teammates with one newcomer",
+        "3": "One member with low attendance"
+      },
+      "member": {
+        "organiser": "Organiser",
+        "ideas": "Ideas",
+        "team": "Team"
+      },
+      "ready": "Ready",
+      "review": "Review",
+      "upcoming": "Upcoming · your subjects",
+      "rooms": {
+        "1": "Programming I · loops",
+        "2": "Databases · normal forms",
+        "3": "Calculus · limits",
+        "4": "Statistics · exam practice"
+      },
+      "programming": "Programming I",
+      "available": "Places open",
+      "full": "Full",
+      "inProgress": "In progress",
+      "grades": {
+        "1": "Mini test",
+        "2": "Team project",
+        "3": "Exam"
+      },
+      "exampleGrade": "15.5",
+      "attendance": "Attendance",
+      "present": "Present",
+      "absent": "Absent"
+    }
+  },
   "workspace": {
     "welcome": "Choose an area to get started.",
     "open": "Open",
@@ -15,17 +187,13 @@
       "students": "Students",
       "registerStudent": "Register student",
       "enrolments": "Enrolments",
-      "studentClasses": "Student classes",
-      "statutes": "Special statutes",
       "attendance": "Attendance",
       "subjects": "Subjects",
       "degrees": "Degrees",
       "categories": "Categories",
       "academicYear": "Academic year",
       "analytics": "Analytics",
-      "mySubjects": "My subjects",
       "assignments": "Assignments",
-      "groups": "Assignment groups",
       "grades": "Grades",
       "chats": "Chats",
       "tutorApplications": "Tutor applications",
@@ -34,7 +202,9 @@
       "timetables": "Timetables",
       "help": "Help",
       "helpdesk": "Helpdesk",
-      "availability": "Availability"
+      "availability": "Availability",
+      "calendar": "Calendar",
+      "map": "Map"
     },
     "descriptions": {
       "createAccount": "Create staff and teacher accounts.",
@@ -42,17 +212,13 @@
       "students": "Search students and view their profiles, enrolments and academic records.",
       "registerStudent": "Register students individually or import a CSV file.",
       "enrolments": "Enrol students in a subject edition.",
-      "studentClasses": "Move students between classes of a subject edition.",
-      "statutes": "Add, replace or remove student special statutes.",
       "attendance": "Register attendance and justified absences.",
       "subjects": "Register and update subjects and their editions.",
       "degrees": "Register and rename degree programmes.",
       "categories": "Register and rename subject categories.",
       "academicYear": "Start the next academic year.",
       "analytics": "Explore student and group indicators.",
-      "mySubjects": "Open the subject editions you teach.",
       "assignments": "Create and manage subject assignments.",
-      "groups": "View, generate, edit, import and export assignment groups.",
       "grades": "Record student grades for your subjects.",
       "chats": "Message your students and colleagues.",
       "tutorApplications": "Review and decide tutor applications for your subjects.",
@@ -61,7 +227,9 @@
       "timetables": "See the week of a class section, a teacher or a room.",
       "help": "Ask the helpdesk and follow the answers.",
       "helpdesk": "Answer the tickets in your queue.",
-      "availability": "Mark the half hours of the week when you can't teach."
+      "availability": "Mark the half hours of the week when you can't teach.",
+      "calendar": "See your lessons, assignment dates and evaluation sessions by month, week or day.",
+      "map": "The campus in 3D, its floors and where your next class is."
     }
   },
   "tutorRatings": {
@@ -89,7 +257,11 @@
     "rejectDescription": "{{name}} can apply again while eligible. If you give a reason, the student will receive it.",
     "reason": "Reason (optional)",
     "approved": "Tutor application approved.",
-    "rejected": "Tutor application rejected."
+    "rejected": "Tutor application rejected.",
+    "allSubjects_one": "All subjects · {{count}} pending",
+    "allSubjects_other": "All subjects · {{count}} pending",
+    "subjectPending_one": "{{subject}} · {{count}} pending",
+    "subjectPending_other": "{{subject}} · {{count}} pending"
   },
   "directory": {
     "number": "Number",
@@ -159,7 +331,10 @@
     "noEnrolledBody": "Students will appear here when they are enrolled in this subject edition.",
     "categoryLevel": "Category level",
     "subjectAttendance": "Attendance in this subject",
-    "subjectEvidence": "This subject edition"
+    "subjectEvidence": "This subject edition",
+    "grades": "Grades",
+    "notGraded": "Not graded yet",
+    "noAssignments": "No assignments yet."
   },
   "traits": {
     "openness": {
@@ -205,20 +380,31 @@
   },
   "appearance": {
     "title": "Appearance",
-    "description": "Choose a look for StudyMatch. Your choice is applied immediately and saved in this browser.",
-    "chooseTheme": "Choose a theme",
+    "description": "Pick a preset or turn StudyMatch's colours with the sliders. Your choice is saved in this browser.",
+    "mode": "Light or dark",
+    "presetsLabel": "Presets",
+    "morePresets": "Show more presets",
+    "hidePresets": "Hide presets",
+    "presets": {
+      "hue-120": "Hue (-120°)",
+      "hue-60": "Hue (-60°)",
+      "hue+60": "Hue (+60°)",
+      "hue+120": "Hue (+120°)",
+      "invert": "Hue Invert",
+      "grayscale": "Grayscale",
+      "muted": "Muted",
+      "vibrant": "Vibrant",
+      "dimmer": "Dimmer",
+      "brighter": "Brighter"
+    },
+    "hue": "Hue",
+    "saturation": "Saturation",
+    "lightness": "Lightness",
+    "reset": "Restore defaults",
     "done": "Done",
     "modes": {
       "light": "Light",
       "dark": "Dark"
-    },
-    "descriptions": {
-      "studymatch": "Violet accents, a soft canvas and a lime spark.",
-      "wine": "Wine accents on a light blush canvas.",
-      "wine-night": "Plum surfaces with raspberry accents.",
-      "cyan-night": "Deep blue surfaces, bright cyan and amber.",
-      "discord": "Layered greys with blurple and yellow.",
-      "spotify": "Near-black surfaces with bright green accents."
     }
   },
   "auth": {
@@ -264,6 +450,7 @@
     "skills": "Skills",
     "interests": "Interests",
     "languages": "Languages",
+    "links": "Links",
     "code": "Verification code",
     "degreeProgramme": "Degree programme",
     "username": "Username",
@@ -335,7 +522,7 @@
     "noDegreesBody": "Register the first one so students can be registered in it."
   },
   "subjects": {
-    "intro": "Register subjects and their first edition, and edit their name, ECTS and this year's teachers.",
+    "intro": "Register subjects and their first edition, and edit their name, ECTS, weekly plan and this year's teachers.",
     "newSubject": "New subject",
     "newSubjectDescription": "Creates the subject and its first edition. The current academic year is selected by default.",
     "registerSubject": "Register subject",
@@ -376,13 +563,35 @@
     "editionTeachers": "Teachers in {{year}} · at least one",
     "keepOneTeacher": "Keep at least one teacher in this edition.",
     "noEditionThisYear": "This subject has no edition this year, so only its name and ECTS can change here.",
-    "subjectSaved": "Subject {{name}} saved."
+    "subjectSaved": "Subject {{name}} saved.",
+    "plan": {
+      "title": "Weekly plan",
+      "hint": "The sessions every class has each week, at most {{max}}. The timetable is generated from them.",
+      "empty": "No sessions yet, so this subject can't be scheduled.",
+      "length": "Session {{number}} length",
+      "roomType": "Session {{number}} room type",
+      "remove": "Remove session {{number}}",
+      "add": "Add session",
+      "total": "{{hours}} a week",
+      "full": "{{hours}} a week · {{max}} sessions, the most a subject can have"
+    },
+    "sections": {
+      "title": "Classes and their teachers",
+      "hint": "Each class needs one of this year's saved teachers before the timetable can be generated. A pick is saved straight away.",
+      "none": "This edition has no classes yet.",
+      "missing": "No teacher",
+      "teacherOf": "Teacher of {{classSection}}",
+      "saved": "{{classSection}} is now taught by {{name}}."
+    }
   },
   "rooms": {
+    "openToOtherStudents": "Let students outside this subject join",
     "title": "StudyRooms",
     "join": "Join",
     "leave": "Leave",
     "enter": "Enter meeting",
+    "joinMeet": "Join on Google Meet",
+    "meetOpens": "Opens at {{time}}",
     "details": "Details",
     "create": "Create StudyRoom",
     "attendance": "Confirm attendance",
@@ -440,7 +649,7 @@
     "ofRoom": "Timetable of room {{code}}",
     "evaluationSession": "Evaluation session",
     "nothing": "Nothing scheduled this week",
-    "nothingBody": "There are no published lessons in this week.",
+    "nothingBody": "There are no published lessons in this week. Lessons only exist from when the timetable was published.",
     "nothingToPick": {
       "classSection": "There are no subject editions this year yet.",
       "teacher": "There are no teachers yet.",
@@ -527,6 +736,9 @@
     "emptyBody": "Once you pass a subject, it shows up here."
   },
   "studyRooms": {
+    "openAccess": "Open to students outside this subject",
+    "closedAccess": "Only students taking this subject this year can join.",
+    "available": "Places available",
     "heading": "StudyRooms",
     "intro": "A shared space to focus, ask questions and make progress together. Find a session that works for you.",
     "filters": "Filters",
@@ -535,6 +747,9 @@
     "others": "View",
     "views": "Study room views",
     "calendar": "Calendar",
+    "fitsWeek": "Fits your week",
+    "fitsWeekHint": "Rooms of your subjects that don't clash with your lessons, evaluation sessions or other StudyRooms.",
+    "fitsLoading": "Loading suggestions…",
     "inscriptions": "Joined",
     "created": "Hosting",
     "inscriptionsHint": "The study sessions you have joined.",
@@ -556,10 +771,12 @@
     "yourRoom": "Your room",
     "open": "Open",
     "full": "Full",
-    "joinedNotice": "You joined {{topic}}. Your inscriptions have been updated.",
-    "leftNotice": "You left {{topic}}. Your inscriptions have been updated.",
+    "joinedNotice": "You joined {{topic}}. It’s in $t(studyRooms.inscriptions).",
+    "leftNotice": "You left {{topic}}.",
     "noRooms": "No study rooms to show",
     "noRoomsBody": "Try another month or choose Show all subjects.",
+    "nextRoom": "The next one is on {{date}}.",
+    "goToNext": "Go to it",
     "noPersonalRoomsBody": "Choose Show all subjects or browse the calendar to find a session.",
     "browseRooms": "Browse study rooms",
     "loading": "Loading study rooms…",
@@ -599,7 +816,7 @@
       "16": "I keep in the background.",
       "17": "I am not really interested in others.",
       "18": "I make a mess of things.",
-      "19": "I seldom feel blue.",
+      "19": "I seldom feel sad.",
       "20": "I do not have a good imagination."
     }
   },
@@ -641,6 +858,23 @@
     "MANDARIN": "Mandarin",
     "JAPANESE": "Japanese",
     "KOREAN": "Korean"
+  },
+  "profileLinks": {
+    "INSTAGRAM": "Instagram",
+    "X": "X",
+    "LINKEDIN": "LinkedIn",
+    "GITHUB": "GitHub",
+    "DISCORD": "Discord",
+    "TIKTOK": "TikTok",
+    "YOUTUBE": "YouTube",
+    "TWITCH": "Twitch",
+    "FACEBOOK": "Facebook",
+    "REDDIT": "Reddit",
+    "STEAM": "Steam",
+    "XBOX": "Xbox",
+    "PLAYSTATION": "PlayStation Network",
+    "WEBSITE": "Website",
+    "SPOTIFY": "Spotify"
   },
   "statutes": {
     "WORKING_STUDENT": "Working student",
@@ -743,13 +977,16 @@
     "studentInfo": "{{programme}} · Year {{year}} · Student no. {{number}}",
     "quickActions": "Quick actions",
     "actions": {
+      "store": "Browse today’s items and what you own.",
+      "missions": "See your progress and coin rewards.",
       "rooms": "A shared space to focus, exchange ideas and make progress together.",
       "chats": "Message your classmates and teachers.",
       "subjects": "Explore your enrolled classes and dive into each subject.",
       "groups": "Check your matches and meet your study group.",
-      "assignments": "See what is due and keep track of your deliveries.",
       "grades": "Every grade you have, by subject.",
-      "help": "Ask the helpdesk and follow the answers."
+      "help": "Ask the helpdesk and follow the answers.",
+      "calendar": "Your lessons, deadlines and StudyRooms by month, week or day.",
+      "map": "Find a room or your next class on the campus."
     },
     "nextAchievement": "Next achievement",
     "seeAchievements": "See achievements",
@@ -768,18 +1005,85 @@
       "newRoom": "New StudyRoom"
     },
     "thisWeek": "This week",
-    "noTasksBody": "Deadlines and StudyRooms will show up here.",
+    "noTasksBody": "Nothing scheduled this week.",
     "calendar": {
+      "seeAll": "See all",
+      "loading": "Loading calendar events…",
+      "loadFailed": "Could not load calendar events.",
+      "allDay": "All day",
+      "event": "{{title}} · {{type}} · {{when}}",
+      "types": {
+        "LESSON": "Lesson",
+        "ASSIGNMENT": "Assignment",
+        "EVALUATION_SESSION": "Evaluation session",
+        "STUDY_ROOM": "StudyRoom"
+      },
       "label": "Task calendar",
       "previousWeek": "Previous week",
       "nextWeek": "Next week",
       "today": "Today",
       "more": "+{{count}} more"
+    },
+    "layout": {
+      "open": "Edit home",
+      "title": "Customize your home",
+      "body": "Hide the cards you don't need and move the others up or down. The home below changes as you go, and Save keeps it on your account, so it's the same on every device.",
+      "moveUp": "Move {{card}} up",
+      "moveDown": "Move {{card}} down",
+      "show": "Show {{card}}",
+      "moved": "{{card}} is now {{position}} of {{total}}.",
+      "reset": "Back to default",
+      "saved": "Home saved.",
+      "empty": "All home cards are hidden.",
+      "cards": {
+        "STUDENT_PASS": {
+          "name": "Student pass",
+          "description": "Your student pass, once you've taken the personality test."
+        },
+        "GETTING_STARTED": {
+          "name": "Get started",
+          "description": "What's left to fill in on your profile, until it's all done."
+        },
+        "NEXT_ACHIEVEMENT": {
+          "name": "Next achievement",
+          "description": "The next achievement you can earn as a tutor."
+        },
+        "TUTORING": {
+          "name": "Tutoring",
+          "description": "The subjects you tutor and their ratings. Only for tutors."
+        },
+        "QUICK_ACTIONS": {
+          "name": "Quick actions",
+          "description": "A shortcut to each part of StudyMatch."
+        },
+        "WEEK": {
+          "name": "This week",
+          "description": "Your lessons, deadlines and StudyRooms this week."
+        },
+        "STICKY_NOTES": {
+          "name": "Notes",
+          "description": "Your private sticky notes."
+        }
+      }
     }
   },
   "profile": {
     "saved": "Profile updated.",
-    "tryAgain": "Try again"
+    "saveLinks": "Save links",
+    "linksSaved": "Links saved.",
+    "tryAgain": "Try again",
+    "ratings": {
+      "title": "Ratings",
+      "empty": "No comments yet.",
+      "noComment": "No comment",
+      "stars_one": "{{count}} star",
+      "stars_other": "{{count}} stars"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page may have moved, or the address may be incorrect.",
+    "home": "Back to home"
   },
   "placeholder": {
     "comingSoon": "This page is not available yet."
@@ -813,9 +1117,14 @@
     "CSV_WRONG_ENCODING": "The file isn't UTF-8. In Excel, save it as \"CSV UTF-8\".",
     "CSV_INVALID": "The file couldn't be read as a CSV. Check that every quote is closed.",
     "FILE_TOO_LARGE": "The file is too large.",
+    "INVALID_FILE": "The file didn't arrive whole. Try uploading it again.",
     "AT_LEAST_ONE_LANGUAGE_REQUIRED": "Select at least one language.",
     "INVALID_BANNER": "Use a JPG or PNG image up to 5 MB.",
     "INVALID_PROFILE_PHOTO": "Use a JPG or PNG image up to 1 MB.",
+    "INVALID_PROFILE_USERNAME": "That isn't a valid $t(profileLinks.{{link}}) username.",
+    "INVALID_WEBSITE": "Use a full website address, like https://example.com.",
+    "WEBSITE_NOT_HTTPS": "Your website has to start with https://.",
+    "INVALID_SPOTIFY_LINK": "Use an open.spotify.com link to a song, an artist, an album or a playlist.",
     "STATUTE_END_DATE_IN_PAST": "The statute end date cannot be in the past.",
     "SUBJECT_ALREADY_IN_DEGREE": "This subject is already in the degree.",
     "DEGREE_ALREADY_EXISTS": "A degree with this name already exists.",
@@ -850,12 +1159,15 @@
     "GROUP_FILE_NOT_THIS_EDITION": "No student in this file is enrolled in this subject, so it doesn't seem to be for it.",
     "ASSIGNMENT_ALREADY_EXISTS": "This subject already has an assignment with this name.",
     "ASSIGNMENT_WEIGHT_EXCEEDED": "The assignment weights would go over 100%. Weight available: {{remaining}}%.",
+    "ASSIGNMENT_IN_USE": "This assignment already has grades, groups or evaluation sessions, so it can't be changed or deleted.",
     "STUDENT_NOT_ENROLLED": "Student {{number}} is not enrolled in this subject.",
     "APPLICATION_ALREADY_DECIDED": "This application has already been decided.",
     "STUDYROOM_CLOSED": "This StudyRoom is closed.",
     "STUDYROOM_ALREADY_STARTED": "This StudyRoom has already started.",
     "STUDYROOM_IN_PAST": "The StudyRoom cannot start in the past.",
     "STUDYROOM_ENDS_BEFORE_START": "The StudyRoom must end after it starts.",
+    "STUDYROOM_OUTSIDE_HOURS": "A StudyRoom starts and ends on the same day between 8:00 and 23:00.",
+    "STUDYROOM_TOO_LONG": "A StudyRoom lasts at most 4 hours.",
     "STUDYROOM_OVERLAP": "This overlaps your {{subject}} StudyRoom ({{startsAt}} – {{endsAt}}).",
     "STUDYROOM_NOT_ENDED": "The StudyRoom has not ended yet.",
     "STUDYROOM_FULL": "This StudyRoom is full.",
@@ -881,7 +1193,7 @@
     "DAY_OFF_OVERLAPS": "It falls on {{reason}}, from {{firstDay}} to {{lastDay}}, which is already marked.",
     "ATTENDEE_NOT_A_PARTICIPANT": "Student {{number}} didn't join this StudyRoom.",
     "ROOM_ALREADY_RATED": "You have already rated this StudyRoom.",
-    "NOT_ELIGIBLE_FOR_STUDYROOM": "Only Students enrolled in this Subject who haven't passed it can join.",
+    "NOT_ELIGIBLE_FOR_STUDYROOM": "You can join if you're enrolled in this subject this year and haven't passed it, or if the StudyRoom is open and the subject is in your degree or enrolment history.",
     "JOINED_STUDYROOM_OVERLAP": "This overlaps a StudyRoom you already joined or are hosting ({{subject}}, {{startsAt}} – {{endsAt}}).",
     "NOT_ELIGIBLE_FOR_TUTORING": "Only Students whose final grade is in the top 5% of their edition can tutor this Subject.",
     "TUTOR_APPLICATION_ALREADY_PENDING": "You already have a Pending application for this Subject.",
@@ -912,16 +1224,12 @@
     "NOTE_TOO_LONG": "A note can have up to {{max}} characters.",
     "INVALID_NOTE_POSITION": "The note has to stay on the board.",
     "NOTE_LIMIT_REACHED": "You can have up to {{max}} notes. Delete one to add another.",
-    "ROOM_ALREADY_EXISTS": "A room with this code already exists.",
-    "ROOM_OVERLAP": "This position overlaps room {{code}} on the same floor.",
-    "ROOM_OUTSIDE_FLOOR": "The room has to fit inside the floor's {{size}} × {{size}} grid.",
-    "ROOM_NOT_ON_FLOOR": "Only active rooms on this floor can be moved here.",
-    "ROOMS_OVERLAP": "Rooms {{first}} and {{second}} overlap.",
     "INVALID_SLOT": "Slots are 30 minutes, Monday to Friday, from 8:00 to 20:00.",
     "MOVE_REQUEST_CLOSED": "This move request was already answered.",
     "MOVE_OPTION_INVALID": "That option doesn't fit anymore. Load the options again.",
     "NO_CURRENT_ACADEMIC_YEAR": "There's no academic year yet. Staff has to start one first.",
     "TOO_MANY_TICKETS": "You can send up to {{max}} requests an hour. Please try again later.",
+    "TOO_MANY_LOGIN_ATTEMPTS": "Too many failed logins. Wait {{minutes}} min and try again.",
     "TICKET_ALREADY_RESOLVED": "This ticket is already resolved.",
     "SEMESTER_DATES_MISSING": "The semester needs its start and end dates first.",
     "NOTHING_TO_SCHEDULE": "No class of this semester has a subject to schedule.",
@@ -941,16 +1249,27 @@
     "SESSION_IN_PAST": "The session cannot start in the past.",
     "SESSION_ALREADY_STARTED": "This session has already started and can't be changed.",
     "SESSION_WITHOUT_STUDENTS": "Pick at least one student for the session.",
+    "SESSION_OUTSIDE_HOURS": "A session is Monday to Friday between 8:00 and 20:00, starting and ending on the hour or half hour.",
+    "TEACHER_UNAVAILABLE": "You marked {{start}} on that day as a time you can't teach. Pick another time or change your availability.",
     "ROOM_INACTIVE": "Room {{room}} is inactive.",
     "ROOM_TAKEN": "Room {{room}} already has a lesson or another session at that time.",
     "ROOM_TOO_SMALL": "The rooms hold {{capacity}} students, but the session has {{students}}.",
     "STUDENT_IN_TWO_SESSIONS": "Student {{number}} already has a session for this assignment or another evaluation at that time.",
     "GROUP_IN_TWO_SLOTS": "Group {{group}} is in two slots, each group presents once.",
-    "CALENDAR_PERIOD_INVALID": "Pick a period of up to {{max}} days, ending on or after the day it starts."
+    "CALENDAR_PERIOD_INVALID": "Pick a period of up to {{max}} days, ending on or after the day it starts.",
+    "PREFERENCE_NOT_FOR_ROLE": "That preference isn't for your account.",
+    "HOME_CARD_REPEATED": "Each card can only be on your home once.",
+    "NOT_ENOUGH_COINS": "You need {{price}} coins and have {{balance}}.",
+    "ITEM_NOT_IN_STORE": "That item isn't in today's store.",
+    "ITEM_ALREADY_OWNED": "You already have that item.",
+    "ITEM_NOT_OWNED": "You don't have that item.",
+    "ITEM_NOT_WEARABLE": "Stickers are sent in chats, not worn.",
+    "STICKER_NOT_OWNED": "That sticker is from the store. Buy it to send it."
   },
   "validation": {
     "NOT_BLANK": "This field is required.",
     "NOT_NULL": "This field is required.",
+    "WHOLE_NUMBER": "Enter a whole number.",
     "NOT_EMPTY": "This field must not be empty.",
     "SIZE": "Use between {{min}} and {{max}} characters or items.",
     "SIZE_MAX": "Use at most {{max}} characters or items.",
@@ -983,6 +1302,8 @@
     "testError": "Show sample validation errors"
   },
   "ui": {
+    "developer": "Developer",
+    "studymatch_developer": "Developer of StudyMatch",
     "apply": "Apply",
     "image_position_drag_or_use_the_arrow_keys_to_move_plus_and_minus_": "Image position. Drag or use the arrow keys to move, plus and minus to zoom.",
     "zoom_out": "Zoom out",
@@ -1028,6 +1349,18 @@
     "skills": "Skills",
     "interests": "Interests",
     "languages": "Languages",
+    "links": "Links",
+    "open_profile_link": "{{platform}}: {{name}}",
+    "copy_profile_name": "Copy {{name}} ({{platform}})",
+    "profile_name_copied": "{{platform}} name copied.",
+    "profile_name_not_copied": "Couldn't copy the {{platform}} name.",
+    "spotify_player": "Spotify player",
+    "profile_link_hint_linkedin": "The part after linkedin.com/in/",
+    "profile_link_hint_steam": "The part after steamcommunity.com/id/",
+    "profile_link_hint_xbox": "Your gamertag",
+    "profile_link_hint_playstation": "Your online ID",
+    "profile_link_hint_website": "The full address, starting with https://",
+    "profile_link_hint_spotify": "A link to a song, an artist, an album or a playlist",
     "badges": "Badges",
     "select_a_badge_for_details": "Select a badge for details.",
     "tutor_rating": "Tutor rating",
@@ -1079,7 +1412,7 @@
     "showing_front": "Showing front",
     "year": "Year",
     "no_group_yet": "No group yet",
-    "tap_to_flip_back": "Tap to flip back",
+    "flip_back": "Flip back",
     "optional": "Optional",
     "password": "Password",
     "password_requirements": "Password requirements",
@@ -1095,12 +1428,14 @@
     "increase": "Increase",
     "main": "Main",
     "breadcrumb": "Breadcrumb",
+    "workspace_breadcrumb": "Workspace breadcrumb",
     "skip_to_content": "Skip to content",
     "main_navigation": "Main navigation",
     "open_navigation": "Open navigation",
     "you_re_all_caught_up": "You’re all caught up.",
     "notifications": "Notifications",
     "mark_all_as_read": "Mark all as read",
+    "mark_as_read": "Mark as read",
     "unread": "Unread",
     "dismiss": "Dismiss",
     "close": "Close",
@@ -1168,21 +1503,52 @@
     "violet": "Violet"
   },
   "nav": {
+    "store": "Store",
+    "missions": "Missions",
     "home": "Home",
+    "homeLink": "StudyMatch, home",
     "rooms": "StudyRooms",
     "chats": "Chats",
     "subjects": "Subjects",
     "groups": "Study groups",
-    "assignments": "Assignments",
     "profile": "My profile",
     "studentInformation": "Student information",
     "notifications": "Notifications",
     "changePassword": "Change password",
     "logout": "Log out",
     "accountMenu": "Account menu",
+    "settings": "Settings",
     "comingSoon": "Coming soon",
     "help": "Help",
-    "grades": "Grades"
+    "grades": "Grades",
+    "calendar": "Calendar",
+    "map": "Map"
+  },
+  "quickNav": {
+    "search": "Search",
+    "title": "Go to",
+    "placeholders": {
+      "ADMIN": "Search pages",
+      "STAFF": "Search pages, students and subjects",
+      "TEACHER": "Search pages, your subjects and their students",
+      "STUDENT": "Search pages and your subjects"
+    },
+    "groups": {
+      "pages": "Pages",
+      "subjects": "Subjects",
+      "students": "Students"
+    },
+    "searching": "Searching…",
+    "noResults": "Nothing matches “{{query}}”.",
+    "loadFailed": "Only pages are listed, the rest didn't load. Close and open the search to try again.",
+    "findFailed": "Students couldn't be searched. Change what you typed to try again.",
+    "move": "move",
+    "open": "open",
+    "then": "then",
+    "shortcuts": "Keyboard shortcuts",
+    "goToHint": "Press G, then the letter of the page.",
+    "openSearch": "Open the search",
+    "showShortcuts": "Show these shortcuts"
   },
   "passwordRules": {
     "length": "At least 8 characters",
@@ -1235,7 +1601,7 @@
     "edition": "Subject edition",
     "how": "How to choose the students",
     "choose": "Choose students",
-    "select": "Select",
+    "selectPage": "Select every student on this page",
     "enrolSelected_one": "Enrol {{count}} student",
     "enrolSelected_other": "Enrol {{count}} students",
     "noStudentsBody": "Try another name or number.",
@@ -1289,9 +1655,20 @@
     "new": "New assignment",
     "weightColumn": "Weight",
     "weightsTotal": "Weights total {{total}}%",
+    "weightFull": "New assignments can’t be added because the subject’s assignment weights have reached 100%.",
     "none": "No assignments yet",
     "noneBody": "Create the first one. The weights should add up to 100%.",
-    "created": "{{name}} was created."
+    "created": "{{name}} was created.",
+    "edit": "Edit {{name}}",
+    "editTitle": "Edit assignment",
+    "save": "Save changes",
+    "updated": "{{name}} was saved.",
+    "delete": "Delete {{name}}",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteDescription": "Its weight is freed for other assignments. This can’t be undone.",
+    "deleteConfirm": "Delete assignment",
+    "deleted": "{{name}} was deleted.",
+    "inUse": "Assignments with grades, groups or evaluation sessions can’t be changed or deleted."
   },
   "subjectTabs": {
     "label": "Subject pages",
@@ -1336,6 +1713,148 @@
     "weightsIncomplete": "No final grade yet: the assignments' weights don't add up to 100% yet.",
     "notAllGraded": "The final grade shows once every assignment is graded."
   },
+  "store": {
+    "replayPreview": "Replay {{item}} preview",
+    "items": {
+      "FRAME_NEON": "Neon",
+      "FRAME_LAUREL": "Laurel",
+      "FRAME_ORBIT": "Orbit",
+      "FRAME_RED_LIGHTNING": "Red Lightning",
+      "FRAME_INK_BERRIES": "Ink and Berries",
+      "FRAME_PINK_BLOSSOMS": "Pink Blossoms",
+      "FRAME_ROSE_PINK": "Rose Pink",
+      "FRAME_AMBER_ORANGE": "Amber Orange",
+      "FRAME_MINT_GREEN": "Mint Green",
+      "FRAME_WESTERN": "Western",
+      "FRAME_CAT_BLACK": "Black Cat Ears",
+      "FRAME_CAT_WHITE": "White Cat Ears",
+      "FRAME_CAT_GOLD": "Golden Cat Ears",
+      "FRAME_ENERGY_RED": "Red Energy",
+      "FRAME_ENERGY_GREEN": "Green Energy",
+      "FRAME_ENERGY_BLUE": "Blue Energy",
+      "FRAME_ENERGY_TEAL": "Teal Energy",
+      "FRAME_ENERGY_PINK": "Pink Energy",
+      "FRAME_ENERGY_ORANGE": "Orange Energy",
+      "FRAME_DUEL": "Duel",
+      "FRAME_INK_TITLE": "Ink Lettering",
+      "FRAME_INK_PORTRAITS": "Ink Portraits",
+      "FRAME_RAVEN": "Raven and Thorns",
+      "FRAME_CAMPER": "Yellow Camper",
+      "FRAME_METALLIC": "Metallic Emblem",
+      "FRAME_INK_WARRIOR": "Ink Warrior",
+      "EFFECT_GLOW": "Glow",
+      "EFFECT_SPARKLES": "Sparkles",
+      "EFFECT_PARTICLES": "Particles",
+      "GRADIENT_SUNSET": "Sunset",
+      "GRADIENT_OCEAN": "Ocean",
+      "GRADIENT_AURORA": "Aurora",
+      "PASS_MIDNIGHT": "Midnight",
+      "PASS_HOLOGRAM": "Hologram",
+      "PASS_CAMPUS": "Campus",
+      "PASS_FIELD_NOTES": "Field Notes",
+      "PASS_OBSERVATORY": "Observatory",
+      "PASS_PRISM": "Prism",
+      "TITLE_NIGHT_OWL": "Night Owl",
+      "TITLE_DEAN_LIST": "Dean’s List",
+      "TITLE_GROUP_GLUE": "Group Glue",
+      "TITLE_EARLY_BIRD": "Early Bird",
+      "TITLE_DEADLINE_HERO": "Deadline Hero",
+      "TITLE_CURIOUS_MIND": "Curious Mind",
+      "OPENING_CONFETTI": "Confetti",
+      "OPENING_CURTAIN": "Curtain",
+      "OPENING_STARFALL": "Starfall",
+      "STICKER_ROCKET": "Study Rocket",
+      "STICKER_TROPHY": "Study Trophy",
+      "STICKER_STUDY_KIT": "Study Kit",
+      "STICKER_FOCUS_TIMER": "Focus Timer",
+      "STICKER_FLASHCARDS": "Flashcards",
+      "STICKER_STUDY_PALS": "Study Pals"
+    },
+    "today": "Today’s items",
+    "inventory": "My items",
+    "changesAt": "The store changes {{time}}",
+    "empty": "No items in the store today",
+    "inventoryEmpty": "You don’t own any items yet",
+    "owned": "Owned",
+    "worn": "Wearing",
+    "buy": "Buy",
+    "wear": "Wear",
+    "takeOff": "Take off",
+    "confirmTitle": "Confirm purchase",
+    "confirmBody": "Buy {{item}} for {{price}}?",
+    "confirmPurchase": "Confirm purchase",
+    "purchased": "You bought {{item}}.",
+    "kind": {
+      "FRAME": "Profile frame",
+      "PICTURE_EFFECT": "Profile picture effect",
+      "NAME_GRADIENT": "Name gradient",
+      "STICKER": "Stickers",
+      "PASS_SKIN": "Student pass skin",
+      "TITLE": "Profile title",
+      "OPENING_EFFECT": "Profile opening effect"
+    }
+  },
+  "missions": {
+    "balance": "Coin balance",
+    "empty": "No missions available",
+    "cadence": {
+      "DAILY": "Daily missions",
+      "WEEKLY": "Weekly missions",
+      "ONE_OFF": "One-off missions"
+    },
+    "completed": "Completed",
+    "incomplete": "Incomplete",
+    "progress": "Progress",
+    "progressValue": "{{progress}} / {{goal}}",
+    "reward": "{{coins}} coins",
+    "resetsAt": "Resets {{time}}",
+    "catalogue": {
+      "SEND_MESSAGE": {
+        "title": "Send a message",
+        "goal": "Send a direct message to another student."
+      },
+      "MAKE_STUDY_NOTE": {
+        "title": "Write a study note",
+        "goal": "Create a non-empty sticky note."
+      },
+      "CONTRIBUTE_TO_GROUP": {
+        "title": "Contribute to your group",
+        "goal": "Post in your assigned project group chat."
+      },
+      "BOOK_A_SEAT": {
+        "title": "Book a seat",
+        "goal": "Join a StudyRoom and stay registered until it starts."
+      },
+      "STUDY_TOGETHER": {
+        "title": "Study together",
+        "goal": "Have your attendance confirmed for a StudyRoom."
+      },
+      "GIVE_TUTOR_FEEDBACK": {
+        "title": "Rate a tutor",
+        "goal": "Submit a rating for a tutor from an eligible StudyRoom."
+      },
+      "RUN_A_STUDYROOM": {
+        "title": "Host a StudyRoom",
+        "goal": "Host a StudyRoom and confirm at least one attendee."
+      },
+      "KEEP_IN_TOUCH": {
+        "title": "Keep in touch",
+        "goal": "Send a direct message to another student on {{goal}} different days."
+      },
+      "KEEP_YOUR_GROUP_MOVING": {
+        "title": "Keep your group moving",
+        "goal": "Post in your assigned project group chat on {{goal}} different days."
+      },
+      "BUILD_YOUR_NOTEBOOK": {
+        "title": "Build your notebook",
+        "goal": "Create a non-empty note or edit a note’s text on {{goal}} different days."
+      },
+      "BUILD_A_ROUTINE": {
+        "title": "Build a routine",
+        "goal": "Complete at least two daily missions on each of {{goal}} different days."
+      }
+    }
+  },
   "allGrades": {
     "title": "Grades",
     "intro": "Every grade you have, by subject, newest year first. The subjects in progress start open.",
@@ -1351,6 +1870,7 @@
     "chooseLesson": "Choose the lesson",
     "chooseLessonBody": "Pick the date and start time to see the class.",
     "lesson": "Lesson",
+    "today": "Today's lessons",
     "otherTime": "Other time (an extra lesson)",
     "registered": "Registered",
     "extraLesson": "Extra lesson",
@@ -1434,8 +1954,29 @@
     "replaceWarning": "Students may have already seen their groups. New groups replace them and any manual edits when you confirm.",
     "keep": "Keep them",
     "replace": "Generate new groups",
+    "publishTitle": "Publish these groups?",
+    "publishDescription_one": "{{count}} group, {{students}} students. Every student is told and each group gets its chat.",
+    "publishDescription_other": "{{count}} groups, {{students}} students. Every student is told and each group gets its chat.",
+    "publishWarnings_one": "{{count}} group has warnings",
+    "publishWarnings_other": "{{count}} groups have warnings",
     "publishedStay": "Students still see the published groups until you confirm this draft.",
-    "attendanceNotApplicable": "Attendance not applicable"
+    "attendanceNotApplicable": "Attendance not applicable",
+    "summary": {
+      "level": "Grades {{lowest}}–{{highest}}",
+      "levelOne": "Grades {{value}}",
+      "attendance": "attendance {{lowest}}–{{highest}}%",
+      "attendanceOne": "attendance {{value}}%",
+      "lowAgreeableness_one": "{{count}} low in agreeableness",
+      "lowAgreeableness_other": "{{count}} low in agreeableness",
+      "lowEmotionalStability_one": "{{count}} low in emotional stability",
+      "lowEmotionalStability_other": "{{count}} low in emotional stability",
+      "lowConscientiousness_one": "{{count}} not very conscientious",
+      "lowConscientiousness_other": "{{count}} not very conscientious",
+      "highConscientiousness_one": "{{count}} very conscientious",
+      "highConscientiousness_other": "{{count}} very conscientious",
+      "extraverts_one": "{{count}} extravert",
+      "extraverts_other": "{{count}} extraverts"
+    }
   },
   "groupImport": {
     "import": "Import",
@@ -1483,6 +2024,8 @@
     "date": "Date",
     "start": "Start",
     "end": "End",
+    "cantTeachAt": "{{time}} · can't teach",
+    "cantTeachThatDay": "You marked {{times}} on this day as times you can't teach.",
     "time": "Time",
     "roomColumn": "Room",
     "students": "Students",
@@ -1734,6 +2277,7 @@
     "animated": "Animated",
     "stickerKeys": "Enter to send · Esc to close",
     "stickerPacks": {
+      "owned": "My stickers",
       "everyday": "Every day",
       "exams": "Exams",
       "christmas": "Christmas",
@@ -1773,13 +2317,15 @@
     "resultGone": "That message isn't there anymore.",
     "notifications": {
       "title": "Notifications",
+      "DEFAULT": "Default ({{level}})",
       "ALL": "All messages",
       "MENTIONS": "Only @mentions",
       "NONE": "Nothing",
       "set": {
         "ALL": "You'll be notified of every message.",
         "MENTIONS": "You'll only be notified when someone mentions you.",
-        "NONE": "You won't be notified of this chat."
+        "NONE": "You won't be notified of this chat.",
+        "DEFAULT": "This chat follows your notification preferences: {{level}}."
       }
     },
     "mentions": {
@@ -1803,6 +2349,14 @@
     "open": "Open note: {{text}}"
   },
   "stickers": {
+    "STUDY_ROCKET": "Study Rocket",
+    "STUDY_TROPHY": "Study Trophy",
+    "STUDY_BOOKS": "Books",
+    "STUDY_LIGHTBULB": "Idea",
+    "STUDY_TIMER": "Focus Timer",
+    "STUDY_FLASHCARDS": "Flashcards",
+    "STUDY_SPROUT": "Sprout",
+    "STUDY_PUZZLE": "Puzzle",
     "HELLO": "Hello!",
     "THANK_YOU": "Thank you",
     "ON_IT": "On it",
@@ -1904,6 +2458,10 @@
         "title": "New achievement: {{achievement}}",
         "body": "It's on your achievements page, with its certificate."
       },
+      "MISSION_COMPLETED": {
+        "title": "Mission completed: {{mission}}",
+        "body": "You earned {{coins}} coins to spend in the Store."
+      },
       "GROUP_PUBLISHED": {
         "title": "Your group is ready",
         "body": "You're in group {{number}} for {{assignment}} in {{subject}}."
@@ -1970,6 +2528,48 @@
         "title": "Your attendance in {{subject}} is below the minimum",
         "body": "You've attended {{attendance}}% of the lessons in {{subject}}, below the minimum of {{minimum}}%."
       }
+    },
+    "preferences": {
+      "open": "Preferences",
+      "title": "Notification preferences",
+      "intro": "Choose what you want to be notified of. Each change saves straight away.",
+      "done": "Done",
+      "saved": "Preference saved.",
+      "chats": "Chats",
+      "chatsHint": "For chats you haven't set a level for in their menu.",
+      "suggestions": "StudyRoom suggestions",
+      "suggestionsHint": "StudyRooms that fit your free time.",
+      "alwaysOn": "Notifications about your account, your tickets and your tutor applications always arrive.",
+      "categories": {
+        "GRADES": {
+          "title": "Grades",
+          "description": "A new or changed grade, and your final grade."
+        },
+        "ATTENDANCE": {
+          "title": "Attendance warnings",
+          "description": "When your attendance drops to 75% or below the minimum."
+        },
+        "SCHEDULE": {
+          "title": "Schedule",
+          "description": "A new timetable, classes that move, and evaluation sessions."
+        },
+        "STUDY_ROOMS": {
+          "title": "StudyRooms",
+          "description": "StudyRooms that change, get cancelled or open for rating."
+        },
+        "GROUPS": {
+          "title": "Groups",
+          "description": "Your groups being published or changed."
+        },
+        "ACHIEVEMENTS": {
+          "title": "Achievements",
+          "description": "A new achievement."
+        },
+        "MISSIONS": {
+          "title": "Missions",
+          "description": "A mission completed and the coins it gave."
+        }
+      }
     }
   },
   "semesters": {
@@ -2005,23 +2605,12 @@
     "started": "{{year}} started. Students take the personality test again when they log in."
   },
   "campusRooms": {
-    "intro": "The university's rooms by building and floor, with their type, capacity and place on the floor.",
-    "new": "New room",
-    "register": "Register room",
-    "editTitle": "Edit room",
-    "formHint": "Each floor is a 100 × 100 grid; the campus map uses the position.",
+    "intro": "The university's rooms by building and floor, the campus model's teaching spaces. Their place comes from the model, so here you only choose whether each one can be used.",
     "code": "Code",
     "building": "Building",
-    "floor": "Floor",
-    "floorHint": "Basements are negative.",
     "floorN": "Floor {{floor}}",
     "type": "Type",
     "capacity": "Capacity",
-    "position": "Position",
-    "positionHint": "Top-left cell and size on the floor's {{size}} × {{size}} grid.",
-    "width": "Width",
-    "depth": "Depth",
-    "place": "{{x}}, {{y}} · {{width}} × {{depth}}",
     "types": {
       "CLASSROOM": "Classroom",
       "LAB": "Lab",
@@ -2033,24 +2622,17 @@
     "all": "All",
     "active": "Active",
     "inactive": "Inactive",
-    "edit": "Edit",
-    "editOf": "Edit {{code}}",
+    "offMap": "Not on the map",
     "deactivate": "Deactivate",
     "deactivateOf": "Deactivate {{code}}",
     "reactivate": "Reactivate",
     "reactivateOf": "Reactivate {{code}}",
-    "registered": "Room {{code}} registered.",
-    "saved": "Room {{code}} saved.",
     "deactivated": "Room {{code}} deactivated. What already uses it keeps it.",
     "reactivated": "Room {{code}} is active again.",
     "none": "No rooms yet",
-    "noneBody": "Register the first room to use it in timetables and on the campus map.",
+    "noneBody": "The rooms come with the campus model. Once it is loaded they show up here.",
     "noMatch": "No rooms match",
-    "noMatchBody": "Try another building, type or status.",
-    "x": "X",
-    "y": "Y",
-    "between": "From {{min}} to {{max}}.",
-    "capacityHint": "Seats, from 1 to 1000."
+    "noMatchBody": "Try another building, type or status."
   },
   "support": {
     "link": "Contact support",
@@ -2079,6 +2661,14 @@
     "hours": "{{hours}} hours a week marked as unavailable",
     "save": "Save availability",
     "saved": "Availability saved.",
+    "movesTitle_one": "Move this class?",
+    "movesTitle_other": "Move these {{count}} classes?",
+    "movesText_one": "You marked time when you teach this class. Saving asks Staff to move it to another slot.",
+    "movesText_other": "You marked time when you teach these classes. Saving asks Staff to move each one to another slot.",
+    "movesList": "Classes Staff will be asked to move",
+    "movesTime": "{{start}} to {{end}}",
+    "movesConfirm": "Save and ask to move",
+    "savedWithMoves": "Availability saved. Staff were asked to move the classes in the times you marked.",
     "hint": "Click a half hour to mark it, or use the arrow keys and Space."
   },
   "myGroups": {
@@ -2189,5 +2779,345 @@
     "history": "Academic history",
     "historyNote": "Every subject you've finished, passed or failed, with its final grade.",
     "noHistory": "No finished subjects yet."
+  },
+  "calendarSubscription": {
+    "subscribe": "Subscribe",
+    "title": "Subscribe to your calendar",
+    "description": "Your lessons, assignment dates, evaluation sessions and StudyRooms in Google Calendar or Apple Calendar, kept up to date.",
+    "none": "You don't have a link yet. Make one and add it to your calendar app.",
+    "hidden": "You already have a link. It's only shown once, so if you lost it make a new one.",
+    "makeLink": "Make a link",
+    "newLink": "New link",
+    "link": "Your private link",
+    "linkHint": "Anyone with this link sees your calendar, so don't share it.",
+    "copy": "Copy",
+    "copied": "Link copied.",
+    "copyFailed": "Couldn't copy the link. Select it and copy it yourself.",
+    "google": "Google Calendar",
+    "googleSteps": "On the web, next to Other calendars click +, then From URL. Paste the link and click Add calendar. Google can take a few hours to show changes.",
+    "apple": "Apple Calendar",
+    "appleSteps": "On a Mac, choose File, then New Calendar Subscription, and paste the link. On an iPhone, go to Settings, Calendar, Calendar Accounts, Add Account, Other, Add Subscribed Calendar.",
+    "confirmTitle": "Make a new link?",
+    "confirmBody": "The old link stops working, so calendars that use it stop updating until you add the new one."
+  },
+  "calendar": {
+    "title": "Calendar",
+    "intro": {
+      "STUDENT": "Your lessons, assignment dates, evaluation sessions and StudyRooms. Pick an event to see it.",
+      "TEACHER": "The lessons you teach, and the assignment dates and evaluation sessions of your subjects. Pick an event to see it."
+    },
+    "view": "View",
+    "views": {
+      "month": "Month",
+      "week": "Week",
+      "day": "Day"
+    },
+    "today": "Today",
+    "types": "Show",
+    "subject": "Subject",
+    "allSubjects": "All subjects",
+    "type": {
+      "LESSON": "Lesson",
+      "ASSIGNMENT": "Assignment",
+      "EVALUATION_SESSION": "Evaluation session",
+      "STUDY_ROOM": "StudyRoom"
+    },
+    "allDay": "All day",
+    "allDayThisWeek": "All day this week",
+    "weekLabel": "Your week",
+    "freeDay": "Nothing on this day.",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "empty": "Nothing on your calendar",
+    "emptyFiltered": "Nothing matches these filters",
+    "emptyBody": {
+      "month": "There's nothing this month. Move to another one, or change the filters.",
+      "week": "There's nothing this week. Move to another one, or change the filters.",
+      "day": "There's nothing this day. Move to another one, or change the filters."
+    },
+    "card": {
+      "day": "Day",
+      "hours": "Hours",
+      "class": "Class",
+      "room": "Room",
+      "who": "Who can join",
+      "openRule": "Students of this subject, and others with it in their degree or enrolment history",
+      "subjectOnly": "Students of this subject",
+      "description": "Description"
+    },
+    "open": {
+      "subject": "Open the subject",
+      "rooms": "See in StudyRooms",
+      "students": "Open the students",
+      "assignments": "Open the assignments",
+      "sessions": "Open the sessions"
+    },
+    "classOf": "Class {{classSection}}",
+    "roomOf": "Room {{room}}",
+    "openRoom": "Open"
+  },
+  "campusMap": {
+    "spaceNames": {
+      "p1": {
+        "s101": "Auditorium A",
+        "s102": "Auditorium B",
+        "s103": "Auditorium C",
+        "s104": "Auditorium D",
+        "s105": "Auditorium 105 · Room 105",
+        "s106": "Auditorium F",
+        "s107": "Auditorium G",
+        "s108": "Auditorium H",
+        "s109": "Auditorium I",
+        "s110": "Auditorium J",
+        "s111": "Auditorium K",
+        "s112": "Auditorium L",
+        "s113": "Auditorium M",
+        "s114": "Auditorium N",
+        "park1": "Covered car park",
+        "upt1": "Infante Atrium",
+        "upt4": "Passos Perdidos Hall",
+        "upt5": "Faculty and research offices",
+        "upt6": "Aula Magna",
+        "bib": "Library · east entrance",
+        "sec": "Academic Registry",
+        "wcO": "Toilets · library entrance"
+      },
+      "p2": {
+        "s201": "Auditorium 201",
+        "s202": "Compartment B",
+        "s205": "Compartment E",
+        "s207": "Room 207",
+        "s210": "Room 210",
+        "s211": "Compartment K",
+        "s212": "Compartment L",
+        "s213": "Compartment M",
+        "s214": "Compartment N",
+        "s215": "Compartment O",
+        "com0": "Common area",
+        "com1": "Study area",
+        "com2": "Support space",
+        "park1": "Open-air car park",
+        "park2": "Two-level car park",
+        "upt4": "Admissions Office",
+        "s203v0": "Classroom · C",
+        "s204v0": "Classroom · D",
+        "s208v0": "Classroom · H",
+        "s209v0": "Classroom · I",
+        "wcestem": "Men’s toilets · east",
+        "wcestef": "Women’s toilets · east",
+        "wccentralm": "Men’s toilets · central",
+        "wccentralf": "Women’s toilets · central",
+        "bib": "Library · upper gallery",
+        "bar": "Bernardino de Almeida Bar",
+        "terr": "Covered bar terrace"
+      },
+      "p3": {
+        "s301": "Compartment A",
+        "s302": "Compartment B",
+        "s304": "Compartment D",
+        "s305": "Compartment E",
+        "s308": "Compartment H",
+        "s309": "Compartment I",
+        "s310": "Compartment J",
+        "s311": "Compartment K",
+        "s312": "Compartment L",
+        "com0": "Common area",
+        "com1": "Study area",
+        "com2": "Support space",
+        "gar": "Parking garage · floor 3",
+        "upt0": "Student Support Office",
+        "upt1": "Student Association",
+        "s306v0": "Classroom · F",
+        "s307v0": "Classroom · G",
+        "wcestem": "Men’s toilets · east",
+        "wcestef": "Women’s toilets · east",
+        "wccentralm": "Men’s toilets · central",
+        "wccentralf": "Women’s toilets · central"
+      },
+      "p4": {
+        "s401": "Room 401",
+        "s402": "Room 402",
+        "s403": "Room 403",
+        "s404": "Room 404",
+        "s405": "Room 405",
+        "s406": "Room 406",
+        "s407": "Room 407",
+        "s410": "Room 410",
+        "s411": "Room 411",
+        "s412": "Room 412",
+        "s413": "Room 413",
+        "s414": "Room 414",
+        "s415": "Room 415",
+        "s416": "Room 416",
+        "s417": "Room 417",
+        "s418": "Room 418",
+        "s419": "Room 419",
+        "s420": "Room 420",
+        "upt0": "Computer Lab",
+        "retiro": "Teachers’ lounge",
+        "s408": "Room 408 · Study",
+        "s409": "Room 409 · Study",
+        "mesas": "Open seating area",
+        "escada": "Stairs · west side of the seating area",
+        "wccentralm": "Men’s toilets · central",
+        "wccentralf": "Women’s toilets · central",
+        "s421": "Room 421",
+        "aulaO0": "Classroom · west 1",
+        "aulaO1": "Classroom · west 2",
+        "servicos": "Services block · Security",
+        "ent": "East entrance · floor 4"
+      },
+      "p5": {
+        "upt0": "CEMPA Room",
+        "upt1": "C&M Room | UPT Junior Consulting",
+        "s501v0": "Administrative office · A",
+        "s502v0": "Administrative office · B",
+        "s504v0": "Administrative office · D",
+        "s505v0": "Administrative office · E",
+        "s506v0": "Administrative office · F",
+        "s507v0": "Administrative office · G",
+        "s508v0": "Administrative office · H",
+        "s509v0": "Administrative office · I",
+        "s510v0": "Administrative office · J",
+        "s511v0": "Administrative office · K",
+        "s512v0": "Administrative office · L",
+        "s513v0": "Administrative office · M",
+        "wcestem": "Men’s toilets · east",
+        "wcestef": "Women’s toilets · east",
+        "wccentralm": "Men’s toilets · central",
+        "wccentralf": "Women’s toilets · central",
+        "ala0": "Administrative office · West wing 1",
+        "ala1": "Administrative office · West wing 2",
+        "ala2": "Administrative office · West wing 3"
+      },
+      "p6": {
+        "upt0": "Quality Assessment Office",
+        "upt1": "Ceremonial Hall",
+        "upt2": "Council Room",
+        "upt3": "Meeting Room",
+        "s601v0": "Research lab · A",
+        "s602v0": "Research lab · B",
+        "s603v0": "Research lab · C",
+        "s604v0": "Research lab · D",
+        "s605v0": "Research lab · E",
+        "s606v0": "Research lab · F",
+        "s607v0": "Research lab · G",
+        "s608v0": "Research lab · H",
+        "s609v0": "Research lab · I",
+        "s610v0": "Research lab · J",
+        "s611v0": "Research lab · K",
+        "wcestem": "Men’s toilets · east",
+        "wcestef": "Women’s toilets · east",
+        "wccentralm": "Men’s toilets · central",
+        "wccentralf": "Women’s toilets · central",
+        "ala0": "Research lab · West wing 1",
+        "ala1": "Research lab · West wing 2",
+        "ala2": "Research lab · West wing 3"
+      }
+    },
+    "title": "Map",
+    "eyebrow": "Universidade Portucalense",
+    "intro": "Pick a floor or search for a space at the university.",
+    "atlas": "Atlas / UPT",
+    "campusView": "Campus view",
+    "floorN": "Floor {{floor}}",
+    "floor": "Floor",
+    "floorShort": "F{{floor}}",
+    "all": "Campus",
+    "view": "Interactive 3D view of the university",
+    "loading": "Loading the map…",
+    "noWebgl": "3D isn't available in this browser, so here's a picture of the campus.",
+    "previewAlt": "The campus geometry from ArchiMap, with the main building highlighted.",
+    "entrance": "East entrance · F4",
+    "controls": "Map view",
+    "viewPlan": "Plan view",
+    "view3d": "3D view",
+    "rotate": "Rotate the model",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Reset",
+    "caption": "Drag to rotate · Pick a space",
+    "captionSelected": "{{name}} · Selected",
+    "captionUnplaced": "{{name}} · Position to be confirmed",
+    "search": "Search spaces",
+    "searchHint": "E.g. Library, Room 207",
+    "isolate": "Isolate the university",
+    "showSurroundings": "Show the surroundings",
+    "results_one": "{{count}} space found",
+    "results_other": "{{count}} spaces found",
+    "spacesOn": "Spaces on floor {{floor}}",
+    "campusParts": "On the campus",
+    "noMatch": "No spaces found.",
+    "noRooms": "No rooms are available yet, so the map shows the spaces without their rooms.",
+    "legend": "Room types",
+    "onMap": "See on the map",
+    "estimated": "Estimated position",
+    "unplaced": "Position to be confirmed",
+    "otherRooms": "Other rooms on this floor",
+    "notOnModel": "not on the model yet",
+    "close": "Close",
+    "places_one": "{{count}} seat",
+    "places_other": "{{count}} seats",
+    "now": "Now",
+    "nextUp": "Next",
+    "free": "Free",
+    "nothingElse": "Nothing else this week",
+    "until": "until {{time}}",
+    "evaluation": "evaluation session",
+    "credit": "Campus da Asprela · Porto. Unofficial model, approximate scale. Exterior from ArchiMap.",
+    "next": {
+      "button": "Where's my next class",
+      "none": "You have no classes coming up in the next six weeks.",
+      "here": "Your next class is {{what}}, {{when}}, in {{room}} on floor {{floor}}. It's highlighted on the map.",
+      "notOnMap": "Your next class is {{what}}, {{when}}, in {{room}}, which isn't on the map yet.",
+      "unknownRoom": "Your next class is {{what}}, {{when}}, in {{room}}.",
+      "noRoom": "Your next class is {{what}}, {{when}}, and it has no room yet.",
+      "pin": "Your class · {{room}} · {{time}}"
+    },
+    "buildings": {
+      "main": "Main building",
+      "context": "Surroundings"
+    },
+    "buildingNotes": {
+      "main": "Extrusion from the ArchiMap 3DM. The public use layer, the elbow shape and the footprint identify this volume as the main building.",
+      "context": "Terrain, roads, trees and the other volumes of the export. What each volume is for still needs confirming."
+    },
+    "floorNotes": {
+      "0": "ArchiMap footprint · Flat terrain",
+      "1": "Schematic layout",
+      "2": "Schematic layout",
+      "3": "Garage and adjoining wing · partial plan",
+      "4": "East entrance · Teaching wing",
+      "5": "Administrative offices",
+      "6": "Research labs"
+    },
+    "notes": {
+      "schematicFittings": "Use given by the user. Partitions and furniture are schematic.",
+      "provisionalName": "Schematic layout based on floor 4. Provisional name.",
+      "auditorium": "Raised stage at the east end, with the seating facing it. Size and rows are approximate.",
+      "tourFloor": "Floor confirmed by the UPT virtual tour. Position of the room to be confirmed.",
+      "numbering": "Numbers 401 to 421 given by the user. Which door has this number is schematic.",
+      "westProposal": "Proposed division of the west wing. Use, outline and furniture are schematic.",
+      "doorUnknown": "Floor known. Position of the door to be confirmed.",
+      "sketchSector": "Area shown in the sketch. Schematic layout.",
+      "library": "Library extended into the west L. Its entrance is on the east side of floor 1. Both levels share the approximate layout.",
+      "tourNamed": "Schematic layout based on floor 4. Name and floor confirmed by the UPT tour. Position to be confirmed.",
+      "approximate": "Approximate layout from the user's directions.",
+      "registry": "Academic services in the space that joins the three former areas. Outline and counters are approximate.",
+      "secondSector": "Second area shown in the sketch. Schematic limits.",
+      "openNorth": "Use given by the user. Partitions and furniture are schematic. Its north side is open to the corridor.",
+      "garage": "Partial plan of the floor 3 garage. Its link to the east volume is approximate.",
+      "retreat": "Attendance sheets are picked up here and car park cards topped up. Its north side is open to the corridor.",
+      "room421": "Computer room in the former shared space. Its north–south axis and its extension to the north were given by the user.",
+      "services": "Block parallel to the classrooms, given by the user. Overall layout is approximate."
+    },
+    "about": {
+      "title": "About the model",
+      "model": "The outline of the campus comes from the ArchiMap export, and its 9.70 m height is shared between the six floors. The ground is flattened. Photos of the emergency plans cover part of floors 3 and 4, the UPT virtual tour places names on floors and the user's directions correct uses and positions.",
+      "floors": "Floor 1 has the Academic Services, the auditoriums and the library's entrance on its east side. The bar is on floor 2, the garage on floor 3 and the east entrance on floor 4, with the teachers' retreat and rooms 401 to 421. Floor 5 has administrative offices and floor 6 research labs. Using floor 2 as the library's second level is the model's guess.",
+      "accuracy": "Elsewhere outlines, furniture and doors are approximations. A space can be on its floor in the list before its room is placed on the model."
+    },
+    "offModel": "Rooms on other floors, not on the model yet",
+    "unavailable": "This room is unavailable for new classes. What's already booked in it stays."
   }
 }

@@ -38,9 +38,9 @@ public class ChatSettings {
   // null until the chat is opened for the first time
   private LocalDateTime lastReadAt;
 
+  // null follows the user's chat level from their preferences (#458)
   @Enumerated(EnumType.STRING)
-  @NotNull
-  private NotificationLevel notificationLevel = NotificationLevel.ALL;
+  private NotificationLevel notificationLevel;
 
   protected ChatSettings() {
   }

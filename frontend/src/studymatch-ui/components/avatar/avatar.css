@@ -14,8 +14,18 @@
 }
 .sm-avatar--square { border-radius: 28%; }
 .sm-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.sm-avatar__portrait { width: 76.5%; aspect-ratio: 1; display: grid; place-items: center; border-radius: inherit; font-size: .82em; }
+.sm-avatar img.sm-avatar__frame {
+  position: absolute;
+  inset: -35%;
+  width: 170%;
+  height: 170%;
+  border-radius: 0;
+  pointer-events: none;
+}
 .sm-avatar__badge {
   position: absolute;
+  z-index: 1;
   right: -2px;
   bottom: -2px;
   width: 40%;
@@ -26,10 +36,11 @@
   border: 2.5px solid var(--sm-surface);
   display: grid;
   place-items: center;
-  color: #fff;
+  color: var(--sm-white);
 }
 .sm-avatar__presence {
   position: absolute;
+  z-index: 1;
   right: 2%;
   bottom: 2%;
   width: 26%;

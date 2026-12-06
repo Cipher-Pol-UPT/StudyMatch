@@ -2,10 +2,13 @@ import { CalendarPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { checkSessions, createSessions } from '../../api/sessions';
-import { Banner, Button, Checkbox, TextField, useFormFeedback } from '../../studymatch-ui';
+import { getMyUnavailability } from '../../api/unavailability';
+import { useRemoteData } from '../../hooks/useRemoteData';
+import { Banner, Button, Checkbox, Select, TextField, useFormFeedback } from '../../studymatch-ui';
 import type { GroupData } from '../../types/groups';
 import type { RoomData } from '../../types/rooms';
 import type { EvaluationSessionData, LessonOverlapData, SessionRequest, SessionStudentData } from '../../types/sessions';
+import { blockedOn, FIRST_TIME, firstClash, HALF_HOURS, LAST_TIME, weekdayOf } from './sessionTimes';
 
 export interface SessionFormProps {
   editionId: number;
@@ -24,7 +27,12 @@ export interface SessionFormProps {
 // it overlaps only warn (GR14), the rest the backend refuses
 export function SessionForm({ editionId, assignmentId, classSections, groups, withoutSession, rooms, onSaved, onCancel }: SessionFormProps) {
   const { t } = useTranslation();
-  const feedback = useFormFeedback([], { SESSION_ENDS_BEFORE_START: 'end', SESSION_IN_PAST: 'date' });
+  const feedback = useFormFeedback([], {
+    SESSION_ENDS_BEFORE_START: 'end', SESSION_IN_PAST: 'date', SESSION_OUTSIDE_HOURS: 'date', TEACHER_UNAVAILABLE: 'start',
+  });
+  // your Can't teach slots, marked on the times of the day picked (#663). without them nothing is marked and the
+  // backend still refuses the slot
+  const unavailability = useRemoteData('my-unavailability', getMyUnavailability);
   const [date, setDate] = useState('');
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
@@ -36,6 +44,10 @@ export function SessionForm({ editionId, assignmentId, classSections, groups, wi
   const [overlaps, setOverlaps] = useState<LessonOverlapData[]>();
   const capacity = rooms.filter(room => roomIds.includes(room.id)).reduce((sum, room) => sum + room.capacity, 0);
   const nobody = classes.length + groupIds.length + numbers.length === 0;
+  const blocked = blockedOn(date, unavailability.data ?? []);
+  const timeOptions = (times: string[]) => times.map(time => ({
+    value: time, label: blocked.includes(time) ? t('sessions.cantTeachAt', { time }) : time,
+  }));
 
   function toggle<T>(set: (update: (current: T[]) => T[]) => void, value: T, on: boolean) {
     setOverlaps(undefined);
@@ -45,6 +57,10 @@ export function SessionForm({ editionId, assignmentId, classSections, groups, wi
 
   const session = (): SessionRequest => ({ date, start, end, roomIds, classSections: classes, groupIds, studentNumbers: numbers });
   const save = (anyway: boolean) => feedback.submit(async () => {
+    // the cases the form can see, refused before asking, with the backend's own codes and messages
+    if (!weekdayOf(date)) throw { code: 'SESSION_OUTSIDE_HOURS' };
+    const clash = firstClash(start, end, blocked);
+    if (clash) throw { code: 'TEACHER_UNAVAILABLE', params: { day: weekdayOf(date), start: clash } };
     if (!anyway) {
       const found = await checkSessions(editionId, assignmentId, session());
       if (found.length > 0) {
@@ -61,11 +77,17 @@ export function SessionForm({ editionId, assignmentId, classSections, groups, wi
       <div className="sessions__times">
         <TextField label={t('sessions.date')} type="date" value={date} required disabled={feedback.busy}
           error={feedback.fieldError('date')} onChange={event => edit(setDate)(event.target.value)} />
-        <TextField label={t('sessions.start')} type="time" value={start} required disabled={feedback.busy}
-          onChange={event => edit(setStart)(event.target.value)} />
-        <TextField label={t('sessions.end')} type="time" value={end} required disabled={feedback.busy}
+        {/* on the hour or half hour only (#663) */}
+        <Select label={t('sessions.start')} value={start} required disabled={feedback.busy} placeholder="--:--"
+          options={timeOptions(HALF_HOURS.filter(time => time !== LAST_TIME))}
+          error={feedback.fieldError('start')} onChange={event => edit(setStart)(event.target.value)} />
+        <Select label={t('sessions.end')} value={end} required disabled={feedback.busy} placeholder="--:--"
+          options={timeOptions(HALF_HOURS.filter(time => time !== FIRST_TIME))}
           error={feedback.fieldError('end')} onChange={event => edit(setEnd)(event.target.value)} />
       </div>
+      {blocked.length > 0 && (
+        <p className="sm-caption">{t('sessions.cantTeachThatDay', { times: blocked.join(', ') })}</p>
+      )}
       <fieldset className="sessions__choices">
         <legend>{t('sessions.rooms')}</legend>
         <p className="sm-caption">{roomIds.length > 1 ? t('sessions.roomsSplit', { capacity }) : t('sessions.roomsHint')}</p>
@@ -115,7 +137,7 @@ export function SessionForm({ editionId, assignmentId, classSections, groups, wi
           </ul>
         </Banner>
       )}
-      <div className="sessions__actions">
+      <div className="sessions__actions sm-dialog__actions">
         <Button variant="ghost" onClick={onCancel} disabled={feedback.busy}>{t('common.cancel')}</Button>
         {overlaps ? (
           <Button icon={CalendarPlus} loading={feedback.busy} onClick={() => void save(true)}>{t('sessions.saveAnyway')}</Button>

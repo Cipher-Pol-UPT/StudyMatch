@@ -30,9 +30,8 @@ export function GuestTicketPage() {
       {gone ? (
         <LinkGone />
       ) : loaded.error !== undefined ? (
-        <AuthStatus icon={CircleAlert} title={t('common.unexpectedError')}>
-          <Button variant="secondary" icon={RefreshCw} onClick={loaded.retry}>{t('profile.tryAgain')}</Button>
-        </AuthStatus>
+        <AuthStatus icon={CircleAlert} tone="danger" title={t('common.unexpectedError')}
+          actions={<Button variant="secondary" icon={RefreshCw} onClick={loaded.retry}>{t('profile.tryAgain')}</Button>} />
       ) : !ticket ? (
         <div className="support__loading"><Spinner /></div>
       ) : (
@@ -45,9 +44,9 @@ export function GuestTicketPage() {
 function LinkGone() {
   const { t } = useTranslation();
   return (
-    <AuthStatus icon={LinkIcon} title={t('support.gone')}>
+    <AuthStatus icon={LinkIcon} title={t('support.gone')}
+      actions={<a className="sm-auth__link" href={CONTACT_SUPPORT_PATH}>{t('support.link')}</a>}>
       <p>{t('support.goneBody')}</p>
-      <a className="sm-auth__link" href={CONTACT_SUPPORT_PATH}>{t('support.link')}</a>
     </AuthStatus>
   );
 }

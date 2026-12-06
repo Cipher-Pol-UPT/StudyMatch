@@ -66,7 +66,8 @@ describe('role features', () => {
     backend(userWith('STAFF'));
     start('/accounts/new');
 
-    await waitFor(() => expect(window.location.pathname).toBe('/'));
+    expect(await screen.findByRole('heading', { name: '404 · Page not found' })).toBeTruthy();
+    expect(window.location.pathname).toBe('/accounts/new');
     expect(screen.queryByText('@test.com')).toBeNull();
   });
 

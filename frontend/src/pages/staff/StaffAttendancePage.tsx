@@ -7,7 +7,10 @@ import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
 import { EmptyState, Select, TextField } from '../../studymatch-ui';
 import type { HeldLessonData } from '../../types/attendance';
+import type { ScheduleEntryData } from '../../types/schedules';
 import { AttendanceSheet } from './AttendanceSheet';
+import { TodayLessons } from './TodayLessons';
+import { isoDay } from '../calendar/calendarPeriod';
 import { CurrentEditionPage } from './CurrentEditionPage';
 import { useCurrentEdition } from './useCurrentEdition';
 import './attendance.css';
@@ -15,17 +18,17 @@ import './attendance.css';
 // a lesson that isn't on the schedule: its date and time are typed, as before #351
 const OTHER = 'other';
 
-const dateInput = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 // the backend may leave out zero seconds, so a lesson is its start to the minute
 const minuteOf = (dateTime: string) => dateTime.slice(0, 16);
 
 export function StaffAttendancePage() {
   const { t, i18n } = useTranslation();
-  const current = useCurrentEdition();
+  // opens on the subject and class taken last time (#536)
+  const current = useCurrentEdition('sm-attendance-class');
+  const [now] = useState(() => new Date());
   const { editions, edition, section } = current;
   const [choice, setChoice] = useState('');
-  const [date, setDate] = useState(() => dateInput(new Date()));
+  const [date, setDate] = useState(() => isoDay(new Date()));
   const [time, setTime] = useState('');
   // lessons saved on this page, marked without loading the list again
   const [savedHere, setSavedHere] = useState<string[]>([]);
@@ -58,11 +61,18 @@ export function StaffAttendancePage() {
     change();
     setChoice('');
   };
+  // one of today's lessons: its subject, its class and that lesson
+  const pickToday = (entry: ScheduleEntryData) => {
+    current.setEditionId(String(entry.subjectEditionId));
+    current.setClassSection(entry.classSection);
+    setChoice(`${isoDay(now)}T${entry.start.slice(0, 5)}`);
+  };
 
   return (
     <CurrentEditionPage title={t('workspace.sections.attendance')} intro={t('attendance.intro')} emptyBody={t('attendance.noEditionsBody')} current={current}>
       {chosen => (
         <div className="attendance">
+          <TodayLessons now={now} editionId={editionId} classSection={section} startsAt={startsAt} onPick={pickToday} />
           <div className="attendance__lesson">
             <Select label={t('directory.subject')} value={String(chosen.id)} onChange={event => changeClass(() => current.setEditionId(event.target.value))}
               options={(editions.data ?? []).map(item => ({ value: String(item.id), label: `${item.subject.code} · ${item.subject.name}` }))} />

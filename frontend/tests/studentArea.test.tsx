@@ -9,6 +9,8 @@ import { StudentArea } from '../src/pages/student/StudentArea';
 import type { CurrentUser } from '../src/types/currentUser';
 
 vi.mock('../src/api/auth', () => ({ logout: vi.fn(async () => undefined) }));
+vi.mock('../src/api/calendar', () => ({ getCalendar: vi.fn(async () => []) }));
+vi.mock('../src/api/homeLayout', () => ({ getHomeLayout: vi.fn(async () => ({ cards: [] })), saveHomeLayout: vi.fn() }));
 vi.mock('../src/api/students', () => ({
   getMyProfile: vi.fn(async () => ({
     number: 45123, name: 'Ana Silva', banner: null, pfp: null, aboutMe: null, skills: [], interests: [],
@@ -36,10 +38,35 @@ beforeEach(async () => {
 });
 
 describe('StudentArea', () => {
-  it('lists the sections in the side menu as real links and marks Home as current', () => {
+  it('lists the sections in the side menu as real links, and the logo is Home, current on it', () => {
     renderArea();
-    expect(screen.getByRole('link', { name: 'StudyRooms' }).getAttribute('href')).toBe('/study-rooms');
-    expect(screen.getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBe('page');
+    const menu = within(screen.getByRole('complementary', { name: 'Main navigation' }));
+    expect(menu.getByRole('link', { name: 'StudyRooms' }).getAttribute('href')).toBe('/study-rooms');
+    const logo = menu.getByRole('link', { name: 'StudyMatch, home' });
+    expect(logo.getAttribute('href')).toBe('/');
+    expect(logo.getAttribute('aria-current')).toBe('page');
+    // Home is only the logo now (#667)
+    expect(menu.queryByRole('link', { name: 'Home' })).toBeNull();
+  });
+
+  it('lists Help after Store at the end of the student sidebar and phone drawer', () => {
+    renderArea();
+    const sidebar = screen.getByRole('complementary', { name: 'Main navigation' });
+    const menu = within(within(sidebar).getByRole('navigation'));
+    const lastLinks = () => menu.getAllByRole('link').slice(-2).map(link => link.getAttribute('href'));
+    expect(lastLinks()).toEqual(['/store', '/help']);
+
+    const trigger = screen.getByRole('button', { name: 'Open navigation' });
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(lastLinks()).toEqual(['/store', '/help']);
+  });
+
+  it('puts the search in the middle of the top bar, apart from the account actions', () => {
+    renderArea();
+    const search = screen.getByRole('button', { name: 'Search' });
+    expect(search.closest('.sm-shell__search')).toBeTruthy();
+    expect(search.closest('.sm-shell__actions')).toBeNull();
   });
 
   it('shows the big five traits on the back of the student pass while there is no group', async () => {
@@ -84,12 +111,18 @@ describe('StudentArea', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'My profile' }));
     fireEvent.click(await screen.findByRole('link', { name: 'See all' }));
     expect(await screen.findByRole('heading', { name: 'Still to earn' })).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'Workspace breadcrumb' })).toBeNull();
+    const trail = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
+    expect(trail.getByRole('link', { name: 'My profile' }).getAttribute('href')).toBe('/profile');
+    expect(trail.getByText('Achievements').getAttribute('aria-current')).toBe('page');
   });
 
   it('opens the study rooms demo from the student navigation', async () => {
     renderArea();
     fireEvent.click(screen.getByRole('link', { name: 'StudyRooms' }));
-    expect(await screen.findByRole('heading', { name: 'StudyRooms' })).toBeTruthy();
+    const heading = await screen.findByRole('heading', { name: 'StudyRooms' });
+    const topBar = within(screen.getByRole('navigation', { name: 'Workspace breadcrumb' }).closest('header')!);
+    expect(topBar.queryByText(heading.textContent!)).toBeNull();
     expect(screen.getByRole('button', { name: /^Joined/ })).toBeTruthy();
     expect(screen.queryByText('This page is not available yet.')).toBeNull();
   });
@@ -151,10 +184,11 @@ describe('StudentArea', () => {
     expect(screen.queryByText(/Student no\./)).toBeNull();
   });
 
-  it('always shows this week, and says where tasks will come from while there are none', () => {
+  it('keeps the empty week visible and links to the calendar from See all', async () => {
     renderArea();
-    expect(screen.getByRole('heading', { name: 'This week' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'This week' })).toBeTruthy();
     expect(screen.getAllByRole('columnheader')).toHaveLength(7);
-    expect(screen.getByText('Deadlines and StudyRooms will show up here.')).toBeTruthy();
+    expect(await screen.findByText('Nothing scheduled this week.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'See all' }).getAttribute('href')).toBe('/calendar');
   });
 });

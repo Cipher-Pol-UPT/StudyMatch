@@ -9,6 +9,7 @@ import type { StudyRoomData, StudyRoomDetailData } from '../src/types/studyRooms
 
 vi.mock('../src/api/studyRooms', () => ({
   getStudyRooms: vi.fn(),
+  getStudyRoomSuggestions: vi.fn(() => Promise.resolve([])),
   getStudyRoom: vi.fn(),
   joinStudyRoom: vi.fn(),
   leaveStudyRoom: vi.fn(),
@@ -28,7 +29,7 @@ const LINK = 'https://meet.google.com/abc-defg-hij';
 const open = (changes: Partial<StudyRoomData> = {}): StudyRoomData => ({
   id: 1, subjectId: 1, subjectName: 'Test Quality', tutorNumber: 9001, tutorName: 'Test Tutor',
   startsAt: '2026-10-05T14:00:00', endsAt: '2026-10-05T15:30:00', description: 'Test regression tests',
-  capacity: 8, link: null, status: 'SCHEDULED', participantCount: 3, availablePlaces: 5, ...changes,
+  capacity: 8, link: null, status: 'SCHEDULED', participantCount: 3, availablePlaces: 5, open: false, ...changes,
 });
 const detail = (room: StudyRoomData): StudyRoomDetailData => ({
   ...room, tutorAverageRating: 4.6, tutorRatingCount: 12, hosted: false, joined: room.link != null, canJoin: room.link == null,
@@ -55,17 +56,60 @@ afterEach(() => {
 });
 
 describe('join and leave a StudyRoom', () => {
+  it('waits for closed-room eligibility and explains why an ineligible student cannot join', async () => {
+    let resolveDetail!: (room: StudyRoomDetailData) => void;
+    vi.mocked(getStudyRoom).mockReturnValue(new Promise(resolve => { resolveDetail = resolve; }));
+    renderPage();
+    const dialog = within(await openRoom());
+
+    expect(dialog.queryByRole('button', { name: 'Join' })).toBeNull();
+    expect(dialog.queryByText('Only students taking this subject this year can join.')).toBeNull();
+    resolveDetail({ ...detail(open()), canJoin: false });
+
+    expect(await dialog.findByText('Only students taking this subject this year can join.')).toBeTruthy();
+    expect(dialog.queryByRole('button', { name: 'Join' })).toBeNull();
+    expect(joinStudyRoom).not.toHaveBeenCalled();
+  });
+
+  it('marks an open room on the calendar and in the details and offers Join when eligible', async () => {
+    const room = open({ open: true });
+    vi.mocked(getStudyRooms).mockResolvedValue([room]);
+    vi.mocked(getStudyRoom).mockResolvedValue(detail(room));
+    renderPage();
+
+    const event = await screen.findByRole('button', { name: /View Test regression tests.*Open to students outside this subject/ });
+    expect(within(event).getByText('Open')).toBeTruthy();
+    fireEvent.click(event);
+    const dialog = within(await screen.findByRole('dialog', { name: 'Selected study room' }));
+    expect(dialog.getByText('Open to students outside this subject')).toBeTruthy();
+    expect(await dialog.findByRole('button', { name: 'Join' })).toBeTruthy();
+  });
+
   it('joins, says so in a toast, and the card switches to Joined with Leave', async () => {
     vi.mocked(joinStudyRoom).mockResolvedValue(open({ link: LINK, participantCount: 4, availablePlaces: 4 }));
     renderPage();
     const dialog = await openRoom();
 
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Join' }));
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Join' }));
 
-    expect(await screen.findByText('You joined Test regression tests. Your inscriptions have been updated.')).toBeTruthy();
+    expect(await screen.findByText('You joined Test regression tests. It’s in Joined.')).toBeTruthy();
     expect(within(dialog).getByText('Joined')).toBeTruthy();
     expect(within(dialog).getByRole('button', { name: 'Leave' })).toBeTruthy();
     expect(within(dialog).getByText('4/8 · 4 left')).toBeTruthy();
+  });
+
+  it('names the Portuguese registrations tab in the join notice', async () => {
+    await i18n.changeLanguage('pt');
+    vi.mocked(joinStudyRoom).mockResolvedValue(open({ link: LINK }));
+    renderPage();
+    const topic = 'Test regression tests';
+    const roomButton = await screen.findByRole('button', { name: name => name.includes(topic) });
+    fireEvent.click(roomButton);
+    const dialog = within(await screen.findByRole('dialog', { name: i18n.t('studyRooms.selectedRoom') }));
+    fireEvent.click(await dialog.findByRole('button', { name: i18n.t('rooms.join') }));
+
+    expect(await screen.findByText(`Inscreveu-se em ${topic}. A sessão está no separador «As minhas inscrições».`)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^As minhas inscrições/ })).toBeTruthy();
   });
 
   it('asks before leaving, and Stay keeps the place', async () => {
@@ -92,7 +136,7 @@ describe('join and leave a StudyRoom', () => {
 
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Leave this StudyRoom?' })).getByRole('button', { name: 'Leave' }));
 
-    expect(await screen.findByText('You left Test regression tests. Your inscriptions have been updated.')).toBeTruthy();
+    expect(await screen.findByText('You left Test regression tests.')).toBeTruthy();
     expect(leaveStudyRoom).toHaveBeenCalledWith(1);
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Test regression tests' })).toBeNull());
   });
@@ -101,9 +145,10 @@ describe('join and leave a StudyRoom', () => {
     vi.mocked(joinStudyRoom).mockRejectedValue({ code: 'STUDYROOM_FULL' });
     renderPage();
     const dialog = await openRoom();
+    const join = await within(dialog).findByRole('button', { name: 'Join' });
     vi.mocked(getStudyRoom).mockImplementation(async () => detail(open({ status: 'FULL', participantCount: 8, availablePlaces: 0 })));
 
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Join' }));
+    fireEvent.click(join);
 
     expect(await screen.findByText('This StudyRoom is full.')).toBeTruthy();
     const full = await within(dialog).findByRole('button', { name: 'Full' });
@@ -117,7 +162,7 @@ describe('join and leave a StudyRoom', () => {
     renderPage();
     const dialog = await openRoom();
 
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Join' }));
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Join' }));
 
     const banner = await within(dialog).findByRole('alert');
     expect(banner.textContent).toContain('Test Statistics');
@@ -129,9 +174,10 @@ describe('join and leave a StudyRoom', () => {
     vi.mocked(joinStudyRoom).mockRejectedValue({ code: 'ALREADY_JOINED_STUDYROOM' });
     renderPage();
     const dialog = await openRoom();
+    const join = await within(dialog).findByRole('button', { name: 'Join' });
     vi.mocked(getStudyRoom).mockImplementation(async () => detail(open({ link: LINK })));
 
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Join' }));
+    fireEvent.click(join);
 
     expect(await within(dialog).findByRole('button', { name: 'Leave' })).toBeTruthy();
   });
@@ -153,7 +199,7 @@ describe('join and leave a StudyRoom', () => {
     });
     renderPage();
     let dialog = await openRoom();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Join' }));
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Join' }));
     expect(await within(dialog).findByRole('alert')).toBeTruthy();
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
@@ -174,7 +220,7 @@ describe('join and leave a StudyRoom', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Joined/ }));
     fireEvent.click(await screen.findByRole('button', { name: /^Calendar/ }));
     const dialog = await openRoom();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Join' }));
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Join' }));
     expect(await within(dialog).findByRole('alert')).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Selected study room' })).toBeNull());
@@ -183,7 +229,7 @@ describe('join and leave a StudyRoom', () => {
     fireEvent.click(within(await screen.findByRole('article', { name: 'Test clashing room' })).getByRole('button', { name: 'Leave' }));
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Leave this StudyRoom?' })).getByRole('button', { name: 'Leave' }));
 
-    expect(await screen.findByText('You left Test clashing room. Your inscriptions have been updated.')).toBeTruthy();
+    expect(await screen.findByText('You left Test clashing room.')).toBeTruthy();
     expect(screen.queryByText(/This overlaps/)).toBeNull();
   });
 
@@ -193,7 +239,7 @@ describe('join and leave a StudyRoom', () => {
     renderPage();
     const dialog = await openRoom();
 
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Join' }));
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Join' }));
     fireEvent.click(within(dialog).getByRole('button', { name: /Join/ }));
     answer(open({ link: LINK, participantCount: 4, availablePlaces: 4 }));
 

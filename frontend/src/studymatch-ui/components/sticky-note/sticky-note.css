@@ -10,9 +10,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 .sm-note {
-  --paper: #ffe66d;
-  --paper-shade: #f3d447;
-  --ink: #1f2547;
+  --paper: var(--sm-note-yellow);
+  --paper-shade: var(--sm-note-yellow-shade);
+  --ink: var(--sm-note-ink);
   position: absolute;
   inset: 0;
   display: flex;
@@ -79,16 +79,16 @@
 .sm-note-wrap:hover .sm-note::after { box-shadow: 0 22px 18px rgba(30, 20, 0, 0.32); transform: rotate(5deg) skewX(14deg) translateY(3px); }
 .sm-note-wrap:focus-visible { outline: 3px solid var(--sm-violet); outline-offset: 6px; border-radius: 4px; }
 
-.sm-note--yellow { --paper: #ffe66d; --paper-shade: #f3d447; }
-.sm-note--pink { --paper: #ffb8d2; --paper-shade: #f79fc0; }
-.sm-note--blue { --paper: #ade0ff; --paper-shade: #8fcff7; }
-.sm-note--green { --paper: #bff2c6; --paper-shade: #a0e4aa; }
-.sm-note--orange { --paper: #ffca94; --paper-shade: #f8b374; }
-.sm-note--violet { --paper: #d9d0ff; --paper-shade: #c4b7fb; }
+.sm-note--yellow { --paper: var(--sm-note-yellow); --paper-shade: var(--sm-note-yellow-shade); }
+.sm-note--pink { --paper: var(--sm-note-pink); --paper-shade: var(--sm-note-pink-shade); }
+.sm-note--blue { --paper: var(--sm-note-blue); --paper-shade: var(--sm-note-blue-shade); }
+.sm-note--green { --paper: var(--sm-note-green); --paper-shade: var(--sm-note-green-shade); }
+.sm-note--orange { --paper: var(--sm-note-orange); --paper-shade: var(--sm-note-orange-shade); }
+.sm-note--violet { --paper: var(--sm-note-violet); --paper-shade: var(--sm-note-violet-shade); }
 
 .sm-note__remove {
   position: absolute; z-index: 2; top: -10px; right: -10px; width: 28px; height: 28px; border-radius: 50%;
-  border: 0; display: grid; place-items: center; cursor: pointer; color: #fff; background: rgba(20, 20, 40, 0.82);
+  border: 0; display: grid; place-items: center; cursor: pointer; color: var(--sm-white); background: color-mix(in srgb, var(--sm-ink) 82%, transparent);
   opacity: 0; transform: scale(0.6); transition: opacity var(--sm-dur-2), transform var(--sm-dur-2) var(--sm-ease-punch);
 }
 .sm-note-wrap:hover .sm-note__remove, .sm-note__remove:focus-visible { opacity: 1; transform: scale(1); }

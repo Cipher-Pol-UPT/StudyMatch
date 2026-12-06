@@ -28,10 +28,13 @@ import com.studymatch.dtos.ReactionDTO;
 import com.studymatch.dtos.SendAttachmentsRequestDTO;
 import com.studymatch.dtos.SendMessageRequestDTO;
 import com.studymatch.enums.ChatEventType;
+import com.studymatch.enums.Mission.Action;
 import com.studymatch.enums.NotificationLevel;
+import com.studymatch.enums.Role;
 import com.studymatch.enums.Sticker;
 import com.studymatch.events.ChatEvent;
 import com.studymatch.events.MemberChatEvent;
+import com.studymatch.events.MissionActivityEvent;
 import com.studymatch.events.UserChatEvent;
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
@@ -63,11 +66,12 @@ public class MessageService {
   private final AttachmentService attachmentService;
   private final ChatSettingsService chatSettingsService;
   private final NotificationService notificationService;
+  private final PurchaseService purchaseService;
   private final ApplicationEventPublisher eventPublisher;
 
   public MessageService(MessageRepository messageRepository, ChatService chatService, UserService userService,
       UserBlockService userBlockService, ReactionService reactionService, AttachmentService attachmentService,
-      ChatSettingsService chatSettingsService, NotificationService notificationService,
+      ChatSettingsService chatSettingsService, NotificationService notificationService, PurchaseService purchaseService,
       ApplicationEventPublisher eventPublisher) {
     this.messageRepository = messageRepository;
     this.chatService = chatService;
@@ -77,6 +81,7 @@ public class MessageService {
     this.attachmentService = attachmentService;
     this.chatSettingsService = chatSettingsService;
     this.notificationService = notificationService;
+    this.purchaseService = purchaseService;
     this.eventPublisher = eventPublisher;
   }
 
@@ -366,6 +371,10 @@ public class MessageService {
   // to someone who blocked the sender it goes through for the sender but never reaches them (GR9)
   private MessageDTO send(Chat chat, User user, String text, String gifId, Sticker sticker, Long replyToId,
       List<MultipartFile> files, List<Long> mentions) {
+    // a sticker the store sells is only for whoever bought it (#550)
+    if (sticker != null && !purchaseService.canSend(user, sticker)) {
+      throw new StudyMatchException(ErrorCode.STICKER_NOT_OWNED, Map.of("sticker", sticker));
+    }
     chatService.lockForMessage(chat);
     Message original = replyToId == null ? null : getOriginal(chat, replyToId, user);
     Message saved = sticker == null ? new Message(chat, user, text, original, gifId)
@@ -384,6 +393,16 @@ public class MessageService {
       }
     }
     notifyMembers(saved);
+    if (user.getRole() == Role.STUDENT) {
+      if (chat instanceof GroupChat) {
+        eventPublisher.publishEvent(new MissionActivityEvent(user.getNumber(), Action.GROUP_MESSAGE));
+      } else if (chat instanceof DirectChat direct) {
+        User recipient = direct.getOtherUser(user);
+        if (recipient.getRole() == Role.STUDENT && !saved.isHiddenFrom(recipient)) {
+          eventPublisher.publishEvent(new MissionActivityEvent(user.getNumber(), Action.PEER_MESSAGE));
+        }
+      }
+    }
     return MessageDTO.from(saved, user);
   }
 

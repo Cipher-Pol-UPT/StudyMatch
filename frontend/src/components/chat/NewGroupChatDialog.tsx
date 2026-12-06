@@ -185,7 +185,7 @@ function PeopleSearch({ isPicked, hidden, full, refused, onToggle }: PeopleSearc
           {people.map(contact => {
             const on = isPicked(contact);
             return (
-              <ChatPerson key={contact.number} name={contact.name} picked={on} disabled={!on && full}
+              <ChatPerson key={contact.number} name={contact.name} wearing={contact.wearing} picked={on} disabled={!on && full}
                 subtitle={refused.includes(contact.number) ? t('chats.cantBeAddedOne') : t('chats.contactLine', { role: t(`roles.${contact.role}`), number: contact.number })}
                 onPick={() => onToggle(contact)} />
             );

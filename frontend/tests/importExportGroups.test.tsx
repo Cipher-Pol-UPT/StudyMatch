@@ -9,12 +9,12 @@ import type { GradeColumn } from '../src/types/grades';
 import type { AssignmentGroupsData, GroupData, GroupImportData, SavedGroupMemberData } from '../src/types/groups';
 import type { SubjectEditionData } from '../src/types/studentDirectory';
 
-const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1'] };
-const project: GradeColumn = { id: 1, name: 'Test Project', type: 'PROJECT', weight: 60, groupWork: true };
+const edition: SubjectEditionData = { id: 7, academicYear: 2026, subject: { id: 3, code: 'TST', name: 'Test Subject', ects: 6, category: { id: 1, name: 'Test Category' }, degrees: [], weeklySessions: [] }, teachers: [{ number: 9, name: 'Test Teacher' }], classSections: ['T1'] };
+const project: GradeColumn = { id: 1, name: 'Test Project', type: 'PROJECT', weight: 60, groupWork: true, inUse: false };
 const assignment: AssignmentData = { id: 1, name: 'Test Project', type: 'PROJECT', date: '2026-12-10', weight: 60, grouping: { minSize: 3, optimalSize: 3, maxSize: 4, sameClass: false, separations: [] } };
 const member = (number: number, name: string): SavedGroupMemberData => ({ number, name, classSection: 'T1', attendanceApplicable: true, blocked: false });
 const group = (id: number, number: number, members: SavedGroupMemberData[], status: GroupData['status']): GroupData =>
-  ({ id, number, status, size: members.length, sharedLanguages: ['ENGLISH'], members });
+  ({ id, number, status, size: members.length, sharedLanguages: ['ENGLISH'], members, summary: { level: null, attendance: null, personality: null } });
 const ana = member(50001, 'Test Ana');
 const rui = member(50002, 'Test Rui');
 const eva = member(50003, 'Test Eva');
@@ -42,6 +42,9 @@ function backend(saved: AssignmentGroupsData, imported: () => Response = () => r
     if (path === '/api/subject-editions/') return reply([edition]);
     if (path === '/api/subject-editions/7/grades') return reply({ assignments: [project], students: [], weightsComplete: true });
     if (path === '/api/chats/unread-count') return reply(0);
+    // the side menu's waiting tutor applications, none here
+    if (path === '/api/academic-years/') return reply([]);
+    if (path === '/api/subject-editions/groups/import/template') return new Response('groupNumber,studentNumber\n', { status: 200 });
     calls.push(`${method} ${path}${url.search}`);
     if (method === 'GET' && path === GROUPS) return reply(saved);
     if (method === 'GET' && path === '/api/subject-editions/7/assignments/1') return rule();
@@ -163,10 +166,48 @@ describe('import groups (teacher)', () => {
     expect(await within(dialog).findByText('The file is missing these columns: groupNumber.')).toBeTruthy();
     expect(screen.queryByText('Check the imported groups')).toBeNull();
   });
+
+  it('downloads the template as groups.csv', async () => {
+    backend({ draft: [], published: [] });
+    URL.createObjectURL = vi.fn(() => 'blob:test');
+    URL.revokeObjectURL = vi.fn();
+    const names: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { names.push(this.download); });
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Import' }, { timeout: 3000 }));
+
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Download template' }));
+
+    await vi.waitFor(() => expect(names).toEqual(['groups.csv']));
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
+  });
+
+  it('doesn\'t import when the assignment stopped being group work', async () => {
+    const calls = backend({ draft: [], published: [] }, undefined, () => reply({ ...assignment, grouping: null }));
+    open();
+    const dialog = await importFile();
+
+    expect(await within(dialog).findByText('This assignment is not group work.')).toBeTruthy();
+    expect(calls.some(call => call.startsWith(`POST ${GROUPS}/import`))).toBe(false);
+  });
+
+  it('lists every problem of a group when it has more than one', async () => {
+    const lonely = { ...group(32, 2, [leo], 'DRAFT'), sharedLanguages: [] };
+    backend({ draft: [], published: [] }, () => reply({ ...preview, groups: [preview.groups[0], { origin: 'LEFTOVER', group: lonely }] }, 201));
+    open();
+    await importFile();
+
+    await screen.findByText('Check the imported groups');
+    const warnings = card('Test Leo').querySelector('.edit-groups__warnings') as HTMLElement;
+    const problems = within(warnings).getAllByRole('listitem').map(item => item.textContent);
+    expect(problems).toEqual(['Smaller than the minimum of 3.', 'These students have no language in common.']);
+  });
 });
 
 describe('export groups (teacher)', () => {
-  it('downloads the published groups as CSV or PDF', async () => {
+  it.each(['en', 'ja-JP'])('downloads CSV and PDF in English when the app language is %s', async language => {
+    // i18next normalizes unsupported tags before the dialog can see them.
+    i18n.language = language;
     const calls = backend({ draft: [], published });
     URL.createObjectURL = vi.fn(() => 'blob:test');
     URL.revokeObjectURL = vi.fn();

@@ -3,6 +3,7 @@ import { useMemo,useRef,useState,type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../i18n';
 import { cx } from '../../utils/cx';
+import { useControllableState } from '../../utils/shared';
 import './calendar.css';
 
 export interface CalendarEvent {
@@ -20,6 +21,9 @@ export interface CalendarProps {
   weekStartsOn?: 0 | 1;
   locale?: string;
   defaultMonth?: Date;
+  // the month shown, its first day; with it the page moves the month, and onMonthChange says when the arrows or the keys do
+  month?: Date;
+  onMonthChange?: (month: Date) => void;
   className?: string;
 }
 
@@ -28,13 +32,14 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const toDate = (d: Date | string) => (typeof d === 'string' ? new Date(d.length === 10 ? `${d}T00:00:00` : d) : d);
 
-export function Calendar({ value, onValueChange, events = [], min, max, weekStartsOn = 1, locale = i18n.language, defaultMonth, className }: CalendarProps) {
+export function Calendar({ value, onValueChange, events = [], min, max, weekStartsOn = 1, locale = i18n.language, defaultMonth, month: shownMonth, onMonthChange, className }: CalendarProps) {
   useTranslation();
   const today = startOfDay(new Date());
-  const [month, setMonth] = useState(() => {
+  const [firstMonth] = useState(() => {
     const d = defaultMonth ?? value ?? today;
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
+  const [month, setMonth] = useControllableState(shownMonth, firstMonth, onMonthChange);
   const [focus, setFocus] = useState<Date>(() => startOfDay(value ?? today));
   const grid = useRef<HTMLDivElement>(null);
 

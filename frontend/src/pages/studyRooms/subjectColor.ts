@@ -1,4 +1,4 @@
-// the backend subjects have no colour, so pick one from a fixed palette by subject id
-const PALETTE = ['#ef535b', '#6fba7b', '#51bfd7', '#df8fdf', '#9b6bd1', '#f2a65a', '#5c7cfa', '#38b2ac'];
+// the backend subjects have no colour, so pick one of the palette's subject colours by subject id (#557)
+const SUBJECT_COLOURS = 8;
 
-export const subjectColor = (subjectId: number) => PALETTE[subjectId % PALETTE.length];
+export const subjectColor = (subjectId: number) => `var(--sm-subject-${(subjectId % SUBJECT_COLOURS) + 1})`;

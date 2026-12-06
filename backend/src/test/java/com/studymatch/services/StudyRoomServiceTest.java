@@ -294,13 +294,12 @@ class StudyRoomServiceTest {
   }
 
   @Test
-  @DisplayName("A student enrolled in the subject's current edition who hasn't passed can join")
-  void openRoomCanBeJoined() {
+  @DisplayName("A currently enrolled student can join a room with open set to false")
+  void currentStudentCanJoinClosedRoom() {
     // Arrange
     StudyRoom room = openRoom(student("Ana Test", 2L));
     when(studyRoomRepository.findById(ROOM_ID)).thenReturn(Optional.of(room));
     when(enrolmentService.isEnrolledInCurrentEdition(3L, tutorRole.getSubject())).thenReturn(true);
-    when(enrolmentService.hasPassed(3L, tutorRole.getSubject())).thenReturn(false);
 
     // Act
     StudyRoomDetailDTO detail = studyRoomService.getRoom(ROOM_ID, 3L);
@@ -313,7 +312,7 @@ class StudyRoomServiceTest {
   }
 
   @Test
-  @DisplayName("A student not enrolled in the subject's current edition can't join")
+  @DisplayName("A student outside the current edition can't join a closed room")
   void notEnrolledCannotJoin() {
     // Arrange
     StudyRoom room = openRoom();
@@ -327,19 +326,18 @@ class StudyRoomServiceTest {
   }
 
   @Test
-  @DisplayName("A student who already passed the subject can't join")
-  void passedStudentCannotJoin() {
+  @DisplayName("An open room in a visible subject can be joined without current enrolment")
+  void openRoomInVisibleSubjectCanBeJoined() {
     // Arrange
-    StudyRoom room = openRoom();
+    StudyRoom room = new StudyRoom(tutorRole, tomorrowAt(14), tomorrowAt(16), 5, "test room", LINK, true);
     when(studyRoomRepository.findById(ROOM_ID)).thenReturn(Optional.of(room));
-    when(enrolmentService.isEnrolledInCurrentEdition(3L, tutorRole.getSubject())).thenReturn(true);
-    when(enrolmentService.hasPassed(3L, tutorRole.getSubject())).thenReturn(true);
+    when(studyRoomRepository.exists(org.mockito.ArgumentMatchers.<Specification<StudyRoom>>any())).thenReturn(true);
 
     // Act
     StudyRoomDetailDTO detail = studyRoomService.getRoom(ROOM_ID, 3L);
 
     // Assert
-    assertFalse(detail.canJoin());
+    assertTrue(detail.canJoin());
   }
 
   @Test
@@ -590,7 +588,6 @@ class StudyRoomServiceTest {
     StudyRoom room = openRoomWith();
     when(studyRoomRepository.findLockedById(ROOM_ID)).thenReturn(Optional.of(room));
     when(enrolmentService.isEnrolledInCurrentEdition(2L, tutorRole.getSubject())).thenReturn(true);
-    when(enrolmentService.hasPassed(2L, tutorRole.getSubject())).thenReturn(false);
     when(studyRoomRepository.findJoinedOverlapping(2L, ROOM_ID, room.getStartsAt(), room.getEndsAt()))
         .thenReturn(List.of());
     when(studyRoomRepository.findOverlapping(2L, room.getStartsAt(), room.getEndsAt())).thenReturn(List.of());
@@ -606,7 +603,7 @@ class StudyRoomServiceTest {
   }
 
   @Test
-  @DisplayName("A student not enrolled in the subject's current edition can't join")
+  @DisplayName("A student outside the current edition can't join a closed room")
   void notEligibleCannotJoin() {
     // Arrange
     StudyRoom room = openRoomWith();
@@ -623,13 +620,11 @@ class StudyRoomServiceTest {
   }
 
   @Test
-  @DisplayName("A student who passed the subject can't join")
-  void passedCannotJoin() {
+  @DisplayName("An open room outside the student's degree and enrolment history can't be joined")
+  void cannotJoinOpenRoomOutsideVisibleSubjects() {
     // Arrange
-    StudyRoom room = openRoomWith();
+    StudyRoom room = new StudyRoom(tutorRole, tomorrowAt(14), tomorrowAt(16), 5, "test room", LINK, true);
     when(studyRoomRepository.findLockedById(ROOM_ID)).thenReturn(Optional.of(room));
-    when(enrolmentService.isEnrolledInCurrentEdition(2L, tutorRole.getSubject())).thenReturn(true);
-    when(enrolmentService.hasPassed(2L, tutorRole.getSubject())).thenReturn(true);
 
     // Act
     StudyMatchException e = assertThrows(StudyMatchException.class,
@@ -649,7 +644,6 @@ class StudyRoomServiceTest {
     ReflectionTestUtils.setField(conflict, "id", 7L);
     when(studyRoomRepository.findLockedById(ROOM_ID)).thenReturn(Optional.of(room));
     when(enrolmentService.isEnrolledInCurrentEdition(2L, tutorRole.getSubject())).thenReturn(true);
-    when(enrolmentService.hasPassed(2L, tutorRole.getSubject())).thenReturn(false);
     when(studyRoomRepository.findJoinedOverlapping(2L, ROOM_ID, room.getStartsAt(), room.getEndsAt()))
         .thenReturn(List.of(conflict));
     when(studyRoomRepository.findOverlapping(2L, room.getStartsAt(), room.getEndsAt())).thenReturn(List.of());
@@ -674,7 +668,6 @@ class StudyRoomServiceTest {
     ReflectionTestUtils.setField(hosted, "id", 8L);
     when(studyRoomRepository.findLockedById(ROOM_ID)).thenReturn(Optional.of(room));
     when(enrolmentService.isEnrolledInCurrentEdition(2L, tutorRole.getSubject())).thenReturn(true);
-    when(enrolmentService.hasPassed(2L, tutorRole.getSubject())).thenReturn(false);
     when(studyRoomRepository.findJoinedOverlapping(2L, ROOM_ID, room.getStartsAt(), room.getEndsAt()))
         .thenReturn(List.of());
     when(studyRoomRepository.findOverlapping(2L, room.getStartsAt(), room.getEndsAt()))
@@ -1092,16 +1085,16 @@ class StudyRoomServiceTest {
   }
 
   private static CreateStudyRoomRequestDTO request(LocalDateTime startsAt, LocalDateTime endsAt) {
-    return new CreateStudyRoomRequestDTO(SUBJECT_ID, startsAt, endsAt, "test room", 5, LINK);
+    return new CreateStudyRoomRequestDTO(SUBJECT_ID, startsAt, endsAt, "test room", 5, LINK, false);
   }
 
   private static CreateStudyRoomRequestDTO requestWithoutLink(LocalDateTime startsAt, LocalDateTime endsAt) {
-    return new CreateStudyRoomRequestDTO(SUBJECT_ID, startsAt, endsAt, "test room", 5, null);
+    return new CreateStudyRoomRequestDTO(SUBJECT_ID, startsAt, endsAt, "test room", 5, null, false);
   }
 
   private static UpdateStudyRoomRequestDTO updateRequest(LocalDateTime startsAt, LocalDateTime endsAt,
       Integer capacity, String link) {
-    return new UpdateStudyRoomRequestDTO(startsAt, endsAt, "test room", capacity, link);
+    return new UpdateStudyRoomRequestDTO(startsAt, endsAt, "test room", capacity, link, null);
   }
 
 }

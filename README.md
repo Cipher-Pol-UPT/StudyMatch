@@ -106,6 +106,7 @@ StudyMatch/
 │   ├── src/main/java         # controllers, services, repositories, models, dtos...
 │   ├── src/main/resources    # application.properties, data.sql (demo data)
 │   ├── src/test/java         # unit and integration tests
+│   ├── scripts/              # SQL run by hand on the live database (developers.sql)
 │   ├── docker-compose.yml    # PostgreSQL + Mailpit
 │   └── pom.xml
 ├── frontend/                 # React + TypeScript single-page app (Vite)
@@ -173,6 +174,26 @@ npm run dev
 
 The app opens on **http://localhost:5173**.
 
+### 5. Run the tests and build the jar
+
+The backend tests use the real PostgreSQL, so the database from step 2 has to be up first, or they fail to connect. In `backend/`:
+
+```bash
+./mvnw clean test package        # macOS / Linux
+.\mvnw.cmd clean test package    # Windows
+```
+
+This runs every test and builds `target/studymatch-<version>.jar` (the version is the one in `pom.xml`). The jar runs the backend without Maven or an IDE, with the same settings as step 3 and on the same port 8080, so stop the backend from step 3 first (Ctrl+C in its terminal):
+
+```bash
+java -jar target/studymatch-*.jar                          # macOS / Linux
+java -jar (Resolve-Path target\studymatch-*.jar)           # Windows (PowerShell)
+```
+
+The frontend tests are `npm test` in `frontend/`. More on both, and on the coverage report, in [docs/testing.md](docs/testing.md).
+
+`npm run dev` and `vite preview` send three security headers on every page and file: a `Content-Security-Policy`, `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`. The policy is in `frontend/src/securityHeaders.ts`, and `frontend/vite.config.ts` sends it. It allows our own origin plus Google Fonts, GIPHY and the Spotify player, and no site can put StudyMatch in a frame. `npm run dev` also allows inline scripts and styles, which Vite's hot reload needs. Whoever hosts the built `dist/` with something other than `vite preview` has to send the same headers with the preview's policy.
+
 ### Configuration
 
 Everything has a default that matches `docker-compose.yml`, so nothing needs to be set to run it locally. Set these environment variables to point somewhere else, or put them in `backend/.env` as `NAME=value` lines (git ignores it, and the tests never read its Google or mail keys):
@@ -182,29 +203,25 @@ Everything has a default that matches `docker-compose.yml`, so nothing needs to 
 | `DB_NAME` | `studymatch` | database name (also read by `docker compose`) |
 | `DB_USER` | `studymatch` | database user (also read by `docker compose`) |
 | `DB_PASSWORD` | `studymatch` | database password (also read by `docker compose`) |
-| `MAIL_HOST` | `localhost` | SMTP server |
-| `MAIL_PORT` | `1025` | SMTP port |
-| `MAIL_USERNAME` | empty | SMTP login |
+| `MAIL_USERNAME` | empty | SMTP login. When it's set, host, port, login, STARTTLS and sender default to Gmail |
 | `MAIL_PASSWORD` | empty | SMTP password |
-| `MAIL_AUTH` | `false` | `true` if the SMTP server needs a login |
-| `MAIL_STARTTLS` | `false` | `true` to use STARTTLS |
-| `MAIL_FROM` | `no-reply@studymatch.com` | sender of every email |
+| `MAIL_HOST` | `localhost` (Mailpit), `smtp.gmail.com` with a login | SMTP server |
+| `MAIL_PORT` | `1025`, `587` with a login | SMTP port |
+| `MAIL_AUTH` | `false`, `true` with a login | `true` if the SMTP server needs a login |
+| `MAIL_STARTTLS` | `false`, `true` with a login | `true` to require STARTTLS |
+| `MAIL_FROM` | `no-reply@studymatch.com`, the login with one | sender of every email |
 | `GOOGLE_CLIENT_ID` | empty | Google OAuth client that creates the StudyRooms' Meet links |
 | `GOOGLE_CLIENT_SECRET` | empty | its secret |
 | `GOOGLE_REFRESH_TOKEN` | empty | refresh token of the StudyMatch Google account the Meet links are made on |
 
-By default every email goes to Mailpit, so nobody outside your machine gets one. To send real ones, use the StudyMatch Gmail account: turn on 2-Step Verification, create an app password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) and put both in `backend/.env`, which git ignores:
+The backend sends real email through the StudyMatch Gmail account. Turn on 2-Step Verification on it, create an app password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) and put both in `backend/.env`, which git ignores:
 
 ```bash
 MAIL_USERNAME=your-account@gmail.com
 MAIL_PASSWORD=your-app-password
 ```
 
-Then run the backend with the `gmail` profile. It sets the other `MAIL_*` variables for Gmail and sends from that same address, because Gmail won't send from any other:
-
-```bash
-./mvnw spring-boot:run -Dspring-boot.run.profiles=gmail
-```
+That's all, `./mvnw spring-boot:run` then sends through Gmail, from that same address, because Gmail won't send from any other. Without `MAIL_USERNAME` every email goes to Mailpit instead, so nobody outside your machine gets one.
 
 The app password is a full login to the account, so never commit it. The tests never send real email, so CI doesn't need it.
 
@@ -234,11 +251,14 @@ All of them use the password **`Demo1234`**. They come from `backend/src/main/re
 | Role | Login | What's there |
 | --- | --- | --- |
 | Admin | `ana.admin@studymatch.com` | |
-| Staff | `sofia.staff@studymatch.com` | |
+| Admin | `helder.campos@studymatch.com` | |
+| Staff | `sofia.staff@studymatch.com` | answered some helpdesk tickets |
+| Staff | `carla.mendes@studymatch.com`, `paulo.guedes@studymatch.com` | answered some helpdesk tickets |
+| Staff | `sandra.vaz@studymatch.com` | |
 | Teacher | `tiago.teacher@studymatch.com` | Programming I/II, Databases, Software Quality, plus Inês' tutor application |
 | Teacher | `marta.teacher@studymatch.com` | Calculus I, Statistics, Project Management, Software Quality |
 | Teacher | `rui.teacher@studymatch.com` | Software Engineering, UX Design |
-| Student | `50003@students.studymatch.com` | Diogo Student, CS 3rd year, grades from last year, tutor of Programming I with StudyRooms |
+| Student | `50003@students.studymatch.com` | Diogo Student, CS 3rd year, grades from last year, tutor of Programming I with StudyRooms, developer badge |
 | Student | `50006@students.studymatch.com` | Inês Duarte, CS 2nd year, best grades, pending tutor application |
 | Student | `50007@students.studymatch.com` | João Pereira, CS 2nd year, failed Programming I, low attendance |
 | Student | `50008@students.studymatch.com` | Beatriz Lopes, CS 1st year, working-student statute (no attendance) |
@@ -248,7 +268,15 @@ All of them use the password **`Demo1234`**. They come from `backend/src/main/re
 | Student | `50012@students.studymatch.com` | Leonor Faria, Communication Design 1st year |
 | Student | `50013@students.studymatch.com` | Pedro Nunes, CS 2nd year, blocked account |
 
+Nobody starts with coins for the store. To try it locally, `backend/scripts/demo-coins.sql` gives Diogo Student (50003) 500 coins; run it by hand with `psql`, never on the live database.
+
 The student numbers are the ones a fresh database gets. If you registered students before `data.sql` ran, they'll be different; `docker compose down -v` gives you a clean start.
+
+Around them, `data.sql` builds the rest of a university (#504), so lists, searches and timetables have a real amount of data: about 2,500 students in 11 degrees, 150 teachers and over 300 subjects. It covers three academic years (2024 to 2026) of editions and grades, group projects with their chats, this semester's lessons and absences, tutors with StudyRooms and ratings, Computer Science's January exams, DMs, study group chats, helpdesk tickets and notifications. Students log in with their number, like the ones above. Teachers use their first name and last surname, like `francisca.lopes@studymatch.com`, with a 2 after the name when two share it. Every value comes from a hash of a fixed key, so a start only adds what's missing, plus the lessons and grades of the days that went by. It makes the backend start a few seconds slower: about 6 on an empty database and 3 after that.
+
+### Demo rooms
+
+The rooms are the campus model's 60 teaching spaces (#478), not real bookings: the auditoriums and Aula Magna on floor 1, the classrooms on floors 2 to 4, the computer labs and the research labs on floor 6. The codes for spaces with no number (`Aula Magna`, `LI4`, `4O1`, `6O1`...) and every capacity are made up. Each room's `space` is where it is on the Map. `data.sql` seeds them. It drops the old grid columns (`x`, `y`, `width` and `depth`), takes over a room with the same code that has no space yet, and turns the old demo rooms (`A.101`, `B.001`...) inactive in the same start, so what already uses them keeps them and a room Staff turn back on stays on.
 
 ### Useful links
 
@@ -281,7 +309,9 @@ The student numbers are the ones a fresh database gets. If you registered studen
 | [docs/contributing.md](docs/contributing.md) | issues, branches, commits, reviews and the Definition of Done |
 | [docs/testing.md](docs/testing.md) | running the tests, the coverage report, and how we write tests |
 | [docs/performance.md](docs/performance.md) | the JMeter load test of the student directory, its settings and results |
+| [docs/security.md](docs/security.md) | the security assessment: OWASP ZAP scans as each role, manual tests, dependencies, secrets and what we found |
 | [docs/group-matching.md](docs/group-matching.md) | how Generate Groups scores a grouping, the personality rules behind it, and how we picked the algorithm |
+| [docs/group-matching-experiments.md](docs/group-matching-experiments.md) | what every algorithm we tried for group matching scored, and the `experiments/group-matching` branch with their code |
 | [docs/scheduling.md](docs/scheduling.md) | the timetable solver: the rules and the penalty, how the search works, and how it compares to our AI course solver and CP-SAT |
 | [docs/api.md](docs/api.md) | the endpoints per area and role (the details are in Swagger UI) |
 

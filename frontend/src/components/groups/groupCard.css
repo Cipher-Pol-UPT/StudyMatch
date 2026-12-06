@@ -1,7 +1,16 @@
 .group-card { display: grid; gap: 12px; }
 .group-card__members { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .group-card__members li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.group-card__members .group-card__member { flex-wrap: wrap; row-gap: 4px; }
+.group-card__identity { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; }
+.group-card__identity .group-card__name { overflow-wrap: anywhere; }
+.group-card__section { white-space: nowrap; }
 .group-card__why { display: flex; align-items: center; gap: 8px; margin: 0; }
+/* the group's summary (#540), one line under why it was formed */
+.group-card__summary { margin: 0; }
+/* a card is too narrow for the warning's action beside it, so it goes under the text like on a phone */
+.group-card .sm-banner:has(.sm-banner__action) { flex-wrap: wrap; }
+.group-card .sm-banner__action { flex-basis: 100%; padding-left: 32px; }
 /* editing (#62): the member's button at the end of the row, the card's next to its status */
 .group-card__name { flex: 1; min-width: 0; }
 .group-card__actions { display: flex; align-items: center; gap: 8px; }
