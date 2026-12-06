@@ -120,9 +120,9 @@ describe('StudentArea', () => {
   it("lists the student's pages in the teacher's order, Help last (#672)", () => {
     renderArea();
 
-    const side = within(screen.getByRole('complementary', { name: 'Main navigation' }));
-    const links = side.getAllByRole('link').map(link => link.textContent?.trim());
-    expect(links.slice(0, 11)).toEqual(['Home', 'Subjects', 'Calendar', 'Study groups', 'Grades', 'Map', 'Chats', 'StudyRooms', 'Missions', 'Store', 'Help']);
+    const side = screen.getByRole('complementary', { name: 'Main navigation' });
+    const links = within(within(side).getByRole('navigation')).getAllByRole('link').map(link => link.textContent?.trim());
+    expect(links).toEqual(['Subjects', 'Calendar', 'Study groups', 'Grades', 'Map', 'Chats', 'StudyRooms', 'Missions', 'Store', 'Help']);
   });
 
   it('opens the study rooms demo from the student navigation', async () => {
