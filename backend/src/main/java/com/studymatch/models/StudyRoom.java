@@ -1,6 +1,8 @@
 package com.studymatch.models;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
@@ -32,6 +34,10 @@ import jakarta.validation.constraints.Size;
 public class StudyRoom {
 
   public static final int CONFIRMATION_WINDOW_HOURS = 48;
+  // when a StudyRoom can be and how long it lasts (#658)
+  public static final LocalTime OPENS = LocalTime.of(8, 0);
+  public static final LocalTime CLOSES = LocalTime.of(23, 0);
+  public static final Duration LONGEST = Duration.ofHours(4);
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -255,6 +261,18 @@ public class StudyRoom {
     }
     if (!endsAt.isAfter(startsAt)) {
       throw new StudyMatchException(ErrorCode.STUDYROOM_ENDS_BEFORE_START);
+    }
+  }
+
+  // create and edit StudyRoom (#658): on one day between 8:00 and 23:00, at most 4 hours. only the tutor's
+  // requests go through it, so rooms made in tests at any hour still work
+  public static void checkLimits(LocalDateTime startsAt, LocalDateTime endsAt) {
+    if (!startsAt.toLocalDate().equals(endsAt.toLocalDate()) || startsAt.toLocalTime().isBefore(OPENS)
+        || endsAt.toLocalTime().isAfter(CLOSES)) {
+      throw new StudyMatchException(ErrorCode.STUDYROOM_OUTSIDE_HOURS);
+    }
+    if (Duration.between(startsAt, endsAt).compareTo(LONGEST) > 0) {
+      throw new StudyMatchException(ErrorCode.STUDYROOM_TOO_LONG);
     }
   }
 
