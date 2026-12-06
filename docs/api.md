@@ -83,6 +83,7 @@ Errors always come back as `{ "code": ..., "params": ..., "fieldErrors": ... }` 
 | GET | `/teachers/me/unavailability` | Teacher | the 30-minute slots you can't teach this academic year, each `{ day, start }` like `{ "day": "MONDAY", "start": "08:00" }`, by day and time. Empty means available all week |
 | PUT | `/teachers/me/unavailability` | Teacher | replace those slots with `{ slots }`, an empty list clears them. Monday to Friday, starting 8:00 to 19:30 on the hour or half hour (`INVALID_SLOT` otherwise), `NO_CURRENT_ACADEMIC_YEAR` with no year registered |
 | POST | `/teachers/me/unavailability/check` | Teacher | the published classes the slots in `{ slots }` you hadn't saved yet fall on, each `{ subjectEditionId, subjectCode, subject, classSection, semester, day, start, end }`, to confirm before saving. Nothing is saved. Saving opens a move request for each of them, and only new slots open one (#349) |
+| GET | `/teachers/me/unavailability/classes` | Teacher | your published classes this academic year, in both semesters, in the same shape as the check, so the availability grid shows them while marking (#662). Empty without a published timetable |
 
 ## Subject editions
 
