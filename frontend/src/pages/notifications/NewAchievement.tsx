@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ACHIEVEMENT_ART, AchievementDialog, useToast, type AchievementId } from '../../studymatch-ui';
 import { useNotifications } from './notificationCenter';
 
-// the achievements already shown here, so each one pops up once, the next time the student opens the app
+// the achievements already shown in this browser, so one doesn't pop up again before its read reaches the backend
 const SHOWN_KEY = 'studymatch.achievementsShown';
 
 function shown(): number[] {
@@ -27,7 +27,7 @@ function remember(id: number) {
 export function NewAchievement() {
   const { t } = useTranslation();
   const toast = useToast();
-  const { items } = useNotifications();
+  const { items, markRead } = useNotifications();
   const [seen, setSeen] = useState(shown);
   const toasted = useRef<number>(undefined);
   const next = items?.find(item => item.type === 'ACHIEVEMENT_EARNED' && !item.read && !seen.includes(item.id)
@@ -40,10 +40,12 @@ export function NewAchievement() {
     toast.success(t('notifications.newAchievement', { name: t(`achievements.${achievement}.name`) }));
   }, [next, achievement, t, toast]);
 
+  // closing it reads the notification, so it doesn't pop up on another browser or device either (#671)
   const close = () => {
     if (!next) return;
     remember(next.id);
     setSeen(list => [...list, next.id]);
+    markRead(next);
   };
 
   // earned, so the badge shows unlocked with its date
