@@ -7,7 +7,7 @@ import { TutorApplicationsPendingContext, useTutorApplicationsPendingCount } fro
 import { StudyMatchProvider } from '../src/studymatch-ui';
 
 const applicant = {
-  applicationId: 31, studentNumber: 50001, studentName: 'Ana Silva', finalGrade: 19, position: 2,
+  applicationId: 31, subjectId: 20, studentNumber: 50001, studentName: 'Ana Silva', finalGrade: 19, position: 2,
   motivation: 'I help my classmates with the labs.',
   previousRatings: [{ subject: 'Programming I', averageRating: 4.5, ratingCount: 3 }],
   submittedAt: '2026-11-22T12:00:00',
@@ -21,9 +21,20 @@ const rejectedEva = {
   ...applicant, ...decided, applicationId: 33, studentNumber: 50003, studentName: 'Eva Lopes', status: 'REJECTED', decidedAt: '2026-11-25T10:00:00',
   rejectionReason: 'Give a concrete tutoring example.',
 };
+const correctedRui = {
+  ...approvedRui, applicationId: 34, subjectId: 10, decidedAt: '2026-11-01T10:00:00', finalGrade: null, position: null,
+};
+const olderLeo = {
+  ...approvedRui, applicationId: 35, studentNumber: 50004, studentName: 'Leo Dias', decidedAt: '2026-10-01T10:00:00',
+};
+
+// the decided ones come in pages of 20 (#659)
+const page = (content: object[], number = 0, totalPages = 1) =>
+  Response.json({ content, page: number, size: 20, totalElements: content.length, totalPages });
 
 // the teacher's first subject has nothing waiting, the second has Ana's application (#527). Algorithms also has Rui
-// approved and Eva rejected, Databases Rui approved again (#666), whose grade was corrected to a fail since (#659)
+// approved and Eva rejected, Databases Rui approved again (#666), whose grade was corrected to a fail since (#659).
+// All subjects together have a second page with Leo
 function stubBackend(conflict = false) {
   const fetchApi = vi.fn(async (url: string, options?: RequestInit) => {
     switch (url) {
@@ -35,17 +46,18 @@ function stubBackend(conflict = false) {
           { academicYear: 2026, subject: { id: 20, name: 'Algorithms', code: 'ALG' } },
           { academicYear: 2025, subject: { id: 30, name: 'Old subject', code: 'OLD' } },
         ]);
-      case '/api/tutor-applications/?subjectId=10&status=PENDING':
-      case '/api/tutor-applications/?subjectId=10&status=REJECTED':
+      case '/api/tutor-applications/?subjectId=10':
         return Response.json([]);
-      case '/api/tutor-applications/?subjectId=20&status=PENDING':
+      case '/api/tutor-applications/?subjectId=20':
         return Response.json([{ ...applicant, status: 'PENDING', decidedAt: null, decidedBy: null, rejectionReason: null }]);
-      case '/api/tutor-applications/?subjectId=10&status=APPROVED':
-        return Response.json([{ ...approvedRui, applicationId: 34, decidedAt: '2026-11-01T10:00:00', finalGrade: null, position: null }]);
-      case '/api/tutor-applications/?subjectId=20&status=APPROVED':
-        return Response.json([approvedRui]);
-      case '/api/tutor-applications/?subjectId=20&status=REJECTED':
-        return Response.json([rejectedEva]);
+      case '/api/tutor-applications/decided?page=0':
+        return page([rejectedEva, approvedRui, correctedRui], 0, 2);
+      case '/api/tutor-applications/decided?page=1':
+        return page([olderLeo], 1, 2);
+      case '/api/tutor-applications/decided?page=0&subjectId=10':
+        return page([correctedRui]);
+      case '/api/tutor-applications/decided?page=0&subjectId=20':
+        return page([rejectedEva, approvedRui]);
       case '/api/tutor-applications/31/approve':
       case '/api/tutor-applications/31/reject':
         if (options?.method === 'POST') {
@@ -187,6 +199,24 @@ describe('teacher tutor applications', () => {
 
     const cards = await screen.findAllByRole('article');
     expect(cards.map(card => within(card).getByRole('heading', { level: 2 }).textContent)).toEqual(['Eva Lopes', 'Rui Costa']);
+  });
+
+  it('Decided comes a page at a time, and picking a subject starts again from its first page (#659)', async () => {
+    const fetchApi = renderApplications();
+    await screen.findByRole('article');
+    fireEvent.click(screen.getByRole('tab', { name: 'Decided' }));
+    await screen.findByText('Eva Lopes');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+
+    expect(await screen.findByText('Leo Dias')).toBeTruthy();
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    expect(fetchApi).toHaveBeenCalledWith('/api/tutor-applications/decided?page=1', expect.anything());
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '20' } });
+    expect(await screen.findByText('Eva Lopes')).toBeTruthy();
+    expect(fetchApi).toHaveBeenCalledWith('/api/tutor-applications/decided?page=0&subjectId=20', expect.anything());
+    // one page only, so no page buttons
+    expect(screen.queryByRole('button', { name: 'Page 2' })).toBeNull();
   });
 
   it('a decided applicant whose grade was corrected to a fail shows a dash for the grade and position (#659)', async () => {
