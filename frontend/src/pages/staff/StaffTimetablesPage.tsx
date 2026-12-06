@@ -14,9 +14,12 @@ import './timetables.css';
 type Kind = 'classSection' | 'teacher' | 'room';
 
 const pad = (n: number) => String(n).padStart(2, '0');
-const thisMonday = () => {
+// this week's Monday, or next week's on a weekend: publishing only makes lessons from then on, so a timetable
+// published on a Sunday would open on a week that's over and empty (#648)
+const firstWeek = () => {
   const today = new Date();
-  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
+  const weekend = today.getDay() === 0 || today.getDay() === 6;
+  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7) + (weekend ? 7 : 0));
   return `${monday.getFullYear()}-${pad(monday.getMonth() + 1)}-${pad(monday.getDate())}`;
 };
 
@@ -51,7 +54,7 @@ function itemsOf(timetable: TimetableData, kind: Kind, evaluation: string): Time
 export function StaffTimetablesPage() {
   const { t } = useTranslation();
   const [kind, setKind] = useState<Kind>('classSection');
-  const [week, setWeek] = useState(thisMonday);
+  const [week, setWeek] = useState(firstWeek);
   const current = useCurrentEdition();
   const teachers = useRemoteData('teachers', getTeachers);
   const rooms = useRemoteData('rooms', getRooms);
