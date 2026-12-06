@@ -271,7 +271,7 @@ public class StudyRoom {
         || endsAt.toLocalTime().isAfter(CLOSES)) {
       throw new StudyMatchException(ErrorCode.STUDYROOM_OUTSIDE_HOURS);
     }
-    if (Duration.between(startsAt, endsAt).compareTo(LONGEST) > 0) {
+    if (endsAt.isAfter(startsAt.plus(LONGEST))) {
       throw new StudyMatchException(ErrorCode.STUDYROOM_TOO_LONG);
     }
   }
