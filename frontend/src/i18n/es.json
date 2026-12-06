@@ -1262,6 +1262,7 @@
   "validation": {
     "NOT_BLANK": "Este campo es obligatorio.",
     "NOT_NULL": "Este campo es obligatorio.",
+    "WHOLE_NUMBER": "Introduce un número entero.",
     "NOT_EMPTY": "Este campo no debe estar vacío.",
     "SIZE": "Usa entre {{min}} y {{max}} caracteres o elementos.",
     "SIZE_MAX": "Usa un máximo de {{max}} caracteres o elementos.",
@@ -2448,6 +2449,10 @@
         "title": "Nuevo logro: {{achievement}}",
         "body": "Encontrarás el logro y su certificado en la página de logros."
       },
+      "MISSION_COMPLETED": {
+        "title": "Misión completada: {{mission}}",
+        "body": "Has ganado {{coins}} monedas para gastar en la Tienda."
+      },
       "GROUP_PUBLISHED": {
         "title": "Tu grupo está listo",
         "body": "Estás en el grupo {{number}} para {{assignment}} en {{subject}}."
@@ -2550,6 +2555,10 @@
         "ACHIEVEMENTS": {
           "title": "Logros",
           "description": "Un nuevo logro."
+        },
+        "MISSIONS": {
+          "title": "Misiones",
+          "description": "Una misión completada y las monedas que te dio."
         }
       }
     }
@@ -2821,17 +2830,22 @@
       "day": "Día",
       "hours": "Horas",
       "class": "Clase",
-      "room": "Aula"
+      "room": "Aula",
+      "who": "Quién puede entrar",
+      "openRule": "Estudiantes de esta asignatura y otros que la tienen en su titulación o historial de matrícula",
+      "subjectOnly": "Estudiantes de esta asignatura",
+      "description": "Descripción"
     },
     "open": {
       "subject": "Abrir la asignatura",
-      "rooms": "Abrir StudyRooms",
+      "rooms": "Ver en StudyRooms",
       "students": "Ver estudiantes",
       "assignments": "Ver actividades",
       "sessions": "Ver sesiones"
     },
     "classOf": "Clase {{classSection}}",
-    "roomOf": "Sala {{room}}"
+    "roomOf": "Sala {{room}}",
+    "openRoom": "Abierta"
   },
   "campusMap": {
     "spaceNames": {
