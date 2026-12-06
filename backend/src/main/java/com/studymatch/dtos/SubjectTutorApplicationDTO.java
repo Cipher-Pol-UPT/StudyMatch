@@ -1,0 +1,24 @@
+package com.studymatch.dtos;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import com.studymatch.enums.TutorApplicationStatus;
+
+// approve tutor application (#81): an application for a subject as its teacher sees it, with what they need to
+// decide. a decided one (#659) also says who decided it, when, and the reason a rejection gave; those are null while
+// it's pending
+public record SubjectTutorApplicationDTO(
+    Long applicationId,
+    Long studentNumber,
+    String studentName,
+    int finalGrade,
+    int position,
+    String motivation,
+    List<TutorBadgeDTO> previousRatings,
+    LocalDateTime submittedAt,
+    TutorApplicationStatus status,
+    LocalDateTime decidedAt,
+    String decidedBy,
+    String rejectionReason) {
+}

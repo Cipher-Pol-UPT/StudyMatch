@@ -27,4 +27,8 @@ public interface TutorApplicationRepository extends JpaRepository<TutorApplicati
   List<TutorApplication> findBySubjectIdAndStatusOrderBySubmittedAtAsc(Long subjectId,
       TutorApplicationStatus status);
 
+  // see decided tutor applications (#659): the approved or rejected ones, the newest decision first
+  List<TutorApplication> findBySubjectIdAndStatusOrderByDecidedAtDescIdDesc(Long subjectId,
+      TutorApplicationStatus status);
+
 }
