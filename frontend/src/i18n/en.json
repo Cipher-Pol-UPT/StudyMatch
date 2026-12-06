@@ -646,7 +646,7 @@
     "ofRoom": "Timetable of room {{code}}",
     "evaluationSession": "Evaluation session",
     "nothing": "Nothing scheduled this week",
-    "nothingBody": "There are no published lessons in this week.",
+    "nothingBody": "There are no published lessons in this week. Lessons only exist from when the timetable was published.",
     "nothingToPick": {
       "classSection": "There are no subject editions this year yet.",
       "teacher": "There are no teachers yet.",

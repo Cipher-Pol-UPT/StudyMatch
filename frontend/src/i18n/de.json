@@ -646,7 +646,7 @@
     "ofRoom": "Stundenplan für Raum {{code}}",
     "evaluationSession": "Bewertungssitzung",
     "nothing": "Diese Woche ist nichts geplant",
-    "nothingBody": "Es gibt keine veröffentlichten Lektionen in dieser Woche.",
+    "nothingBody": "Es gibt keine veröffentlichten Lektionen in dieser Woche. Lektionen gibt es erst ab der Veröffentlichung des Stundenplans.",
     "nothingToPick": {
       "classSection": "In diesem Studienjahr gibt es noch keine Fachveranstaltungen.",
       "teacher": "Es gibt noch keine Lehrer.",
