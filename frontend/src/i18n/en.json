@@ -2635,7 +2635,16 @@
     "hours": "{{hours}} hours a week marked as unavailable",
     "save": "Save availability",
     "saved": "Availability saved.",
-    "hint": "Click a half hour to mark it, or use the arrow keys and Space."
+    "hint": "Click a half hour to mark it, drag over several, or click a day's name for the whole day. The arrow keys and Space work too.",
+    "markDay": "Mark all of {{day}}",
+    "unmarkDay": "Unmark all of {{day}}",
+    "yourClass": "Your class",
+    "slotWithClass": "{{slot}}, your class {{lesson}}",
+    "busy": "You marked {{hours}} of the week's 60 hours. The timetable might not fit all your classes.",
+    "leaveTitle": "Leave without saving?",
+    "leaveText": "The half hours you changed aren't saved yet.",
+    "leave": "Leave",
+    "stay": "Stay"
   },
   "myGroups": {
     "title": "My groups",

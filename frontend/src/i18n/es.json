@@ -2635,7 +2635,16 @@
     "hours": "{{hours}} horas a la semana marcadas como no disponibles",
     "save": "Guardar disponibilidad",
     "saved": "Disponibilidad guardada.",
-    "hint": "Haz clic en una franja de media hora para marcarla o usa las flechas y la barra espaciadora."
+    "hint": "Haz clic en una media hora para marcarla, arrastra sobre varias, o haz clic en el nombre de un día para el día entero. Las flechas y la barra espaciadora también funcionan.",
+    "markDay": "Marcar todo el {{day}}",
+    "unmarkDay": "Desmarcar todo el {{day}}",
+    "yourClass": "Tu clase",
+    "slotWithClass": "{{slot}}, tu clase {{lesson}}",
+    "busy": "Has marcado {{hours}} de las 60 horas de la semana. Puede que el horario no encaje todas tus clases.",
+    "leaveTitle": "¿Salir sin guardar?",
+    "leaveText": "Las medias horas que cambiaste aún no están guardadas.",
+    "leave": "Salir",
+    "stay": "Quedarme"
   },
   "myGroups": {
     "title": "Mis grupos",

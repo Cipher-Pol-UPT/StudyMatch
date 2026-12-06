@@ -1,13 +1,18 @@
 import { CalendarX2, RotateCcw, Save } from 'lucide-react';
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { getCalendar } from '../../../api/calendar';
 import { getMyUnavailability, saveMyUnavailability } from '../../../api/unavailability';
 import { DataLoadState } from '../../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../../hooks/useRemoteData';
-import { Banner, Button, Card, useFormFeedback, useToast } from '../../../studymatch-ui';
+import { Banner, Button, Card, ConfirmDialog, useFormFeedback, useToast } from '../../../studymatch-ui';
 import { WEEKDAYS, type Weekday } from '../../../types/unavailability';
-import { dayName, endOf, keysOf, SLOT_STARTS, slotKey, slotsOf } from './weekGrid';
+import { classesOf, dayName, endOf, keysOf, lessonWeek, SLOT_STARTS, slotKey, slotsOf } from './weekGrid';
 import './availability.css';
+
+// more than half of the week's 60 hours marked and the timetable may not fit (#662)
+const BUSY_SLOTS = SLOT_STARTS.length * WEEKDAYS.length / 2;
 
 // Availability (#343): the week a teacher can't teach, slot by slot. Nothing marked means available all week
 export function AvailabilityPage() {
@@ -28,30 +33,93 @@ export function AvailabilityPage() {
   );
 }
 
+// the teacher's lessons this week (next week on a weekend), so the grid shows where their classes are (#662)
+function useMyClasses() {
+  const load = useCallback(() => {
+    const { from, to } = lessonWeek(new Date());
+    return getCalendar(from, to, ['LESSON']).then(classesOf);
+  }, []);
+  // only a hint: if it doesn't load, the grid works without it
+  return useRemoteData('my-week-classes', load).data ?? new Map<string, string>();
+}
+
 function WeekEditor({ saved: initial }: { saved: Set<string> }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
+  const navigate = useNavigate();
   const feedback = useFormFeedback();
+  const classes = useMyClasses();
   const [saved, setSaved] = useState(initial);
   const [marked, setMarked] = useState(initial);
   // the one cell reached with Tab; the arrows move it
   const [focus, setFocus] = useState({ day: 0, slot: 0 });
+  // the link clicked with changes not saved, waiting for the teacher to leave or stay
+  const [leaving, setLeaving] = useState<string | null>(null);
+  // dragging with the mouse marks or unmarks every slot it passes over, like the first one it pressed
+  const drag = useRef<'mark' | 'unmark' | null>(null);
+  const pointer = useRef<string>('');
   const grid = useRef<HTMLTableElement>(null);
   const changed = marked.size !== saved.size || [...marked].some(key => !saved.has(key));
   const hours = marked.size / 2;
+  const number = new Intl.NumberFormat(i18n.language);
   // only 1 is singular: i18n's pt plural rules count 0.5 and 1.5 as one
   const hoursText = () => {
     if (marked.size === 0) return t('availability.allWeek');
     if (hours === 1) return t('availability.hour');
-    return t('availability.hours', { hours: new Intl.NumberFormat(i18n.language).format(hours) });
+    return t('availability.hours', { hours: number.format(hours) });
   };
 
-  const toggle = (day: Weekday, start: string) => setMarked(current => {
+  // changes not saved: ask before following a link in the app, and let the browser ask before closing the tab
+  useEffect(() => {
+    if (!changed) return;
+    const onLink = (event: globalThis.MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.('a[href]');
+      if (!(link instanceof HTMLAnchorElement) || link.target === '_blank' || link.origin !== window.location.origin) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setLeaving(link.pathname + link.search + link.hash);
+    };
+    const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    document.addEventListener('click', onLink, true);
+    window.addEventListener('beforeunload', onUnload);
+    return () => {
+      document.removeEventListener('click', onLink, true);
+      window.removeEventListener('beforeunload', onUnload);
+    };
+  }, [changed]);
+
+  useEffect(() => {
+    const stop = () => { drag.current = null; };
+    window.addEventListener('pointerup', stop);
+    return () => window.removeEventListener('pointerup', stop);
+  }, []);
+
+  const set = (keys: string[], mark: boolean) => setMarked(current => {
     const next = new Set(current);
-    const key = slotKey(day, start);
-    if (!next.delete(key)) next.add(key);
+    keys.forEach(key => (mark ? next.add(key) : next.delete(key)));
     return next;
   });
+  const toggle = (day: Weekday, start: string) => set([slotKey(day, start)], !marked.has(slotKey(day, start)));
+  // a day's name marks the whole day, or unmarks it when it's all marked already
+  const dayKeys = (day: Weekday) => SLOT_STARTS.map(start => slotKey(day, start));
+  const wholeDay = (day: Weekday) => dayKeys(day).every(key => marked.has(key));
+
+  function press(event: PointerEvent, day: Weekday, start: string) {
+    pointer.current = event.pointerType;
+    if (event.pointerType !== 'mouse' || event.button !== 0 || feedback.busy) return;
+    drag.current = marked.has(slotKey(day, start)) ? 'unmark' : 'mark';
+    set([slotKey(day, start)], drag.current === 'mark');
+  }
+  function pass(day: Weekday, start: string) {
+    if (drag.current) set([slotKey(day, start)], drag.current === 'mark');
+  }
+  // the mouse already did it on press; keyboard (detail 0) and touch toggle here
+  function click(event: MouseEvent, dayIndex: number, slot: number, day: Weekday, start: string) {
+    setFocus({ day: dayIndex, slot });
+    if (pointer.current === 'mouse' && event.detail > 0) return;
+    toggle(day, start);
+  }
 
   function move(event: KeyboardEvent, day: number, slot: number) {
     const next = {
@@ -76,6 +144,9 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
   return (
     <Card className="availability__card">
       {feedback.message && <Banner tone="danger">{feedback.message}</Banner>}
+      {marked.size > BUSY_SLOTS && (
+        <Banner tone="warning">{t('availability.busy', { hours: number.format(hours) })}</Banner>
+      )}
       <p className="sm-caption availability__summary" aria-live="polite">
         {hoursText()}
       </p>
@@ -84,12 +155,20 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
           <thead>
             <tr>
               <th scope="col"><span className="sm-visually-hidden">{t('availability.time')}</span></th>
-              {WEEKDAYS.map(day => (
-                <th key={day} scope="col">
-                  <span className="availability__day-long">{dayName(day, i18n.language)}</span>
-                  <span className="availability__day-short" aria-hidden>{dayName(day, i18n.language, 'short')}</span>
-                </th>
-              ))}
+              {WEEKDAYS.map(day => {
+                const name = dayName(day, i18n.language);
+                const all = wholeDay(day);
+                return (
+                  <th key={day} scope="col">
+                    <button type="button" className="availability__day" disabled={feedback.busy}
+                      aria-label={t(all ? 'availability.unmarkDay' : 'availability.markDay', { day: name })}
+                      onClick={() => set(dayKeys(day), !all)}>
+                      <span className="availability__day-long">{name}</span>
+                      <span className="availability__day-short" aria-hidden>{dayName(day, i18n.language, 'short')}</span>
+                    </button>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -98,13 +177,18 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
                 <th scope="row">{start.endsWith(':00') ? start : <span className="sm-visually-hidden">{start}</span>}</th>
                 {WEEKDAYS.map((day, dayIndex) => {
                   const off = marked.has(slotKey(day, start));
+                  const lesson = classes.get(slotKey(day, start));
+                  const label = t('availability.slot', { day: dayName(day, i18n.language), start, end: endOf(start) });
                   return (
                     <td key={day}>
                       <button type="button" data-cell={`${dayIndex}-${slot}`} aria-pressed={off}
-                        className="availability__slot" disabled={feedback.busy}
+                        className="availability__slot" data-class={lesson ? '' : undefined} disabled={feedback.busy}
                         tabIndex={focus.day === dayIndex && focus.slot === slot ? 0 : -1}
-                        aria-label={t('availability.slot', { day: dayName(day, i18n.language), start, end: endOf(start) })}
-                        onClick={() => { setFocus({ day: dayIndex, slot }); toggle(day, start); }}
+                        aria-label={lesson ? t('availability.slotWithClass', { slot: label, lesson }) : label}
+                        title={lesson}
+                        onPointerDown={event => press(event, day, start)}
+                        onPointerEnter={() => pass(day, start)}
+                        onClick={event => click(event, dayIndex, slot, day, start)}
                         onKeyDown={event => move(event, dayIndex, slot)} />
                     </td>
                   );
@@ -117,6 +201,7 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
       <ul className="availability__legend" aria-hidden>
         <li><i className="availability__slot" /> {t('availability.available')}</li>
         <li><i className="availability__slot" data-off /> {t('availability.unavailable')}</li>
+        {classes.size > 0 && <li><i className="availability__slot" data-class /> {t('availability.yourClass')}</li>}
       </ul>
       {changed && (
         <div className="availability__actions">
@@ -125,6 +210,16 @@ function WeekEditor({ saved: initial }: { saved: Set<string> }) {
         </div>
       )}
       {!changed && marked.size === 0 && <p className="availability__empty"><CalendarX2 size={16} aria-hidden /> {t('availability.hint')}</p>}
+      <ConfirmDialog open={leaving !== null} onClose={() => setLeaving(null)} tone="danger"
+        title={t('availability.leaveTitle')} description={t('availability.leaveText')}
+        confirmLabel={t('availability.leave')} cancelLabel={t('availability.stay')}
+        onConfirm={() => {
+          const to = leaving;
+          // forget the changes first, so the guard is off before moving
+          setMarked(saved);
+          setLeaving(null);
+          if (to) setTimeout(() => navigate(to));
+        }} />
     </Card>
   );
 }

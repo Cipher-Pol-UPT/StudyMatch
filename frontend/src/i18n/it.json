@@ -2635,7 +2635,16 @@
     "hours": "{{hours}} ore a settimana segnate come non disponibili",
     "save": "Salva disponibilità",
     "saved": "Disponibilità salvata.",
-    "hint": "Fai clic su una mezz'ora per segnarla, oppure usa i tasti freccia e la barra spaziatrice."
+    "hint": "Clicca una mezz'ora per segnarla, trascina su più mezz'ore, o clicca il nome di un giorno per tutta la giornata. Funzionano anche le frecce e la barra spaziatrice.",
+    "markDay": "Segna tutto il {{day}}",
+    "unmarkDay": "Togli tutto il {{day}}",
+    "yourClass": "La tua lezione",
+    "slotWithClass": "{{slot}}, la tua lezione {{lesson}}",
+    "busy": "Hai segnato {{hours}} delle 60 ore della settimana. L'orario potrebbe non riuscire a inserire tutte le tue lezioni.",
+    "leaveTitle": "Uscire senza salvare?",
+    "leaveText": "Le mezz'ore cambiate non sono ancora salvate.",
+    "leave": "Esci",
+    "stay": "Resta"
   },
   "myGroups": {
     "title": "I miei gruppi",
