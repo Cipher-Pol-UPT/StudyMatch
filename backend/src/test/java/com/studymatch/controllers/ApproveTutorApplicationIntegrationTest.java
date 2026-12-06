@@ -218,6 +218,29 @@ class ApproveTutorApplicationIntegrationTest {
   }
 
   @Test
+  @DisplayName("A grade corrected to a fail after the decision leaves that row without a grade, the list still loads (#659)")
+  void correctedGradeStillListed() throws Exception {
+    // Arrange
+    TutorApplication second = secondApplication();
+    for (TutorApplication decided : List.of(application, second)) {
+      mockMvc.perform(post("/tutor-applications/" + decided.getId() + "/approve").with(csrf()).session(teacherSession))
+          .andExpect(status().isOk());
+    }
+    Enrolment corrected = enrolmentRepository.findByStudent(applicant).getFirst();
+    corrected.setFinalGrade(8);
+    enrolmentRepository.saveAndFlush(corrected);
+
+    // Act + Assert
+    list(teacherSession, "APPROVED")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[*].studentName").value(contains("Second Student", "Applicant Student")))
+        .andExpect(jsonPath("$[0].finalGrade").value(17))
+        .andExpect(jsonPath("$[1].finalGrade").doesNotExist())
+        .andExpect(jsonPath("$[1].position").doesNotExist())
+        .andExpect(jsonPath("$[1].decidedBy").value("Test Teacher"));
+  }
+
+  @Test
   @DisplayName("Another subject's teacher can't list decided ones, and CANCELLED or a made-up status is refused (#659)")
   void decidedListChecks() throws Exception {
     // Arrange
