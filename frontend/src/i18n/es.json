@@ -2813,17 +2813,22 @@
       "day": "Día",
       "hours": "Horas",
       "class": "Clase",
-      "room": "Aula"
+      "room": "Aula",
+      "who": "Quién puede entrar",
+      "openRule": "Estudiantes de esta asignatura y otros que la tienen en su titulación o historial de matrícula",
+      "subjectOnly": "Estudiantes de esta asignatura",
+      "description": "Descripción"
     },
     "open": {
       "subject": "Abrir la asignatura",
-      "rooms": "Abrir StudyRooms",
+      "rooms": "Ver en StudyRooms",
       "students": "Ver estudiantes",
       "assignments": "Ver actividades",
       "sessions": "Ver sesiones"
     },
     "classOf": "Clase {{classSection}}",
-    "roomOf": "Sala {{room}}"
+    "roomOf": "Sala {{room}}",
+    "openRoom": "Abierta"
   },
   "campusMap": {
     "spaceNames": {

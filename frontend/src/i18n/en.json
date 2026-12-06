@@ -2813,17 +2813,22 @@
       "day": "Day",
       "hours": "Hours",
       "class": "Class",
-      "room": "Room"
+      "room": "Room",
+      "who": "Who can join",
+      "openRule": "Students of this subject, and others with it in their degree or enrolment history",
+      "subjectOnly": "Students of this subject",
+      "description": "Description"
     },
     "open": {
       "subject": "Open the subject",
-      "rooms": "Open StudyRooms",
+      "rooms": "See in StudyRooms",
       "students": "Open the students",
       "assignments": "Open the assignments",
       "sessions": "Open the sessions"
     },
     "classOf": "Class {{classSection}}",
-    "roomOf": "Room {{room}}"
+    "roomOf": "Room {{room}}",
+    "openRoom": "Open"
   },
   "campusMap": {
     "spaceNames": {

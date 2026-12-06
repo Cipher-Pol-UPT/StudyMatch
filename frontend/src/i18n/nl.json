@@ -2813,17 +2813,22 @@
       "day": "Dag",
       "hours": "Tijd",
       "class": "Klas",
-      "room": "Lokaal"
+      "room": "Lokaal",
+      "who": "Wie mag meedoen",
+      "openRule": "Studenten van dit vak en anderen die het in hun opleiding of inschrijvingsgeschiedenis hebben",
+      "subjectOnly": "Studenten van dit vak",
+      "description": "Beschrijving"
     },
     "open": {
       "subject": "Het vak openen",
-      "rooms": "StudyRooms openen",
+      "rooms": "Bekijk in StudyRooms",
       "students": "De studenten openen",
       "assignments": "De opdrachten openen",
       "sessions": "De sessies openen"
     },
     "classOf": "Klas {{classSection}}",
-    "roomOf": "Lokaal {{room}}"
+    "roomOf": "Lokaal {{room}}",
+    "openRoom": "Open"
   },
   "campusMap": {
     "spaceNames": {

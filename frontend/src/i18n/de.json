@@ -2813,17 +2813,22 @@
       "day": "Tag",
       "hours": "Stunden",
       "class": "Klasse",
-      "room": "Raum"
+      "room": "Raum",
+      "who": "Wer teilnehmen kann",
+      "openRule": "Studierende dieses Fachs und andere, die es in ihrem Studiengang oder ihrer Einschreibungshistorie haben",
+      "subjectOnly": "Studierende dieses Fachs",
+      "description": "Beschreibung"
     },
     "open": {
       "subject": "Fach öffnen",
-      "rooms": "StudyRooms öffnen",
+      "rooms": "In StudyRooms ansehen",
       "students": "Studierende anzeigen",
       "assignments": "Aufgaben öffnen",
       "sessions": "Prüfungstermine öffnen"
     },
     "classOf": "Klasse {{classSection}}",
-    "roomOf": "Raum {{room}}"
+    "roomOf": "Raum {{room}}",
+    "openRoom": "Offen"
   },
   "campusMap": {
     "spaceNames": {
