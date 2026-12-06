@@ -49,6 +49,19 @@ describe('StudentArea', () => {
     expect(menu.queryByRole('link', { name: 'Home' })).toBeNull();
   });
 
+  it('lists Help after Store at the end of the student sidebar and phone drawer', () => {
+    renderArea();
+    const sidebar = screen.getByRole('complementary', { name: 'Main navigation' });
+    const menu = within(within(sidebar).getByRole('navigation'));
+    const lastLinks = () => menu.getAllByRole('link').slice(-2).map(link => link.getAttribute('href'));
+    expect(lastLinks()).toEqual(['/store', '/help']);
+
+    const trigger = screen.getByRole('button', { name: 'Open navigation' });
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(lastLinks()).toEqual(['/store', '/help']);
+  });
+
   it('puts the search in the middle of the top bar, apart from the account actions', () => {
     renderArea();
     const search = screen.getByRole('button', { name: 'Search' });
