@@ -53,8 +53,8 @@ public class Separation {
   }
 
   boolean involves(Student a, Student b) {
-    return (firstStudent.equals(a) && secondStudent.equals(b))
-        || (firstStudent.equals(b) && secondStudent.equals(a));
+    return (Student.sameIdentity(firstStudent, a) && Student.sameIdentity(secondStudent, b))
+        || (Student.sameIdentity(firstStudent, b) && Student.sameIdentity(secondStudent, a));
   }
 
 }

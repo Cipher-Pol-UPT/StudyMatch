@@ -196,7 +196,7 @@ public class StudyRoom {
 
   public void join(Student student) {
     requireOpenAndNotStarted();
-    if (sameStudent(student, tutorRole.getStudent())) {
+    if (Student.sameIdentity(student, tutorRole.getStudent())) {
       throw new StudyMatchException(ErrorCode.TUTOR_CANNOT_JOIN_OWN_STUDYROOM);
     }
     if (findParticipation(student) != null) {
@@ -236,14 +236,9 @@ public class StudyRoom {
 
   private Participation findParticipation(Student student) {
     return participations.stream()
-        .filter(p -> sameStudent(student, p.getStudent()))
+        .filter(p -> Student.sameIdentity(student, p.getStudent()))
         .findFirst()
         .orElse(null);
-  }
-
-  private static boolean sameStudent(Student student, Student other) {
-    Long number = student.getNumber();
-    return number == null ? student == other : number.equals(other.getNumber());
   }
 
   private void requireOpen() {

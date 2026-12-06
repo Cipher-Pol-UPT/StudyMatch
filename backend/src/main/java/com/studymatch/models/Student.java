@@ -101,6 +101,12 @@ public class Student extends User {
     this.curricularYear = curricularYear;
   }
 
+  // A student without an assigned number can only match the same instance.
+  static boolean sameIdentity(Student student, Student other) {
+    Long number = student.getNumber();
+    return number == null ? student == other : number.equals(other.getNumber());
+  }
+
   // <number>@students.<domain>, and the number only exists after the first save
   public void generateInstitutionalEmail(String domain) {
     if (getNumber() == null) {

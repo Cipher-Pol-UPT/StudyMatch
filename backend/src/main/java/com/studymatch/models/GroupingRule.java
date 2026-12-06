@@ -81,7 +81,7 @@ public class GroupingRule {
   }
 
   public void addSeparation(Student firstStudent, Student secondStudent) {
-    if (firstStudent.equals(secondStudent)) {
+    if (Student.sameIdentity(firstStudent, secondStudent)) {
       throw new StudyMatchException(ErrorCode.SEPARATION_SAME_STUDENT);
     }
     if (separations.stream().anyMatch(s -> s.involves(firstStudent, secondStudent))) {

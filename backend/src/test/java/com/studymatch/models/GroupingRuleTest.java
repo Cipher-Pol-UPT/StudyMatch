@@ -2,13 +2,16 @@ package com.studymatch.models;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.studymatch.exceptions.ErrorCode;
 import com.studymatch.exceptions.StudyMatchException;
@@ -94,6 +97,42 @@ class GroupingRuleTest {
 
     // Assert
     assertEquals(ErrorCode.SEPARATION_SAME_STUDENT, e.getCode());
+  }
+
+  @Test
+  @DisplayName("Separations match reloaded students by number in either order")
+  void separationInvolvesReloadedStudents() {
+    ReflectionTestUtils.setField(ana, "number", 50001L);
+    ReflectionTestUtils.setField(bruno, "number", 50002L);
+    Student reloadedAna = studentWithNumber("Ana Reloaded", 50001L);
+    Student reloadedBruno = studentWithNumber("Bruno Reloaded", 50002L);
+    rule.addSeparation(ana, bruno);
+    Separation separation = rule.getSeparations().iterator().next();
+
+    assertTrue(separation.involves(reloadedAna, reloadedBruno));
+    assertTrue(separation.involves(reloadedBruno, reloadedAna));
+    assertFalse(separation.involves(reloadedAna, studentWithNumber("Another Student", 50003L)));
+    StudyMatchException duplicate = assertThrows(StudyMatchException.class,
+        () -> rule.addSeparation(reloadedBruno, reloadedAna));
+    assertEquals(ErrorCode.SEPARATION_ALREADY_EXISTS, duplicate.getCode());
+  }
+
+  @Test
+  @DisplayName("A student can't be separated from a reloaded instance of themselves")
+  void separationWithReloadedSameStudentIsRejected() {
+    ReflectionTestUtils.setField(ana, "number", 50001L);
+    Student reloadedAna = studentWithNumber("Ana Reloaded", 50001L);
+
+    StudyMatchException e = assertThrows(StudyMatchException.class, () -> rule.addSeparation(ana, reloadedAna));
+
+    assertEquals(ErrorCode.SEPARATION_SAME_STUDENT, e.getCode());
+    assertTrue(rule.getSeparations().isEmpty());
+  }
+
+  private Student studentWithNumber(String name, long number) {
+    Student student = ModelTestData.student(name);
+    ReflectionTestUtils.setField(student, "number", number);
+    return student;
   }
 
   @Test
