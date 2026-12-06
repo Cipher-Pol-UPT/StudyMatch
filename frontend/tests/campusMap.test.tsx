@@ -103,6 +103,17 @@ describe('campus map', () => {
     expect(getRoomTimetable).not.toHaveBeenCalled();
   });
 
+  it("the not-on-the-map banner goes once the viewer moves to another floor", async () => {
+    renderPage(true, '/map?room=B.001');
+
+    expect(await screen.findByText("Room B.001 isn't on the map yet.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'F4' }));
+
+    expect(scene().dataset.floor).toBe('4');
+    expect(screen.queryByText("Room B.001 isn't on the map yet.")).toBeNull();
+  });
+
   it("lists a floor's spaces for the keyboard, and a search finds them on every floor", async () => {
     renderPage();
     fireEvent.click(await screen.findByRole('radio', { name: 'F4' }));

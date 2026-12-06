@@ -161,7 +161,7 @@ function CampusMap({ roomCode, nextClass }: { roomCode: string; nextClass: boole
         )}
       </header>
       {next && <Banner tone={next.tone} onDismiss={() => { setNext(undefined); setNextPin(undefined); }}>{next.text}</Banner>}
-      {roomCode && rooms.data && !linkedSpace && <Banner tone="warning">{t('campusMap.linkedRoomNotOnMap', { room: roomCode })}</Banner>}
+      {roomCode && rooms.data && !linkedSpace && position === undefined && <Banner tone="warning">{t('campusMap.linkedRoomNotOnMap', { room: roomCode })}</Banner>}
       {!rooms.loading && rooms.error === undefined && active.length === 0 && <Banner tone="info">{t('campusMap.noRooms')}</Banner>}
       {rooms.error !== undefined && (
         <Banner tone="danger" action={<Button size="sm" variant="secondary" onClick={rooms.retry}>{t('profile.tryAgain')}</Button>}>
