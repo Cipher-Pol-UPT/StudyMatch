@@ -310,7 +310,8 @@ class RatingServiceTest {
     List<RatingDTO> ratings = ratingService.listRatings(1L);
 
     // Assert
-    assertEquals(List.of(new RatingDTO("Test Subject", 4, "good", rating.getRatedAt())), ratings);
+    assertEquals(List.of(new RatingDTO("Test Subject", rating.getTutorRole().getSubject().getId(), 4, "good",
+        rating.getRatedAt())), ratings);
   }
 
 }
