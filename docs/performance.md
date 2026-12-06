@@ -74,7 +74,7 @@ Our first try at the load run used 20 requests per user instead of 200. Each use
 
 By 6 December `data.sql` had grown into a full year: 2,537 students with 20.7 enrolments each on average, 14,124 lessons and about 23,000 absences. We ran the same plan with the same settings, on the same machine, against a database of its own (`studymatch_load_demo`, only `data.sql`), with the 50-request warm-up first.
 
-| | Baseline, 20 Nov | Baseline, 6 Dec | Load, 20 Nov | Load, 6 Dec |
+| | Baseline, 20 Nov | Baseline, 6 Dec | Load, 20 Nov (50 users) | Load, 6 Dec (38 users) |
 | --- | --- | --- | --- | --- |
 | Students matching "a" | 9 | 2,448 | 9 | 2,448 |
 | Successful requests | 50 | 50 | 10,000 | 7,600 |
@@ -83,15 +83,15 @@ By 6 December `data.sql` had grown into a full year: 2,537 students with 20.7 en
 | 95th percentile | 31.4 ms | 391 ms | 188 ms | 2,778 ms |
 | Throughput | 38.4 requests/s | 2.6 requests/s | 274.7 requests/s | 14.9 requests/s |
 
-One request now takes about 15 times as long, and with 50 users the backend answers 15 a second instead of 275. Every search returns a full page of 20 now, where it returned 9 before, and before it sorts and pages it counts and orders 2,448 matching students instead of 9. The attendance and average grade are still worked out per student on the page, from their enrolments, lessons and absences, so a page costs about twice the per-student work it did and each student's work grew with their 20 enrolments.
+One request now takes about 15 times as long. The load runs aren't like for like: in November all 50 users were logged in, and in December only 38 got in (below), so the December column is 38 users searching, not 50. With them the backend answered 15 a second, where 50 users got 275 in November. Every search returns a full page of 20 now, where it returned 9 before, and before it sorts and pages it counts and orders 2,448 matching students instead of 9. The attendance and average grade are still worked out per student on the page, from their enrolments, lessons and absences, so a page costs about twice the per-student work it did and each student's work grew with their 20 enrolments.
 
 The load run's 2,400 failed requests aren't the backend giving up. All 50 users log in as the same Staff account at the same moment, and since #617 a login that is still being checked counts against the account's limit of 5. 12 of the 50 logins got 429 `TOO_MANY_LOGIN_ATTEMPTS`, so those users' 200 searches each got 401. That's the limiter doing its job; the 7,600 searches from the 38 users who got in all answered 200, and the table only counts those. A rerun should log each user in as a different Staff account.
 
 ### What we improved, and what we didn't
 
-Since 20 November we made other heavy pages load in batches instead of one query per row: Generate Groups loads a whole edition's enrolments, lessons and absences in three selects, and the tutor application lists load every applicant's rank and ratings together (#659). We didn't do the same for the directory, and these numbers say it's the next one that needs it. The fix is the one the first run already pointed at: work out the attendance and average grade for the whole page in one or two queries, not per student. A bigger connection pool would only let more of these slow requests wait at the database at once.
+Since 20 November we made other heavy pages load in batches instead of one query per row: Generate Groups loads a whole edition's enrolments, lessons and absences in three selects, and the tutor application lists load every applicant's rank and ratings together (#659). We didn't do the same for the directory, and these numbers say it's the next one that needs it. The fix is the one the first run already pointed at: work out the attendance and average grade for the whole page in one or two queries, not per student.
 
-We didn't get to a stress run that adds users step by step, or the same run with a bigger pool, before the deadline, so the database connections as the bottleneck are still a guess, not a measurement.
+This is an interim report. The stress run that adds users step by step, the same run with a bigger pool, a mixed plan with Teachers and Students, and a rerun with 50 users who all log in are still to do (#718), so where the backend runs out is still a guess, not a measurement.
 
 ## Costs we know about but haven't measured
 
