@@ -1585,7 +1585,7 @@
     "edition": "Fachveranstaltung",
     "how": "So wählen Sie Studierende aus",
     "choose": "Studierende auswählen",
-    "select": "Wählen",
+    "selectPage": "Alle Studierenden auf dieser Seite auswählen",
     "enrolSelected_one": "{{count}} Person einschreiben",
     "enrolSelected_other": "{{count}} Studierende einschreiben",
     "noStudentsBody": "Versuchen Sie es mit einem anderen Namen oder einer anderen Nummer.",

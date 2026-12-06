@@ -1585,7 +1585,7 @@
     "edition": "Vakeditie",
     "how": "Hoe je de studenten kiest",
     "choose": "Studenten kiezen",
-    "select": "Selecteren",
+    "selectPage": "Alle studenten op deze pagina selecteren",
     "enrolSelected_one": "{{count}} student inschrijven",
     "enrolSelected_other": "{{count}} studenten inschrijven",
     "noStudentsBody": "Probeer een andere naam of een ander nummer.",

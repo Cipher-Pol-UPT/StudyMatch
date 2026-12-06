@@ -1585,7 +1585,7 @@
     "edition": "Edición de la asignatura",
     "how": "Cómo seleccionar al alumnado",
     "choose": "Elegir a los estudiantes",
-    "select": "Seleccionar",
+    "selectPage": "Seleccionar a todos los estudiantes de esta página",
     "enrolSelected_one": "Matricular a {{count}} estudiante",
     "enrolSelected_other": "Matricular a {{count}} estudiantes",
     "noStudentsBody": "Prueba otro nombre o número.",

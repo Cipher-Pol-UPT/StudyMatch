@@ -1585,7 +1585,7 @@
     "edition": "Edição da unidade curricular",
     "how": "Como escolher os estudantes",
     "choose": "Escolher estudantes",
-    "select": "Selecionar",
+    "selectPage": "Selecionar todos os estudantes desta página",
     "enrolSelected_one": "Inscrever {{count}} estudante",
     "enrolSelected_other": "Inscrever {{count}} estudantes",
     "noStudentsBody": "Experimente outro nome ou número.",

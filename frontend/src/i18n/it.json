@@ -1585,7 +1585,7 @@
     "edition": "Edizione della materia",
     "how": "Come scegliere gli studenti",
     "choose": "Scegli gli studenti",
-    "select": "Seleziona",
+    "selectPage": "Seleziona tutti gli studenti di questa pagina",
     "enrolSelected_one": "Iscrivi {{count}} studente",
     "enrolSelected_other": "Iscrivi {{count}} studenti",
     "noStudentsBody": "Prova un altro nome o numero.",
