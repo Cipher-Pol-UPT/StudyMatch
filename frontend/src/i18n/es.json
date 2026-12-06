@@ -1156,6 +1156,8 @@
     "STUDYROOM_ALREADY_STARTED": "Este StudyRoom ya ha comenzado.",
     "STUDYROOM_IN_PAST": "El StudyRoom no puede comenzar en el pasado.",
     "STUDYROOM_ENDS_BEFORE_START": "La StudyRoom debe terminar después de que comience.",
+    "STUDYROOM_OUTSIDE_HOURS": "Una StudyRoom empieza y termina el mismo día, entre las 8:00 y las 23:00.",
+    "STUDYROOM_TOO_LONG": "Una StudyRoom dura como máximo 4 horas.",
     "STUDYROOM_OVERLAP": "Coincide con tu StudyRoom de {{subject}} ({{startsAt}} – {{endsAt}}).",
     "STUDYROOM_NOT_ENDED": "El StudyRoom no ha terminado todavía.",
     "STUDYROOM_FULL": "Este StudyRoom está lleno.",
