@@ -7,7 +7,7 @@ import type { PreferencesData } from '../src/types/preferences';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const student: PreferencesData = {
-  categories: ['GRADES', 'ATTENDANCE', 'SCHEDULE', 'STUDY_ROOMS', 'GROUPS', 'ACHIEVEMENTS'].map(category =>
+  categories: ['GRADES', 'ATTENDANCE', 'SCHEDULE', 'STUDY_ROOMS', 'GROUPS', 'ACHIEVEMENTS', 'MISSIONS'].map(category =>
     ({ category: category as PreferencesData['categories'][number]['category'], on: true })),
   chatLevel: 'ALL',
   studyRoomSuggestions: true,
@@ -50,7 +50,7 @@ describe('notification preferences', () => {
     open();
     await screen.findByRole('switch', { name: 'Grades' });
     expect(screen.getAllByRole('switch').map(item => item.getAttribute('aria-label')))
-      .toEqual(['Grades', 'Attendance warnings', 'Schedule', 'StudyRooms', 'Groups', 'Achievements', 'StudyRoom suggestions']);
+      .toEqual(['Grades', 'Attendance warnings', 'Schedule', 'StudyRooms', 'Groups', 'Achievements', 'Missions', 'StudyRoom suggestions']);
     expect(screen.getAllByRole('switch').every(item => item.getAttribute('aria-checked') === 'true')).toBe(true);
     expect((screen.getByLabelText('Chats') as HTMLSelectElement).value).toBe('ALL');
     expect(screen.getByText(/always arrive/)).toBeTruthy();
