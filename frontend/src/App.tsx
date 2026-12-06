@@ -1,6 +1,6 @@
 import { AnimatePresence } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Route, RouterProvider, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { getCurrentUser } from './api/auth';
 import { connectChatSocket, disconnectChatSocket } from './api/chatSocket';
 import { forgetConversations } from './pages/chats/conversations';
@@ -20,16 +20,21 @@ import { LoadingScreen } from './studymatch-ui';
 import type { CurrentUser } from './types/currentUser';
 import { isWorkspacePath } from './workspacePaths';
 
+// a data router around the app's own routes, so a page with changes not saved can ask before any navigation, the
+// browser's Back included (#662). Made once per App, so it starts from the address it opens on
 export default function App() {
+  const [router] = useState(() => createBrowserRouter([{ path: '*', element: <AppRoutes /> }]));
+  return <RouterProvider router={router} />;
+}
+
+function AppRoutes() {
   // a certificate's QR code and the link a guest gets for their ticket work for anyone, so they're outside the session
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/verify/:code" element={<VerifyCertificatePage />} />
-        <Route path="/support/:token" element={<GuestTicketPage />} />
-        <Route path="*" element={<ApplicationSession />} />
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route path="/verify/:code" element={<VerifyCertificatePage />} />
+      <Route path="/support/:token" element={<GuestTicketPage />} />
+      <Route path="*" element={<ApplicationSession />} />
+    </Routes>
   );
 }
 

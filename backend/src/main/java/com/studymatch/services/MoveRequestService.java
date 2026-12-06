@@ -81,6 +81,16 @@ public class MoveRequestService {
         .orElse(List.of());
   }
 
+  // the teacher's published classes this year, in both semesters, so the availability grid can show them (#662)
+  @Transactional(readOnly = true)
+  public List<ClassInSlotDTO> publishedClasses(Long teacherNumber) {
+    return academicYearService.findCurrent()
+        .map(year -> taught(year, teacherNumber).stream()
+            .map(hit -> ClassInSlotDTO.from(hit.schedule().getSemester(), hit.entry()))
+            .toList())
+        .orElse(List.of());
+  }
+
   // runs in the save's transaction: one request per class the new slots hit, unless one is open already
   @EventListener
   public void openRequests(SlotsMarkedEvent event) {
@@ -216,15 +226,21 @@ public class MoveRequestService {
 
   // the teacher's published classes the slots fall on, in both semesters
   private List<Hit> hits(AcademicYear year, Long teacherNumber, Collection<UnavailableSlotDTO> slots) {
-    List<Hit> hits = new ArrayList<>();
+    return taught(year, teacherNumber).stream()
+        .filter(hit -> slots.stream().anyMatch(slot -> falls(slot.day(), slot.start(), hit.entry())))
+        .toList();
+  }
+
+  // every class the teacher teaches in the year's published timetables, both semesters
+  private List<Hit> taught(AcademicYear year, Long teacherNumber) {
+    List<Hit> taught = new ArrayList<>();
     for (int semester = 1; semester <= 2; semester++) {
       scheduleService.findPublished(year, semester).ifPresent(schedule -> schedule.getEntries().stream()
           .filter(entry -> entry.getClassSection().getTeacher() != null
               && teacherNumber.equals(entry.getClassSection().getTeacher().getNumber()))
-          .filter(entry -> slots.stream().anyMatch(slot -> falls(slot.day(), slot.start(), entry)))
-          .forEach(entry -> hits.add(new Hit(schedule, entry))));
+          .forEach(entry -> taught.add(new Hit(schedule, entry))));
     }
-    return hits;
+    return taught;
   }
 
   private static boolean falls(DayOfWeek day, LocalTime start, ScheduleEntry entry) {

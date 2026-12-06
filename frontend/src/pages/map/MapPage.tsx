@@ -1,6 +1,7 @@
 import { Box, Crosshair, Minus, Plus, RotateCcw, RotateCw, Search, X } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { getCalendar } from '../../api/calendar';
 import { isBackendError } from '../../api/errors';
 import { getRooms } from '../../api/rooms';
@@ -31,24 +32,43 @@ interface NextClass { text: string; tone: 'info' | 'warning' }
 // where the next class is on the model, and what its pin says
 interface NextPin { floor: number; id: string; label: string }
 
+const CAMPUS = { floor: 0, selected: '' };
+// Where a room opens, even if it has no position on the model.
+const roomPosition = (room: RoomData, space?: Space) => ({
+  floor: space?.floor ?? (FLOORS.includes(room.floor) ? room.floor : 0),
+  selected: space?.id ?? `${ROOM}${room.id}`,
+});
+
 // Side menu → Map (#368): the campus and the main building of the Atlas UPT model. Pick a floor to see it inside the
 // building, then a space on the map or in the list, which is there for keyboard and screen reader users too
 export function MapPage({ nextClass = false }: { nextClass?: boolean }) {
+  const [params] = useSearchParams();
+  const roomCode = params.get('room')?.trim() ?? '';
+  return <CampusMap key={roomCode} roomCode={roomCode} nextClass={nextClass} />;
+}
+
+function CampusMap({ roomCode, nextClass }: { roomCode: string; nextClass: boolean }) {
   const { t, i18n } = useTranslation();
   const rooms = useRemoteData('rooms', getRooms);
-  const [floor, setFloor] = useState(0);
-  const [selected, setSelected] = useState('');
+  const [position, setPosition] = useState<typeof CAMPUS>();
   const [query, setQuery] = useState('');
   const [plan, setPlan] = useState(false);
   const [surroundings, setSurroundings] = useState(true);
   const [command, setCommand] = useState<ViewCommand | null>(null);
-  const [focus, setFocus] = useState(0);
+  const [cameraFocus, setCameraFocus] = useState<number>();
   const [next, setNext] = useState<NextClass>();
   const [finding, setFinding] = useState(false);
   const [nextPin, setNextPin] = useState<NextPin>();
   const view = useRef<HTMLElement>(null);
 
   const all = rooms.data ?? [];
+  // Use the URL while the viewer hasn't moved away from its room.
+  const linkedRoom = roomCode ? all.find(item => item.code === roomCode) : undefined;
+  const linkedSpace = linkedRoom && spaceOfRoom(linkedRoom);
+  const openLinkedSpace = position === undefined ? linkedSpace : undefined;
+  const { floor, selected } = position ?? (linkedRoom ? roomPosition(linkedRoom, linkedSpace) : CAMPUS);
+  const focus = cameraFocus ?? Number(!!openLinkedSpace);
+  const select = (id: string) => setPosition({ floor, selected: id });
   const active = all.filter(room => room.active);
   const spaceName = (item: Space) => t(`campusMap.spaceNames.p${item.floor}.${item.id}`);
   const term = normal(query);
@@ -59,27 +79,27 @@ export function MapPage({ nextClass = false }: { nextClass?: boolean }) {
   const roomsHere = active.filter(item => (floor ? item.floor === floor : item.floor < 1 || item.floor > 6) && !spaceOfRoom(item)).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
   // the floor's spaces that are rooms, for their colour and code on the model
   const onFloor = floor ? SPACES.filter(item => item.floor === floor && item.placed !== false)
-    .flatMap(item => { const match = roomOfSpace(item, active) ?? (nextPin?.floor === floor && nextPin.id === item.id ? roomOfSpace(item, all) : undefined); return match ? [{ id: item.id, code: match.code, type: match.type }] : []; }) : [];
+    .flatMap(item => {
+      const pinned = [nextPin, openLinkedSpace].some(pin => pin?.floor === floor && pin.id === item.id);
+      const match = roomOfSpace(item, active) ?? (pinned ? roomOfSpace(item, all) : undefined);
+      return match ? [{ id: item.id, code: match.code, type: match.type }] : [];
+    }) : [];
   const found = term ? SPACES.filter(item => normal([spaceName(item), t(`campusMap.notes.${item.note}`), roomOfSpace(item, active)?.code ?? ''].join(' ')).includes(term)) : [];
 
   const goTo = (level: number) => {
-    setFloor(level);
-    setSelected('');
+    setPosition({ floor: level, selected: '' });
     setPlan(false);
   };
   const choose = (item: Space, move = false) => {
-    if (item.floor !== floor) {
-      setFloor(item.floor);
-      setPlan(false);
-    }
-    setSelected(item.id);
-    if (move) setFocus(value => value + 1);
+    if (item.floor !== floor) setPlan(false);
+    setPosition({ floor: item.floor, selected: item.id });
+    if (move) setCameraFocus(focus + 1);
   };
   // once the banner is up, on a phone the map can be partly under it off screen: bring the whole map in
   useEffect(() => {
-    const box = nextPin && view.current?.getBoundingClientRect();
+    const box = (nextPin || openLinkedSpace) && view.current?.getBoundingClientRect();
     if (box && box.bottom > window.innerHeight) view.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-  }, [nextPin]);
+  }, [nextPin, openLinkedSpace]);
 
   const run = (kind: ViewCommand['kind']) => {
     if (kind === 'rotate' || kind === 'reset') setPlan(false);
@@ -111,8 +131,7 @@ export function MapPage({ nextClass = false }: { nextClass?: boolean }) {
         setNextPin({ floor: onMap.floor, id: onMap.id, label: t('campusMap.next.pin', { room: upcoming.room, time: hour }) });
         setNext({ text: t('campusMap.next.here', { what, when, room: upcoming.room, floor: onMap.floor }), tone: 'info' });
       } else if (target) {
-        setFloor(target.floor >= 1 && target.floor <= 6 ? target.floor : 0);
-        setSelected(`${ROOM}${target.id}`);
+        setPosition(roomPosition(target));
         setNext({ text: t('campusMap.next.notOnMap', { what, when, room: upcoming.room }), tone: 'warning' });
       } else {
         setNext({ text: t(upcoming.room ? 'campusMap.next.unknownRoom' : 'campusMap.next.noRoom', { what, when, room: upcoming.room }), tone: 'warning' });
@@ -142,6 +161,7 @@ export function MapPage({ nextClass = false }: { nextClass?: boolean }) {
         )}
       </header>
       {next && <Banner tone={next.tone} onDismiss={() => { setNext(undefined); setNextPin(undefined); }}>{next.text}</Banner>}
+      {roomCode && rooms.data && !linkedSpace && position === undefined && <Banner tone="warning">{t('campusMap.linkedRoomNotOnMap', { room: roomCode })}</Banner>}
       {!rooms.loading && rooms.error === undefined && active.length === 0 && <Banner tone="info">{t('campusMap.noRooms')}</Banner>}
       {rooms.error !== undefined && (
         <Banner tone="danger" action={<Button size="sm" variant="secondary" onClick={rooms.retry}>{t('profile.tryAgain')}</Button>}>
@@ -165,7 +185,7 @@ export function MapPage({ nextClass = false }: { nextClass?: boolean }) {
               onPick={key => {
                 const picked = floor ? SPACES.find(item => item.floor === floor && item.id === key) : undefined;
                 if (picked) choose(picked);
-                else if (!floor) setSelected(key);
+                else if (!floor) select(key);
               }}
               rooms={onFloor} pin={pin} highlight={isNext} entrance={t('campusMap.entrance')} label={t('campusMap.view')}
               fallback={(
@@ -192,7 +212,7 @@ export function MapPage({ nextClass = false }: { nextClass?: boolean }) {
                 <h2 id="campus-map-picked" className="sm-h3">
                   {selectedName ?? (room ? room.code : t(`campusMap.buildings.${selected}`))}
                 </h2>
-                <IconButton size="sm" variant="ghost" icon={X} label={t('campusMap.close')} onClick={() => setSelected('')} />
+                <IconButton size="sm" variant="ghost" icon={X} label={t('campusMap.close')} onClick={() => select('')} />
               </div>
               {space && <p className="sm-caption">{t('campusRooms.floorN', { floor: space.floor })} · {t(`campusMap.notes.${space.note}`)}</p>}
               {!floor && !room && <p className="sm-caption">{t(`campusMap.buildingNotes.${selected}`)}</p>}
@@ -206,7 +226,7 @@ export function MapPage({ nextClass = false }: { nextClass?: boolean }) {
               onChange={event => setQuery(event.target.value)} />
             <Button size="sm" variant="secondary" onClick={() => {
               setSurroundings(value => !value);
-              if (selected === 'context') setSelected('');
+              if (selected === 'context') select('');
             }}>
               {t(surroundings ? 'campusMap.isolate' : 'campusMap.showSurroundings')}
             </Button>
@@ -229,7 +249,7 @@ export function MapPage({ nextClass = false }: { nextClass?: boolean }) {
               <ul>
                 {listed.map(item => typeof item === 'string' ? (
                   <li key={item}>
-                    <button type="button" aria-pressed={selected === item} onClick={() => setSelected(item)}>
+                    <button type="button" aria-pressed={selected === item} onClick={() => select(item)}>
                       <strong>{t(`campusMap.buildings.${item}`)}</strong>
                       <span>{t('campusMap.onMap')}</span>
                     </button>
@@ -254,7 +274,7 @@ export function MapPage({ nextClass = false }: { nextClass?: boolean }) {
                 <ul>
                   {roomsHere.map(item => (
                     <li key={item.id}>
-                      <button type="button" aria-pressed={selected === `${ROOM}${item.id}`} onClick={() => setSelected(`${ROOM}${item.id}`)}>
+                      <button type="button" aria-pressed={selected === `${ROOM}${item.id}`} onClick={() => select(`${ROOM}${item.id}`)}>
                         <strong>{item.code}</strong>
                         <span>{t(`campusRooms.types.${item.type}`)} · {t('campusMap.notOnModel')}</span>
                       </button>

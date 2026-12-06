@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cancelStudyRoom, getStudyRooms, updateStudyRoom } from '../src/api/studyRooms';
+import { cancelStudyRoom, getMeetLinks, getStudyRooms, updateStudyRoom } from '../src/api/studyRooms';
 import i18n from '../src/i18n';
 import { StudyRoomsPage } from '../src/pages/studyRooms/StudyRoomsPage';
 import { StudyMatchProvider } from '../src/studymatch-ui';
@@ -9,6 +9,7 @@ import type { StudyRoomData } from '../src/types/studyRooms';
 vi.mock('../src/api/studyRooms', () => ({
   getMyTutorSubjects: vi.fn(() => Promise.resolve([])),
   createStudyRoom: vi.fn(),
+  getMeetLinks: vi.fn(() => Promise.resolve({ automatic: true })),
   getStudyRooms: vi.fn(),
   getStudyRoomSuggestions: vi.fn(() => Promise.resolve([])),
   getStudyRoom: vi.fn(() => Promise.resolve({})),
@@ -229,6 +230,27 @@ describe('manage my StudyRoom', () => {
   it('says in edit that an empty Meet link makes a new one', async () => {
     const dialog = await openEdit();
 
-    expect(within(dialog).getByText('Leave it empty and a new Meet link is made for you.')).toBeTruthy();
+    expect(await within(dialog).findByText('Leave it empty and a new Meet link is made for you.')).toBeTruthy();
+  });
+
+  it('says in edit to keep a pasted link when Google is not set up (#681)', async () => {
+    vi.mocked(getMeetLinks).mockResolvedValueOnce({ automatic: false });
+    const dialog = await openEdit();
+
+    expect(await within(dialog).findByText("Automatic Meet links aren't set up in StudyMatch yet, so paste a Google Meet link you already have.")).toBeTruthy();
+    expect(within(dialog).queryByText('Leave it empty and a new Meet link is made for you.')).toBeNull();
+  });
+
+  it('stops an emptied link in edit when Google is not set up, without sending it (#681)', async () => {
+    vi.mocked(getMeetLinks).mockResolvedValueOnce({ automatic: false });
+    const dialog = await openEdit();
+    await within(dialog).findByText(/aren't set up in StudyMatch yet/);
+
+    fireEvent.change(within(dialog).getByLabelText('Google Meet link'), { target: { value: '  ' } });
+    save(dialog);
+
+    expect(await within(dialog).findByText('Check the highlighted fields.')).toBeTruthy();
+    expect(within(dialog).getByText('This field is required.')).toBeTruthy();
+    expect(updateStudyRoom).not.toHaveBeenCalled();
   });
 });

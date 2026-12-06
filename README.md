@@ -192,6 +192,8 @@ java -jar (Resolve-Path target\studymatch-*.jar)           # Windows (PowerShell
 
 The frontend tests are `npm test` in `frontend/`. More on both, and on the coverage report, in [docs/testing.md](docs/testing.md).
 
+The brief's five API tests (section 7) are MockMvc integration tests that run with the rest. [docs/testing.md](docs/testing.md#the-briefs-api-tests) says why we chose them over a Postman collection and which test covers each one.
+
 `npm run dev` and `vite preview` send three security headers on every page and file: a `Content-Security-Policy`, `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`. The policy is in `frontend/src/securityHeaders.ts`, and `frontend/vite.config.ts` sends it. It allows our own origin plus Google Fonts, GIPHY and the Spotify player, and no site can put StudyMatch in a frame. `npm run dev` also allows inline scripts and styles, which Vite's hot reload needs. Whoever hosts the built `dist/` with something other than `vite preview` has to send the same headers with the preview's policy.
 
 ### Configuration
@@ -225,7 +227,7 @@ That's all, `./mvnw spring-boot:run` then sends through Gmail, from that same ad
 
 The app password is a full login to the account, so never commit it. The tests never send real email, so CI doesn't need it.
 
-Without the three Google variables everything works, but tutors have to paste their own Meet link. To set them up:
+Without the three Google variables everything works, but tutors have to paste their own Meet link: the form then doesn't offer to create one and says why. To set them up:
 
 1. In a Google Cloud project, enable the Google Meet REST API and create an OAuth client of type "Web application" with `https://developers.google.com/oauthplayground` as a redirect URI.
 2. On the OAuth consent screen, publish the app (Publishing status: In production). An app left in Testing gives refresh tokens that stop working after 7 days, and then every StudyRoom without a pasted link gets `MEET_LINK_UNAVAILABLE`. For the one StudyMatch account the app doesn't need Google's verification: that account just sees an "unverified app" screen once when authorising, and goes on with Advanced.
@@ -307,7 +309,7 @@ The rooms are the campus model's 60 teaching spaces (#478), not real bookings: t
 | [docs/domain.md](docs/domain.md) | the class diagram and the rules it can't show: profile, category levels, cold start, attendance, tutors |
 | [docs/conventions.md](docs/conventions.md) | packages and naming, error codes, DTOs vs models, how the frontend is organised |
 | [docs/contributing.md](docs/contributing.md) | issues, branches, commits, reviews and the Definition of Done |
-| [docs/testing.md](docs/testing.md) | running the tests, the coverage report, and how we write tests |
+| [docs/testing.md](docs/testing.md) | running the tests, the coverage report, how we write tests, and where the brief's five API tests are |
 | [docs/performance.md](docs/performance.md) | the JMeter load test of the student directory, its settings and results |
 | [docs/security.md](docs/security.md) | the security assessment: OWASP ZAP scans as each role, manual tests, dependencies, secrets and what we found |
 | [docs/group-matching.md](docs/group-matching.md) | how Generate Groups scores a grouping, the personality rules behind it, and how we picked the algorithm |
