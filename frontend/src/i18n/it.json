@@ -2635,6 +2635,15 @@
     "hours": "{{hours}} ore a settimana segnate come non disponibili",
     "save": "Salva disponibilità",
     "saved": "Disponibilità salvata.",
+    "movesTitle_one": "Spostare questa lezione?",
+    "movesTitle_other": "Spostare queste {{count}} lezioni?",
+    "movesText_one": "Hai segnato un orario in cui tieni questa lezione. Salvando, la segreteria riceve una richiesta per spostarla.",
+    "movesText_other": "Hai segnato orari in cui tieni queste lezioni. Salvando, la segreteria riceve una richiesta per spostare ciascuna.",
+    "movesList": "Lezioni che la segreteria dovrà spostare",
+    "movesTime": "dalle {{start}} alle {{end}}",
+    "movesConfirm": "Salva e chiedi lo spostamento",
+    "savedWithMoves_one": "Disponibilità salvata. È stato chiesto alla segreteria di spostare 1 lezione.",
+    "savedWithMoves_other": "Disponibilità salvata. È stato chiesto alla segreteria di spostare {{count}} lezioni.",
     "hint": "Fai clic su una mezz'ora per segnarla, oppure usa i tasti freccia e la barra spaziatrice."
   },
   "myGroups": {

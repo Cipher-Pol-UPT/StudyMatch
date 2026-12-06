@@ -2635,6 +2635,15 @@
     "hours": "{{hours}} horas a la semana marcadas como no disponibles",
     "save": "Guardar disponibilidad",
     "saved": "Disponibilidad guardada.",
+    "movesTitle_one": "¿Mover esta clase?",
+    "movesTitle_other": "¿Mover estas {{count}} clases?",
+    "movesText_one": "Has marcado un horario en el que das esta clase. Al guardar, se pide a Secretaría que la mueva a otro horario.",
+    "movesText_other": "Has marcado un horario en el que das estas clases. Al guardar, se pide a Secretaría que mueva cada una a otro horario.",
+    "movesList": "Clases que Secretaría tendrá que mover",
+    "movesTime": "de {{start}} a {{end}}",
+    "movesConfirm": "Guardar y pedir el cambio",
+    "savedWithMoves_one": "Disponibilidad guardada. Se ha pedido a Secretaría mover 1 clase.",
+    "savedWithMoves_other": "Disponibilidad guardada. Se ha pedido a Secretaría mover {{count}} clases.",
     "hint": "Haz clic en una franja de media hora para marcarla o usa las flechas y la barra espaciadora."
   },
   "myGroups": {
