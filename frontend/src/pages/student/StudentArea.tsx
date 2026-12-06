@@ -109,7 +109,10 @@ export function StudentArea({ currentUser, onLoggedOut }: StudentAreaProps) {
     ))}
     <Route path="*" element={<NotFoundPage />} />
   </>;
-  const path = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  // without the trailing slashes, a loop so a long run of them can't make a regex backtrack
+  let path = pathname.toLowerCase();
+  while (path.endsWith('/')) path = path.slice(0, -1);
+  path ||= '/';
   const parent = pages.find(page => path.startsWith(`${page.path}/`));
   const breadcrumbs = [{ label: t('nav.home'), href: path === '/' ? undefined : '/' }];
   const { notFound, hasPageBreadcrumbs } = workspaceRouteContext(routes, pathname);
