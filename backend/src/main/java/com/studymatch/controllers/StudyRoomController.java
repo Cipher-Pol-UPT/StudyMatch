@@ -61,8 +61,8 @@ public class StudyRoomController {
   @Operation(summary = "Create a StudyRoom for a subject you tutor. ACCESS_DENIED if you don't tutor it. "
       + "Set open to let students who have passed or aren't currently enrolled join if they can see the room. "
       + "Without a link the server creates the Google Meet link, MEET_LINK_UNAVAILABLE if Google can't")
-  @ErrorCodes({ ErrorCode.STUDYROOM_IN_PAST, ErrorCode.STUDYROOM_ENDS_BEFORE_START, ErrorCode.STUDYROOM_OVERLAP,
-      ErrorCode.MEET_LINK_UNAVAILABLE })
+  @ErrorCodes({ ErrorCode.STUDYROOM_IN_PAST, ErrorCode.STUDYROOM_ENDS_BEFORE_START, ErrorCode.STUDYROOM_OUTSIDE_HOURS,
+      ErrorCode.STUDYROOM_TOO_LONG, ErrorCode.STUDYROOM_OVERLAP, ErrorCode.MEET_LINK_UNAVAILABLE })
   public ResponseEntity<StudyRoomDTO> create(@Valid @RequestBody CreateStudyRoomRequestDTO request,
       Authentication authentication) {
     User tutor = userService.getByInstitutionalEmail(authentication.getName());
@@ -75,7 +75,8 @@ public class StudyRoomController {
       + "The subject can't change, cancel and create a new room instead")
   @ErrorCodes({ ErrorCode.NOT_FOUND, ErrorCode.ACCESS_DENIED, ErrorCode.STUDYROOM_CLOSED,
       ErrorCode.STUDYROOM_ALREADY_STARTED, ErrorCode.STUDYROOM_IN_PAST, ErrorCode.STUDYROOM_ENDS_BEFORE_START,
-      ErrorCode.STUDYROOM_OVERLAP, ErrorCode.CAPACITY_BELOW_PARTICIPANTS, ErrorCode.MEET_LINK_UNAVAILABLE })
+      ErrorCode.STUDYROOM_OUTSIDE_HOURS, ErrorCode.STUDYROOM_TOO_LONG, ErrorCode.STUDYROOM_OVERLAP,
+      ErrorCode.CAPACITY_BELOW_PARTICIPANTS, ErrorCode.MEET_LINK_UNAVAILABLE })
   public ResponseEntity<StudyRoomDTO> update(@PathVariable Long id,
       @Valid @RequestBody UpdateStudyRoomRequestDTO request, Authentication authentication) {
     User tutor = userService.getByInstitutionalEmail(authentication.getName());

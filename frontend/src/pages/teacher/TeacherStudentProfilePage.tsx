@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOutletContext, useParams } from 'react-router-dom';
+import { getGradeSheet } from '../../api/grades';
 import { getEditionStudents, getStudentProfile } from '../../api/studentDirectory';
 import { DataLoadState } from '../../components/feedback/DataLoadState';
 import { useRemoteData } from '../../hooks/useRemoteData';
@@ -23,7 +24,9 @@ export function TeacherStudentProfilePage() {
     const query = new URLSearchParams({ search: String(id) }).toString();
     const student = (await getEditionStudents(edition.id, query)).find(row => row.number === id);
     if (!student) throw { code: 'NOT_FOUND' };
-    return { student, profile: await getStudentProfile(id) };
+    const [profile, sheet] = await Promise.all([getStudentProfile(id), getGradeSheet(edition.id)]);
+    // their grades in this edition's assignments, which the teacher gave (#670)
+    return { student, profile, assignments: sheet.assignments, grades: sheet.students.find(row => row.number === id) };
   }, [edition.id, id]);
   const detail = useRemoteData(`edition:${edition.id}:student:${number}`, load);
   const data = detail.data;
@@ -48,6 +51,24 @@ export function TeacherStudentProfilePage() {
               <div><dt>{t('directory.categoryLevel')}</dt><dd>{format.grade(data.student.categoryLevel)}</dd></div>
               <div><dt>{t('directory.subjectAttendance')}</dt><dd>{format.attendance(data.student.attendance)}</dd></div>
             </dl>
+            <h3 className="directory-details__heading">{t('directory.grades')}</h3>
+            {data.assignments.length === 0 ? <p className="sm-caption">{t('directory.noAssignments')}</p> : (
+              <dl className="directory-details">
+                {data.assignments.map(assignment => {
+                  const grade = data.grades?.grades[assignment.id];
+                  return (
+                    <div key={assignment.id}>
+                      <dt>{assignment.name} <span className="sm-caption">· {assignment.weight}%</span></dt>
+                      <dd className={grade === undefined ? 'directory-details__none' : 'sm-num'}>{grade ?? t('directory.notGraded')}</dd>
+                    </div>
+                  );
+                })}
+                <div className="directory-details__final">
+                  <dt>{t('directory.finalGrade')}</dt>
+                  <dd className={data.grades?.finalGrade == null ? 'directory-details__none' : 'sm-num'}>{data.grades?.finalGrade ?? t('directory.notGraded')}</dd>
+                </div>
+              </dl>
+            )}
           </Card>
           <ProfileView profile={profile} viewer={{ showPrivate: data.profile.privateProfile !== null, canEdit: false }}
             renderTutorRatings={subject => <TutorRatingList number={String(data.profile.number)} subject={subject} />} />

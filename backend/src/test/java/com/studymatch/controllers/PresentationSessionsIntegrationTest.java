@@ -7,11 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
 
@@ -48,6 +50,7 @@ import com.studymatch.models.Student;
 import com.studymatch.models.Subject;
 import com.studymatch.models.SubjectEdition;
 import com.studymatch.models.Teacher;
+import com.studymatch.models.UnavailableSlot;
 import com.studymatch.repositories.AcademicYearRepository;
 import com.studymatch.repositories.AssignmentRepository;
 import com.studymatch.repositories.CategoryRepository;
@@ -62,6 +65,7 @@ import com.studymatch.repositories.StudentRepository;
 import com.studymatch.repositories.SubjectEditionRepository;
 import com.studymatch.repositories.SubjectRepository;
 import com.studymatch.repositories.TeacherRepository;
+import com.studymatch.repositories.UnavailableSlotRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -76,6 +80,7 @@ class PresentationSessionsIntegrationTest {
   @Autowired private MockMvc mockMvc;
   @Autowired private PasswordEncoder passwordEncoder;
   @Autowired private TeacherRepository teacherRepository;
+  @Autowired private UnavailableSlotRepository unavailableSlotRepository;
   @Autowired private DegreeRepository degreeRepository;
   @Autowired private CategoryRepository categoryRepository;
   @Autowired private SubjectRepository subjectRepository;
@@ -107,6 +112,8 @@ class PresentationSessionsIntegrationTest {
   private Room tiny;
   private Room elsewhere;
   private MockHttpSession teacher;
+  private Teacher teacherAccount;
+  private AcademicYear year;
 
   // group 1 is ana and rui, 2 is eva and leo, 3 is zoe. ana and eva also take another subject with its own exam
   @BeforeEach
@@ -115,10 +122,11 @@ class PresentationSessionsIntegrationTest {
         passwordEncoder.encode(PASSWORD));
     saved.setMustChangePassword(false);
     saved = teacherRepository.save(saved);
+    teacherAccount = saved;
 
     Degree degree = degreeRepository.save(new Degree("IT Presentations Degree", 3));
     Category category = categoryRepository.save(new Category("IT Presentations Category"));
-    AcademicYear year = academicYearRepository.save(new AcademicYear(2090));
+    year = academicYearRepository.save(new AcademicYear(2090));
     edition = edition(subjectRepository.save(new Subject("ITPRS1", "IT Networks", 6, category)), year, saved);
     other = edition(subjectRepository.save(new Subject("ITPRS2", "IT Databases", 6, category)), year, saved);
 
@@ -499,6 +507,77 @@ class PresentationSessionsIntegrationTest {
         .contentType(MediaType.APPLICATION_JSON)
         .content(planBody(hall, 20, period(DAY, "09:00", "10:00"))))
         .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  @DisplayName("slots on the teacher's Can't teach slots are skipped like a busy room (#657)")
+  void unavailableSlotsSkipped() throws Exception {
+    // Arrange: DAY is a Monday, 9:00 to 9:30 marked, so the 9:00 and 9:20 slots touch it
+    unavailableSlotRepository.save(new UnavailableSlot(teacherAccount, year, DAY.getDayOfWeek(), LocalTime.of(9, 0)));
+
+    // Act + Assert
+    plan(planBody(hall, 20, period(DAY, "09:00", "10:20")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.slots[*].startsAt").value(contains("2091-02-12T09:40:00", "2091-02-12T10:00:00")))
+        .andExpect(jsonPath("$.slots[*].groupNumber").value(contains(1, 2)))
+        .andExpect(jsonPath("$.leftOver").value(contains(3)))
+        .andExpect(jsonPath("$.skipped").value(2));
+  }
+
+  @Test
+  @DisplayName("saving a slot on the teacher's Can't teach slot is refused with that slot (#657)")
+  void savingOnUnavailableSlotRefused() throws Exception {
+    // Arrange
+    unavailableSlotRepository.save(new UnavailableSlot(teacherAccount, year, DAY.getDayOfWeek(), LocalTime.of(9, 30)));
+
+    // Act + Assert: that nothing stays saved is PresentationSessionsRollbackIntegrationTest's job, this test's
+    // transaction would still see the first slot
+    save(saveBody(hall, slot(first, "09:00", "09:20"), slot(second, "09:20", "09:40")))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("TEACHER_UNAVAILABLE"))
+        .andExpect(jsonPath("$.params.start").value("09:30"));
+  }
+
+  @Test
+  @DisplayName("a period on a weekend or past 20:00 is refused, a 20-minute slot inside the hours is fine (#657)")
+  void periodsInsideTeachingHours() throws Exception {
+    // Act + Assert
+    plan(planBody(hall, 20, period(DAY.plusDays(5), "09:00", "10:00")))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("SESSION_OUTSIDE_HOURS"));
+    plan(planBody(hall, 20, period(DAY, "19:40", "20:20")))
+        .andExpect(jsonPath("$.code").value("SESSION_OUTSIDE_HOURS"));
+    save(saveBody(hall, slot(first, "07:40", "08:00")))
+        .andExpect(jsonPath("$.code").value("SESSION_OUTSIDE_HOURS"));
+    save(saveBody(hall, slot(first, "19:40", "20:00")))
+        .andExpect(status().isCreated());
+  }
+
+  @Test
+  @DisplayName("a 9:20 presentation can change room and keep its time, a new time goes on the half hour (#657)")
+  void editKeepsSlotTime() throws Exception {
+    // Arrange
+    save(saveBody(hall, slot(first, "09:20", "09:40"))).andExpect(status().isCreated());
+    Long sessionId = evaluationSessionRepository.findByAssignmentOrderByStartsAtAscRoom_CodeAsc(project).getFirst()
+        .getId();
+    String url = "/subject-editions/" + edition.getId() + "/assignments/" + project.getId() + "/sessions/"
+        + sessionId;
+
+    // Act + Assert
+    mockMvc.perform(put(url).with(csrf()).session(teacher).contentType(MediaType.APPLICATION_JSON)
+            .content(editBody("09:20", "09:40")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.startsAt").value("2091-02-12T09:20:00"))
+        .andExpect(jsonPath("$.room").value("IT.PRS.E"));
+    mockMvc.perform(put(url).with(csrf()).session(teacher).contentType(MediaType.APPLICATION_JSON)
+            .content(editBody("10:20", "10:40")))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("SESSION_OUTSIDE_HOURS"));
+  }
+
+  private String editBody(String start, String end) {
+    return "{\"date\":\"" + DAY + "\",\"start\":\"" + start + "\",\"end\":\"" + end + "\",\"roomId\":"
+        + elsewhere.getId() + ",\"studentNumbers\":[" + ana.getNumber() + "," + rui.getNumber() + "]}";
   }
 
 }
