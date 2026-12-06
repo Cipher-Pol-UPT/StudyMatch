@@ -68,7 +68,7 @@ The one file of real logic with no coverage is `MissionBookingJob`, which runs e
 
 ## Performance, from the load test
 
-The JMeter load test of the student directory ran on 20 November and again on 6 December ([performance.md](performance.md)). With the demo data grown to a full year, one search went from 26 ms to 379 ms. Under load it went from 275 requests a second with 50 users to 15 with the 38 users who got logged in, so that comparison isn't like for like, and every search that got in answered. The rest of the measurements (a stress ramp, a bigger pool, a mixed plan) are still open in #718. That points at the next improvement: working out the attendance and average grade for a whole page of students in a few queries instead of per student. It's written up there and not done yet.
+The JMeter load test of the student directory ran on 20 November and again on 6 December, with a stress ramp, a bigger connection pool and a mixed plan with Staff, Teachers and Students ([performance.md](performance.md)). With the demo data grown to a full year, one search took 376 ms and 50 users got 14.7 searches a second. The bottleneck was 1,331 SQL statements for one login and one search, attendance and averages worked out per student and per enrolment. #718 works out the whole page in a few selects: a login and a search now run 59 and takes 39 ms, 50 users get 113.5 searches a second, and the directory's median in the mixed run went from 484 ms to 41 ms, with no errors before or after. That's a third improvement, Problem > Evidence > Modification > Verification, written up in full there.
 
 ## The ISO/IEC 25010 characteristics
 
