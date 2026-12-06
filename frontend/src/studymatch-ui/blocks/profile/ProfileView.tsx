@@ -123,11 +123,14 @@ export function ProfileHeader({ profile: p, viewer = { showPrivate: false, canEd
   );
 }
 
-function PrivateNote() {
+// says who can see the card instead of just "Private" (#672): "you" for the student, "the student" for anyone else
+function PrivateNote({ self }: { self: boolean }) {
   useTranslation();
   return (
-    <span className="sm-profile-private" title={i18n.t('ui.only_you_your_teachers_and_staff_see_this')}>
-      <Lock size={12} strokeWidth={2.5} aria-hidden />  {i18n.t('ui.private')} </span>
+    <span className="sm-profile-private">
+      <Lock size={12} strokeWidth={2.5} aria-hidden />
+      {i18n.t(self ? 'ui.only_you_your_teachers_and_staff_see_this' : 'ui.only_the_student_their_teachers_and_staff_see_this')}
+    </span>
   );
 }
 
@@ -248,10 +251,10 @@ export function ProfileView({ profile: p, viewer = { showPrivate: false, canEdit
 
         {showPrivate && (
           <div className="sm-profile__col">
-            <Card title={i18n.t('ui.personality_profile')} action={<PrivateNote />} description={i18n.t('ui.current_academic_year')}>
+            <Card title={i18n.t('ui.personality_profile')} action={<PrivateNote self={isSelf} />} description={i18n.t('ui.current_academic_year')}>
               {p.personality ? <ProfileBars values={p.personality} /> : <p className="sm-caption" style={{ margin: 0 }}> {i18n.t('ui.the_personality_test_hasn_t_been_taken_this_year')} </p>}
             </Card>
-            <Card title={i18n.t('ui.academic')} action={<PrivateNote />}>
+            <Card title={i18n.t('ui.academic')} action={<PrivateNote self={isSelf} />}>
               {hasHistory ? (
                 <>
                 <div className="sm-profile-academic">
